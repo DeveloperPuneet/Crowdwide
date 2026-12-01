@@ -375,6 +375,8 @@ test('comment secondary actions use a more menu and host answers require a live 
   assert.match(inactive, /data-ama-answer-form hidden/);
   assert.match(active, /data-ama-answer-form\s*>/);
   assert.match(inactive, /aria-label="More comment options"/);
+  assert.match(inactive, /class="action-quote-comment"[^>]*><svg class="icon icon-quote"/);
+  assert.match(inactive, /class="action-author-heart[^"]*"[^>]*><svg class="icon icon-heart"/);
 });
 
 test('third-party comment ads appear after each thirty-comment threshold', async () => {
