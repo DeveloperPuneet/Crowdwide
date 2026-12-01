@@ -684,9 +684,17 @@ if (window.axios) {
   window.setInterval(heartbeat, 13 * 60 * 1000);
 }
 
-const asyncInteractionSelector = '.post-actions form, .post-view-actions form, .follow-form, .block-form, .mute-form, [data-async-interaction], [data-community-follow]';
+const asyncInteractionSelector = '.post-actions form, .post-view-actions form, .follow-form, .block-form, .mute-form, [data-async-interaction], [data-community-follow], form[action$="/like"], form[action$="/follow"]';
 // Status line under a control ("Vote recorded.", or why a change was undone). Shared with optimistic.js.
-const showInteractionMessage = (form, text, error = false) => window.cwOptimistic.notice(form, text, error);
+const showInteractionMessage = (form, text, error = false) => {
+  if (window.cwOptimistic?.notice) return window.cwOptimistic.notice(form, text, error);
+  const message = document.createElement('span');
+  message.className = `interaction-message${error ? ' interaction-error' : ''}`;
+  message.setAttribute('role', error ? 'alert' : 'status');
+  message.textContent = text;
+  form.after(message);
+  window.setTimeout(() => message.remove(), error ? 5000 : 2200);
+};
 
 // Drops a freshly posted comment (server-rendered HTML) into the thread.
 const insertComment = (form, data) => {
@@ -940,7 +948,7 @@ const optimisticSpecs = [
       thread.querySelectorAll('.thread-comment').forEach((comment) => {
         const pinned = comment.dataset.commentId === state.pinnedComment;
         comment.classList.toggle('is-pinned', pinned);
-        const button = comment.querySelector(':scope > .thread-comment-actions > .comment-pin-form > .action-pin-comment');
+        const button = comment.querySelector(':scope > .thread-comment-actions .comment-pin-form > .action-pin-comment');
         if (button) {
           button.classList.toggle('is-selected', pinned);
           button.setAttribute('aria-pressed', String(pinned));
@@ -1032,8 +1040,12 @@ const csrfHeaders = () => ({ 'X-CSRF-Token': document.querySelector('meta[name="
 
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('form');
-  if (!form || !form.matches(asyncInteractionSelector) || !window.axios) return;
+  if (!form || !form.matches(asyncInteractionSelector)) return;
   event.preventDefault();
+  if (!window.axios || !window.cwOptimistic) {
+    showInteractionMessage(form, "Couldn't save that right now. Please try again.", true);
+    return;
+  }
 
   const spec = optimisticSpecs.find((candidate) => candidate.match(form));
   if (spec) {

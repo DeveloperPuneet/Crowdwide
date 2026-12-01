@@ -287,7 +287,7 @@ exports.comment = async (req, res) => {
     await comment.populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } });
     const node = { ...comment.toObject(), author: { _id: req.session.user.id, name: req.session.user.name, profilePicture: req.session.user.profilePicture }, children: [] };
     const canPinComments = [post.author, ...(post.coAuthors || [])].some((id) => String(id) === String(req.session.user.id));
-    const html = await renderPartial(res, 'partials/comment-node', { node, depth: parent ? 1 : 0, postId: post._id, postAuthorId: post.author, csrfToken: res.locals.csrfToken, canReply: true, canPinComments });
+    const html = await renderPartial(res, 'partials/comment-node', { node, depth: parent ? 1 : 0, postId: post._id, postAuthorId: post.author, amaEnabled: !!post.ama?.enabled, csrfToken: res.locals.csrfToken, canReply: true, canPinComments });
     return res.json({ ok: true, html: html.trim(), id: comment._id, parent, commentsCount: post.commentsCount });
   }
   res.redirect(`${req.get('referer') || '/dashboard'}#post-${post._id}`);

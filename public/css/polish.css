@@ -341,12 +341,12 @@ input:disabled, textarea:disabled, select:disabled { opacity: .6; cursor: not-al
 .post-menu-list .post-menu-item .icon { color: var(--tx-lo); }
 
 .thread-comment-actions > .comment-more-menu { position: relative; flex-basis: auto; margin: 0; color: var(--tx-lo); }
-.thread-comment-actions > .comment-more-menu[open] { flex-basis: 100%; }
+.thread-comment-actions > details.comment-more-menu[open] { flex-basis: auto; }
 .comment-more-menu > summary { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; color: var(--tx-lo); list-style: none; cursor: pointer; }
 .comment-more-menu > summary::-webkit-details-marker { display: none; }
 .comment-more-menu > summary:hover, .comment-more-menu[open] > summary { background: var(--ov-2); color: var(--tx-hi); }
 .comment-more-menu > summary:focus-visible { outline: 2px solid var(--ac-blue); outline-offset: 2px; }
-.comment-more-list { display: grid; gap: 3px; width: min(300px, 100%); margin-top: 4px; padding: 6px; border: 1px solid var(--bd-1); border-radius: 14px; background: var(--sf-1); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.comment-more-list { position: fixed; z-index: 100; display: grid; gap: 3px; width: min(280px, calc(100vw - 16px)); max-height: min(60vh, 420px); padding: 6px; overflow-y: auto; border: 1px solid var(--bd-1); border-radius: 14px; background: var(--sf-1); box-shadow: 0 14px 36px rgba(0, 0, 0, .3); }
 .comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link, .comment-author-heart-form, .comment-pin-form, .comment-report, .comment-owner-tools, .ama-answer-form) { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; }
 .comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link) { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--tx-hi); font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
 .comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link):hover,

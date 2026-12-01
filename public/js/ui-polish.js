@@ -202,23 +202,58 @@
   });
 
   // ------------------------------------------------------------------ post "⋯" menu
-  const menus = Array.from(document.querySelectorAll('[data-post-menu], [data-comment-menu]'));
-  const closeMenus = (except) => menus.forEach((menu) => { if (menu !== except && menu.open) menu.open = false; });
-  menus.forEach((menu) => {
-    menu.addEventListener('toggle', () => {
-      if (menu.open) { closeMenus(menu); menu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true }); }
-    });
-    menu.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { menu.open = false; menu.querySelector('summary')?.focus(); return; }
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
-      if (!items.length) return;
-      event.preventDefault();
-      const index = items.indexOf(document.activeElement);
-      items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
-    });
+  const menuSelector = '[data-post-menu], [data-comment-menu]';
+  const openMenuSelector = '[data-post-menu][open], [data-comment-menu][open]';
+  const closeMenus = (except) => document.querySelectorAll(openMenuSelector).forEach((menu) => { if (menu !== except) menu.open = false; });
+  const positionCommentMenu = (menu) => {
+    const summary = menu.querySelector(':scope > summary');
+    const list = menu.querySelector('.comment-more-list');
+    if (!summary || !list) return;
+
+    const anchor = summary.getBoundingClientRect();
+    const width = Math.min(280, window.innerWidth - 16);
+    list.style.width = `${width}px`;
+    list.style.maxHeight = `${Math.max(120, Math.min(420, window.innerHeight - 16))}px`;
+    list.style.left = '8px';
+    list.style.top = '8px';
+    const height = list.getBoundingClientRect().height;
+    const below = window.innerHeight - anchor.bottom - 8;
+    const top = below >= Math.min(height, 420) ? anchor.bottom + 6 : Math.max(8, anchor.top - height - 6);
+    const left = Math.max(8, Math.min(anchor.right - width, window.innerWidth - width - 8));
+    list.style.left = `${left}px`;
+    list.style.top = `${top}px`;
+  };
+
+  document.addEventListener('toggle', (event) => {
+    const menu = event.target;
+    if (!(menu instanceof HTMLDetailsElement) || !menu.matches(menuSelector) || !menu.open) return;
+    closeMenus(menu);
+    if (menu.matches('[data-comment-menu]')) positionCommentMenu(menu);
+    else menu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    const menu = event.target.closest?.(openMenuSelector);
+    if (!menu) return;
+    if (event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector(':scope > summary')?.focus();
+      return;
+    }
+    if (menu.matches('[data-comment-menu]') || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+    if (!items.length) return;
+    event.preventDefault();
+    const index = items.indexOf(document.activeElement);
+    items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
   });
-  document.addEventListener('click', (event) => { if (!event.target.closest('[data-post-menu], [data-comment-menu]')) closeMenus(); });
+
+  document.addEventListener('click', (event) => { if (!event.target.closest?.(menuSelector)) closeMenus(); });
+  window.addEventListener('scroll', (event) => {
+    if (event.target instanceof Element && event.target.closest('.comment-more-list')) return;
+    closeMenus();
+  }, true);
+  window.addEventListener('resize', () => closeMenus());
 
   // Report: opens in a dialog so the menu keeps one fixed size.
   document.querySelectorAll('[data-report-open]').forEach((button) => {
