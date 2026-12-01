@@ -169,7 +169,7 @@
 		<% const commentAdState = locals.showThirdPartyAds ? { count: 0, nextAdAt: 30 } : null; %>
 		<div class="post-detail-thread">
 			<% commentTree.forEach((node) => { %>
-				<%- include('../partials/comment-node', { node, depth: 0, postId: post._id, postAuthorId: post.author?._id, csrfToken, canReply: !!currentUser, canPinComments: locals.canPinComments, adState: commentAdState }) %>
+				<%- include('../partials/comment-node', { node, depth: 0, postId: post._id, postAuthorId: post.author?._id, amaEnabled: !!post.ama?.enabled, csrfToken, canReply: !!currentUser, canPinComments: locals.canPinComments, adState: commentAdState }) %>
 			<% }) %>
 		</div>
 	</section>

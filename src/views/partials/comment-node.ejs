@@ -3,6 +3,7 @@
   const depth = locals.depth || 0;
   const postId = locals.postId;
   const postAuthorId = locals.postAuthorId;
+  const amaEnabled = locals.amaEnabled === true;
   const csrf = locals.csrfToken;
   const canReply = locals.canReply;
   const canPinComments = locals.canPinComments;
@@ -32,58 +33,63 @@
 		<% } else { %>
 		<a class="comment-guest-like" href="/auth/register" aria-label="Create an account to like this comment"><%- icon('heart', { size: 15 }) %><span><%= node.likes?.length || 0 %></span></a>
 		<% } %>
-		<% if (node.body) { %><button type="button" class="action-translate" data-translate-trigger><%- icon('globe', { size: 14 }) %> <span class="label">Translate</span></button><% } %>
-		<button type="button" class="action-quote-comment" data-quote-comment="<%= node._id %>" data-quote-author="<%= node.author?.name || 'Member' %>"><%- icon('quote', { size: 14 }) %> Quote</button>
-		<a class="action-comment-link" href="/posts/<%= postId %>#comment-<%= node._id %>" data-copy-comment-link="/posts/<%= postId %>#comment-<%= node._id %>"><%- icon('link', { size: 14 }) %> Copy link</a>
-		<% if (isPostAuthor && String(node.author?._id) !== String(currentUser.id)) { %>
-		<form class="comment-author-heart-form" data-async-interaction method="post" action="/comments/<%= node._id %>/author-heart">
-			<input type="hidden" name="_csrf" value="<%= csrf %>">
-			<button type="submit" class="action-author-heart<%= node.heartedByAuthor ? ' is-selected' : '' %>" aria-pressed="<%= node.heartedByAuthor ? 'true' : 'false' %>" title="<%= node.heartedByAuthor ? 'Remove your heart' : 'Heart this comment as the post author' %>"><%- icon('heart', { size: 14 }) %></button>
-		</form>
-		<% } %>
-		<% if (isPostAuthor && node.answeredByHost === false) { %>
-		<details class="ama-answer-form"><summary>Answer as host</summary><form method="post" action="/comments/<%= node._id %>/answer"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="answer" maxlength="4000" required placeholder="Public host answer..."></textarea><button type="submit" class="button button-primary button-small">Publish answer</button></form></details>
-		<% } %>
-		<% if (canPinComments) { %>
-		<form class="comment-pin-form" data-async-interaction method="post" action="/comments/<%= node._id %>/pin">
-			<input type="hidden" name="_csrf" value="<%= csrf %>">
-			<button type="submit" class="action-pin-comment<%= node.isPinned ? ' is-selected' : '' %>" aria-pressed="<%= node.isPinned ? 'true' : 'false' %>"><%- icon('map-pin', { size: 14 }) %> <span class="action-pin-label"><%= node.isPinned ? 'Unpin' : 'Pin' %></span></button>
-		</form>
-		<% } %>
 		<% if (canReply) { %>
 		<details class="thread-reply">
 			<summary><%- icon('reply', { size: 14 }) %> Reply</summary>
 			<%- include('comment-form', { action: '/posts/' + postId + '/comments', parent: node._id, placeholder: 'Reply to ' + (node.author?.name || 'this comment'), compact: true, csrfToken: csrf }) %>
 		</details>
 		<% } %>
-		<% if (currentUser && String(node.author?._id || node.author) !== String(currentUser.id)) { %>
-		<details class="report-options comment-report">
-			<summary><%- icon('flag', { size: 13 }) %> Report</summary>
-			<form method="post" action="/comments/<%= node._id %>/report">
-				<input type="hidden" name="_csrf" value="<%= csrf %>">
-				<%- include('report-reason-field') %>
-				<button type="submit">Send report</button>
-			</form>
+		<details class="comment-more-menu" data-comment-menu>
+			<summary aria-label="More comment options"><%- icon('more-horizontal', { size: 18 }) %></summary>
+			<div class="comment-more-list" aria-label="Comment options">
+				<% if (node.body) { %><button type="button" class="action-translate" data-translate-trigger><%- icon('globe', { size: 14 }) %> <span class="label">Translate</span></button><% } %>
+				<button type="button" class="action-quote-comment" data-quote-comment="<%= node._id %>" data-quote-author="<%= node.author?.name || 'Member' %>"><%- icon('quote', { size: 14 }) %> Quote</button>
+				<a class="action-comment-link" href="/posts/<%= postId %>#comment-<%= node._id %>" data-copy-comment-link="/posts/<%= postId %>#comment-<%= node._id %>"><%- icon('link', { size: 14 }) %> Copy link</a>
+				<% if (isPostAuthor && String(node.author?._id) !== String(currentUser.id)) { %>
+				<form class="comment-author-heart-form" data-async-interaction method="post" action="/comments/<%= node._id %>/author-heart">
+					<input type="hidden" name="_csrf" value="<%= csrf %>">
+					<button type="submit" class="action-author-heart<%= node.heartedByAuthor ? ' is-selected' : '' %>" aria-pressed="<%= node.heartedByAuthor ? 'true' : 'false' %>" title="<%= node.heartedByAuthor ? 'Remove your heart' : 'Heart this comment as the post author' %>"><%- icon('heart', { size: 14 }) %> <%= node.heartedByAuthor ? 'Remove heart' : 'Heart' %></button>
+				</form>
+				<% } %>
+				<% if (isPostAuthor && node.answeredByHost === false) { %>
+				<details class="ama-answer-form" data-ama-answer-form <%= amaEnabled ? '' : 'hidden' %>><summary>Answer as host</summary><form method="post" action="/comments/<%= node._id %>/answer"><input type="hidden" name="_csrf" value="<%= csrf %>"><textarea name="answer" maxlength="4000" required placeholder="Public host answer..."></textarea><button type="submit" class="button button-primary button-small">Publish answer</button></form></details>
+				<% } %>
+				<% if (canPinComments) { %>
+				<form class="comment-pin-form" data-async-interaction method="post" action="/comments/<%= node._id %>/pin">
+					<input type="hidden" name="_csrf" value="<%= csrf %>">
+					<button type="submit" class="action-pin-comment<%= node.isPinned ? ' is-selected' : '' %>" aria-pressed="<%= node.isPinned ? 'true' : 'false' %>"><%- icon('map-pin', { size: 14 }) %> <span class="action-pin-label"><%= node.isPinned ? 'Unpin' : 'Pin' %></span></button>
+				</form>
+				<% } %>
+				<% if (currentUser && String(node.author?._id || node.author) !== String(currentUser.id)) { %>
+				<details class="report-options comment-report">
+					<summary><%- icon('flag', { size: 13 }) %> Report</summary>
+					<form method="post" action="/comments/<%= node._id %>/report">
+						<input type="hidden" name="_csrf" value="<%= csrf %>">
+						<%- include('report-reason-field') %>
+						<button type="submit">Send report</button>
+					</form>
+				</details>
+				<% } %>
+				<% if (currentUser && String(node.author?._id) === String(currentUser.id)) { %>
+				<details class="comment-owner-tools">
+					<summary><%- icon('edit', { size: 14 }) %> Edit or delete</summary>
+					<form method="post" action="/comments/<%= node._id %>/edit">
+						<input type="hidden" name="_csrf" value="<%= csrf %>">
+						<textarea name="body" maxlength="2000" required><%= node.body %></textarea>
+						<button type="submit">Save</button>
+					</form>
+					<form method="post" action="/comments/<%= node._id %>/delete" data-confirm="Delete this comment?">
+						<input type="hidden" name="_csrf" value="<%= csrf %>">
+						<button type="submit">Delete</button>
+					</form>
+				</details>
+				<% } %>
+			</div>
 		</details>
-		<% } %>
-		<% if (currentUser && String(node.author?._id) === String(currentUser.id)) { %>
-		<details class="comment-owner-tools">
-			<summary><%- icon('edit', { size: 14 }) %> Edit</summary>
-			<form method="post" action="/comments/<%= node._id %>/edit">
-				<input type="hidden" name="_csrf" value="<%= csrf %>">
-				<textarea name="body" maxlength="2000" required><%= node.body %></textarea>
-				<button type="submit">Save</button>
-			</form>
-			<form method="post" action="/comments/<%= node._id %>/delete" data-confirm="Delete this comment?">
-				<input type="hidden" name="_csrf" value="<%= csrf %>">
-				<button type="submit">Delete</button>
-			</form>
-		</details>
-		<% } %>
 	</div>
 	<% if (currentUser) { %><%- include('emoji-reaction-bar', { reactions, targetType: 'comment', targetId: node._id }) %><% } else if (reactions.length) { %><div class="comment-reactions" role="group" aria-label="Comment reactions"><% reactions.forEach((reaction) => { %><span><%= reaction.emoji %> <%= reaction.count %></span><% }) %></div><% } %>
 	<% if (adState && adState.count >= adState.nextAdAt) { %><div ta-ad-container></div><% adState.nextAdAt += 30; %><% } %>
 	<% (node.children || []).forEach((child) => { %>
-		<%- include('comment-node', { node: child, depth: depth + 1, postId, postAuthorId, csrfToken: csrf, canReply, canPinComments, adState }) %>
+		<%- include('comment-node', { node: child, depth: depth + 1, postId, postAuthorId, amaEnabled, csrfToken: csrf, canReply, canPinComments, adState }) %>
 	<% }) %>
 </article>

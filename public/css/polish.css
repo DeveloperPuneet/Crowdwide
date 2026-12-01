@@ -339,6 +339,35 @@ input:disabled, textarea:disabled, select:disabled { opacity: .6; cursor: not-al
 .post-menu-divider { height: 1px; margin: 4px 6px; background: var(--bd-1); }
 .post-menu-list form .post-menu-item { height: 42px; }
 .post-menu-list .post-menu-item .icon { color: var(--tx-lo); }
+
+.thread-comment-actions > .comment-more-menu { position: relative; flex-basis: auto; margin: 0; color: var(--tx-lo); }
+.thread-comment-actions > .comment-more-menu[open] { flex-basis: 100%; }
+.comment-more-menu > summary { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; color: var(--tx-lo); list-style: none; cursor: pointer; }
+.comment-more-menu > summary::-webkit-details-marker { display: none; }
+.comment-more-menu > summary:hover, .comment-more-menu[open] > summary { background: var(--ov-2); color: var(--tx-hi); }
+.comment-more-menu > summary:focus-visible { outline: 2px solid var(--ac-blue); outline-offset: 2px; }
+.comment-more-list { display: grid; gap: 3px; width: min(300px, 100%); margin-top: 4px; padding: 6px; border: 1px solid var(--bd-1); border-radius: 14px; background: var(--sf-1); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link, .comment-author-heart-form, .comment-pin-form, .comment-report, .comment-owner-tools, .ama-answer-form) { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; }
+.comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link) { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--tx-hi); font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
+.comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link):hover,
+.comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link):focus-visible { background: var(--ov-2); outline: none; }
+.comment-more-list > :is(.action-translate, .action-quote-comment, .action-comment-link) svg { flex: none; color: var(--tx-lo); }
+.comment-more-list .comment-author-heart-form button,
+.comment-more-list .comment-pin-form button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--tx-hi); font-size: 13px; text-align: left; cursor: pointer; }
+.comment-more-list .comment-author-heart-form button:hover,
+.comment-more-list .comment-pin-form button:hover { background: var(--ov-2); }
+.comment-more-list .comment-author-heart-form button svg,
+.comment-more-list .comment-pin-form button svg { flex: none; }
+.comment-more-list > :is(.comment-report, .comment-owner-tools, .ama-answer-form) > summary { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 7px 10px; border-radius: 9px; color: var(--tx-hi); font-size: 13px; list-style: none; cursor: pointer; }
+.comment-more-list > :is(.comment-report, .comment-owner-tools, .ama-answer-form) > summary::-webkit-details-marker { display: none; }
+.comment-more-list > :is(.comment-report, .comment-owner-tools, .ama-answer-form) > summary:hover { background: var(--ov-2); }
+.comment-more-list .comment-report[open] > form,
+.comment-more-list .comment-owner-tools[open] > form,
+.comment-more-list .ama-answer-form[open] > form { display: grid; gap: 8px; width: 100%; margin: 4px 0; padding: 10px; border: 1px solid var(--bd-1); border-radius: 10px; background: var(--sf-0); }
+.comment-more-list .comment-owner-tools textarea,
+.comment-more-list .ama-answer-form textarea { width: 100%; min-height: 72px; }
+.comment-more-list .comment-owner-tools button,
+.comment-more-list .comment-report button { min-height: 34px; }
 .search-topic-result {
   display: flex; align-items: center; justify-content: space-between; gap: 18px;
   margin: 24px 0 34px; padding: clamp(18px, 3vw, 26px);

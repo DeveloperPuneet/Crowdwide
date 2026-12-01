@@ -28,4 +28,9 @@ function canSeeProfileDetails({ profileUser, viewerId, viewerFollowing = [], vie
   return viewerFollowing.some((id) => String(id) === String(profileUser._id));
 }
 
-module.exports = { getHiddenAuthorIds, canSeeProfileDetails, STAFF_ROLES };
+function hasPendingFollowRequest(profileUser, viewerId) {
+  return profileUser?.privacy === 'followers'
+    && (profileUser.followRequests || []).some((id) => String(id) === String(viewerId));
+}
+
+module.exports = { getHiddenAuthorIds, canSeeProfileDetails, hasPendingFollowRequest, STAFF_ROLES };

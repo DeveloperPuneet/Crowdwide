@@ -355,6 +355,28 @@ test('post page: flat actions, send-to-chat share, comment box, no Quote', async
   assert.ok(html.indexOf('ta-ad-container') < html.indexOf('id="replies"'));
 });
 
+test('comment secondary actions use a more menu and host answers require a live AMA', async () => {
+  const comment = {
+    _id: 'c1', author: { _id: 'u2', name: 'Asha' }, body: 'Could you share more?',
+    answeredByHost: false, createdAt: new Date(), likes: [], children: []
+  };
+  const renderPost = (enabled) => render('pages/post-detail.ejs', {
+    title: 'Post', pagePath: '/posts/p1', comments: [comment],
+    post: { ...post(1), author: { _id: 'u1', name: 'Puneet K' }, ama: { enabled }, liked: false, bookmarked: false, poll: null, quotedPost: null, replyTo: null },
+    commentTree: [comment]
+  });
+  const inactive = await renderPost(false);
+  const active = await renderPost(true);
+  const menuStart = inactive.indexOf('class="comment-more-menu"');
+  const menuEnd = inactive.indexOf('</details>', menuStart);
+
+  assert.ok(inactive.indexOf('class="thread-reply"') < menuStart, 'Reply remains among the primary comment actions');
+  assert.ok(inactive.indexOf('class="action-translate"') > menuStart && inactive.indexOf('class="action-translate"') < menuEnd);
+  assert.match(inactive, /data-ama-answer-form hidden/);
+  assert.match(active, /data-ama-answer-form\s*>/);
+  assert.match(inactive, /aria-label="More comment options"/);
+});
+
 test('third-party comment ads appear after each thirty-comment threshold', async () => {
   const commentTree = Array.from({ length: 61 }, (_, index) => ({
     _id: `c${index + 1}`,

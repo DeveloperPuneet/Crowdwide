@@ -20,7 +20,7 @@ const { getPopularSearches, recordSearch } = require('../services/popularSearche
 const { notifyMentionedUsers } = require('../services/mentions');
 const { extractFirstUrl, fetchLinkPreview } = require('../services/linkPreview');
 const { checkPostingRestriction } = require('../utils/postingRestriction');
-const { getHiddenAuthorIds, canSeeProfileDetails } = require('../utils/profilePrivacy');
+const { getHiddenAuthorIds, canSeeProfileDetails, hasPendingFollowRequest } = require('../utils/profilePrivacy');
 const { getRestrictedCommunityIds } = require('../utils/communityPrivacy');
 const { isRepeatPost } = require('../utils/spamDetection');
 const { getWordLimits } = require('../services/siteConfig');
@@ -882,7 +882,7 @@ exports.profile = async (req, res) => {
 		questAchievements,
 		isSelf,
 		locked,
-		isRequested: locked && (profileUser.followRequests || []).some((id) => String(id) === String(viewerId)),
+		isRequested: hasPendingFollowRequest(profileUser, viewerId),
 		isFollowing: !isSelf && (viewer?.following || []).some((id) => String(id) === String(profileUser._id)),
 		isFollowingBack: !isSelf && (profileUser.following || []).some((id) => String(id) === String(viewerId)),
 		isBlocked: !isSelf && (viewer?.blockedUsers || []).some((id) => String(id) === String(profileUser._id)),

@@ -202,7 +202,7 @@
   });
 
   // ------------------------------------------------------------------ post "⋯" menu
-  const menus = Array.from(document.querySelectorAll('[data-post-menu]'));
+  const menus = Array.from(document.querySelectorAll('[data-post-menu], [data-comment-menu]'));
   const closeMenus = (except) => menus.forEach((menu) => { if (menu !== except && menu.open) menu.open = false; });
   menus.forEach((menu) => {
     menu.addEventListener('toggle', () => {
@@ -218,7 +218,7 @@
       items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
     });
   });
-  document.addEventListener('click', (event) => { if (!event.target.closest('[data-post-menu]')) closeMenus(); });
+  document.addEventListener('click', (event) => { if (!event.target.closest('[data-post-menu], [data-comment-menu]')) closeMenus(); });
 
   // Report: opens in a dialog so the menu keeps one fixed size.
   document.querySelectorAll('[data-report-open]').forEach((button) => {

@@ -782,6 +782,10 @@ const optimisticSpecs = [
         badge.hidden = !state.enabled;
         if (badge.classList.contains('post-ama-indicator')) badge.closest('.post-actions')?.classList.toggle('has-ama', state.enabled);
       });
+      post?.querySelectorAll('[data-ama-answer-form]').forEach((answerForm) => {
+        answerForm.hidden = !state.enabled;
+        if (!state.enabled) answerForm.open = false;
+      });
     }
   },
   { // follow / unfollow / cancel a follow request
