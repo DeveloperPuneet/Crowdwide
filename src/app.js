@@ -152,8 +152,10 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       res.locals.asset = assets.asset;
       res.locals.cssBundles = assets.cssBundleUrls();
       res.locals.gifsEnabled = gifsEnabled();
+      // The public landing and privacy pages must render even while MongoDB is unavailable.
+      const publicVerificationPage = req.method === 'GET' && (req.path === '/' || req.path === '/privacy');
       // Approved partners for the footer / landing strips (cached for a minute; never throws).
-      res.locals.partners = req.method === 'GET' && !req.path.startsWith('/api/') && !req.path.startsWith('/media/') ? await getVisiblePartners() : [];
+      res.locals.partners = req.method === 'GET' && !req.path.startsWith('/api/') && !req.path.startsWith('/media/') && !publicVerificationPage ? await getVisiblePartners() : [];
       delete req.session.flash;
       next();
     } catch (error) {

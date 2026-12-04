@@ -95,6 +95,18 @@ exports.home = async (req, res) => {
 		res.set('Cache-Control', 'no-store');
 		return res.redirect(302, '/dashboard');
 	}
+	const fallbackData = {
+		title: 'A fair chance at discovery',
+		description: 'Crowdwide gives every voice a fair chance at discovery through thoughtful communities and real conversation.',
+		pagePath: '/',
+		currentUser: req.session?.user || null,
+		stats: { members: 0, posts: 0, communities: 0, communitiesAreLive: false, topCommunities: [] },
+		viralPosts: [],
+		popularPeople: [],
+		topWaveEarners: [],
+		brandAmbassadors: []
+	};
+	if (User.db.readyState !== 1) return res.render('pages/home', fallbackData);
 	try {
 		const stats = await getLiveStats();
 		const [viralPosts, popularPeople, brandAmbassadors, topWaveEarners] = await Promise.all([
@@ -104,10 +116,7 @@ exports.home = async (req, res) => {
 			getTopWaveEarners()
 		]);
 		res.render('pages/home', {
-			title: 'A fair chance at discovery',
-			description: 'Crowdwide gives every voice a fair chance at discovery through thoughtful communities and real conversation.',
-			pagePath: '/',
-			currentUser: req.session?.user || null,
+			...fallbackData,
 			stats,
 			viralPosts,
 			popularPeople,
@@ -128,13 +137,7 @@ exports.home = async (req, res) => {
 		});
 	} catch (error) {
 		logger.error('Unable to load live homepage stats', error);
-		let brandAmbassadors = [];
-		try {
-			brandAmbassadors = await getVisibleBrandAmbassadors();
-		} catch (settingsError) {
-			logger.error('Unable to load homepage brand ambassadors', settingsError);
-		}
-		res.render('pages/home', { title: 'A fair chance at discovery', pagePath: '/', currentUser: req.session?.user || null, stats: { members: 0, posts: 0, communities: 0, communitiesAreLive: false, topCommunities: [] }, viralPosts: [], popularPeople: [], topWaveEarners: [], brandAmbassadors });
+		res.render('pages/home', fallbackData);
 	}
 };
 

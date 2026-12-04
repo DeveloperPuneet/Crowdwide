@@ -14,39 +14,48 @@ const { startLifecycleWorker, stopLifecycleWorker } = require('./src/services/li
 
 const port = process.env.PORT || 3000;
 const app = createApp({ port });
+const server = app.listen(port, () => logger.info(`Crowdwide is live at http://localhost:${port}`));
+startKeepAlive();
 
 process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason instanceof Error ? reason : { reason: String(reason) }));
 
-async function start() {
-  await connectDatabase();
-  await require('./src/services/legacyCleanup').removeWideWaveData();
-  await require('./src/services/articleTypeMigration').convertShortPublishedArticles();
-  require('./src/middleware/botGuard').init();
-  startPostSearchIndexing();
-  startPublicationWorker();
-  startNewsletterWorker();
-  startMaintenanceWorker();
-  startReengagementWorker();
-  startLifecycleWorker();
-  const server = app.listen(port, () => logger.info(`Crowdwide is live at http://localhost:${port}`));
+const shutdown = () => { stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); };
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
 
-  // Free-tier hosts put idle services to sleep; a node-cron job pings our own
-  // /health URL every few minutes so the instance stays warm.
-  startKeepAlive();
-  const shutdown = () => { stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); };
-  process.once('SIGTERM', shutdown);
-  process.once('SIGINT', shutdown);
+let servicesStarted = false;
+async function initializeDatabaseServices() {
+  if (!process.env.MONGODB_URI) {
+    logger.warn('MONGODB_URI is not set. Serving public pages with database features disabled.');
+    return;
+  }
 
-  // Tell the operator up front whether email will actually work, instead of
-  // leaving them to discover it when the first verification code never
-  // arrives. Runs in the background so it can never delay startup.
-  verifyMailConfig().then((result) => {
-    if (result.ok) logger.info(`Mail is ready via ${result.transport}.`);
-    else logger.warn(`Mail is NOT working (${result.transport}): ${result.detail}`);
-  }).catch((error) => logger.warn('Could not check mail configuration', error));
+  try {
+    await connectDatabase();
+    await require('./src/services/legacyCleanup').removeWideWaveData();
+    await require('./src/services/articleTypeMigration').convertShortPublishedArticles();
+    require('./src/middleware/botGuard').init();
+    if (!servicesStarted) {
+      startPostSearchIndexing();
+      startPublicationWorker();
+      startNewsletterWorker();
+      startMaintenanceWorker();
+      startReengagementWorker();
+      startLifecycleWorker();
+      servicesStarted = true;
+    }
+  } catch (error) {
+    logger.error('Database-backed services could not start; retrying in 15 seconds.', error);
+    setTimeout(initializeDatabaseServices, 15000).unref();
+  }
 }
 
-start().catch((error) => {
-  logger.error('Unable to start Crowdwide', error);
-  process.exit(1);
-});
+initializeDatabaseServices();
+
+// Tell the operator up front whether email will actually work, instead of
+// leaving them to discover it when the first verification code never
+// arrives. Runs in the background so it can never delay startup.
+verifyMailConfig().then((result) => {
+  if (result.ok) logger.info(`Mail is ready via ${result.transport}.`);
+  else logger.warn(`Mail is NOT working (${result.transport}): ${result.detail}`);
+}).catch((error) => logger.warn('Could not check mail configuration', error));

@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const request = require('supertest');
+const createApp = require('../src/app');
 const controller = require('../src/controllers/webController');
 
 function run(session, query = {}) {
@@ -26,4 +28,17 @@ test('signed-out and unverified visitors are not redirected', async () => {
     assert.equal(out.url, undefined);
     assert.equal(out.view, 'pages/home');
   }
+});
+
+test('anonymous visitors can load the public homepage and substantive privacy policy', async () => {
+  const app = createApp();
+  const home = await request(app).get('/').expect(200);
+  assert.match(home.text, /Crowdwide · A social network for real discovery/);
+  assert.match(home.text, /href="\/privacy">Privacy Policy/);
+  assert.doesNotMatch(home.text, /Sign in to continue/);
+
+  const privacy = await request(app).get('/privacy').expect(200);
+  assert.match(privacy.text, /What we collect/);
+  assert.match(privacy.text, /How we use it/);
+  assert.match(privacy.text, /Data retention/);
 });

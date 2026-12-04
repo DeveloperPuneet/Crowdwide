@@ -180,9 +180,21 @@ set, so you can enable one, both, or neither. `APP_URL` must be your real
 public address (for example `https://www.crowdwide.run.place`) because the
 callback URLs are built from it.
 
+For Google OAuth app verification, use a custom domain that you control, set
+the consent-screen app name to **Crowdwide**, and use `/` as the home page and
+`/privacy` as the separate privacy-policy URL. Do not use a shared
+`*.onrender.com` hostname as proof of ownership; attach your own domain to the
+Render service and set `APP_URL` to that HTTPS address. To verify the site with
+Google Search Console, set `GOOGLE_SITE_VERIFICATION` to the token from its
+HTML-tag verification method. Crowdwide then emits the required
+`google-site-verification` meta tag on its pages. Domain ownership itself must
+still be completed in Search Console, usually by adding the DNS record Google
+provides, and may take time to propagate.
+
 | Variable | Where it comes from |
 | --- | --- |
 | `GOOGLE_AUTH_CLIENT_ID`, `GOOGLE_AUTH_CLIENT_SECRET` | [Google Cloud Console](https://console.cloud.google.com/) > APIs & Services > Credentials > Create credentials > OAuth client ID > "Web application". Add `{APP_URL}/auth/google/callback` under Authorized redirect URIs. First configure the OAuth consent screen (app name, support email; scopes `openid`, `email`, `profile`) and click Publish app so people outside your test list can sign in. |
+| `GOOGLE_SITE_VERIFICATION` | The verification token from Google Search Console's HTML-tag method for your owned custom domain. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | [github.com/settings/developers](https://github.com/settings/developers) > OAuth Apps > New OAuth App. Homepage URL: `{APP_URL}`. Authorization callback URL: `{APP_URL}/auth/github/callback`. After creating it, copy the Client ID and click "Generate a new client secret". |
 
 How it behaves:

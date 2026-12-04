@@ -28,6 +28,7 @@
   </script>
   <title><%= /Crowdwide$/.test(title) ? title : title + ' · Crowdwide' %></title>
   <meta name="description" content="<%= locals.description || 'Crowdwide is a calmer social network for real discovery, thoughtful communities, and voices worth finding.' %>">
+  <% if (process.env.GOOGLE_SITE_VERIFICATION) { %><meta name="google-site-verification" content="<%= process.env.GOOGLE_SITE_VERIFICATION %>"><% } %>
   <meta name="robots" content="<%= locals.noIndex ? 'noindex,nofollow' : 'index,follow' %>">
   <link rel="canonical" href="<%= locals.canonicalUrl || (locals.appUrl || 'http://localhost:3000').replace(/\/$/, '') + (locals.pagePath || '/') %>">
   <meta property="og:type" content="<%= locals.ogType || 'website' %>">
