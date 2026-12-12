@@ -33,6 +33,8 @@ const { recordContribution } = require('../services/streaks');
 const { handleReplyReceived } = require('../services/lifecycle');
 const { attachReplyPostCounts } = require('../services/replyPostCounts');
 const { attachPollVoters } = require('../services/pollVoters');
+const { getHiddenAuthorIds } = require('../utils/profilePrivacy');
+const { getRestrictedCommunityIds } = require('../utils/communityPrivacy');
 const MAX_REPLY_POST_WORDS = 50;
 
 const redirectBack = (req, res, payload = {}) => {
@@ -676,12 +678,25 @@ exports.replyPostsPage = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const source = await Post.findOne({ _id: req.params.id, $or: [{ status: 'published' }, { author: viewerId || null }] })
     .select('body author status community type').populate('author', 'name profilePicture').lean();
-  if (!(await canAccessPost(source, viewerId))) return res.status(404).render('pages/not-found', { title: 'Post not found' });
+  const accessSource = source && { ...source, author: source.author?._id || source.author };
+  if (!(await canAccessPost(accessSource, viewerId))) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const page = Math.max(1, Math.min(200, Number.parseInt(req.query.page, 10) || 1));
   const perPage = 20;
   let blockedIds = [];
   if (viewerId) blockedIds = (await User.findById(viewerId).select('blockedUsers').lean())?.blockedUsers || [];
-  const filter = { replyTo: source._id, status: 'published', author: { $nin: blockedIds } };
+  const [hiddenAuthorIds, restrictedCommunityIds] = viewerId ? [[], []] : await Promise.all([
+    getHiddenAuthorIds(null),
+    getRestrictedCommunityIds(null)
+  ]);
+  const filter = {
+    replyTo: source._id,
+    status: 'published',
+    author: { $nin: [...blockedIds, ...hiddenAuthorIds] },
+    ...(!viewerId ? {
+      community: { $nin: restrictedCommunityIds },
+      moderationStatus: { $ne: 'reported' }
+    } : {})
+  };
   const [rows, total, allReplyPostsTotal] = await Promise.all([
     Post.find(filter).sort({ createdAt: -1 }).skip((page - 1) * perPage).limit(perPage + 1)
       .populate('author', 'name profilePicture').populate('community', 'name slug')
@@ -697,7 +712,39 @@ exports.replyPostsPage = async (req, res) => {
   // Self-heal the counter shown on post cards when it has drifted (or never existed on old posts).
   Post.updateOne({ _id: source._id, replyPostsCount: { $ne: allReplyPostsTotal } }, { $set: { replyPostsCount: allReplyPostsTotal } })
     .catch((error) => logger.error('Reply-post count repair failed', error));
-  return res.render('pages/post-replies', { title: 'Replies with a post', source, posts, total, page, hasMore, pagePath: `/posts/${source._id}/replies-with-posts`, noIndex: true });
+  const appUrl = String(res.locals.appUrl || process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+  const pagePath = `/posts/${source._id}/replies-with-posts`;
+  const title = `Posts replying to ${source.author?.name || 'a Crowdwide member'} on Crowdwide`;
+  const description = `Explore ${allReplyPostsTotal} ${allReplyPostsTotal === 1 ? 'post reply' : 'posts replying'} to ${source.author?.name || 'a Crowdwide member'}’s post on Crowdwide.`;
+  return res.render('pages/post-replies', {
+    title,
+    description,
+    source,
+    posts,
+    total,
+    page,
+    hasMore,
+    pagePath,
+    canonicalUrl: `${appUrl}${pagePath}`,
+    noIndex: Boolean(viewerId) || total === 0 || page > 1,
+    structuredData: !viewerId && total > 0 && page === 1 ? {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: title,
+      description,
+      url: `${appUrl}${pagePath}`,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: posts.length,
+        itemListElement: posts.map((post, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${appUrl}/posts/${post._id}`,
+          name: `Post by ${post.author?.name || 'Crowdwide member'}`
+        }))
+      }
+    } : undefined
+  });
 };
 
 exports.replyPostPage = async (req, res) => {

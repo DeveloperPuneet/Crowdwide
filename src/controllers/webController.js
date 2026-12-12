@@ -130,7 +130,7 @@ exports.home = async (req, res) => {
 				description: 'A social network for real discovery, thoughtful communities, and meaningful conversations.',
 				potentialAction: {
 					'@type': 'SearchAction',
-					target: `${process.env.APP_URL || 'http://localhost:3000'}/posts?q={search_term_string}`,
+					target: `${process.env.APP_URL || 'http://localhost:3000'}/search?q={search_term_string}`,
 					'query-input': 'required name=search_term_string'
 				}
 			}
@@ -928,6 +928,7 @@ exports.profileMorePosts = async (req, res) => {
 };
 
 exports.search = async (req, res) => {
+	if (!req.session?.user?.id) return exports.publicSearch(req, res);
 	const q = (req.query.q || '').trim();
 	const meilisearchEnabled = Boolean(String(process.env.MEILISEARCH_URL || '').trim());
 	const [trendingHashtags, communityOptions, viewer, popularSearches] = await Promise.all([
@@ -1010,6 +1011,131 @@ exports.search = async (req, res) => {
 	// the results page down or break it.
 	recordSearch({ userId: req.session.user.id, query: q, hits: users.length + communities.length + posts.length });
 	res.render('pages/search', { title: `“${q}” on Crowdwide`, pagePath: '/search', noIndex: true, query: q, users, communities, posts: visiblePosts, hashtag: tag, trendingHashtags, popularSearches, recentSearches, communityOptions, filters, meilisearchEnabled, followedTopics });
+};
+
+exports.publicSearch = async (req, res) => {
+	const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200) : '';
+	const shared = {
+		query: q,
+		users: [],
+		communities: [],
+		posts: [],
+		hashtag: null,
+		trendingHashtags: [],
+		popularSearches: [],
+		recentSearches: [],
+		communityOptions: [],
+		filters: { type: '', community: '', media: '', unanswered: false, sort: 'newest', from: '', to: '' },
+		meilisearchEnabled: false,
+		followedTopics: []
+	};
+	if (!q) {
+		const [trendingHashtags, popularSearches] = await Promise.all([
+			getTrendingHashtags(12),
+			getPopularSearches({ limit: 8 })
+		]);
+		return res.render('pages/search', {
+			...shared,
+			trendingHashtags,
+			popularSearches,
+			title: 'Search people, posts, and communities',
+			description: 'Discover public people, posts, and communities on Crowdwide.',
+			pagePath: '/search',
+			noIndex: true
+		});
+	}
+
+	const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const safe = escapeRegex(q);
+	const regex = new RegExp(safe, 'i');
+	const tag = q.startsWith('#') ? q.slice(1).toLowerCase().replace(/[^a-z0-9_]/g, '') : null;
+	const handle = q.startsWith('@') ? q.slice(1).toLowerCase().replace(/[^a-z0-9._-]/g, '') : null;
+	const [restrictedCommunityIds, hiddenAuthorIds] = await Promise.all([
+		getRestrictedCommunityIds(null),
+		getHiddenAuthorIds(null)
+	]);
+	const userMatch = tag
+		? { hashtags: tag }
+		: handle
+			? { $or: [{ email: new RegExp(`^${escapeRegex(handle)}@`, 'i') }, { name: regex }] }
+			: { $or: [{ name: regex }, { bio: regex }, { hashtags: q.toLowerCase() }] };
+	const communityMatch = tag
+		? { hashtags: tag }
+		: { $or: [{ name: regex }, { description: regex }, { hashtags: q.toLowerCase() }] };
+	const meilisearchEnabled = false;
+	const filters = {
+		type: ['post', 'article', 'poll'].includes(req.query.type) ? req.query.type : '',
+		community: /^[a-f\d]{24}$/i.test(req.query.community || '') ? req.query.community : '',
+		media: req.query.media === 'with-media' ? 'with-media' : '',
+		unanswered: req.query.unanswered === 'true',
+		sort: ['newest', 'oldest', 'popular'].includes(req.query.sort) ? req.query.sort : 'newest',
+		from: /^\d{4}-\d{2}-\d{2}$/.test(req.query.from || '') ? req.query.from : '',
+		to: /^\d{4}-\d{2}-\d{2}$/.test(req.query.to || '') ? req.query.to : ''
+	};
+	const postMatch = {
+		status: 'published',
+		moderationStatus: { $ne: 'reported' },
+		author: { $nin: hiddenAuthorIds },
+		community: { $nin: restrictedCommunityIds },
+		...(tag ? { hashtags: tag } : { body: regex })
+	};
+	if (filters.type) postMatch.type = filters.type;
+	if (filters.community) {
+		if (restrictedCommunityIds.some((id) => String(id) === filters.community)) postMatch._id = { $in: [] };
+		else postMatch.community = filters.community;
+	}
+	if (filters.media) postMatch.media = { $exists: true, $ne: [] };
+	if (filters.unanswered) postMatch.commentsCount = 0;
+	const createdAt = {};
+	if (filters.from) createdAt.$gte = new Date(`${filters.from}T00:00:00.000Z`);
+	if (filters.to) createdAt.$lte = new Date(`${filters.to}T23:59:59.999Z`);
+	if (Object.keys(createdAt).length) postMatch.createdAt = createdAt;
+	const postSort = filters.sort === 'oldest' ? { createdAt: 1 } : filters.sort === 'popular' ? { likes: -1, commentsCount: -1, createdAt: -1 } : { createdAt: -1 };
+	const [users, communities, communityOptions, posts] = await Promise.all([
+		User.find({ isVerified: true, privacy: 'public', ...userMatch }).limit(10).select('name bio hashtags profilePicture').lean(),
+		Community.find({ isPrivate: false, ...communityMatch }).limit(10).lean(),
+		Community.find({ isPrivate: false }).sort({ name: 1 }).select('name _id').lean(),
+		Post.find(postMatch).sort(postSort).limit(20).populate('author', 'name profilePicture').populate('community', 'name slug').lean()
+	]);
+	const appUrl = String(res.locals.appUrl || process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+	const pagePath = `/search?q=${encodeURIComponent(q)}`;
+	const title = `Search results for “${q}” on Crowdwide`;
+	const resultCount = users.length + communities.length + posts.length;
+	const description = resultCount
+		? `Find ${resultCount} public ${resultCount === 1 ? 'result' : 'results'} for “${q}” across people, communities, and posts on Crowdwide.`
+		: `Search Crowdwide for “${q}” across public people, communities, and posts.`;
+	return res.render('pages/search', {
+		...shared,
+		title,
+		description,
+		pagePath,
+		canonicalUrl: `${appUrl}${pagePath}`,
+		noIndex: resultCount === 0 || Object.keys(req.query).some((key) => key !== 'q'),
+		query: q,
+		users,
+		communities,
+		communityOptions,
+		filters,
+		meilisearchEnabled,
+		posts,
+		hashtag: tag,
+		structuredData: resultCount ? {
+			'@context': 'https://schema.org',
+			'@type': 'SearchResultsPage',
+			name: title,
+			description,
+			url: `${appUrl}${pagePath}`,
+			mainEntity: {
+				'@type': 'ItemList',
+				numberOfItems: resultCount,
+				itemListElement: [
+					...users.map((person, index) => ({ '@type': 'ListItem', position: index + 1, url: `${appUrl}/u/${person._id}`, name: `${person.name} on Crowdwide` })),
+					...communities.map((community, index) => ({ '@type': 'ListItem', position: users.length + index + 1, url: `${appUrl}/communities/${community.slug}`, name: community.name })),
+					...posts.map((post, index) => ({ '@type': 'ListItem', position: users.length + communities.length + index + 1, url: `${appUrl}/posts/${post._id}`, name: `Post by ${post.author?.name || 'Crowdwide member'}` }))
+				]
+			}
+		} : undefined
+	});
 };
 
 exports.clearSearchHistory = async (req, res) => {
@@ -1314,7 +1440,6 @@ exports.robots = (req, res) => {
 	if (isStaging()) return res.type('text/plain').send('User-agent: *\nDisallow: /');
 	res.type('text/plain').send(`User-agent: *
 Allow: /
-Disallow: /dashboard
 Disallow: /welcome
 Disallow: /auth/
 Disallow: /notifications
@@ -1326,11 +1451,10 @@ Disallow: /recap
 Disallow: /badges
 Disallow: /explore
 Disallow: /people
-Disallow: /search
 Disallow: /communities/mine
 Disallow: /api/
 Disallow: /media/
-Sitemap: ${(process.env.APP_URL || 'http://localhost:3000')}/sitemap.xml`);
+Sitemap: ${String(process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '')}/sitemap.xml`);
 };
 
 exports.sitemap = async (req, res) => {
@@ -1338,7 +1462,7 @@ exports.sitemap = async (req, res) => {
 		const baseUrl = String(process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
 		const restrictedCommunityIds = await getRestrictedCommunityIds(null);
 		const hiddenAuthorIds = await getHiddenAuthorIds(null);
-		const [posts, publicProfiles, publicCommunities] = await Promise.all([
+		const [posts, publicProfiles, publicCommunities, replyParents] = await Promise.all([
 			Post.find({
 				status: 'published',
 				moderationStatus: { $ne: 'reported' },
@@ -1346,12 +1470,27 @@ exports.sitemap = async (req, res) => {
 				author: { $nin: hiddenAuthorIds }
 			}).sort({ updatedAt: -1 }).limit(1000).select('_id updatedAt').lean(),
 			User.find({ privacy: 'public', isVerified: true }).sort({ updatedAt: -1 }).limit(500).select('_id updatedAt').lean(),
-			Community.find({ isPrivate: false }).sort({ updatedAt: -1 }).limit(500).select('slug updatedAt').lean()
+			Community.find({ isPrivate: false }).sort({ updatedAt: -1 }).limit(500).select('slug updatedAt').lean(),
+			Post.distinct('replyTo', {
+				replyTo: { $ne: null },
+				status: 'published',
+				moderationStatus: { $ne: 'reported' },
+				community: { $nin: restrictedCommunityIds },
+				author: { $nin: hiddenAuthorIds }
+			})
 		]);
+		const publicReplyParents = replyParents.length ? await Post.find({
+			_id: { $in: replyParents },
+			status: 'published',
+			moderationStatus: { $ne: 'reported' },
+			community: { $nin: restrictedCommunityIds },
+			author: { $nin: hiddenAuthorIds }
+		}).limit(1000).select('_id').lean() : [];
 		const pages = ['/', '/top', '/question', '/posts', '/posts?type=post', '/posts?type=article', '/posts?type=poll', '/about', '/about/developer', '/privacy', '/terms', '/partnerships', '/partnerships/terms', '/partnerships/brand-guidelines', '/waves/terms', '/community-guidelines', '/accessibility', '/contact', '/help', '/docs', '/guide'];
 		const urls = [
 			...pages.map((page) => `<url><loc>${escapeXml(`${baseUrl}${page}`)}</loc></url>`),
 			...posts.map((post) => `<url><loc>${escapeXml(`${baseUrl}/posts/${post._id}`)}</loc>${post.updatedAt ? `<lastmod>${new Date(post.updatedAt).toISOString()}</lastmod>` : ''}</url>`),
+			...publicReplyParents.map((post) => `<url><loc>${escapeXml(`${baseUrl}/posts/${post._id}/replies-with-posts`)}</loc></url>`),
 			...publicProfiles.map((profile) => `<url><loc>${escapeXml(`${baseUrl}/u/${profile._id}`)}</loc>${profile.updatedAt ? `<lastmod>${new Date(profile.updatedAt).toISOString()}</lastmod>` : ''}</url>`),
 			...publicCommunities.filter((community) => community.slug).map((community) => `<url><loc>${escapeXml(`${baseUrl}/communities/${community.slug}`)}</loc>${community.updatedAt ? `<lastmod>${new Date(community.updatedAt).toISOString()}</lastmod>` : ''}</url>`)
 		];

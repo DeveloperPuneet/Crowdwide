@@ -150,7 +150,8 @@ test('a signed-out visitor opening a public profile link gets a real preview, no
   assert.match(response.text, /og:description" content="Photographer and coffee person\./);
   assert.match(response.text, /og:image" content="[^"]*\/media\/0\/avatar1"/);
   assert.match(response.text, /42 followers/);
-  assert.match(response.text, /robots" content="noindex,nofollow"/);
+  assert.match(response.text, /robots" content="index,follow"/);
+  assert.match(response.text, /"@type":"Person"/);
   assert.match(response.text, new RegExp(`/auth/register\\?next=${encodeURIComponent(`/u/${id}`)}`));
 });
 

@@ -23,6 +23,13 @@ const { requireAdmin, requireModerator, requirePanelPassword } = require('../mid
 
 const growthController = require('../controllers/growthController');
 const badgeController = require('../controllers/badgeController');
+const optionalVerifiedMember = (req, res, next) => {
+	if (!req.session?.user) return next();
+	return requireAuth(req, res, (error) => {
+		if (error) return next(error);
+		return requireVerified(req, res, next);
+	});
+};
 router.get('/', controller.home);
 router.get('/question', growthController.questionPage);
 router.get('/top', growthController.weeklyTopPage);
@@ -137,7 +144,7 @@ router.get('/people', requireAuth, requireVerified, communityController.peopleTo
 router.get('/communities', requireAuth, requireVerified, communityController.directory);
 router.get('/communities/mine', requireAuth, requireVerified, communityController.mine);
 router.get('/communities/rising', requireAuth, requireVerified, communityController.risingCommunities);
-router.get('/search', requireAuth, requireVerified, controller.search);
+router.get('/search', optionalVerifiedMember, controller.search);
 router.post('/search/history/clear', requireAuth, requireVerified, controller.clearSearchHistory);
 router.get('/hashtags/suggest', requireAuth, requireVerified, apiLimiter, controller.hashtagSuggestions);
 router.get('/users/suggest', requireAuth, requireVerified, controller.userSuggestions);

@@ -51,6 +51,15 @@ async function profileData(req, res) {
     ogImage: absoluteImage(res, user.profilePicture),
     ogImageAlt: `${user.name}'s profile picture`,
     ogType: 'profile',
+    noIndex: false,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: user.name,
+      url: `${appBase(res)}/u/${user._id}`,
+      description,
+      ...(absoluteImage(res, user.profilePicture) ? { image: absoluteImage(res, user.profilePicture) } : {})
+    },
     ctaLabel: `Follow ${user.name}`
   };
 }

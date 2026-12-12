@@ -1,9 +1,9 @@
-<%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
+<%- include('../partials/head', { title, description: locals.description, bodyClass: 'dashboard-page', pagePath, canonicalUrl: locals.canonicalUrl, noIndex, structuredData: locals.structuredData, ogTitle: title }) %>
 <%- include('../partials/app-nav', { active: '', currentUser, searchQuery: query }) %>
 <% const hashtag = locals.hashtag || null; %>
 <main class="explore-page search-page">
 	<p class="eyebrow">Search Crowdwide</p>
-	<h1>Find people, communities, and posts.</h1>
+	<h1><%= query ? `Search results for “${query}”` : 'Find people, communities, and posts.' %></h1>
 	<form class="search-form search-filter-form" method="get" action="/search">
 		<input type="search" name="q" value="<%= query %>" placeholder="Search Crowdwide" autofocus>
 		<select name="type" aria-label="Content type"><option value="">All content</option><option value="post" <%= filters.type === 'post' ? 'selected' : '' %>>Posts</option><option value="article" <%= filters.type === 'article' ? 'selected' : '' %>>Articles</option><option value="poll" <%= filters.type === 'poll' ? 'selected' : '' %>>Polls</option></select>
@@ -26,7 +26,7 @@
 			<div class="popular-search-list"><% recentSearches.forEach((entry) => { %><a href="/search?q=<%= encodeURIComponent(entry.query) %>"><%- icon('clock', { size: 15 }) %><span class="search-label"><%= entry.query %></span></a><% }) %></div>
 		</section>
 		<% } %>
-		<section class="search-section"><h2>Viral hashtags</h2><div class="topic-discovery-grid"><% trendingHashtags.forEach(({ tag, posts }) => { const following = (locals.followedTopics || []).includes(String(tag)); %><article class="topic-discovery-row"><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %> <small><%= posts %> posts</small></a><form class="topic-follow-form" data-async-interaction data-topic="<%= tag %>" data-following="<%= following %>" method="post" action="/topics/<%= tag %>/follow"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-small <%= following ? 'button-ghost' : 'button-primary' %>" aria-pressed="<%= following %>" aria-label="<%= following ? 'Unfollow' : 'Follow' %> topic #<%= tag %>"><%= following ? 'Following' : 'Follow' %></button></form></article><% }) %></div></section>
+		<section class="search-section"><h2>Viral hashtags</h2><div class="topic-discovery-grid"><% trendingHashtags.forEach(({ tag, posts }) => { const following = (locals.followedTopics || []).includes(String(tag)); %><article class="topic-discovery-row"><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %> <small><%= posts %> posts</small></a><% if (locals.currentUser) { %><form class="topic-follow-form" data-async-interaction data-topic="<%= tag %>" data-following="<%= following %>" method="post" action="/topics/<%= tag %>/follow"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-small <%= following ? 'button-ghost' : 'button-primary' %>" aria-pressed="<%= following %>" aria-label="<%= following ? 'Unfollow' : 'Follow' %> topic #<%= tag %>"><%= following ? 'Following' : 'Follow' %></button></form><% } %></article><% }) %></div></section>
 		<section class="search-section"><h2>Popular searches</h2><%- include('../partials/popular-searches', { items: popularSearches.slice(0, 8) }) %></section>
 	</div>
 	<div class="empty-feed search-empty"><div class="search-empty-icon" aria-hidden="true"><%- icon('search', { size: 28 }) %></div><h2>Search for anything on Crowdwide.</h2><p>Try a name, a community, or a phrase from a post.</p></div>
@@ -34,10 +34,10 @@
 	<% if (hashtag) { const following = (locals.followedTopics || []).includes(String(hashtag).toLowerCase()); %>
 	<section class="search-section search-topic-result" aria-labelledby="search-topic-heading">
 		<div class="search-topic-result-copy"><p class="eyebrow">Topic</p><h2 id="search-topic-heading"><a href="/search?q=%23<%= hashtag %>">#<%= hashtag %></a></h2><p>Explore posts and communities using this topic.</p></div>
-		<form class="topic-follow-form" data-async-interaction data-topic="<%= hashtag %>" data-following="<%= following %>" method="post" action="/topics/<%= hashtag %>/follow">
+		<% if (locals.currentUser) { %><form class="topic-follow-form" data-async-interaction data-topic="<%= hashtag %>" data-following="<%= following %>" method="post" action="/topics/<%= hashtag %>/follow">
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 			<button type="submit" class="button button-small <%= following ? 'button-ghost' : 'button-primary' %>" aria-pressed="<%= following %>" aria-label="<%= following ? 'Unfollow' : 'Follow' %> topic #<%= hashtag %>"><%= following ? 'Following' : 'Follow topic' %></button>
-		</form>
+			</form><% } %>
 	</section>
 	<% } %>
 	<% if (!users.length && !communities.length && !posts.length) { %>

@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const router = require('../src/routes/web');
 const controller = require('../src/controllers/webController');
+const interactionController = require('../src/controllers/interactionController');
 const Community = require('../src/models/Community');
 const Post = require('../src/models/Post');
 const User = require('../src/models/User');
@@ -19,6 +20,97 @@ test('public post listing is unauthenticated and registered before post detail',
     assert.ok(interaction, `${path} should remain a route`);
     assert.ok(interaction.route.stack.some((handler) => handler.handle === requireAuth), `${path} should require sign-in`);
   }
+});
+
+test('public search is crawlable and safely excludes private profiles and communities', async (t) => {
+  const searchRoute = router.stack.find((layer) => layer.route?.path === '/search' && layer.route.methods.get);
+  assert.ok(searchRoute);
+  assert.equal(searchRoute.route.stack.length, 2);
+  assert.equal(searchRoute.route.stack[1].handle, controller.search);
+
+  const users = [{ _id: 'public-user', name: 'Public member', bio: '', hashtags: [], profilePicture: '' }];
+  const communities = [{ _id: 'public-community', slug: 'public-community', name: 'Public community' }];
+  const posts = [{ _id: 'public-post', author: { name: 'Public member' }, body: 'Cats are lovely' }];
+  let userFilter;
+  let communityFilter;
+  let postFilter;
+  t.mock.method(User, 'find', (filter) => {
+    if (filter?.privacy === 'followers') return { distinct: async () => ['private-user'] };
+    userFilter = filter;
+    return { limit() { return this; }, select() { return this; }, lean: async () => users };
+  });
+  t.mock.method(Community, 'find', (filter) => {
+    if (filter?.isPrivate === true) return { distinct: async () => ['private-community'] };
+    communityFilter = filter;
+    return { sort() { return this; }, limit() { return this; }, select() { return this; }, lean: async () => communities };
+  });
+  t.mock.method(Post, 'find', (filter) => {
+    postFilter = filter;
+    return {
+      sort() { return this; }, limit() { return this; }, populate() { return this; },
+      lean: async () => posts
+    };
+  });
+  const response = {
+    locals: { appUrl: 'https://crowdwide.example' },
+    render(view, data) { this.view = view; this.data = data; }
+  };
+  await controller.search({ query: { q: 'cats' }, session: {} }, response);
+
+  assert.equal(response.view, 'pages/search');
+  assert.equal(response.data.noIndex, false);
+  assert.equal(response.data.canonicalUrl, 'https://crowdwide.example/search?q=cats');
+  assert.equal(userFilter.privacy, 'public');
+  assert.equal(communityFilter.isPrivate, false);
+  assert.deepEqual(postFilter.author.$nin, ['private-user']);
+  assert.deepEqual(postFilter.community.$nin, ['private-community']);
+  assert.equal(response.data.structuredData.mainEntity.numberOfItems, 3);
+});
+
+test('reply-with-post pages are indexable only on the first page when replies exist', async (t) => {
+  const sourceId = '507f1f77bcf86cd799439011';
+  let replyCount = 1;
+  t.mock.method(Post, 'findOne', () => ({
+    select() { return this; }, populate() { return this; },
+    lean: async () => ({ _id: sourceId, body: 'Original post', author: { _id: '507f1f77bcf86cd799439012', name: 'Asha' }, status: 'published' })
+  }));
+  t.mock.method(Post, 'find', () => ({
+    sort() { return this; }, skip() { return this; }, limit() { return this; }, populate() { return this; },
+    lean: async () => []
+  }));
+  t.mock.method(Post, 'countDocuments', async () => replyCount);
+  t.mock.method(Post, 'updateOne', async () => ({}));
+  t.mock.method(User, 'find', () => ({ distinct: async () => [] }));
+  t.mock.method(User, 'findById', () => ({ select() { return this; }, lean: async () => ({ privacy: 'public' }) }));
+  t.mock.method(Community, 'find', () => ({ distinct: async () => [] }));
+  const response = {
+    locals: { appUrl: 'https://crowdwide.example' },
+    render(view, data) { this.view = view; this.data = data; }
+  };
+  const req = { params: { id: sourceId }, query: {}, session: {} };
+
+  await interactionController.replyPostsPage(req, response);
+  assert.equal(response.data.noIndex, false);
+  assert.equal(response.data.canonicalUrl, `https://crowdwide.example/posts/${sourceId}/replies-with-posts`);
+
+  req.query.page = '2';
+  await interactionController.replyPostsPage(req, response);
+  assert.equal(response.data.noIndex, true);
+
+  replyCount = 0;
+  req.query.page = '1';
+  await interactionController.replyPostsPage(req, response);
+  assert.equal(response.data.noIndex, true);
+});
+
+test('robots allows search and authenticated dashboard URLs to be crawled', () => {
+  const response = {
+    type(value) { this.contentType = value; return this; },
+    send(value) { this.body = value; return this; }
+  };
+  controller.robots({}, response);
+
+  assert.doesNotMatch(response.body, /Disallow: \/(search|dashboard)/);
 });
 
 test('public post listing filters by type, pages results, and provides collection SEO data', async (t) => {
@@ -49,7 +141,9 @@ test('public post listing filters by type, pages results, and provides collectio
     };
     return postQuery;
   });
+  t.mock.method(Post, 'distinct', async () => ['public-1']);
   t.mock.method(Post, 'countDocuments', () => Promise.resolve(37));
+  t.mock.method(Post, 'distinct', async () => []);
 
   const response = {
     locals: { appUrl: 'https://crowdwide.example/' },
@@ -124,6 +218,7 @@ test('sitemap includes public post URLs but excludes private community posts at 
   assert.deepEqual(postFilter.community, { $nin: ['private-community'] });
   assert.equal(postFilter.status, 'published');
   assert.match(response.body, /https:\/\/crowdwide\.example\/posts\/public-1/);
+  assert.match(response.body, /https:\/\/crowdwide\.example\/posts\/public-1\/replies-with-posts/);
   assert.match(response.body, /https:\/\/crowdwide\.example\/u\/public-user/);
   assert.match(response.body, /https:\/\/crowdwide\.example\/communities\/public-community/);
   assert.match(response.body, /https:\/\/crowdwide\.example\/posts\?type=article/);

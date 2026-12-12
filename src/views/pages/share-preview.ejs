@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title, description, pagePath, noIndex, ogImage: locals.ogImage, ogImageAlt: locals.ogImageAlt, ogImageLarge: locals.ogImageLarge, ogType: locals.ogType, ogTitle: locals.ogTitle || (/Crowdwide$/.test(title) ? title : title + ' · Crowdwide') }) %>
+<%- include('../partials/head', { title, description, pagePath, noIndex, ogImage: locals.ogImage, ogImageAlt: locals.ogImageAlt, ogImageLarge: locals.ogImageLarge, ogType: locals.ogType, ogTitle: locals.ogTitle || (/Crowdwide$/.test(title) ? title : title + ' · Crowdwide'), structuredData: locals.structuredData }) %>
 <header class="site-nav container public-posts-nav">
 	<a class="brand" href="/"><img src="/images/Crowdwide_logo_192.png" alt=""><span>Crowdwide</span></a>
 	<div><a class="button button-small button-ghost" href="/auth/login?next=<%= encodeURIComponent(nextPath) %>">Sign in</a><a class="button button-small button-primary" href="/auth/register?next=<%= encodeURIComponent(nextPath) %>">Join Crowdwide</a></div>

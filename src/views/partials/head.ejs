@@ -6,7 +6,7 @@
   const usingDefaultImage = shareImage === defaultOgImage;
   const shareImageAlt = locals.ogImageAlt || (usingDefaultImage ? 'Crowdwide — a fair chance at discovery' : title);
   const twitterCard = locals.twitterCard || (usingDefaultImage || locals.ogImageLarge ? 'summary_large_image' : 'summary');
-  const shareTitle = locals.ogTitle || (title + ' · Crowdwide');
+  const shareTitle = locals.ogTitle || (/Crowdwide$/.test(title) ? title : title + ' · Crowdwide');
   const shareDescription = locals.description || 'A fair chance at discovery.';
 %><!doctype html>
 <html lang="en">
