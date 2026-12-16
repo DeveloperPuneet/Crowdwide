@@ -3,7 +3,7 @@
 <% const composerCommunities = locals.composerCommunities || communities || []; %>
 <% const availableQuests = locals.availableQuests || []; %>
 <%- include('../partials/head', { title, description: 'Your personal Crowdwide feed, communities, and conversations.', bodyClass: 'dashboard-page', pagePath, noIndex }) %>
-<%- include('../partials/app-nav', { active: 'home', currentUser, sideNav: true }) %>
+<%- include('../partials/app-nav', { active: 'home', currentUser, profileUser: locals.profileUser || currentUser, sideNav: true }) %>
 <% if (locals.flash) { %><div class="container" style="padding-top:18px;"><%- include('../partials/flash') %></div><% } %>
 <main class="app-layout dashboard-modern">
 	<section class="feed-column">

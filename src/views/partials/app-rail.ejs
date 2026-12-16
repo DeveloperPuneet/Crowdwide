@@ -4,6 +4,6 @@
 <aside class="app-rail" id="app-rail" aria-label="Sidebar navigation">
 	<button class="sidebar-toggle rail-toggle" type="button" data-rail-toggle aria-expanded="false" aria-controls="app-rail-links" aria-label="Open sidebar"><%- icon('chevron-left', { size: 15 }) %></button>
 	<div class="rail-scroll" id="app-rail-links">
-		<%- include('side-links', { active: locals.active || '', currentUser }) %>
+		<%- include('side-links', { active: locals.active || '', currentUser, profileUser: locals.profileUser || currentUser }) %>
 	</div>
 </aside>

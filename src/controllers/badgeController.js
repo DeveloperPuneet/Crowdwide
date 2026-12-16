@@ -43,10 +43,15 @@ exports.badgesPage = async (req, res) => {
   });
 };
 
-// POST /setup/dismiss - hides one optional checklist item (required ones cannot be hidden).
+// POST /setup/dismiss - hides the setup checklist or one optional item.
 exports.dismissSetup = async (req, res) => {
-  const task = TASK_BY_KEY.get(String(req.body.key || ''));
-  if (task && !task.required) await User.updateOne({ _id: req.session.user.id }, { $addToSet: { setupDismissed: task.key } });
+  const key = String(req.body.key || '');
+  const task = TASK_BY_KEY.get(key);
+  if (key === 'card') {
+    await User.updateOne({ _id: req.session.user.id }, { $set: { setupCardDismissedAt: new Date() } });
+  } else if (task && !task.required) {
+    await User.updateOne({ _id: req.session.user.id }, { $addToSet: { setupDismissed: task.key } });
+  }
   if (req.get('X-Requested-With') === 'XMLHttpRequest') return res.json({ ok: true });
   res.redirect(req.get('referer') ? new URL(req.get('referer'), 'http://x').pathname : '/dashboard');
 };

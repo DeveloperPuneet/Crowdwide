@@ -3507,7 +3507,7 @@ body:has(.app-rail) .app-nav { margin-left: calc(-1 * var(--rail-w)); transition
 .app-rail .rail-hr { width: 100%; margin: 8px 0 4px; border: 0; border-top: 1px solid var(--bd-1); }
 .app-rail:not(.is-open) .rail-group { display: none; }
 .app-rail:not(.is-open) .sidebar-profile { justify-content: center; padding: 6px 0; border-color: transparent; background: transparent; }
-.app-rail:not(.is-open) .sidebar-profile > div, .app-rail:not(.is-open) .side-links a > span { display: none; }
+.app-rail:not(.is-open) .sidebar-profile > div, .app-rail:not(.is-open) .side-links a > span:not(.avatar) { display: none; }
 .app-rail:not(.is-open) .side-links a { justify-content: center; width: 44px; margin: 0 auto; padding: 11px 0; }
 .app-rail:not(.is-open) .side-links a.side-active::before { left: -9px; }
 /* Hover/focus labels while the rail is collapsed. They sit outside the scroll box's clip via position: fixed set in JS. */

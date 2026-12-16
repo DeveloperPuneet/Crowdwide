@@ -53,7 +53,7 @@ function pendingSetup(user, { facts = null, now = new Date() } = {}) {
 function setupSummary(user, options = {}) {
   const pending = pendingSetup(user, options);
   const applicable = TASKS.filter((task) => task.applies(user) && (task.required || !(user.setupDismissed || []).includes(task.key)) && (task.key !== 'first-post' || options.facts));
-  return { pending, total: applicable.length, done: applicable.length - pending.length };
+  return { pending, total: applicable.length, done: applicable.length - pending.length, dismissed: Boolean(user.setupCardDismissedAt) };
 }
 
 // Which item (if any) deserves a notification now, for one member.

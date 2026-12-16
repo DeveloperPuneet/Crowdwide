@@ -213,6 +213,7 @@ const userSchema = new mongoose.Schema({
     sent: [new mongoose.Schema({ key: String, at: Date }, { _id: false })]
   },
   setupDismissed: [{ type: String }],
+  setupCardDismissedAt: Date,
   resetToken: String,
   resetExpires: Date,
   dataDownloadRequestedAt: Date,

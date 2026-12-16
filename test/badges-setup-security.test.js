@@ -112,6 +112,7 @@ test('setup summary counts done versus total', () => {
   const summary = setup.setupSummary(member({ profilePicture: '/p.png', hashtags: ['a', 'b', 'c'], onboardingCompletedAt: NOW }), { facts: { posts: 0, comments: 0 } });
   assert.equal(summary.done + summary.pending.length, summary.total);
   assert.ok(summary.done >= 2);
+  assert.equal(setup.setupSummary(member({ setupCardDismissedAt: NOW })).dismissed, true);
 });
 
 test('nudges are spaced out, one item at a time, and never repeat an item within two weeks', () => {
@@ -127,14 +128,16 @@ test('nudges are spaced out, one item at a time, and never repeat an item within
   assert.equal(setup.nextNudge(member({ createdAt: new Date(NOW - 10 * HOUR), hashtags: ['a', 'b', 'c'] }), { now: NOW }), null);
 });
 
-test('the setup card renders required and optional items with dismiss only on optional ones', async () => {
+test('the setup card can be dismissed while individual required items remain non-dismissible', async () => {
   const summary = setup.setupSummary(member({ onboardingSkippedAt: new Date(NOW - 48 * HOUR) }), { facts: { posts: 0, comments: 0 }, now: NOW });
   const html = await ejs.renderFile(path.join(views, 'partials/setup-card.ejs'), { icon, csrfToken: 'tok', setup: summary });
   assert.match(html, /Action needed/);
   assert.match(html, /Finish the welcome tour/);
   assert.match(html, /<em>Required<\/em>/);
-  assert.match(html, /action="\/setup\/dismiss"/);
+  assert.match(html, /name="key" value="card"/);
+  assert.match(html, /aria-label="Dismiss Action needed"/);
   assert.equal((await ejs.renderFile(path.join(views, 'partials/setup-card.ejs'), { icon, csrfToken: 'tok', setup: { pending: [], done: 5, total: 5 } })).trim(), '');
+  assert.equal((await ejs.renderFile(path.join(views, 'partials/setup-card.ejs'), { icon, csrfToken: 'tok', setup: { pending: summary.pending, done: summary.done, total: summary.total, dismissed: true } })).trim(), '');
 });
 
 // ------------------------------------------------------------------ unverified reminders

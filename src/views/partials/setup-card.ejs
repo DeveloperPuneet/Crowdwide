@@ -1,5 +1,5 @@
 <%# "Finish setting up" checklist. locals: setup = { pending, done, total } %>
-<% if (locals.setup && setup.pending.length) {
+<% if (locals.setup && !setup.dismissed && setup.pending.length) {
   const shown = setup.pending.slice(0, 3);
   const rest = setup.pending.slice(3);
   const pct = setup.total ? Math.round((setup.done / setup.total) * 100) : 0;
@@ -10,6 +10,7 @@
 	<header class="setup-head">
 		<div><p class="eyebrow"><%= hasRequired ? 'Action needed' : 'Finish setting up' %></p><strong><%= setup.done %> of <%= setup.total %> steps done</strong></div>
 		<div class="setup-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= pct %>" aria-label="Setup progress"><span style="width:<%= pct %>%"></span></div>
+		<form method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="card"><button type="submit" aria-label="Dismiss <%= hasRequired ? 'Action needed' : 'setup checklist' %>" title="Dismiss"><%- icon('x', { size: 14 }) %></button></form>
 	</header>
 	<ul class="setup-list">
 		<% shown.forEach((item) => { %>

@@ -1037,16 +1037,19 @@ test('guests can read comment threads but only see account-gated comment actions
 });
 
 test('dashboard keeps surveys one tap away (under More) without a panel of its own', async () => {
+  const dashboardProfile = { ...currentUser, profilePicture: '/images/member.png' };
   const data = {
     title: 'Your Crowdwide', pagePath: '/dashboard', noIndex: true,
     feed: { posts: [], visiblePosts: [], hasMore: false, activeTab: 'for-you' },
     communities: [], composerCommunities: [], availableQuests: [], selectedQuestId: '', selectedCommunityId: '',
     people: [], coAuthorSuggestions: [], joinedCommunities: [], following: [], wordLimits: { post: 60, article: 300 },
-    profileUser: currentUser, showEarnTip: false
+    profileUser: dashboardProfile, showEarnTip: false
   };
   const withSurveys = await render('pages/dashboard.ejs', { ...data, openSurveys: [{ _id: 's1', title: 'Feed feedback', questionCount: 4 }] });
   assert.match(withSurveys, /href="\/surveys"/);
   assert.match(withSurveys, /side-badge/);
+  assert.match(withSurveys, /href="\/u\/u1"[^>]*data-tip="Profile"[^>]*><span class="avatar small has-image"/);
+  assert.match(withSurveys, /src="\/images\/member\.png"/);
   assert.doesNotMatch(withSurveys, /survey-help-panel/);
   const none = await render('pages/dashboard.ejs', { ...data, openSurveys: [] });
   assert.match(none, /href="\/surveys"/);

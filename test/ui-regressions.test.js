@@ -114,7 +114,10 @@ test('post options, topic search cards, member roles, and the original sidebar c
   assert.match(css, /\.member-directory-stats\s*\{[^}]*grid-template-columns:\s*repeat\(4/);
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.search-topic-result \{ align-items: stretch; flex-direction: column/);
   assert.doesNotMatch(css, /\.app-rail \.rail-toggle\s*\{/);
-  assert.match(read('public', 'css', 'style.css'), /\.app-rail \.rail-toggle\s*\{[^}]*right:\s*-13px/);
+  const shellCss = read('public', 'css', 'style.css');
+  assert.match(shellCss, /\.app-rail \.rail-toggle\s*\{[^}]*right:\s*-13px/);
+  assert.match(shellCss, /\.app-rail:not\(\.is-open\) \.side-links a > span:not\(\.avatar\) \{ display: none; \}/);
+  assert.match(read('public', 'css', 'minimal.css'), /\.side-profile-slot a > span:not\(\.avatar\) \{ display: none; \}/);
 });
 
 test('AMA controls have a dedicated post-detail placement and the member page navbar spans the rail', () => {

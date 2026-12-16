@@ -13,6 +13,11 @@ async function saveForUser(userId, personId, lastMessagedAt) {
   );
 }
 
+async function saveDmContactForUser(userId, personId, lastMessagedAt = new Date()) {
+  if (!mongoose.isValidObjectId(userId) || !mongoose.isValidObjectId(personId) || String(userId) === String(personId)) return;
+  await saveForUser(userId, personId, lastMessagedAt);
+}
+
 async function saveDmContactPair(userId, personId, lastMessagedAt = new Date()) {
   if (!mongoose.isValidObjectId(userId) || !mongoose.isValidObjectId(personId) || String(userId) === String(personId)) return;
   await Promise.all([
@@ -21,4 +26,4 @@ async function saveDmContactPair(userId, personId, lastMessagedAt = new Date()) 
   ]);
 }
 
-module.exports = { saveDmContactPair };
+module.exports = { saveDmContactForUser, saveDmContactPair };

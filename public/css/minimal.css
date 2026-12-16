@@ -123,7 +123,7 @@ body .post-card .post-actions .action-like:hover { background: var(--ov-1, var(-
 .app-rail .rail-scroll > .side-links { flex: 1; align-content: start; }
 .side-links .side-profile-slot { margin-top: auto; padding-top: 10px; position: sticky; bottom: 0; background: var(--sf-0, transparent); }
 .app-rail:not(.is-open) .side-profile-slot a { justify-content: center; width: 44px; margin: 0 auto; padding: 11px 0; }
-.app-rail:not(.is-open) .side-profile-slot a > span { display: none; }
+.app-rail:not(.is-open) .side-profile-slot a > span:not(.avatar) { display: none; }
 
 /* Posts-per-month line chart */
 .stats-line { display: block; width: 100%; height: auto; max-height: 260px; margin-top: 8px; }
