@@ -128,6 +128,7 @@ const userSchema = new mongoose.Schema({
   declinedDmFrom: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   twoFactorEnabled: { type: Boolean, default: false },
   twoFactorSecret: String,
+  twoFactorPromptDismissedAt: Date,
   recoveryCodes: [recoveryCodeSchema],
   role: { type: String, enum: ['user', 'moderator', 'admin'], default: 'user', index: true },
   moderatorId: { type: String, unique: true, sparse: true, index: true },

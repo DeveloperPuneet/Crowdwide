@@ -42,6 +42,12 @@ exports.page = async (req, res) => {
   res.render('pages/settings', { title: 'Settings', pagePath: '/settings', noIndex: true, section: req.params.section || 'profile', sessionID: req.sessionID, pushConfigured: isPushConfigured(), pushPublicKey: getPublicKey(), ...data });
 };
 
+exports.dismissTwoFactorPrompt = async (req, res) => {
+  await User.updateOne({ _id: req.session.user.id }, { $set: { twoFactorPromptDismissedAt: new Date() } });
+  if (req.xhr) return res.json({ ok: true });
+  res.redirect(req.body?.returnTo === '/dashboard' ? '/dashboard' : '/settings/security');
+};
+
 exports.updateProfile = async (req, res) => {
   const bio = req.body.bio?.trim() || '';
   if (countWords(bio) > 40) {

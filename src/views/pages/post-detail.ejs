@@ -157,6 +157,7 @@
 		<% } %>
 	</article>
 	<% if (locals.showPostAd) { %><div class="post-detail-ad" ta-ad-container></div><% } %>
+	<% if (locals.relatedPosts?.length) { %><section class="related-reading" aria-labelledby="related-reading-title"><p class="eyebrow">Keep exploring</p><h2 id="related-reading-title">Related posts and articles</h2><div class="related-reading-list"><% relatedPosts.forEach((relatedPost) => { %><%- include('../partials/post-card', { post: relatedPost, csrfToken }) %><% }) %></div></section><% } %>
 
 	<section class="replies-section" id="replies">
 		<div class="panel-heading"><h2>Comments</h2><span data-comment-total><%= comments.length %></span></div>

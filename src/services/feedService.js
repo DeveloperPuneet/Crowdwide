@@ -12,7 +12,7 @@ const logger = require('./logger');
 const { relatedInterestsFor, adjacentInterestsFor } = require('../utils/onboardingInterests');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const POOL_LIMIT = 96; // ranked posts kept per feed (6 pages of 16)
+const POOL_LIMIT = 720; // preserve the full candidate mix for continued ranked scrolling
 const FEED_REFRESH_AFTER_MS = 30 * 1000; // reloading page 1 re-ranks after this long
 const FEED_PAGINATION_TTL_MS = 10 * 60 * 1000; // scrolling to page 2+ keeps the order page 1 had, even after a slow read
 const PROFILE_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -505,6 +505,59 @@ async function buildRanking({ user, view, now }) {
   }));
 }
 
+async function buildForYouContinuation({ user, now, excludeIds }) {
+  const [restricted, profile] = await Promise.all([
+    getRestrictedCommunityIds(user._id),
+    getInterestProfile(user)
+  ]);
+  const following = user.following || [];
+  const joined = user.joinedCommunities || [];
+  const hiddenAuthors = await getHiddenAuthorIds(user._id, following);
+  const excludedAuthors = [...(user.blockedUsers || []), ...(user.mutedUsers || []), ...hiddenAuthors];
+  const tags = topInterestTags(profile.interests);
+  const matchAny = [{ createdAt: { $gte: new Date(now - 7 * DAY_MS) } }];
+  if (following.length) matchAny.push({ author: { $in: following } });
+  if (joined.length) matchAny.push({ community: { $in: joined } });
+  if (tags.length) {
+    matchAny.push({ hashtags: { $in: tags } });
+    const related = Array.from(relatedInterestsFor(tags));
+    const adjacent = Array.from(adjacentInterestsFor(tags));
+    if (related.length) matchAny.push({ hashtags: { $in: related } });
+    if (adjacent.length) matchAny.push({ hashtags: { $in: adjacent } });
+  }
+  const candidates = await fetchRecent({
+    status: 'published',
+    _id: { $nin: [...(user.hiddenPosts || []), ...excludeIds] },
+    community: { $nin: restricted },
+    author: { $nin: excludedAuthors },
+    moderationStatus: { $ne: 'reported' },
+    ...typeFilter('for-you'),
+    $or: matchAny
+  }, POOL_LIMIT);
+  if (!candidates.length) return [];
+
+  const info = await loadAuthorAndCommunityInfo(candidates, now);
+  const ranked = ranker.rankFeed(candidates, {
+    userId: String(user._id),
+    now,
+    following: new Set(following.map(String)),
+    joined: new Set(joined.map(String)),
+    extended: new Set(),
+    interests: profile.interests,
+    authorAffinity: profile.authorAffinity,
+    seenAuthors: profile.seenAuthors,
+    exploredPosts: new Set((user.explorationHistory || []).map((entry) => String(entry.post))),
+    relatedInterests: relatedInterestsFor(tags),
+    adjacentInterests: adjacentInterestsFor(tags),
+    exploreEvery: explorationEvery(),
+    seen: new Set((user.recentViews || []).slice(0, 40).map((entry) => String(entry.post)).filter(Boolean)),
+    authors: info.authors,
+    communityMembers: info.communityMembers,
+    discoveryRatio: process.env.FEED_DISCOVERY_RATIO
+  }, 'for-you', { limit: POOL_LIMIT });
+  return ranked.map((item) => ({ id: String(item.post._id), source: item.source, lane: item.lane }));
+}
+
 async function recordInterestInteraction(userId, postId, type) {
   const user = await User.findById(userId).select('explorationHistory').lean();
   const exposure = (user?.explorationHistory || []).slice().reverse()
@@ -610,6 +663,17 @@ async function getFeedPage({ userId, view = 'for-you', page = 1, now = Date.now(
   if (!reuse) remember(feedCache, key, { at: now, entries });
 
   const start = (pageNumber - 1) * ranker.PAGE_SIZE;
+  const cacheEntry = feedCache.get(key);
+  if (tab === 'for-you' && start >= entries.length && !cacheEntry.exhausted) {
+    try {
+      const additional = await buildForYouContinuation({ user, now, excludeIds: entries.map((entry) => entry.id) });
+      if (additional.length) entries.push(...additional);
+      else cacheEntry.exhausted = true;
+    } catch (error) {
+      logger.warn('Could not extend the personalized feed', error);
+      cacheEntry.exhausted = true;
+    }
+  }
   const organicSlice = entries.slice(start, start + ranker.PAGE_SIZE);
   const slice = organicSlice;
   const pending = tab === 'for-you' && pageNumber === 1 ? await loadOwnPending(user) : [];
@@ -622,7 +686,7 @@ async function getFeedPage({ userId, view = 'for-you', page = 1, now = Date.now(
   const discoveryShown = slice.filter((entry) => entry.lane === 'discovery').length;
   return {
     posts,
-    hasMore: start + ranker.PAGE_SIZE < entries.length,
+    hasMore: start + ranker.PAGE_SIZE < entries.length || (tab === 'for-you' && !cacheEntry.exhausted),
     page: pageNumber,
     view: tab,
     note: NOTES[tab],

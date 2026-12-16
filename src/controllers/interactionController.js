@@ -16,7 +16,8 @@ const { gifFromBody } = require('../services/gif');
 const {
   refreshPersonalization,
   recordInterestInteraction,
-  removeInterestInteraction
+  removeInterestInteraction,
+  loadPagePosts
 } = require('../services/feedService');
 const { notifyMentionedUsers } = require('../services/mentions');
 const { sendPushToUser } = require('../services/push');
@@ -807,6 +808,43 @@ exports.movePinnedCommentToRoots = movePinnedCommentToRoots;
 
 const { shouldCount: shouldCountView } = require('../utils/viewDedupe');
 
+async function relatedPostsFor(post, viewerId, blockedIds) {
+  const tags = (post.hashtags || []).slice(0, 12);
+  const sourceCommunity = post.community?._id || post.community;
+  const sourceAuthor = post.author?._id || post.author;
+  const matchAny = [];
+  if (tags.length) matchAny.push({ hashtags: { $in: tags } });
+  if (sourceCommunity) matchAny.push({ community: sourceCommunity });
+  if (sourceAuthor) matchAny.push({ author: sourceAuthor });
+  if (!matchAny.length) return [];
+
+  const [restrictedCommunities, hiddenAuthors] = await Promise.all([
+    getRestrictedCommunityIds(viewerId),
+    getHiddenAuthorIds(viewerId)
+  ]);
+  const candidates = await Post.find({
+    status: 'published',
+    _id: { $ne: post._id },
+    moderationStatus: { $ne: 'reported' },
+    community: { $nin: restrictedCommunities },
+    author: { $nin: [...blockedIds, ...hiddenAuthors] },
+    $or: matchAny
+  }).select('_id hashtags community author type createdAt').sort({ createdAt: -1 }).limit(80).lean();
+
+  const tagSet = new Set(tags.map((tag) => String(tag).toLowerCase()));
+  const communityId = String(sourceCommunity || '');
+  const authorId = String(sourceAuthor || '');
+  const relevance = (candidate) => (candidate.hashtags || []).reduce((score, tag) => score + (tagSet.has(String(tag).toLowerCase()) ? 3 : 0), 0)
+    + (communityId && String(candidate.community) === communityId ? 2 : 0)
+    + (authorId && String(candidate.author) === authorId ? 1 : 0)
+    + (candidate.type === post.type ? 0.5 : 0);
+  const ranked = candidates.sort((a, b) => relevance(b) - relevance(a) || new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
+  return loadPagePosts(ranked.map((candidate) => ({ id: String(candidate._id), source: 'Related to this read' })), {
+    _id: viewerId || 'guest',
+    bookmarks: []
+  });
+}
+
 exports.postDetail = async (req, res) => {
   const viewerId = req.session.user?.id;
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).render('pages/not-found', { title: 'Post not found' });
@@ -861,6 +899,12 @@ exports.postDetail = async (req, res) => {
   }
   const comments = (await Comment.find({ post: post._id }).sort({ createdAt: 1 }).populate('author', 'name profilePicture').populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean())
     .filter((comment) => !blockedIds.includes(String(comment.author?._id)));
+  let relatedPosts = [];
+  try {
+    relatedPosts = await relatedPostsFor(post, viewerId, blockedIds);
+  } catch (error) {
+    logger.warn('Related posts could not be loaded', error);
+  }
   const commentTree = movePinnedCommentToRoots(buildCommentTree(comments), post.pinnedComment);
   const canPinComments = viewerId && [post.author?._id, ...(post.coAuthors || []).map((publisher) => publisher?._id)]
     .some((id) => String(id) === String(viewerId));
@@ -901,6 +945,7 @@ exports.postDetail = async (req, res) => {
     structuredData,
     noIndex: false,
     post,
+    relatedPosts,
     postCollections,
     followedTopics,
     showPostAd: !viewerAdFree,

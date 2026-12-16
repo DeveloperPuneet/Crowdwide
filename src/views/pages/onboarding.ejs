@@ -2,7 +2,7 @@
 <header class="onboarding-header">
 	<a class="brand" href="/dashboard"><img src="/images/Crowdwide_logo_192.png" alt=""><span>Crowdwide</span></a>
 	<% if (step < 4) { %>
-	<form method="post" action="/welcome/skip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Skip for now</button></form>
+	<form method="post" action="/welcome/skip" data-onboarding-form><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Skip for now</button></form>
 	<% } %>
 </header>
 <main class="onboarding-page">
@@ -18,7 +18,7 @@
 		<p class="eyebrow">Step 1 of 4</p>
 		<h1>What are you into?</h1>
 		<p class="onboarding-lead">Pick a few topics. We use them to shape your feed and to suggest people and communities. You can change them any time in your profile.</p>
-		<form method="post" action="/welcome/interests">
+		<form method="post" action="/welcome/interests" data-onboarding-form>
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 			<div class="onboarding-chips" role="group" aria-label="Interests">
 				<% interests.forEach((interest) => { %>
@@ -38,11 +38,12 @@
 		<p class="eyebrow">Step 2 of 4</p>
 		<h1>Follow a few people</h1>
 		<p class="onboarding-lead">Your feed gets better when it has people in it. Choose anyone who looks interesting. You can unfollow later.</p>
-		<form method="post" action="/welcome/follow">
+		<% if (!people.length) { %>
+		<p class="onboarding-empty">There is nobody new to suggest right now. You can find people any time from <a href="/people">People to follow</a>.</p>
+		<div class="onboarding-actions"><a class="button button-ghost" href="/welcome?step=1">Back</a><a class="button button-primary" data-onboarding-next href="/welcome?step=3&amp;followed=0">Continue</a></div>
+		<% } else { %>
+		<form method="post" action="/welcome/follow" data-onboarding-form>
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-			<% if (!people.length) { %>
-			<p class="onboarding-empty">There is nobody new to suggest right now. You can find people any time from <a href="/people">People to follow</a>.</p>
-			<% } %>
 			<ul class="onboarding-list">
 				<% people.forEach((person) => { %>
 				<li class="onboarding-row">
@@ -57,6 +58,7 @@
 			</ul>
 			<div class="onboarding-actions"><a class="button button-ghost" href="/welcome?step=1">Back</a><button class="button button-primary" type="submit">Continue</button></div>
 		</form>
+		<% } %>
 	</section>
 	<% } %>
 
@@ -65,7 +67,7 @@
 		<p class="eyebrow">Step 3 of 4</p>
 		<h1>Join some communities</h1>
 		<p class="onboarding-lead">Communities are where conversations happen. Matches for your interests come first.</p>
-		<form method="post" action="/welcome/communities">
+		<form method="post" action="/welcome/communities" data-onboarding-form>
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 			<input type="hidden" name="followed" value="<%= followed %>">
 			<% if (!communities.length) { %>
@@ -103,7 +105,7 @@
 		</ul>
 		<div class="onboarding-actions">
 			<button class="button button-ghost install-app-button" type="button" data-pwa-install hidden>Install the app</button>
-			<form method="post" action="/welcome/finish"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary" type="submit">Go to my feed</button></form>
+			<form method="post" action="/welcome/finish" data-onboarding-form><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary" type="submit">Go to my feed</button></form>
 		</div>
 	</section>
 	<% } %>

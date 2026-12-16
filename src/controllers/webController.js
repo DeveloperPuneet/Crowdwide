@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/User');
+const LoginSession = require('../models/LoginSession');
 const { isAdFree } = require('../services/adFree');
 const { getGrowthStats } = require('../services/publicStats');
 const { isStaging } = require('../services/environment');
@@ -229,10 +230,13 @@ function resolveFeedView(query = {}) {
 exports.dashboard = async (req, res) => {
 	try {
 		const user = await User.findById(req.session.user.id).lean();
+		const securitySessionCount = !user.twoFactorEnabled && !user.twoFactorPromptDismissedAt
+			? LoginSession.countDocuments({ user: user._id }).catch((error) => { logger.warn('Could not check device sessions for 2FA reminder', error); return 0; })
+			: Promise.resolve(0);
 		const activeTab = resolveFeedView(req.query);
 		const followingIds = (user.following || []).map(String);
 		const trendingSince = new Date(Date.now() - 24 * 60 * 60 * 1000);
-		const [feed, communities, joinedCommunityDocs, people, followedPeople, followerPeople, wordLimits, trendingDiscussions, draftPosts] = await Promise.all([
+		const [feed, communities, joinedCommunityDocs, people, followedPeople, followerPeople, wordLimits, trendingDiscussions, draftPosts, deviceSessionCount] = await Promise.all([
 			getFeedPage({ userId: user._id, view: activeTab, page: 1, user }),
 			getRecommendedCommunities(user, { limit: 5, getInterestProfile }),
 			Community.find({ $or: [{ members: user._id }, { owner: user._id }] }).sort({ name: 1 }).lean(),
@@ -282,7 +286,8 @@ exports.dashboard = async (req, res) => {
 				{ $unwind: { path: '$communityDoc', preserveNullAndEmptyArrays: true } },
 				{ $project: { body: 1, commentsCount: 1, recentCommentsCount: 1, likes: 1, reactions: 1, replyPostsCount: 1, sharesCount: 1, viewsCount: 1, createdAt: 1, updatedAt: 1, author: { _id: '$authorDoc._id', name: '$authorDoc.name', profilePicture: '$authorDoc.profilePicture' }, community: { _id: '$communityDoc._id', name: '$communityDoc.name', slug: '$communityDoc.slug' } } }
 			]),
-			Post.find({ author: user._id, status: 'draft' }).sort({ updatedAt: -1 }).limit(10).select('body type community poll updatedAt').lean()
+			Post.find({ author: user._id, status: 'draft' }).sort({ updatedAt: -1 }).limit(10).select('body type community poll updatedAt').lean(),
+			securitySessionCount
 		]);
 		// These lookups do not depend on each other, so they run together instead of one after another.
 		const awayFrom = req.session.awayFrom;
@@ -327,6 +332,7 @@ exports.dashboard = async (req, res) => {
 			title: 'Your Crowdwide',
 			pagePath: '/dashboard',
 			noIndex: true,
+			showDeviceSecurityPrompt: deviceSessionCount > 2,
 			feed: { ...feed, activeTab, visiblePosts: feed.posts },
 			thirdPartyFeedAdAfter,
 			openSurveys,
@@ -1248,8 +1254,8 @@ exports.moreFeedPosts = async (req, res) => {
 	try {
 		const view = resolveFeedView(req.query);
 		const requestedPage = Number.parseInt(req.query.page, 10);
-		const page = Math.min(Math.max(Number.isNaN(requestedPage) ? 2 : requestedPage, 2), 12);
-		// Same ranked list as page 1 (cached for a couple of minutes), so pages
+		const page = Math.min(Math.max(Number.isNaN(requestedPage) ? 2 : requestedPage, 2), 500);
+		// Same expanded ranked list as page 1, so pages
 		// never repeat or skip posts and private-community posts stay hidden.
 		const feed = await getFeedPage({ userId: req.session.user.id, view, page });
 		res.render('partials/post-cards-fragment', { posts: feed.posts, csrfToken: res.locals.csrfToken }, (err, html) => {

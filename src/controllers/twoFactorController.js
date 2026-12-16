@@ -26,7 +26,7 @@ exports.setupPage = async (req, res) => {
     }
     const otpauth = generateURI({ issuer: 'Crowdwide', label: user.email, secret: user.twoFactorSecret });
     const qrCode = await QRCode.toDataURL(otpauth);
-    res.render('pages/two-factor', { title: 'Two-factor authentication', pagePath: '/settings/security/2fa', noIndex: true, qrCode, enabled: user.twoFactorEnabled });
+    res.render('pages/two-factor', { title: 'Two-factor authentication', pagePath: '/settings/security/2fa', noIndex: true, qrCode, secret: user.twoFactorSecret, enabled: user.twoFactorEnabled });
   } catch (error) {
     logger.error('Two-factor authentication action failed', error);
     req.session.flash = { type: 'error', message: 'Could not load two-factor setup right now.' };

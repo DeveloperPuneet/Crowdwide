@@ -91,5 +91,26 @@
     return true;
   }
 
+  document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('form[data-optimistic-dismiss]');
+    if (!form || !window.axios) return;
+    event.preventDefault();
+    const prompt = form.closest('[data-dismissible-prompt]');
+    if (!prompt) return;
+    prompt.hidden = true;
+    try {
+      const { data } = await window.axios.post(form.action, new URLSearchParams(new FormData(form)), {
+        headers: {
+          'X-CSRF-Token': form.querySelector('[name="_csrf"]')?.value || '',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+      if (!data?.ok) throw new Error('Could not save this choice.');
+    } catch (error) {
+      prompt.hidden = false;
+      notice(form, 'Could not dismiss this reminder. Please try again.', true);
+    }
+  });
+
   window.cwOptimistic = { run, notice, describeError };
 })();

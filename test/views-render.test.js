@@ -325,6 +325,7 @@ test('post page: flat actions, send-to-chat share, comment box, no Quote', async
   const html = await render('pages/post-detail.ejs', {
     title: 'p', pagePath: '/posts/p1', comments: [{}], canPinComments: true, showPostAd: true,
     post: { ...post(1), author: { ...post(1).author, _id: 'u1' }, body: 'Hi,\nhow are you?\nwassup', liked: true, bookmarked: false, poll: null, quotedPost: null, replyTo: null, questTitle: 'Weekly sketch sprint' },
+    relatedPosts: [{ ...post(2), feedSource: 'Related to this read' }],
     commentTree: [{ _id: 'c1', author: { _id: 'a2', name: 'B' }, body: 'hi', gif: { url: 'https://media.giphy.com/c.gif' }, createdAt: new Date(), likes: [], children: [] }]
   });
 
@@ -347,6 +348,7 @@ test('post page: flat actions, send-to-chat share, comment box, no Quote', async
   assert.doesNotMatch(html.slice(activityStart, activityEnd), /data-ama-toggle/, 'the AMA control should not crowd the five post actions');
   assert.match(html, /data-share-count-for="p1"/);
   assert.match(html, /Quest post · Weekly sketch sprint/);
+  assert.match(html, /Related posts and articles[\s\S]*id="post-p2" data-post-url="\/posts\/p2"/);
   assert.match(html, /action="\/comments\/c1\/report"/);
   assert.match(html, /class="comment-pin-form" data-async-interaction method="post" action="\/comments\/c1\/pin"/);
   assert.match(html, /Choose a reason/);
@@ -496,6 +498,7 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
     people: [], joinedCommunities: [], following: []
   };
   const html = await render('pages/dashboard.ejs', data);
+  const securityPrompt = await render('pages/dashboard.ejs', { ...data, showDeviceSecurityPrompt: true });
   const adFreeHtml = await render('pages/dashboard.ejs', {
     ...data,
     currentUser: { ...currentUser, adFreeUntil: new Date(Date.now() + 60 * 60 * 1000) }
@@ -508,6 +511,8 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
   assert.match(expiredAdFreeHtml, /data-ad-free="false"/);
   assert.match(html, /data-share-open/);
   assert.match(html, /data-share-sheet/);
+  assert.match(securityPrompt, /more than two active device sessions/);
+  assert.match(securityPrompt, /action="\/settings\/security\/2fa\/dismiss-device-prompt"/);
   assert.doesNotMatch(html, /<details class="app-nav-more/, 'the top bar no longer repeats the sidebar More menu');
   assert.doesNotMatch(html, /\/advertising|data-campaign-id|sitewide-feed-ads|Sponsored/);
   assert.match(html, /feed-sentinel/);

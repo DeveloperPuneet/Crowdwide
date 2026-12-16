@@ -20,6 +20,7 @@ const User = require('../src/models/User');
 const LoginSession = require('../src/models/LoginSession');
 const AccountEvent = require('../src/models/AccountEvent');
 const SiteSetting = require('../src/models/SiteSetting');
+const settingsController = require('../src/controllers/settingsController');
 
 let store = [];
 const events = [];
@@ -534,6 +535,43 @@ test('settings > security explains a missing password for social-only accounts a
   const normal = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user: { _id: 'u', name: 'A', email: 'a@b.co', notificationPreferences: {} } });
   assert.match(normal, /name="currentPassword"/);
   assert.ok(!normal.includes('Connected sign-in'));
+});
+
+test('security settings prompt for 2FA after more than two sessions and allow dismissal', async (t) => {
+  const sections = { section: 'security', sessions: [{ sessionId: 'a' }, { sessionId: 'b' }, { sessionId: 'c' }], ownedCommunities: [], blockedUsers: [], appeals: [], accountEvents: [], sessionID: 'a', pushConfigured: false, pushPublicKey: '' };
+  const user = { _id: 'u', name: 'A', email: 'a@b.co', notificationPreferences: {} };
+  const html = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user });
+  assert.match(html, /You have 3 active device sessions/);
+  assert.match(html, /href="\/settings\/security\/2fa">Set up 2FA/);
+  assert.match(html, /action="\/settings\/security\/2fa\/dismiss-device-prompt"/);
+  assert.match(html, /data-optimistic-dismiss/);
+  assert.match(html, /aria-label="Dismiss 2FA reminder"/);
+  const twoSessions = await render('pages/settings.ejs', { ...sections, sessions: sections.sessions.slice(0, 2), title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user });
+  assert.doesNotMatch(twoSessions, /You have 2 active device sessions/);
+
+  const dismissed = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user: { ...user, twoFactorPromptDismissedAt: new Date() } });
+  assert.doesNotMatch(dismissed, /You have 3 active device sessions/);
+  const enabled = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user: { ...user, twoFactorEnabled: true } });
+  assert.doesNotMatch(enabled, /You have 3 active device sessions/);
+
+  const update = t.mock.method(User, 'updateOne', async () => ({ modifiedCount: 1 }));
+  const response = { redirect(path) { this.path = path; } };
+  await settingsController.dismissTwoFactorPrompt({ session: { user: { id: 'u' } } }, response);
+  assert.equal(response.path, '/settings/security');
+  assert.equal(update.mock.calls[0].arguments[1].$set.twoFactorPromptDismissedAt instanceof Date, true);
+	const dashboardResponse = { redirect(path) { this.path = path; } };
+	await settingsController.dismissTwoFactorPrompt({ session: { user: { id: 'u' } }, body: { returnTo: '/dashboard' } }, dashboardResponse);
+	assert.equal(dashboardResponse.path, '/dashboard');
+  const ajaxResponse = { json(data) { this.data = data; } };
+  await settingsController.dismissTwoFactorPrompt({ xhr: true, session: { user: { id: 'u' } }, body: {} }, ajaxResponse);
+  assert.deepEqual(ajaxResponse.data, { ok: true });
+});
+
+test('2FA enrollment displays the manual authenticator setup key', async () => {
+  const html = await render('pages/two-factor.ejs', { title: 'Two-factor authentication', pagePath: '/settings/security/2fa', noIndex: true, qrCode: 'data:image/png;base64,abc', secret: 'JBSWY3DPEHPK3PXP', enabled: false });
+  assert.match(html, /Setting this up on the same device\?/);
+  assert.match(html, /<code>JBSWY3DPEHPK3PXP<\/code>/);
+  assert.match(html, /Keep this key private/);
 });
 
 test('the env example and deployment guide document every new variable', () => {

@@ -27,6 +27,11 @@ const validIds = (value, max, exclude = []) => {
 };
 const count = (value) => Math.min(99, Math.max(0, parseInt(value, 10) || 0));
 
+function continueResponse(req, res, nextUrl, result = 'next') {
+  if (req.xhr) return res.json({ ok: true, nextUrl, result });
+  return res.redirect(nextUrl);
+}
+
 /** Redirects members who have not seen onboarding to it (checked once per session). */
 async function onboardingGate(req, res, next) {
   if (req.method !== 'GET' || req.session.onboardingChecked) return next();
@@ -122,16 +127,19 @@ exports.saveInterests = async (req, res) => {
   user.hashtags = Array.from(new Set([...selected, ...extra, ...custom])).slice(0, 15);
   await user.save();
   refreshPersonalization(user._id);
-  res.redirect('/welcome?step=2');
+  continueResponse(req, res, '/welcome?step=2');
 };
 
 exports.follow = async (req, res) => {
   const userId = req.session.user.id;
+  const ids = validIds(req.body.follow, MAX_FOLLOWS, [userId]);
+  if (!ids.length) return continueResponse(req, res, '/welcome?step=3&followed=0');
   const user = await User.findById(userId).select('name following');
-  const ids = validIds(req.body.follow, MAX_FOLLOWS, [userId, ...user.following]);
+  const alreadyFollowing = new Set((user.following || []).map(String));
+  const candidates = ids.filter((id) => !alreadyFollowing.has(id));
   let followed = 0;
-  if (ids.length) {
-    const targets = await User.find({ _id: { $in: ids }, isVerified: true }).select('_id blockedUsers').lean();
+  if (candidates.length) {
+    const targets = await User.find({ _id: { $in: candidates }, isVerified: true }).select('_id blockedUsers').lean();
     const allowed = targets.filter((target) => !(target.blockedUsers || []).some((id) => String(id) === String(userId)));
     if (allowed.length) {
       await User.updateOne({ _id: userId }, { $addToSet: { following: { $each: allowed.map((target) => target._id) } } });
@@ -143,7 +151,7 @@ exports.follow = async (req, res) => {
       refreshPersonalization(userId);
     }
   }
-  res.redirect(`/welcome?step=3&followed=${followed}`);
+  continueResponse(req, res, `/welcome?step=3&followed=${followed}`);
 };
 
 exports.joinCommunities = async (req, res) => {
@@ -170,19 +178,19 @@ exports.joinCommunities = async (req, res) => {
   if (joined) refreshPersonalization(userId);
   await User.updateOne({ _id: userId }, { $set: { onboardingCompletedAt: new Date() }, $unset: { onboardingSkippedAt: 1 } });
   req.session.onboardingChecked = true;
-  res.redirect(`/welcome?step=4&followed=${count(req.body.followed)}&joined=${joined}`);
+  continueResponse(req, res, `/welcome?step=4&followed=${count(req.body.followed)}&joined=${joined}`);
 };
 
 exports.finish = async (req, res) => {
   await User.updateOne({ _id: req.session.user.id, onboardingCompletedAt: { $exists: false } }, { $set: { onboardingCompletedAt: new Date() } });
   req.session.onboardingChecked = true;
-  res.redirect(landingPath(req));
+  continueResponse(req, res, landingPath(req), 'finished');
 };
 
 exports.skip = async (req, res) => {
   await User.updateOne({ _id: req.session.user.id, onboardingCompletedAt: { $exists: false } }, { $set: { onboardingSkippedAt: new Date() } });
   req.session.onboardingChecked = true;
-  res.redirect(landingPath(req));
+  continueResponse(req, res, landingPath(req), 'skipped');
 };
 
 exports.onboardingGate = onboardingGate;

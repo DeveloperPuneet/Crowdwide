@@ -236,6 +236,7 @@ router.post('/settings/security/2fa', requireAuth, requireVerified, twoFactorCon
 router.get('/settings/security/2fa/recovery-codes', requireAuth, requireVerified, twoFactorController.recoveryCodesPage);
 router.post('/settings/security/2fa/recovery-codes/regenerate', requireAuth, requireVerified, twoFactorController.regenerateRecoveryCodes);
 router.post('/settings/security/2fa/disable', requireAuth, requireVerified, twoFactorController.disable);
+router.post('/settings/security/2fa/dismiss-device-prompt', requireAuth, requireVerified, settingsController.dismissTwoFactorPrompt);
 router.post('/settings/security/devices/:id/logout', requireAuth, requireVerified, settingsController.logoutDevice);
 router.post('/settings/security/devices/logout-all', requireAuth, requireVerified, settingsController.logoutAll);
 router.post('/settings/privacy', requireAuth, requireVerified, settingsController.setInactivity);

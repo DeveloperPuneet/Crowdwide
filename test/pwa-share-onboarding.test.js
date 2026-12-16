@@ -290,6 +290,15 @@ test('follow step follows only valid, verified, non-blocking people and notifies
   assert.equal(response.path, '/welcome?step=3&followed=1');
 });
 
+test('step 2 advances to communities with no selection and does not query follow data', async (t) => {
+  const lookup = t.mock.method(User, 'findById');
+  const response = { json(data) { this.data = data; }, redirect(path) { this.path = path; } };
+  await onboarding.follow({ xhr: true, session: { user: { id: 'u1' } }, body: {} }, response);
+  assert.deepEqual(response.data, { ok: true, nextUrl: '/welcome?step=3&followed=0', result: 'next' });
+  assert.equal(response.path, undefined);
+  assert.equal(lookup.mock.callCount(), 0);
+});
+
 test('community step joins only public communities, marks onboarding done and reports the result', async (t) => {
   const id1 = objectId();
   const id2 = objectId();
@@ -321,6 +330,14 @@ test('skipping or finishing records it and returns the member to where they were
   assert.ok(updates[1].$set.onboardingCompletedAt instanceof Date);
 });
 
+test('onboarding skip responds with JSON for in-place tour dismissal', async (t) => {
+  t.mock.method(User, 'updateOne', async () => ({ modifiedCount: 1 }));
+  const response = { json(data) { this.data = data; }, redirect(path) { this.path = path; } };
+  await onboarding.skip({ xhr: true, session: { user: { id: 'u1' }, returnTo: '/communities/sketch-club' } }, response);
+  assert.deepEqual(response.data, { ok: true, nextUrl: '/communities/sketch-club', result: 'skipped' });
+  assert.equal(response.path, undefined);
+});
+
 test('every onboarding step renders with the right form and no leaked template errors', async () => {
   const common = { title: 'Welcome to Crowdwide', pagePath: '/welcome', noIndex: true, steps: ['Interests', 'People', 'Communities', 'All set'], interests: ONBOARDING_INTERESTS, selectedInterests: ['music'], extraInterests: '#chess', people: [], communities: [], followed: 0, joined: 0 };
   const one = await render('pages/onboarding.ejs', { ...common, step: 1 });
@@ -331,9 +348,14 @@ test('every onboarding step renders with the right form and no leaked template e
 
   const two = await render('pages/onboarding.ejs', { ...common, step: 2, people: [{ _id: 'p1', name: 'Ravi', bio: '', profilePicture: '', reason: 'Also into #music' }] });
   assert.match(two, /action="\/welcome\/follow"/);
+  assert.match(two, /data-onboarding-form/);
+  assert.match(two, /\/js\/onboarding\.js/);
   assert.match(two, /name="follow" value="p1"/);
   assert.match(two, /Also into #music/);
-  assert.match(await render('pages/onboarding.ejs', { ...common, step: 2 }), /nobody new to suggest/);
+  const noPeople = await render('pages/onboarding.ejs', { ...common, step: 2 });
+  assert.match(noPeople, /nobody new to suggest/);
+  assert.match(noPeople, /href="\/welcome\?step=3&amp;followed=0">Continue/);
+  assert.doesNotMatch(noPeople, /action="\/welcome\/follow"/);
 
   const three = await render('pages/onboarding.ejs', { ...common, step: 3, followed: 2, communities: [{ _id: 'c1', name: 'Sketch Club', description: 'Draw', membersCount: 1, matches: true, avatarImage: '' }] });
   assert.match(three, /action="\/welcome\/communities"/);

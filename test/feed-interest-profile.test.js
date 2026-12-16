@@ -1,10 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  POOL_LIMIT,
   buildBehaviorInterestProfile,
   interactionWeight,
   DEFAULT_INTERACTION_HALF_LIFE_DAYS
 } = require('../src/services/feedService');
+const ranker = require('../src/utils/feedRanker');
+
+test('For you keeps a ranked pool well beyond the old six-page stopping point', () => {
+  assert.ok(POOL_LIMIT > ranker.PAGE_SIZE * 6);
+});
 
 test('behavior interests use observed post actions and exclude profile hashtags', () => {
   const profile = buildBehaviorInterestProfile({
