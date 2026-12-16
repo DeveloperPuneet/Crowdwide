@@ -8,6 +8,7 @@ const Notification = require('../models/Notification');
 const User = require('../models/User');
 const Report = require('../models/Report');
 const Message = require('../models/Message');
+const GroupConversation = require('../models/GroupConversation');
 const { previewText } = require('../services/chat');
 const { extractHashtags } = require('../utils/hashtags');
 const countWords = require('../utils/wordCount');
@@ -1089,14 +1090,18 @@ exports.markNotifications = async (req, res) => {
 exports.messages = async (req, res) => {
   try {
     const userId = req.session.user.id;
-    const [messages, viewer] = await Promise.all([
+    const [messages, viewer, groups] = await Promise.all([
       Message.find({ $or: [{ sender: userId }, { recipient: userId }] })
         .sort({ createdAt: -1 }).limit(300)
         .populate('sender', 'name profilePicture').populate('recipient', 'name profilePicture').lean(),
-      User.findById(userId).select('acceptedDmFrom declinedDmFrom').lean()
+      User.findById(userId).select('acceptedDmFrom declinedDmFrom blockedUsers dmContacts').lean(),
+      mongoose.isValidObjectId(userId)
+        ? GroupConversation.find({ members: userId }).sort({ updatedAt: -1 }).populate('members', 'name profilePicture').lean()
+        : []
     ]);
     const accepted = new Set((viewer?.acceptedDmFrom || []).map(String));
     const declined = new Set((viewer?.declinedDmFrom || []).map(String));
+    const blocked = new Set((viewer?.blockedUsers || []).map(String));
     const conversations = new Map();
     messages.forEach((message) => {
       const senderId = String(message.sender._id);
@@ -1113,7 +1118,51 @@ exports.messages = async (req, res) => {
     const requests = all.filter((c) => c.otherHasSent && !c.viewerHasSent && !accepted.has(String(c.person._id)) && !declined.has(String(c.person._id)));
     const requestIds = new Set(requests.map((c) => String(c.person._id)));
     const conversationList = all.filter((c) => !requestIds.has(String(c.person._id)) && !declined.has(String(c.person._id)));
-    res.render('pages/messages', { title: 'Messages', pagePath: '/messages', noIndex: true, conversations: conversationList, requestCount: requests.length });
+    const storedContacts = new Map((viewer?.dmContacts || []).map((contact) => [String(contact.person), contact.lastMessagedAt]));
+    const established = all.filter((conversation) => conversation.viewerHasSent && conversation.otherHasSent || accepted.has(String(conversation.person._id)));
+    const newContacts = established
+      .filter((conversation) => !storedContacts.has(String(conversation.person._id)))
+      .map((conversation) => ({ person: conversation.person._id, lastMessagedAt: conversation.latest.createdAt }));
+    if (newContacts.length && mongoose.isValidObjectId(userId)) {
+      await User.updateOne({ _id: userId }, { $addToSet: { dmContacts: { $each: newContacts } } }).catch((error) => logger.warn('Could not migrate recent DM contacts', error));
+    }
+
+    const conversationIds = new Set(all.map((conversation) => String(conversation.person._id)));
+    const contactIds = Array.from(storedContacts.keys()).filter((id) => !conversationIds.has(id) && !requestIds.has(id) && !declined.has(id) && !blocked.has(id));
+    const contacts = contactIds.length
+      ? await User.find({ _id: { $in: contactIds }, isVerified: true, blockedUsers: { $ne: userId } }).select('_id name profilePicture').lean()
+      : [];
+    const directThreads = [
+      ...conversationList.map((conversation) => ({
+        kind: 'direct',
+        person: conversation.person,
+        preview: conversation.preview,
+        unread: conversation.unread,
+        lastActivity: conversation.latest.createdAt
+      })),
+      ...contacts.map((person) => ({
+        kind: 'direct',
+        person,
+        preview: 'No recent messages. Start a conversation.',
+        unread: 0,
+        lastActivity: storedContacts.get(String(person._id))
+      }))
+    ];
+    const chatThreads = [
+      ...directThreads.map((thread) => ({ ...thread, title: thread.person.name, href: `/messages/${thread.person._id}` })),
+      ...groups.map((group) => ({
+        kind: 'group',
+        group,
+        title: group.name,
+        preview: `${group.members.length} member${group.members.length === 1 ? '' : 's'}`,
+        unread: 0,
+        lastActivity: group.updatedAt || group.createdAt,
+        href: `/groups/${group._id}`
+      }))
+    ].sort((a, b) => new Date(b.lastActivity || 0) - new Date(a.lastActivity || 0));
+    const requestedTab = req.query?.tab;
+    const tab = ['all', 'direct', 'groups'].includes(requestedTab) ? requestedTab : 'all';
+    res.render('pages/messages', { title: 'Chats', pagePath: '/messages', noIndex: true, chatThreads, conversations: conversationList, requestCount: requests.length, tab });
   } catch (error) {
     logger.error('Loading messages failed', error);
     res.status(500).render('pages/not-found', { title: 'Crowdwide is having trouble' });

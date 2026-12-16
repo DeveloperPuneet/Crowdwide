@@ -74,13 +74,7 @@ const splitIdentifiers = (value) => String(value || '').split(/[,\n]+/).map((ite
 const toArray = (value) => (Array.isArray(value) ? value : value ? [value] : []);
 
 exports.list = async (req, res) => {
-  try {
-    const groups = await GroupConversation.find({ members: req.session.user.id }).sort({ updatedAt: -1 }).populate('members', 'name profilePicture').lean();
-    res.render('pages/groups', { title: 'Group conversations', pagePath: '/groups', noIndex: true, groups });
-  } catch (error) {
-    logger.error('Loading group conversations failed', error);
-    res.status(500).render('pages/not-found', { title: 'Crowdwide is having trouble' });
-  }
+  res.redirect('/messages?tab=groups');
 };
 
 exports.create = async (req, res) => {

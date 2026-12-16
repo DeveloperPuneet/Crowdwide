@@ -357,6 +357,24 @@ test('post page: flat actions, send-to-chat share, comment box, no Quote', async
   assert.ok(html.indexOf('ta-ad-container') < html.indexOf('id="replies"'));
 });
 
+test('Chats page combines direct contacts and groups and removes Public posts from dashboard navigation', async () => {
+  const html = await render('pages/messages.ejs', {
+    title: 'Chats', pagePath: '/messages', noIndex: true, requestCount: 2, tab: 'all', partners: [],
+    chatThreads: [
+      { kind: 'direct', title: 'Asha', person: { _id: 'u2', name: 'Asha', profilePicture: '' }, preview: 'Hello', unread: 1, lastActivity: new Date(), href: '/messages/u2' },
+      { kind: 'group', title: 'Study group', group: { _id: 'g1', name: 'Study group', avatar: '', members: [] }, preview: '3 members', unread: 0, lastActivity: new Date(), href: '/groups/g1' }
+    ]
+  });
+  assert.match(html, /data-chat-kind="direct"/);
+  assert.match(html, /data-chat-kind="group"/);
+  assert.match(html, /data-chat-filter="all"/);
+  assert.match(html, /data-chat-filter="direct"/);
+  assert.match(html, /data-chat-filter="groups"/);
+  const sideNav = html.match(/<nav class="side-links"[\s\S]*?<\/nav>/)?.[0] || '';
+  assert.match(sideNav, /href="\/messages"[^>]*>.*Chats/);
+  assert.doesNotMatch(sideNav, /href="\/posts"|Public posts/);
+});
+
 test('comment secondary actions use a more menu and host answers require a live AMA', async () => {
   const comment = {
     _id: 'c1', author: { _id: 'u2', name: 'Asha' }, body: 'Could you share more?',

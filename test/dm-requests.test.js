@@ -69,6 +69,23 @@ test('dmSend: replying to an existing thread is never rate-limited even if the s
   assert.equal(res.redirectedTo, '/messages/recipient-1');
 });
 
+test('dmSend: a saved contact can be messaged after all older messages expire', async (t) => {
+  t.mock.method(User, 'findById', (id) => ({
+    select: () => ({ lean: () => Promise.resolve(id === 'recipient-1'
+      ? { _id: 'recipient-1', isVerified: true, blockedUsers: [] }
+      : { blockedUsers: [], acceptedDmFrom: [], dmContacts: [{ person: 'recipient-1', lastMessagedAt: new Date() }] }) })
+  }));
+  t.mock.method(Message, 'exists', () => Promise.resolve(false));
+  const distinct = t.mock.method(Message, 'distinct', () => Promise.resolve([]));
+  t.mock.method(User, 'updateOne', () => Promise.resolve());
+  t.mock.method(Message, 'create', () => Promise.resolve({ toObject: () => ({ _id: 'm1', sender: 'sender-1', recipient: 'recipient-1', body: 'hello again', reactions: [] }) }));
+  const req = { params: { id: 'recipient-1' }, session: { user: { id: 'sender-1', name: 'Sender' } }, body: { body: 'hello again' }, get: () => null };
+  const res = mockRes();
+  await chatController.dmSend(req, res);
+  assert.equal(distinct.mock.callCount(), 0);
+  assert.equal(res.redirectedTo, '/messages/recipient-1');
+});
+
 test('dmSend: sending auto-accepts the recipient (replying is an explicit signal of acceptance)', async (t) => {
   t.mock.method(User, 'findById', (id) => ({
     select: () => ({ lean: () => Promise.resolve(id === 'recipient-1' ? { _id: 'recipient-1', isVerified: true, blockedUsers: [] } : { blockedUsers: [], acceptedDmFrom: [] }) })

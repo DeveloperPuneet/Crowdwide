@@ -126,6 +126,10 @@ const userSchema = new mongoose.Schema({
   // them, so these lists only need to track the explicit decisions.
   acceptedDmFrom: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   declinedDmFrom: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  dmContacts: [new mongoose.Schema({
+    person: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    lastMessagedAt: { type: Date, default: Date.now }
+  }, { _id: false })],
   twoFactorEnabled: { type: Boolean, default: false },
   twoFactorSecret: String,
   twoFactorPromptDismissedAt: Date,

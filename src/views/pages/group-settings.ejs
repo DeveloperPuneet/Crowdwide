@@ -1,5 +1,5 @@
 <%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
-<%- include('../partials/app-nav', { active: 'groups', currentUser }) %>
+<%- include('../partials/app-nav', { active: 'messages', currentUser }) %>
 <main class="group-info-page group-modern">
 	<a class="back-link" href="/groups/<%= group._id %>"><%- icon('arrow-left', { size: 15 }) %> Back to chat</a>
 	<% if (locals.flash) { %><%- include('../partials/flash') %><% } %>

@@ -3,53 +3,79 @@
 <main class="conversations-page messages-modern">
 	<a class="back-link" href="/dashboard">← Back to feed</a>
 	<header class="conversations-hero">
-		<p class="eyebrow"><%- icon('mail', { size: 13 }) %> Direct messages</p>
-		<h1>Your conversations</h1>
-		<p>Private threads with people you follow or who follow you. Start one from anyone's profile, or <a href="/groups">start a group</a> if it's more than one person.</p>
+		<p class="eyebrow"><%- icon('message-circle', { size: 13 }) %> Messages and groups</p>
+		<h1>Your chats</h1>
+		<p>Direct conversations, saved contacts, and group chats together in one place.</p>
 	</header>
 	<a class="request-inbox-link" href="/messages/requests">
 		<%- icon('user-plus', { size: 16 }) %>
 		<span>Message requests<% if (requestCount) { %> <span class="unread-badge"><%= requestCount %><span class="visually-hidden"> waiting</span></span><% } %></span>
 	</a>
-	<% if (conversations.length) { %>
-	<div class="conversations-search"><%- icon('search', { size: 15 }) %><input type="search" data-filter-input placeholder="Search conversations" aria-label="Search conversations"></div>
-	<% } %>
-	<section class="community-posts" data-filter-list>
-		<div class="panel-heading"><h2>Inbox</h2><span><%= conversations.length %></span></div>
-		<% if (!conversations.length) { %>
-		<div class="empty-feed"><div class="empty-orbit"><%- icon('mail', { size: 26 }) %></div><h2>Your inbox is quiet.</h2><p>Start a conversation from someone's profile - look for the "Message" button. Or <a href="/search">search for someone</a> to find their profile.</p></div>
+	<details class="discover-panel create-group-panel">
+		<summary class="panel-heading"><h2>Start a group</h2><span><%- icon('plus', { size: 14 }) %></span></summary>
+		<form class="settings-form compact create-group-form" method="post" action="/groups">
+			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+			<label>Group name<input name="name" maxlength="80" placeholder="Project circle" required></label>
+			<label>Members<input name="members" placeholder="Email or exact display name, separated by commas" required></label>
+			<button class="button button-primary button-small" type="submit">Create group <span><%- icon('plus', { size: 14 }) %></span></button>
+		</form>
+	</details>
+	<div class="chat-list-tools">
+		<div class="chat-filter-tabs" role="group" aria-label="Filter chats">
+			<button type="button" data-chat-filter="all" aria-pressed="<%= tab === 'all' ? 'true' : 'false' %>">All</button>
+			<button type="button" data-chat-filter="direct" aria-pressed="<%= tab === 'direct' ? 'true' : 'false' %>">Direct</button>
+			<button type="button" data-chat-filter="groups" aria-pressed="<%= tab === 'groups' ? 'true' : 'false' %>">Groups</button>
+		</div>
+		<label class="conversations-search"><%- icon('search', { size: 15 }) %><input type="search" data-filter-input placeholder="Search chats or contacts" aria-label="Search chats or contacts"></label>
+	</div>
+	<section class="community-posts chat-thread-list" data-filter-list>
+		<div class="panel-heading"><h2>Chats</h2><span><%= chatThreads.length %></span></div>
+		<% if (!chatThreads.length) { %>
+		<div class="empty-feed"><div class="empty-orbit"><%- icon('message-circle', { size: 26 }) %></div><h2>No chats yet.</h2><p>Start a direct conversation from someone's profile, or create a group above.</p><a class="button button-ghost button-small" href="/people">Find people</a></div>
 		<% } %>
-		<% conversations.forEach((conversation) => { %>
-		<a class="activity-row message-row <%= conversation.unread ? 'is-unread' : '' %>" data-filter-name="<%= conversation.person.name.toLowerCase() %>" href="/messages/<%= conversation.person._id %>">
-			<%- include('../partials/avatar', { person: conversation.person, size: 'small', link: false }) %>
+		<% chatThreads.forEach((thread) => { %>
+		<a class="activity-row chat-thread-row <%= thread.unread ? 'is-unread' : '' %>" data-chat-kind="<%= thread.kind %>" data-filter-name="<%= thread.title.toLowerCase() %>" href="<%= thread.href %>">
+			<% if (thread.kind === 'group') { %><%- include('../partials/group-avatar', { group: thread.group, size: 'small' }) %><% } else { %><%- include('../partials/avatar', { person: thread.person, size: 'small', link: false }) %><% } %>
 			<div>
-				<strong><%= conversation.person.name %></strong>
-				<p><%= conversation.preview %></p>
-				<small><%= new Date(conversation.latest.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %></small>
+				<strong><%= thread.title %></strong>
+				<p><%= thread.preview %></p>
+				<small><%= new Date(thread.lastActivity).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %> · <%= thread.kind === 'group' ? 'Group' : 'Direct' %></small>
 			</div>
-			<% if (conversation.unread) { %><span class="unread-badge"><%= conversation.unread %><span class="visually-hidden"> unread</span></span><% } %>
+			<% if (thread.unread) { %><span class="unread-badge"><%= thread.unread %><span class="visually-hidden"> unread</span></span><% } %>
 		</a>
 		<% }) %>
-		<p class="filter-empty" data-filter-empty hidden>No conversations match that search.</p>
+		<p class="filter-empty" data-filter-empty hidden>No chats match that search.</p>
 	</section>
 </main>
 <script>
 (function () {
 	var input = document.querySelector('[data-filter-input]');
-	if (!input) return;
 	var list = document.querySelector('[data-filter-list]');
-	var rows = Array.prototype.slice.call(list.querySelectorAll('[data-filter-name]'));
+	if (!list) return;
+	var rows = Array.prototype.slice.call(list.querySelectorAll('[data-chat-kind]'));
 	var emptyNote = list.querySelector('[data-filter-empty]');
-	input.addEventListener('input', function () {
-		var term = input.value.trim().toLowerCase();
+	var filter = '<%= tab %>';
+	function update() {
+		var term = input ? input.value.trim().toLowerCase() : '';
 		var visible = 0;
 		rows.forEach(function (row) {
-			var match = !term || row.getAttribute('data-filter-name').indexOf(term) !== -1;
+			var matchesText = !term || row.getAttribute('data-filter-name').indexOf(term) !== -1;
+			var matchesKind = filter === 'all' || row.getAttribute('data-chat-kind') === (filter === 'groups' ? 'group' : 'direct');
+			var match = matchesText && matchesKind;
 			row.hidden = !match;
 			if (match) visible += 1;
 		});
-		if (emptyNote) emptyNote.hidden = visible !== 0 || !term;
+		if (emptyNote) emptyNote.hidden = visible !== 0 || (!term && filter === 'all');
+	}
+	if (input) input.addEventListener('input', update);
+	document.querySelectorAll('[data-chat-filter]').forEach(function (button) {
+		button.addEventListener('click', function () {
+			filter = button.dataset.chatFilter;
+			document.querySelectorAll('[data-chat-filter]').forEach(function (other) { other.setAttribute('aria-pressed', other === button ? 'true' : 'false'); });
+			update();
+		});
 	});
+	update();
 })();
 </script>
 <%- include('../partials/app-footer') %><%- include('../partials/foot') %>

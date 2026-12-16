@@ -1,7 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
 const Message = require('../src/models/Message');
 const User = require('../src/models/User');
+const GroupConversation = require('../src/models/GroupConversation');
 const chatController = require('../src/controllers/chatController');
 const interactionController = require('../src/controllers/interactionController');
 
@@ -58,6 +60,21 @@ test('messages inbox: a declined thread is hidden from both the inbox and the re
   await interactionController.messages(req, res);
   assert.equal(res.rendered.data.conversations.length, 0);
   assert.equal(res.rendered.data.requestCount, 0);
+});
+
+test('messages inbox keeps a saved contact available after every message has expired', async (t) => {
+  const viewerId = new mongoose.Types.ObjectId();
+  const personId = new mongoose.Types.ObjectId();
+  const person = { _id: personId, name: 'Asha', profilePicture: '' };
+  t.mock.method(Message, 'find', () => ({ sort: () => ({ limit: () => ({ populate: () => ({ populate: () => ({ lean: async () => [] }) }) }) }) }));
+  t.mock.method(User, 'findById', () => ({ select: () => ({ lean: async () => ({ acceptedDmFrom: [], declinedDmFrom: [], blockedUsers: [], dmContacts: [{ person: personId, lastMessagedAt: new Date('2026-11-01T00:00:00Z') }] }) }) }));
+  t.mock.method(User, 'find', () => ({ select: () => ({ lean: async () => [person] }) }));
+  t.mock.method(GroupConversation, 'find', () => ({ sort: () => ({ populate: () => ({ lean: async () => [] }) }) }));
+  const res = mockRes();
+  await interactionController.messages({ session: { user: { id: viewerId } }, query: {} }, res);
+  assert.equal(res.rendered.data.chatThreads.length, 1);
+  assert.equal(res.rendered.data.chatThreads[0].href, `/messages/${personId}`);
+  assert.equal(res.rendered.data.chatThreads[0].preview, 'No recent messages. Start a conversation.');
 });
 
 test('messageRequests: lists pending requests but excludes blocked senders', async (t) => {

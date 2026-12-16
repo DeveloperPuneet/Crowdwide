@@ -5,10 +5,8 @@
     <% if (!sideNav) { %>
     <a class="<%= active === 'home' ? 'app-nav-active' : '' %>" href="/dashboard"><%- icon('home', { size: 16 }) %><span>Home</span></a>
     <a class="<%= active === 'explore' ? 'app-nav-active' : '' %>" href="/explore"><%- icon('compass', { size: 16 }) %><span>Explore</span></a>
-    <a class="<%= active === 'posts' ? 'app-nav-active' : '' %>" href="/posts"><%- icon('file-text', { size: 16 }) %><span>Posts</span></a>
     <a class="<%= active === 'communities' ? 'app-nav-active' : '' %>" href="/communities"><%- icon('users', { size: 16 }) %><span>Communities</span></a>
-    <a class="<%= active === 'messages' ? 'app-nav-active' : '' %>" href="/messages"><%- icon('mail', { size: 16 }) %><span>Messages</span></a>
-    <a class="<%= active === 'groups' ? 'app-nav-active' : '' %>" href="/groups"><%- icon('message-circle', { size: 16 }) %><span>Groups</span></a>
+    <a class="<%= active === 'messages' ? 'app-nav-active' : '' %>" href="/messages"><%- icon('message-circle', { size: 16 }) %><span>Chats</span></a>
     <% } %>
   </nav>
   <form class="nav-search" method="get" action="/search">
@@ -33,15 +31,13 @@
     <a href="/dashboard"><%- icon('home', { size: 18 }) %> Home</a>
     <a href="/explore"><%- icon('compass', { size: 18 }) %> Explore</a>
     <a href="/communities"><%- icon('users', { size: 18 }) %> Communities</a>
-    <a href="/messages"><%- icon('mail', { size: 18 }) %> Messages</a>
+    <a href="/messages"><%- icon('message-circle', { size: 18 }) %> Chats</a>
     <a href="/notifications"><%- icon('bell', { size: 18 }) %> Notifications</a>
     <% if (locals.currentUser) { %>
     <a href="/u/<%= currentUser.id %>"><%- icon('user', { size: 18 }) %> Profile</a>
     <% } %>
     <details class="nav-drawer-more">
       <summary>More <%- icon('chevron-down', { size: 16 }) %></summary>
-      <a href="/groups"><%- icon('message-circle', { size: 18 }) %> Groups</a>
-      <a href="/posts"><%- icon('file-text', { size: 18 }) %> Public posts</a>
       <% if (locals.currentUser) { %>
       <a href="/people"><%- icon('user-plus', { size: 18 }) %> People to follow</a>
       <a href="/topics"><%- icon('hash', { size: 18 }) %> Followed topics</a>
@@ -72,6 +68,6 @@
   <a class="<%= active === 'explore' ? 'is-active' : '' %>" href="/explore"<%- active === 'explore' ? ' aria-current="page"' : '' %>><%- icon('compass', { size: 21 }) %><span>Explore</span></a>
   <a class="bottom-nav-post" href="/dashboard#composer" data-bottom-compose aria-label="Create a post"><%- icon('plus', { size: 22 }) %></a>
   <a class="<%= active === 'communities' ? 'is-active' : '' %>" href="/communities"<%- active === 'communities' ? ' aria-current="page"' : '' %>><%- icon('users', { size: 21 }) %><span>Communities</span></a>
-  <a class="<%= active === 'messages' ? 'is-active' : '' %>" href="/messages"<%- active === 'messages' ? ' aria-current="page"' : '' %>><%- icon('mail', { size: 21 }) %><span>Messages</span></a>
+  <a class="<%= active === 'messages' ? 'is-active' : '' %>" href="/messages"<%- active === 'messages' ? ' aria-current="page"' : '' %>><%- icon('message-circle', { size: 21 }) %><span>Chats</span></a>
 </nav>
 <% } %>

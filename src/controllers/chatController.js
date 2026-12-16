@@ -24,6 +24,7 @@ const { parseRange } = require('../services/storageCluster');
 const { renderInlineText, notifyMentionedUsers } = require('../services/mentions');
 const { notify } = require('./interactionController');
 const { toggleReaction } = require('../utils/reactions');
+const { saveDmContactPair } = require('../services/dmContacts');
 
 const NOTIFY_QUIET_MS = 10 * 60 * 1000;
 const isXhr = (req) => req.get('X-Requested-With') === 'XMLHttpRequest';
@@ -300,7 +301,7 @@ exports.dmSend = async (req, res) => {
     const body = submittedBody;
     if ((!body && !gif && !attachment) || body.length > 2000) return sendFailure(req, res, 400, 'Write a message, attach a file, or pick a GIF. Text is limited to 2,000 characters.', fallback);
     const recipient = await User.findById(req.params.id).select('_id isVerified blockedUsers').lean();
-    const viewer = await User.findById(userId).select('blockedUsers acceptedDmFrom').lean();
+    const viewer = await User.findById(userId).select('blockedUsers acceptedDmFrom dmContacts').lean();
     const blocked = recipient && ((viewer?.blockedUsers || []).some((id) => String(id) === String(recipient._id)) || (recipient.blockedUsers || []).some((id) => String(id) === String(userId)));
     if (!recipient || !recipient.isVerified || blocked || String(recipient._id) === String(userId)) return sendFailure(req, res, 403, 'That message could not be sent.', '/messages');
     const replyTo = await findReplyTarget(Message, dmFilter(userId, recipient._id), req.body.replyTo);
@@ -308,7 +309,9 @@ exports.dmSend = async (req, res) => {
     // Rate-limit brand-new threads only (never a reply in an existing one),
     // so this can't be used to mass-DM strangers.
     const everMessagedBefore = await Message.exists({ sender: userId, recipient: recipient._id });
-    if (!everMessagedBefore && await tooManyNewDmRequests(Message, userId)) {
+    const savedContact = (viewer?.dmContacts || []).some((contact) => String(contact.person) === String(recipient._id));
+    const acceptedContact = (viewer?.acceptedDmFrom || []).some((id) => String(id) === String(recipient._id));
+    if (!everMessagedBefore && !savedContact && !acceptedContact && await tooManyNewDmRequests(Message, userId)) {
       return sendFailure(req, res, 429, "You've started a lot of new conversations recently. Try again later.", fallback);
     }
     const message = await Message.create({ sender: userId, recipient: recipient._id, body, ...(gif ? { gif } : {}), ...(attachment ? { attachment } : {}), ...(replyTo ? { replyTo: replyTo._id } : {}) });
@@ -318,6 +321,7 @@ exports.dmSend = async (req, res) => {
     if (!alreadyAccepted) {
       await User.updateOne({ _id: userId }, { $addToSet: { acceptedDmFrom: recipient._id }, $pull: { declinedDmFrom: recipient._id } });
     }
+    await saveDmContactPair(userId, recipient._id, message.createdAt).catch((error) => logger.warn('Could not persist DM contact', error));
     notifyMessage({ recipient: recipient._id, actor: userId, text: attachment && !body && !gif ? 'sent you an attachment.' : gif && !body ? 'sent you a GIF.' : 'sent you a message.', actorName: req.session.user.name, url: `/messages/${userId}` })
       .catch((error) => logger.error('Message notification failed', error));
     if (!isXhr(req)) return res.redirect(fallback);
@@ -405,6 +409,7 @@ exports.dmRequestRespond = async (req, res) => {
     const decision = req.body.decision === 'accept' ? 'accept' : 'decline';
     if (decision === 'accept') {
       await User.updateOne({ _id: userId }, { $addToSet: { acceptedDmFrom: otherId }, $pull: { declinedDmFrom: otherId } });
+      await saveDmContactPair(userId, otherId).catch((error) => logger.warn('Could not persist accepted DM contact', error));
       return res.redirect(`/messages/${otherId}`);
     }
     await User.updateOne({ _id: userId }, { $addToSet: { declinedDmFrom: otherId }, $pull: { acceptedDmFrom: otherId } });
