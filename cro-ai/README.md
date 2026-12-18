@@ -1,42 +1,86 @@
 # Cro AI brain
 
-The Python half of **Cro AI**, Crowdwide's built-in assistant (`@cro`). It is built on Lingua (`lingua/`): a logic engine, a small knowledge base and an n-gram language learner. **It is not a large language model.** It answers what it can prove or has been given, says "I don't know" otherwise, and writes simple text. Its sentences can be a little odd.
+Cro AI (`@cro`) is the locally managed Python/LINGUA worker for Crowdwide. It is not a separately hosted service and does not require a paid AI API.
+
+## Local setup
+
+1. Start a local MongoDB instance and set `MONGODB_URI` in the Crowdwide `.env`.
+2. Install Python 3.10+.
+3. From the Crowdwide project root, install the worker dependency once:
+
+   ```sh
+   python -m pip install -r cro-ai/requirements.txt
+   ```
+
+   On Windows, if `python` is not the Python 3 launcher, use `py -3 -m pip install -r cro-ai/requirements.txt`.
+
+4. Start Crowdwide normally:
+
+   ```sh
+   npm run dev
+   ```
+
+The Node server starts the local Python process automatically after MongoDB connects. It also stops the worker during shutdown and restarts it if it exits unexpectedly. No second terminal, public URL, external hosting provider, or separate API service is required.
+
+If Python is installed in a non-standard location, set `CRO_AI_PYTHON` to its executable path. On Windows, the default launcher is `py -3`; on macOS/Linux it is `python3`.
+
+## MongoDB persistence
+
+MongoDB is the durable source of truth for Cro's learned brain:
+
+- The complete LINGUA SQLite knowledge database is checkpointed and snapshotted into MongoDB GridFS (`crobrain.files` and `crobrain.chunks`).
+- `crobrainstate` stores the active snapshot pointer and metadata.
+- `crolearnedsources` stores provenance references to Crowdwide posts and comments used for learning.
+- `crojobs`, `croactions` and `crostates` continue to store work, proposed actions and worker status.
+
+The SQLite file under `cro-ai/data/` is only a local working cache used by LINGUA's existing implementation. At startup, Cro restores it from the latest MongoDB GridFS snapshot. After a small configurable number of learning slices (default five), when the backlog clears, and during graceful shutdown, the updated brain is saved back to MongoDB. If the process crashes mid-batch, the older MongoDB snapshot's watermark causes those unsnapshotted slices to be replayed. Deleting the local cache does not delete learned knowledge.
+
+MongoDB GridFS is used rather than one BSON document because a learned LINGUA database can exceed MongoDB's 16 MB document limit.
 
 ## What it does
-- Reads **public** posts and comments from Crowdwide's MongoDB and learns to write from them (incrementally).
-- Answers pings (`@cro ...`, or a reply to one of Cro's comments): questions, maths, summaries, rephrasing, claim checks, and drafts.
-- Drafts posts, articles and polls for a member. The member must approve each one on `/cro` before anything is published.
-- Occasionally proposes its own poll or "did you know?" post. An admin approves these.
 
-The brain only writes to `crojobs`, `croactions` and `crostates`. The website does the publishing.
+- Learns language patterns incrementally from eligible public Crowdwide posts and comments.
+- Answers pings (`@cro ...`, or a reply to one of Cro's comments) and private questions in the `/cro` chat.
+- Drafts posts, articles and polls for members; members approve before publishing.
+- Proposes its own content for admin approval.
+- Stores each member's private Cro chat history in Crowdwide MongoDB.
+- Uses Crowdwide's normal publishing models and notification code.
+- Does not accept facts taught directly through pings.
 
-## Run it
-```
-cd cro-ai
-pip install -r requirements.txt
-MONGODB_URI="mongodb+srv://..." CRO_AI_EMAIL=cro@crowdwide.ai python run.py
-```
-Start the website once first: it creates Cro's account (the brain waits until it exists).
+## Privacy
+
+Cro excludes private communities, followers-only profiles, drafts, bots and opted-out authors from new learning batches. It strips links, emails, phone numbers and mentions before language learning. It does not quote community sentences back as sources or treat public posts as verified facts.
+
+The source provenance collection makes it possible to audit which Crowdwide records contributed to learning. A full source-removal/rebuild workflow is still needed to guarantee that previously learned statistical contributions are removed after a later opt-out or deletion. The website flags this condition for admins in the Cro workspace; until a rebuild is completed, opt-out prevents future learning but does not mathematically unlearn historical contributions. Cro chat history is included in account export and removed when the account is deleted.
+
+## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MONGODB_URI` | required | Same database as the website |
+| `MONGODB_URI` | required | Same MongoDB URI used by Crowdwide |
+| `CRO_AI_ENABLED` | on | Enables Cro |
+| `CRO_AI_LOCAL_WORKER` | on | Let the Node server manage the local Python worker |
+| `CRO_AI_PYTHON` | platform default | Python executable override |
 | `CRO_AI_EMAIL` | `cro@crowdwide.ai` | Must match the website |
-| `CRO_AI_DB_PATH` | local file | SQLite file for what Cro has learned |
-| `CRO_AI_TOKEN` | none | Shared secret for `POST /wake` (`X-Cro-Token`) |
-| `PORT` | 8100 | Health and wake endpoint |
-| `CRO_AI_POLL_SECONDS` | 5 | Job polling |
-| `CRO_AI_LEARN_EVERY_MINUTES` / `_SLICE` / `_MAX` | 10 / 25 / 4000 | Learning pace and cold-start depth |
-| `CRO_AI_AUTOPOST_HOURS` | 24 | Hours between self-proposed posts (0 = off) |
-| `CRO_AI_LEARN_FACTS`, `CRO_AI_RESEARCH`, `CRO_AI_WEB_LOOKUP` | off | Riskier features, off by default |
-| `CRO_AI_BLOCKLIST` | | Extra words Cro never uses |
-
-## Hosting notes
-- Free tiers sleep. The website sends a best-effort wake call when someone pings Cro; the brain also polls.
-- The SQLite file is lost on ephemeral disks. Cro simply re-learns recent public content on the next start.
-
-## Privacy
-Cro never learns from private communities, followers-only authors, drafts, bots, or members who opted out on `/cro`. It strips links, emails, phone numbers and mentions first, never quotes members back, never answers in private spaces, and cannot be taught facts by a ping.
+| `CRO_AI_PORT` | `8100` | Local loopback health/wake listener |
+| `CRO_AI_DB_PATH` | `cro-ai/data/cro-working-cache.sqlite3` | Disposable working cache, not durable storage |
+| `CRO_AI_TOKEN` | generated | Shared secret for the local wake endpoint |
+| `CRO_AI_POLL_SECONDS` | 5 | MongoDB job polling interval |
+| `CRO_AI_PERSIST_EVERY_SLICES` | 5 | Full-brain MongoDB snapshot frequency during backlog learning |
+| `CRO_AI_LEARN_EVERY_MINUTES` / `_SLICE` / `_MAX` | 10 / 25 / 4000 | Learning cadence, batch size and cold-start limit |
+| `CRO_AI_AUTOPOST_HOURS` | 24 | Hours between Cro's own proposed posts (0 disables) |
 
 ## Tests
-`pip install pymongo mongomock && python -m unittest discover -s tests -v`
+
+From the project root:
+
+```sh
+npm test
+```
+
+For Python tests:
+
+```sh
+cd cro-ai
+python -m unittest discover -s tests -v
+```

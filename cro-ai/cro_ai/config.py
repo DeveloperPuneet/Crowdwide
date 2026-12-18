@@ -40,6 +40,7 @@ class Settings:
     poll_seconds: int = 5                      # how often the job queue is checked when nobody woke us
     learn_every_minutes: int = 10              # how often to look for new public posts once caught up
     learn_slice: int = 25                      # documents learned per slice (keeps replies responsive)
+    persist_every_slices: int = 5              # snapshot full brain to MongoDB after this many slices
     learn_cold_start_max: int = 4000           # on a fresh database, learn at most this many recent items
     learn_facts: bool = False                  # also turn posts into logic "facts" (off: opinions are not facts)
     research: bool = False                     # let the brain search what it has learned from the community
@@ -63,13 +64,14 @@ class Settings:
             poll_seconds=_int("CRO_AI_POLL_SECONDS", 5, 1, 300),
             learn_every_minutes=_int("CRO_AI_LEARN_EVERY_MINUTES", 10, 1, 1440),
             learn_slice=_int("CRO_AI_LEARN_SLICE", 25, 1, 500),
+            persist_every_slices=_int("CRO_AI_PERSIST_EVERY_SLICES", 5, 1, 100),
             learn_cold_start_max=_int("CRO_AI_LEARN_MAX", 4000, 0, 100000),
             learn_facts=_flag("CRO_AI_LEARN_FACTS", False),
             research=_flag("CRO_AI_RESEARCH", False),
             web_lookup=_flag("CRO_AI_WEB_LOOKUP", False),
             autopost_hours=_int("CRO_AI_AUTOPOST_HOURS", 24, 0, 24 * 30),
             max_reply_chars=_int("CRO_AI_MAX_REPLY_CHARS", 1500, 200, 1900),
-            port=_int("PORT", _int("CRO_AI_PORT", 8100, 1, 65535), 1, 65535),
+            port=_int("CRO_AI_PORT", 8100, 1, 65535),
             token=env.get("CRO_AI_TOKEN", "").strip(),
             seed=int(seed_raw) if seed_raw.lstrip("-").isdigit() else None,
         )

@@ -5,6 +5,7 @@ import logging
 import os
 import sys
 import threading
+import signal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -34,9 +35,17 @@ def main() -> int:
     logging.info("Connected to MongoDB database %r", db.name)
 
     brain = CroBrain(settings.db_path, research=settings.research, web=settings.web_lookup,
-                     learn_facts=settings.learn_facts, seed=settings.seed)
+                     learn_facts=settings.learn_facts, seed=settings.seed, mongo_db=db)
+    brain.flush_to_mongo()
     service = CroService(settings, Store(db), brain)
     stop, wake = threading.Event(), threading.Event()
+    def request_stop(*_):
+        stop.set()
+        wake.set()
+
+    signal.signal(signal.SIGTERM, request_stop)
+    if hasattr(signal, "SIGINT"):
+        signal.signal(signal.SIGINT, request_stop)
 
     def status() -> dict:
         return {"queue": service.store.pending_job_count(), "catchingUp": service.backlog}
@@ -48,6 +57,14 @@ def main() -> int:
         service.run_forever(stop, wake)
     except KeyboardInterrupt:
         stop.set()
+    finally:
+        stop.set()
+        try:
+            brain.flush_to_mongo()
+        except Exception:
+            logging.exception("Could not persist Lingua brain during shutdown")
+        server.shutdown()
+        client.close()
     return 0
 
 

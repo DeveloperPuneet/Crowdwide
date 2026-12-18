@@ -40,6 +40,7 @@ class CroService:
         self.started = utcnow()
         self.last_learn_check = 0.0
         self.backlog = True
+        self.learn_slices_since_flush = 0
 
     # ================================================================== jobs
     def process_jobs(self, limit: int = 20) -> int:
@@ -64,8 +65,25 @@ class CroService:
     def process_job(self, job: dict, cro_id: ObjectId) -> None:
         if job.get("type") == "draft":
             self._draft_job(job, cro_id)
+        elif job.get("type") == "chat":
+            self._chat_job(job)
         else:
             self._mention_job(job, cro_id)
+
+    # ------------------------------------------------------------------ private member chat on /cro
+    def _chat_job(self, job: dict) -> None:
+        question = sanitize_public(str(job.get("text") or ""), 1800)
+        if not question:
+            self.store.finish_job(job["_id"], "failed", error="Please enter a message.")
+            return
+        previous = self.store.conversation_context(job.get("conversation"))
+        prompt = question
+        if previous:
+            prompt = f"Earlier in this conversation, the member asked: {previous}. Current question: {question}"
+        reply = self.brain.converse(prompt)
+        answer = reply.text or "I don't know that yet. I can answer questions supported by my current knowledge."
+        self.store.append_assistant_message(job.get("conversation"), answer, reply.confidence)
+        self.store.finish_job(job["_id"], "done")
 
     # ------------------------------------------------------------------ "write me a post" from the /cro page
     def _draft_job(self, job: dict, cro_id: ObjectId) -> None:
@@ -201,15 +219,25 @@ class CroService:
             rows = fetch(wm, self.s.learn_slice)
             if not rows:
                 continue
-            texts = [t for t in (clean_for_learning(r.get("body", "")) for r in rows) if t]
+            cleaned_rows = [(row, clean_for_learning(row.get("body", ""))) for row in rows]
+            learned_rows = [row for row, text in cleaned_rows if text]
+            texts = [text for _, text in cleaned_rows if text]
             if texts:
                 self.brain.learn(texts, source=f"crowdwide:{kind}:{rows[-1]['createdAt'].date().isoformat()}")
+                self.store.record_learned_sources(kind, learned_rows)
             self.brain.set_meta(f"wm_{kind}", rows[-1]["createdAt"].isoformat())
             total = int(self.brain.get_meta(f"learned_{kind}", "0") or 0) + len(texts)
             self.brain.set_meta(f"learned_{kind}", str(total))
+            self.learn_slices_since_flush += 1
+            if self.learn_slices_since_flush >= self.s.persist_every_slices:
+                self.brain.flush_to_mongo()
+                self.learn_slices_since_flush = 0
             self.backlog = True
             return True
         self.backlog = False
+        if self.learn_slices_since_flush:
+            self.brain.flush_to_mongo()
+            self.learn_slices_since_flush = 0
         return False
 
     # ================================================================== Cro's own initiative
@@ -240,6 +268,9 @@ class CroService:
             learnedPosts=int(self.brain.get_meta("learned_posts", "0") or 0),
             learnedComments=int(self.brain.get_meta("learned_comments", "0") or 0),
             sentences=stats.get("sentences", 0), facts=stats.get("asserted_facts", stats.get("facts", 0)),
+            documents=stats.get("documents", 0), vocabulary=stats.get("vocabulary", 0),
+            wordOccurrences=stats.get("word_occurrences", 0), grammarPatterns=stats.get("grammar_candidates", 0),
+            categoryHypotheses=stats.get("category_hypotheses", 0), learningEvents=stats.get("learning_events", 0),
             catchingUp=self.backlog, queue=self.store.pending_job_count(),
             research=self.s.research, webLookup=self.s.web_lookup)
 

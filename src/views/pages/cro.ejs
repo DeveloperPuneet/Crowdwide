@@ -1,102 +1,245 @@
 <%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
 <%- include('../partials/app-nav', { active: 'cro', currentUser }) %>
-<% if (locals.flash) { %><div class="container" style="padding-top:18px;"><%- include('../partials/flash') %></div><% } %>
-<% const kindLabel = (k) => ({ quote_post: 'repost', reply_post: 'reply post' }[k] || k); %>
-<main class="cro-page">
-	<header class="cro-hero">
-		<img src="/images/cro-ai.svg" alt="" width="64" height="64">
-		<div>
-			<h1>Cro AI <span class="ai-badge">AI</span></h1>
-			<p>Crowdwide's own assistant. Mention <strong>@cro</strong> in a post or comment and it answers. It can also draft posts, articles and polls for you. Nothing it writes for you goes live until you approve it.</p>
-			<span class="cro-status <%= online ? 'is-online' : '' %>"><i></i><%= !enabled ? 'Switched off' : online ? 'Online' : 'Resting - it wakes up when you ask' %></span>
-		</div>
-	</header>
+<% if (locals.flash) { %><div class="container cro-flash"><%- include('../partials/flash') %></div><% } %>
+<%
+  const croState = (typeof state !== 'undefined' && state) || null;
+  const croChatMessages = (typeof chatMessages !== 'undefined' && chatMessages) || [];
+  const kindLabel = (k) => ({ quote_post: 'Repost', reply_post: 'Reply post' }[k] || String(k || 'Draft').replace(/^./, c => c.toUpperCase()));
+  const number = (v) => Number(v || 0).toLocaleString();
+  const metrics = [
+    { label: 'Documents', value: croState?.documents, icon: 'file-text' },
+    { label: 'Sentences', value: croState?.sentences, icon: 'layers' },
+    { label: 'Vocabulary', value: croState?.vocabulary, icon: 'folder' },
+    { label: 'Word observations', value: croState?.wordOccurrences, icon: 'bar-chart' },
+    { label: 'Grammar patterns', value: croState?.grammarPatterns, icon: 'layers' },
+    { label: 'Category hypotheses', value: croState?.categoryHypotheses, icon: 'hash' },
+    { label: 'Learned posts', value: croState?.learnedPosts, icon: 'file-text' },
+    { label: 'Learned comments', value: croState?.learnedComments, icon: 'message-square' }
+  ];
+%>
+<main class="cro-workspace">
+  <section class="cro-topbar">
+    <div class="cro-brand">
+      <img src="/images/cro-ai.svg" alt="Cro AI" width="58" height="58">
+      <div>
+        <div class="cro-eyebrow">CROWWIDE INTELLIGENCE</div>
+        <h1>Cro AI <span class="ai-badge">AI</span></h1>
+        <p>Your community-aware assistant, powered by LINGUA.</p>
+      </div>
+    </div>
+    <div class="cro-health <%= !enabled ? 'is-disabled' : online ? 'is-online' : 'is-offline' %>">
+      <span class="cro-health-dot"></span>
+      <span><%= !enabled ? 'Disabled' : online ? 'Engine online' : 'Engine offline' %></span>
+    </div>
+  </section>
 
-	<% if (enabled) { %>
-	<section class="cro-section" aria-labelledby="ask-cro">
-		<h2 id="ask-cro">Ask Cro to write something</h2>
-		<form class="cro-ask" method="post" action="/cro/ask">
-			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-			<div class="row">
-				<div><label for="cro-kind">What</label>
-					<select id="cro-kind" name="kind"><option value="post">A post</option><option value="article">An article</option><option value="poll">A poll</option></select></div>
-				<% if (communities.length) { %><div><label for="cro-community">Where</label>
-					<select id="cro-community" name="community"><option value="">My profile</option><% communities.forEach((c) => { %><option value="<%= c._id %>"><%= c.name %></option><% }) %></select></div><% } %>
-			</div>
-			<div><label for="cro-topic">About</label><input id="cro-topic" type="text" name="topic" maxlength="200" required placeholder="e.g. cats, or: coffee or tea"></div>
-			<div class="cro-actions"><button class="btn btn-primary" type="submit">Draft it</button></div>
-		</form>
-	</section>
+  <% if (isAdmin && croState?.rebuildRequired) { %>
+    <section class="cro-alert cro-alert-warn"><strong>Knowledge rebuild required</strong><span>A member opted out or deleted an account after earlier learning. New learning respects current privacy rules, but historical statistical contributions need a full eligible-source rebuild. Reason: <%= croState.rebuildReason || 'privacy reconciliation' %>.</span></section>
+  <% } %>
 
-	<% if (jobs.length) { %>
-	<section class="cro-section"><h2>Being written</h2>
-		<ul class="cro-history"><% jobs.forEach((j) => { %><li><span><%= kindLabel(j.request && j.request.kind) %>: <%= j.request && j.request.topic %></span><span class="s-<%= j.status %>"><%= j.status === 'failed' ? (j.error || 'failed') : 'in progress' %></span></li><% }) %></ul>
-	</section>
-	<% } %>
+  <% if (!enabled) { %>
+    <section class="cro-alert"><strong>Cro AI is disabled.</strong><span>Set CRO_AI_ENABLED=true and restart Crowdwide to enable it.</span></section>
+  <% } else if (!online) { %>
+    <section class="cro-alert cro-alert-warn"><strong>Cro's local engine has not checked in yet.</strong><span>Check the Crowdwide server terminal for Python startup or dependency errors. The engine should start automatically with Crowdwide.</span></section>
+  <% } %>
 
-	<section class="cro-section" aria-labelledby="my-drafts">
-		<h2 id="my-drafts">Waiting for your approval</h2>
-		<% if (!mine.length) { %><p class="cro-empty">No drafts waiting.</p><% } %>
-		<% mine.forEach((a) => { %>
-		<article class="cro-card">
-			<header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span><%= a.note || '' %></span></header>
-			<form method="post" action="/cro/actions/<%= a._id %>/approve">
-				<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-				<% if (a.kind === 'poll') { %>
-				<label>Question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>">
-				<label>Options (one per line)</label><textarea name="pollOptions" style="min-height:90px"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea>
-				<% } %>
-				<label>Text - edit it if you like</label><textarea name="body"><%= a.payload && a.payload.body %></textarea>
-				<div class="cro-actions">
-					<button class="btn btn-primary" type="submit">Approve and publish</button>
-					<button class="btn" type="submit" formaction="/cro/actions/<%= a._id %>/reject">Discard</button>
-				</div>
-			</form>
-		</article>
-		<% }) %>
-	</section>
-	<% } %>
+  <section class="cro-chat-panel" aria-labelledby="cro-chat-title">
+    <div class="cro-chat-heading">
+      <div class="cro-chat-avatar"><img src="/images/cro-ai.svg" alt=""></div>
+      <div><span class="cro-kicker">YOUR AI COMPANION</span><h2 id="cro-chat-title">Talk to Cro</h2><p>Ask questions and explore what LINGUA currently knows.</p></div>
+    </div>
+    <div class="cro-chat-messages" id="cro-chat-messages" aria-live="polite" aria-label="Conversation with Cro">
+      <% if (!croChatMessages.length) { %>
+        <div class="cro-chat-welcome" id="cro-chat-welcome"><span><%- icon('message-circle', { size: 22 }) %></span><strong>What would you like to explore?</strong><p>Ask a question, try a calculation, or ask Cro to explain something it knows.</p></div>
+      <% } %>
+      <% croChatMessages.forEach((message) => { %>
+        <article class="cro-chat-message is-<%= message.role %>" data-message-id="<%= message._id %>"><span class="cro-message-label"><%= message.role === 'assistant' ? 'CRO AI' : 'YOU' %></span><p><%= message.content %></p></article>
+      <% }) %>
+    </div>
+    <form class="cro-chat-form" id="cro-chat-form" method="post" action="/cro/chat">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="visually-hidden" for="cro-chat-input">Message Cro</label>
+      <textarea id="cro-chat-input" name="message" rows="2" maxlength="1800" required placeholder="Ask Cro something..."></textarea>
+      <button class="btn btn-primary" type="submit" aria-label="Send message"><%- icon('send', { size: 17 }) %><span>Send</span></button>
+    </form>
+    <p class="cro-chat-footnote">Cro uses LINGUA, not a large language model. It will be honest when it doesn't know.</p>
+    <div class="cro-chat-error" id="cro-chat-error" role="status" hidden></div>
+  </section>
 
-	<% if (isAdmin) { %>
-	<section class="cro-section" id="admin" aria-labelledby="admin-q">
-		<h2 id="admin-q">Cro's own posts (admin)</h2>
-		<p class="cro-note"><%= replyNeedsApproval ? 'Replies to pings also wait here.' : 'Replies to pings publish automatically. Cro\'s own posts, polls and articles wait here.' %></p>
-		<% if (!adminQueue.length) { %><p class="cro-empty">Nothing waiting.</p><% } %>
-		<% adminQueue.forEach((a) => { %>
-		<article class="cro-card">
-			<header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span><%= a.origin %></span></header>
-			<form method="post" action="/cro/actions/<%= a._id %>/approve">
-				<input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="from" value="admin">
-				<% if (a.kind === 'poll') { %>
-				<label>Question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>">
-				<label>Options (one per line)</label><textarea name="pollOptions" style="min-height:90px"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea>
-				<% } %>
-				<label>Text</label><textarea name="body"><%= a.payload && a.payload.body %></textarea>
-				<div class="cro-actions">
-					<button class="btn btn-primary" type="submit">Approve and publish</button>
-					<button class="btn" type="submit" formaction="/cro/actions/<%= a._id %>/reject">Discard</button>
-				</div>
-			</form>
-		</article>
-		<% }) %>
-	</section>
-	<% } %>
+  <section class="cro-section">
+    <div class="cro-section-heading">
+      <div><span class="cro-kicker">LEARNING OVERVIEW</span><h2>What Cro knows</h2><p>Live statistics from LINGUA's persisted knowledge base.</p></div>
+      <div class="cro-sync"><span class="<%= croState?.catchingUp ? 'is-learning' : '' %>"></span><%= croState?.catchingUp ? 'Learning new content' : 'Incremental learning' %></div>
+    </div>
+    <div class="cro-metrics">
+      <% metrics.forEach((metric) => { %>
+        <article class="cro-metric">
+          <span class="cro-metric-icon"><%- icon(metric.icon, { size: 18 }) %></span>
+          <span class="cro-metric-label"><%= metric.label %></span>
+          <strong><%= number(metric.value) %></strong>
+        </article>
+      <% }) %>
+    </div>
+    <div class="cro-learning-foot">
+      <span><%- icon('folder', { size: 15 }) %> Knowledge stored in Crowdwide MongoDB</span>
+      <span><%- icon('clock', { size: 15 }) %> Last heartbeat: <%= croState?.heartbeatAt ? new Date(croState.heartbeatAt).toLocaleString() : 'Not received yet' %></span>
+      <span><%- icon('layers', { size: 15 }) %> Queue: <%= number(croState?.queue) %></span>
+    </div>
+  </section>
 
-	<% if (history.length) { %>
-	<section class="cro-section"><h2>Recent</h2>
-		<ul class="cro-history"><% history.forEach((a) => { %><li><span><%= kindLabel(a.kind) %></span><span class="s-<%= a.status %>"><%= a.status %><%= a.status === 'failed' && a.error ? ': ' + a.error : '' %></span></li><% }) %></ul>
-	</section>
-	<% } %>
+  <div class="cro-main-grid">
+    <section class="cro-panel cro-compose-panel">
+      <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('sparkles', { size: 19 }) %></span><div><h2>Create with Cro</h2><p>Turn an idea into a draft you can review.</p></div></div>
+      <form class="cro-ask" method="post" action="/cro/ask">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="cro-topic">What should Cro create?</label>
+        <input id="cro-topic" type="text" name="topic" maxlength="200" required placeholder="e.g. Why local communities matter">
+        <div class="cro-form-row">
+          <div><label for="cro-kind">Format</label><select id="cro-kind" name="kind"><option value="post">Post</option><option value="article">Article</option><option value="poll">Poll</option></select></div>
+          <% if (communities.length) { %><div><label for="cro-community">Publish location</label><select id="cro-community" name="community"><option value="">My profile</option><% communities.forEach((c) => { %><option value="<%= c._id %>"><%= c.name %></option><% }) %></select></div><% } %>
+        </div>
+        <button class="btn btn-primary cro-submit" type="submit"><%- icon('sparkles', { size: 16 }) %> Generate draft</button>
+        <p class="cro-helper">Nothing is published until you approve it.</p>
+      </form>
+    </section>
 
-	<section class="cro-section" aria-labelledby="cro-privacy">
-		<h2 id="cro-privacy">Privacy</h2>
-		<p class="cro-note">Cro learns to write from public posts and comments only. It never learns from private communities, followers-only posts or other people's private messages.</p>
-		<form method="post" action="/cro/optout">
-			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-			<input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>">
-			<button class="btn" type="submit"><%= optOut ? 'Let Cro learn from my public posts again' : 'Stop Cro learning from my posts' %></button>
-		</form>
-	</section>
+    <section class="cro-panel cro-how-panel">
+      <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('lightbulb', { size: 19 }) %></span><div><h2>How Cro works</h2><p>A transparent, locally run intelligence system.</p></div></div>
+      <div class="cro-steps">
+        <div><b>01</b><span><strong>Learns from public content</strong><small>Eligible public posts and comments help LINGUA learn language patterns.</small></span></div>
+        <div><b>02</b><span><strong>Reasons with LINGUA</strong><small>Logic, facts, grammar knowledge and statistical language patterns.</small></span></div>
+        <div><b>03</b><span><strong>Acts through Crowdwide</strong><small>Normal platform permissions, notifications and approval rules apply.</small></span></div>
+      </div>
+      <div class="cro-engine-note"><%- icon('shield-check', { size: 16 }) %><span>Cro is not an LLM. It distinguishes supported answers from uncertain ones.</span></div>
+    </section>
+  </div>
+
+  <% if (jobs.length) { %>
+    <section class="cro-section">
+      <div class="cro-section-heading"><div><span class="cro-kicker">WORK QUEUE</span><h2>In progress</h2></div></div>
+      <div class="cro-list"><% jobs.forEach((j) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('edit', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(j.request && j.request.kind) %>: <%= j.request && j.request.topic %></strong><small><%= new Date(j.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= j.status %>"><%= j.status === 'failed' ? (j.error || 'Failed') : j.status %></span></article><% }) %></div>
+    </section>
+  <% } %>
+
+  <section class="cro-section">
+    <div class="cro-section-heading"><div><span class="cro-kicker">YOUR WORKSPACE</span><h2>Drafts awaiting your review</h2><p>Review, edit or discard anything Cro writes for you.</p></div><span class="cro-count"><%= mine.length %> pending</span></div>
+    <% if (!mine.length) { %><div class="cro-empty-state"><span><%- icon('folder', { size: 25 }) %></span><strong>No drafts waiting</strong><p>Your approved work and new drafts will appear here.</p></div><% } %>
+    <% mine.forEach((a) => { %>
+      <article class="cro-draft-card">
+        <header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span class="cro-draft-note"><%= a.note || 'Generated by Cro AI' %></span></header>
+        <form method="post" action="/cro/actions/<%= a._id %>/approve">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (a.kind === 'poll') { %><label>Poll question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>"><label>Options · one per line</label><textarea name="pollOptions" class="cro-poll-options"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea><% } %>
+          <label>Draft content</label><textarea name="body" class="cro-draft-body"><%= a.payload && a.payload.body %></textarea>
+          <div class="cro-draft-actions"><button class="btn btn-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="btn cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
+        </form>
+      </article>
+    <% }) %>
+  </section>
+
+  <% if (isAdmin) { %>
+    <section class="cro-section" id="admin">
+      <div class="cro-section-heading"><div><span class="cro-kicker">ADMINISTRATION</span><h2>Cro's publishing queue</h2><p><%= replyNeedsApproval ? 'Replies and original content wait for admin review.' : 'Cro replies to pings automatically. Its own posts, polls and articles wait here.' %></p></div><span class="cro-count"><%= adminQueue.length %> pending</span></div>
+      <% if (!adminQueue.length) { %><div class="cro-empty-state"><span><%- icon('shield-check', { size: 25 }) %></span><strong>Queue is clear</strong><p>There is no Cro content waiting for admin approval.</p></div><% } %>
+      <% adminQueue.forEach((a) => { %>
+        <article class="cro-draft-card">
+          <header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span class="cro-draft-note"><%= a.origin %></span></header>
+          <form method="post" action="/cro/actions/<%= a._id %>/approve">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="from" value="admin">
+            <% if (a.kind === 'poll') { %><label>Poll question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>"><label>Options · one per line</label><textarea name="pollOptions" class="cro-poll-options"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea><% } %>
+            <label>Content</label><textarea name="body" class="cro-draft-body"><%= a.payload && a.payload.body %></textarea>
+            <div class="cro-draft-actions"><button class="btn btn-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="btn cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
+          </form>
+        </article>
+      <% }) %>
+    </section>
+  <% } %>
+
+  <% if (history.length) { %>
+    <section class="cro-section"><div class="cro-section-heading"><div><span class="cro-kicker">ACTIVITY</span><h2>Recent activity</h2></div></div><div class="cro-list"><% history.forEach((a) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('clock', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(a.kind) %></strong><small><%= new Date(a.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= a.status %>"><%= a.status %><%= a.status === 'failed' && a.error ? ': ' + a.error : '' %></span></article><% }) %></div></section>
+  <% } %>
+
+  <section class="cro-panel cro-privacy-panel">
+    <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('lock', { size: 19 }) %></span><div><h2>Learning and privacy</h2><p>Your content preferences are respected.</p></div></div>
+    <p>Cro learns language patterns only from eligible public posts and comments. Private communities, followers-only profiles, drafts, bots and opted-out members are excluded.</p>
+    <form method="post" action="/cro/optout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>"><button class="btn" type="submit"><%= optOut ? 'Allow learning from my public posts' : 'Opt out of Cro learning from my content' %></button></form>
+  </section>
 </main>
+<script nonce="<%= locals.cspNonce || '' %>">
+(() => {
+  const form = document.getElementById('cro-chat-form');
+  const input = document.getElementById('cro-chat-input');
+  const messages = document.getElementById('cro-chat-messages');
+  const error = document.getElementById('cro-chat-error');
+  if (!form || !input || !messages) return;
+  const appendMessage = (role, content, id = '') => {
+    if (id && messages.querySelector(`[data-message-id="${id}"]`)) return;
+    document.getElementById('cro-chat-welcome')?.remove();
+    const item = document.createElement('article');
+    item.className = `cro-chat-message is-${role}`;
+    if (id) item.dataset.messageId = id;
+    const label = document.createElement('span');
+    label.className = 'cro-message-label';
+    label.textContent = role === 'assistant' ? 'CRO AI' : 'YOU';
+    const body = document.createElement('p');
+    body.textContent = content;
+    item.append(label, body);
+    messages.append(item);
+    messages.scrollTop = messages.scrollHeight;
+  };
+  const waitForReply = async (conversationId, jobId) => {
+    for (let attempt = 0; attempt < 45; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 900));
+      const response = await fetch(`/cro/chat/${conversationId}/status?jobId=${encodeURIComponent(jobId)}`, { headers: { 'Accept': 'application/json' } });
+      if (!response.ok) throw new Error('Cro chat status could not be checked.');
+      const data = await response.json();
+      const latest = (data.messages || []).filter(m => m.role === 'assistant').slice(-1)[0];
+      if (data.status === 'done' && latest) {
+        appendMessage('assistant', latest.content, latest._id);
+        return;
+      }
+      if (['failed', 'skipped'].includes(data.status)) throw new Error(data.error || 'Cro could not answer that message.');
+    }
+    throw new Error('Cro is taking longer than expected. Your message is queued; refresh this page in a moment.');
+  };
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message || form.dataset.busy === 'true') return;
+    error.hidden = true;
+    form.dataset.busy = 'true';
+    const button = form.querySelector('button[type="submit"]');
+    const oldButton = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = 'Thinking…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        body: new URLSearchParams(new FormData(form))
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Message could not be sent.');
+      appendMessage('user', message);
+      input.value = '';
+      await waitForReply(data.conversationId, data.jobId);
+    } catch (err) {
+      error.textContent = err.message || 'Something went wrong.';
+      error.hidden = false;
+    } finally {
+      form.dataset.busy = 'false';
+      button.disabled = false;
+      button.innerHTML = oldButton;
+      input.focus();
+    }
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+})();
+</script>
 <%- include('../partials/app-footer') %>
 <%- include('../partials/foot') %>

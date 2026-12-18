@@ -408,8 +408,10 @@ These run inside the existing 30-minute lifecycle worker and the 03:17 maintenan
 Cro AI (`@cro`) is Crowdwide's own assistant. It has two halves:
 
 - **The website** (this app) holds Cro's account, publishes through the normal models, and enforces approval, rate limits and privacy. It starts with the server; set `CRO_AI_ENABLED=off` to switch it off.
-- **The brain** (`cro-ai/`, Python) reads public content from the same MongoDB, learns, and writes *proposals* into its own `croactions` collection. It never writes posts itself.
+- **The brain** (`cro-ai/`, Python/LINGUA) is started and supervised locally by the Node server, reads eligible public content from the same MongoDB, and writes *proposals* into its own `croactions` collection. It never writes posts itself.
 
-Run the brain as its own always-on process (a Render web service, a small VPS, anything that can reach MongoDB). Steps and every setting are in `cro-ai/README.md`. On a sleeping free-tier host set `CRO_AI_URL` and `CRO_AI_TOKEN` on the website so a ping wakes it.
+For local development, install Python 3 and `python -m pip install -r cro-ai/requirements.txt`, then run `npm run dev`. No separate Cro host, public URL or second terminal is required.
 
 Approval: anything Cro writes **for a member** waits for **that member** on `/cro`. Cro's own posts, polls and articles wait for an **admin** on `/cro#admin`. Replies to pings publish by themselves unless `CRO_AI_REPLY_APPROVAL=on`.
+
+Cro's durable learned brain is stored in MongoDB GridFS (`crobrain` bucket), with its snapshot pointer in `crobrainstate`. The local SQLite file is a disposable working cache restored from MongoDB at startup. The local health/wake listener binds only to `127.0.0.1` and uses `CRO_AI_PORT` (default `8100`), separate from Crowdwide's website `PORT`. See [`cro-ai/README.md`](./cro-ai/README.md) for details and settings.

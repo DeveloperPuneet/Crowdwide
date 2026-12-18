@@ -12,6 +12,13 @@ from __future__ import annotations
 
 import re
 import threading
+import gzip
+import os
+import shutil
+import tempfile
+import sqlite3
+from datetime import datetime, timezone
+from gridfs import GridFSBucket
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -59,10 +66,15 @@ def _refuse_tell(text: str, source: str = "told", trust: int = 3) -> TellResult:
 
 class CroBrain:
     def __init__(self, db_path: str | Path, *, research: bool = False, web: bool = False,
-                 learn_facts: bool = False, seed: int | None = None):
+                 learn_facts: bool = False, seed: int | None = None, mongo_db=None):
         db_path = Path(db_path)
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
+        self.mongo_db = mongo_db
+        self.mongo_bucket = GridFSBucket(mongo_db, bucket_name="crobrain") if mongo_db is not None else None
+        if self.mongo_bucket is not None:
+            self._restore_from_mongo(db_path)
+        self.db_path = db_path
         self.con = connect(db_path, check_same_thread=False)
         self.learner = LanguageLearner(self.con)
         self.mind = Mind(self.con, learner=self.learner, web=web, research=research)
@@ -74,6 +86,70 @@ class CroBrain:
                 self.mind.local = _NoLocalSearch()
             self.mind.tell = _refuse_tell  # type: ignore[method-assign]
             self.companion = Companion(self.mind, self.learner, seed=seed)
+
+    # ------------------------------------------------------------------ durable MongoDB persistence
+    def _restore_from_mongo(self, db_path: Path) -> None:
+        """Restore the SQLite working file from MongoDB GridFS (the durable source of truth)."""
+        state = self.mongo_db["crobrainstate"].find_one({"_id": "brain"})
+        file_id = (state or {}).get("fileId")
+        if not file_id:
+            return
+        fd, temp_path = tempfile.mkstemp(prefix="cro-restore-", suffix=".sqlite3", dir=str(db_path.parent))
+        os.close(fd)
+        try:
+            with self.mongo_bucket.open_download_stream(file_id) as source:
+                with gzip.GzipFile(fileobj=source, mode="rb") as decompressed, open(temp_path, "wb") as target:
+                    shutil.copyfileobj(decompressed, target, length=1024 * 1024)
+            os.replace(temp_path, db_path)
+        except Exception:
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
+            raise
+
+    def flush_to_mongo(self) -> None:
+        """Snapshot the complete Lingua SQLite brain into MongoDB GridFS after a learning batch."""
+        if self.mongo_bucket is None:
+            return
+        with self.lock:
+            self.con.commit()
+            fd, snapshot_path = tempfile.mkstemp(prefix="cro-snapshot-", suffix=".sqlite3", dir=str(self.db_path.parent))
+            os.close(fd)
+            compressed_path = snapshot_path + ".gz"
+            try:
+                target = sqlite3.connect(snapshot_path)
+                try:
+                    self.con.backup(target)
+                finally:
+                    target.close()
+                with open(snapshot_path, "rb") as raw, gzip.open(compressed_path, "wb", compresslevel=6) as zipped:
+                    shutil.copyfileobj(raw, zipped, length=1024 * 1024)
+                with open(compressed_path, "rb") as payload:
+                    new_file_id = self.mongo_bucket.upload_from_stream(
+                        "lingua-brain.sqlite3.gz",
+                        payload,
+                        metadata={"kind": "lingua-brain", "format": "sqlite3+gzip", "createdAt": datetime.now(timezone.utc)}
+                    )
+                previous = self.mongo_db["crobrainstate"].find_one({"_id": "brain"}, {"fileId": 1})
+                self.mongo_db["crobrainstate"].update_one(
+                    {"_id": "brain"},
+                    {"$set": {"fileId": new_file_id, "updatedAt": datetime.now(timezone.utc),
+                              "compressedBytes": os.path.getsize(compressed_path)}},
+                    upsert=True
+                )
+                old_file_id = (previous or {}).get("fileId")
+                if old_file_id and old_file_id != new_file_id:
+                    try:
+                        self.mongo_bucket.delete(old_file_id)
+                    except Exception:
+                        pass
+            finally:
+                for path in (snapshot_path, compressed_path):
+                    try:
+                        os.unlink(path)
+                    except OSError:
+                        pass
 
     # ------------------------------------------------------------------ small key/value store (watermarks)
     def get_meta(self, key: str, default: str | None = None) -> str | None:
@@ -191,6 +267,7 @@ class CroBrain:
             stats = self.mind.stats()
             row = self.con.execute("SELECT COUNT(*) FROM learned_sentences").fetchone()
             stats["sentences"] = row[0] if row else 0
+            stats.update(self.learner.stats())
             return stats
 
     # ------------------------------------------------------------------ formatting for public replies

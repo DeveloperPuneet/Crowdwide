@@ -2,3 +2,6 @@ node_modules
 *.env
 .env
 *.mmm
+cro-ai/data/
+__pycache__/
+*.py[cod]

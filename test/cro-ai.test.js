@@ -6,6 +6,7 @@ const ejs = require('ejs');
 const { icon } = require('../src/utils/icons');
 const CroAction = require('../src/models/CroAction');
 const CroJob = require('../src/models/CroJob');
+const CroConversation = require('../src/models/CroConversation');
 const User = require('../src/models/User');
 const croAi = require('../src/services/croAi');
 const samples = require('./fixtures/cro-action-samples.json');
@@ -95,10 +96,12 @@ test('actions written by the Python brain are valid CroAction documents', () => 
   assert.ok(kinds.has('comment') && kinds.has('poll') && kinds.has('post'));
 });
 
-test('CroAction and CroJob reject bad values', () => {
+test('CroAction and CroJob reject bad values and accept private chat jobs', () => {
   assert.ok(new CroAction({ kind: 'delete_account', mode: 'self', status: 'proposed' }).validateSync());
   assert.ok(new CroAction({ kind: 'comment', mode: 'self', status: 'proposed', actor: oid(), origin: 'ping', payload: { body: 'hi' } }).validateSync() === undefined);
   assert.ok(new CroJob({ type: 'nope', requestedBy: oid() }).validateSync());
+  assert.equal(new CroJob({ type: 'chat', requestedBy: oid(), text: 'What is 2 + 2?' }).validateSync(), undefined);
+  assert.equal(new CroConversation({ user: oid(), messages: [{ role: 'user', content: 'Hello Cro' }] }).validateSync(), undefined);
 });
 
 test('bot flag and opt-out default to false; Cro handles are reserved usernames', () => {
@@ -121,6 +124,7 @@ test('the /cro page renders for a member and shows the admin queue only to admin
   const render = (data) => ejs.renderFile(path.join(views, 'pages', 'cro.ejs'), data, { views: [views] });
   const member = await render(base);
   assert.match(member, /Approve and publish/);
+  assert.match(member, /Talk to Cro/);
   assert.match(member, /Coffee or tea\?/);
   assert.doesNotMatch(member, /id="admin"/);
   const admin = await render({ ...base, isAdmin: true, currentUser: { ...base.currentUser, role: 'admin' } });

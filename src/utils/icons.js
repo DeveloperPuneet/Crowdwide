@@ -5,6 +5,7 @@
 // Templates use:   <%- icon('heart') %>   <%- icon('bell', { size: 20 }) %>
 
 const PATHS = {
+  bot: '<rect x="3" y="8" width="18" height="13" rx="3"/><path d="M12 3v5M8 13h.01M16 13h.01M8 17h8M2 13h1M21 13h1"/>',
   home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',

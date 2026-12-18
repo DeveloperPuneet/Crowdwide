@@ -12,6 +12,10 @@ const Community = require('../models/Community');
 const Message = require('../models/Message');
 const GroupConversation = require('../models/GroupConversation');
 const GroupMessage = require('../models/GroupMessage');
+const CroConversation = require('../models/CroConversation');
+const CroState = require('../models/CroState');
+const CroJob = require('../models/CroJob');
+const CroAction = require('../models/CroAction');
 const { uploadBuffer, mediaUrl } = require('../services/storageCluster');
 const { parseHashtagList } = require('../utils/hashtags');
 const { sendSecurityAlert } = require('../services/mailer');
@@ -236,12 +240,13 @@ exports.setTheme = async (req, res) => {
 
 exports.downloadData = async (req, res) => {
   const user = await User.findById(req.session.user.id).lean();
-  const [posts, communities] = await Promise.all([
+  const [posts, communities, croConversation] = await Promise.all([
     Post.find({ author: user._id }).select('body type community createdAt').lean(),
-    Community.find({ owner: user._id }).select('name slug description createdAt').lean()
+    Community.find({ owner: user._id }).select('name slug description createdAt').lean(),
+    CroConversation.findOne({ user: user._id }).select('messages createdAt updatedAt').lean()
   ]);
   await User.updateOne({ _id: user._id }, { dataDownloadRequestedAt: new Date() });
-  res.attachment('crowdwide-data.json').json({ exportedAt: new Date().toISOString(), account: { name: user.name, email: user.email, bio: user.bio, createdAt: user.createdAt }, posts, communities });
+  res.attachment('crowdwide-data.json').json({ exportedAt: new Date().toISOString(), account: { name: user.name, email: user.email, bio: user.bio, createdAt: user.createdAt }, posts, communities, croConversation });
 };
 
 exports.deleteAccount = async (req, res) => {
@@ -266,7 +271,14 @@ exports.deleteAccount = async (req, res) => {
     Message.deleteMany({ $or: [{ sender: userId }, { recipient: userId }] }),
     GroupMessage.deleteMany({ sender: userId }),
     GroupConversation.deleteMany({ creator: userId }),
-    GroupConversation.updateMany({ members: userId }, { $pull: { members: userId } })
+    GroupConversation.updateMany({ members: userId }, { $pull: { members: userId } }),
+    CroConversation.deleteOne({ user: userId }),
+    CroState.updateOne({ _id: 'status' }, {
+      $set: { rebuildRequired: true, rebuildReason: 'account-deletion', rebuildRequestedAt: new Date() }
+    }, { upsert: true }),
+    // Retain source IDs until a rebuild can reconcile the model; account-owned posts are deleted above.
+    CroJob.deleteMany({ requestedBy: userId }),
+    CroAction.deleteMany({ $or: [{ requestedBy: userId }, { approver: userId }, { actor: userId }] })
   ]);
   req.session.destroy(() => res.redirect('/'));
 };

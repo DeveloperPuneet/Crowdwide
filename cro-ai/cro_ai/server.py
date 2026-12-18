@@ -1,7 +1,7 @@
-"""A tiny HTTP endpoint: GET /health for hosting platforms, POST /wake so the website can nudge a sleeping service.
+"""Loopback-only health and wake endpoint for the locally supervised Cro worker.
 
-Free hosting tiers put idle web services to sleep. The website sends a wake request when someone pings @cro;
-that HTTP request starts the service, and the worker then finds the job in the database queue.
+The Node website process starts this worker and nudges its MongoDB queue when a member pings @cro.
+The worker also polls the queue, so the wake request is only a latency optimization.
 """
 from __future__ import annotations
 
@@ -39,4 +39,4 @@ def make_server(port: int, token: str, wake: threading.Event, status) -> Threadi
         def log_message(self, *args):  # keep the logs for real events
             return
 
-    return ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)

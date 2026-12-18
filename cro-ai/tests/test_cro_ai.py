@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -48,6 +49,12 @@ class TextTests(unittest.TestCase):
     def test_strip_handles(self):
         self.assertEqual(strip_handles("@Cro what is a cat?"), "what is a cat?")
         self.assertEqual(strip_handles("hey @croai, summarize"), "hey, summarize")
+
+
+class ConfigTests(unittest.TestCase):
+    def test_cro_listener_does_not_reuse_website_port(self):
+        with patch.dict(os.environ, {"PORT": "3000", "CRO_AI_PORT": "8100"}, clear=False):
+            self.assertEqual(Settings.from_env().port, 8100)
 
 
 class IntentTests(unittest.TestCase):
@@ -232,6 +239,17 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(store.fail_exhausted_jobs(3), 1)
         self.assertEqual(self.db.crojobs.find_one({"_id": job})["status"], "failed")
 
+    def test_private_chat_job_saves_an_assistant_message(self):
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice,
+            "messages": [{"role": "user", "content": "What is 6*7?", "createdAt": utcnow()}]
+        }).inserted_id
+        add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text="What is 6*7?")
+        self.assertEqual(self.svc.process_jobs(), 1)
+        saved = self.db.croconversations.find_one({"_id": conversation})
+        self.assertEqual(saved["messages"][-1]["role"], "assistant")
+        self.assertIn("42", saved["messages"][-1]["content"])
+
     def test_no_cro_account_means_no_work(self):
         self.db.users.delete_one({"_id": self.cro})
         add_job(self.db, post=add_post(self.db, self.alice, "x"), requestedBy=self.alice, text="@cro hi")
@@ -266,6 +284,7 @@ class LearningTests(unittest.TestCase):
         self.db.comments.insert_one({"post": add_post(self.db, self.alice, "A public post for comments to sit under today.", createdAt=self.t(8)),
                                      "author": self.alice, "body": "A public comment about lovely ripe mangoes today.", "createdAt": self.t(9)})
         self.drain()
+        self.assertGreater(self.db.crolearnedsources.count_documents({}), 0)
         rows = self.svc.brain.con.execute("SELECT text FROM learned_sentences").fetchall()
         text = " ".join(r[0] for r in rows).lower()
         for ok in ("gardens", "mangoes"):

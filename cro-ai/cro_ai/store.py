@@ -43,8 +43,11 @@ class Store:
         self.jobs = db["crojobs"]
         self.actions = db["croactions"]
         self.state = db["crostates"]
+        self.conversations = db["croconversations"]
         self.settings = db["sitesettings"]
         self._cro_id: ObjectId | None = None
+        self.db["crolearnedsources"].create_index([("kind", ASCENDING), ("sourceId", ASCENDING)], unique=True)
+        self.db["crolearnedsources"].create_index([("learnedAt", DESCENDING)])
 
     # ------------------------------------------------------------------ the Cro AI account
     def cro_user_id(self, email: str) -> ObjectId | None:
@@ -141,6 +144,28 @@ class Store:
         chain.reverse()
         return chain
 
+    # ------------------------------------------------------------------ chat history
+    def conversation_context(self, conversation_id) -> str:
+        cid = oid(conversation_id)
+        if not cid:
+            return ""
+        row = self.conversations.find_one({"_id": cid}, {"messages": 1}) or {}
+        messages = row.get("messages") or []
+        previous = [m for m in messages[:-1] if m.get("role") == "user"]
+        return short(previous[-1].get("content", ""), 300) if previous else ""
+
+    def append_assistant_message(self, conversation_id, text: str, confidence: str = "") -> None:
+        cid = oid(conversation_id)
+        if not cid:
+            return
+        self.conversations.update_one(
+            {"_id": cid},
+            {"$push": {"messages": {"$each": [{"_id": ObjectId(), "role": "assistant", "content": text[:4000],
+                                               "confidence": confidence[:60], "createdAt": utcnow()}],
+                                    "$slice": -200}},
+             "$set": {"updatedAt": utcnow()}}
+        )
+
     # ------------------------------------------------------------------ what Cro may learn from
     def _excluded_author_ids(self) -> list[ObjectId]:
         """Authors whose content is never learned: opted out, followers-only profiles, other bots."""
@@ -162,7 +187,7 @@ class Store:
         if since:
             query["createdAt"] = {"$gt": since}
         order = DESCENDING if newest_first else ASCENDING
-        rows = list(self.posts.find(query, {"body": 1, "createdAt": 1, "hashtags": 1, "type": 1, "poll": 1})
+        rows = list(self.posts.find(query, {"body": 1, "createdAt": 1, "hashtags": 1, "type": 1, "poll": 1, "author": 1})
                     .sort("createdAt", order).limit(limit))
         if newest_first:
             rows.reverse()
@@ -176,7 +201,7 @@ class Store:
         if since:
             query["createdAt"] = {"$gt": since}
         order = DESCENDING if newest_first else ASCENDING
-        rows = list(self.comments.find(query, {"body": 1, "createdAt": 1, "post": 1})
+        rows = list(self.comments.find(query, {"body": 1, "createdAt": 1, "post": 1, "author": 1})
                     .sort("createdAt", order).limit(limit))
         if newest_first:
             rows.reverse()
@@ -221,6 +246,26 @@ class Store:
         cid = oid(community_id)
         row = self.communities.find_one({"_id": cid}, {"name": 1}) if cid else None
         return (row or {}).get("name", "")
+
+    # ------------------------------------------------------------------ source provenance for learned material
+    def record_learned_sources(self, kind: str, rows: list[dict]) -> None:
+        """Keep provenance in MongoDB without copying private source text into a second collection."""
+        from pymongo import UpdateOne
+        operations = []
+        now = utcnow()
+        for row in rows:
+            source_id = row.get("_id")
+            if not source_id:
+                continue
+            operations.append(UpdateOne(
+                {"kind": kind, "sourceId": source_id},
+                {"$set": {"kind": kind, "sourceId": source_id, "author": row.get("author"),
+                          "postId": row.get("post") if kind == "comments" else source_id,
+                          "sourceCreatedAt": row.get("createdAt"), "learnedAt": now}},
+                upsert=True
+            ))
+        if operations:
+            self.db["crolearnedsources"].bulk_write(operations, ordered=False)
 
     # ------------------------------------------------------------------ status heartbeat
     def heartbeat(self, **fields: Any) -> None:

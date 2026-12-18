@@ -3,12 +3,13 @@ const mongoose = require('mongoose');
 // A request waiting for Cro AI: someone pinged @cro ("mention") or asked for a draft on the /cro page ("draft").
 // The Python service claims jobs from this collection (cro-ai/cro_ai/store.py).
 const croJobSchema = new mongoose.Schema({
-  type: { type: String, enum: ['mention', 'draft'], required: true },
+  type: { type: String, enum: ['mention', 'draft', 'chat'], required: true },
   // One job per post/comment that pinged Cro, so an edit or a retry can never answer twice.
   sourceKey: { type: String, maxlength: 60 },
   requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   post: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
   comment: { type: mongoose.Schema.Types.ObjectId, ref: 'Comment' },
+  conversation: { type: mongoose.Schema.Types.ObjectId, ref: 'CroConversation' },
   text: { type: String, maxlength: 4000, default: '' },
   request: {
     kind: { type: String, enum: ['post', 'article', 'poll'] },

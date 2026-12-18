@@ -14,6 +14,8 @@
 //   a draft written for a member                 that member (always)    when they approve
 //   Cro's own post/poll/article                  an admin                when an admin approves
 const crypto = require('crypto');
+const path = require('path');
+const { spawn } = require('child_process');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const User = require('../models/User');
@@ -96,14 +98,18 @@ const isCroUserId = (id) => Boolean(croUserId) && String(id) === croUserId;
 const hasPing = (text) => PING_PATTERN.test(String(text || ''));
 
 // ------------------------------------------------------------------ requests going to the brain
+function croLocalBaseUrl() {
+  const port = Number.parseInt(process.env.CRO_AI_PORT || '8100', 10);
+  return `http://127.0.0.1:${Number.isFinite(port) ? port : 8100}`;
+}
+
 function wake() {
-  const base = (process.env.CRO_AI_URL || '').trim().replace(/\/$/, '');
-  if (!base || typeof fetch !== 'function') return;
+  if (typeof fetch !== 'function') return;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
+  const timer = setTimeout(() => controller.abort(), 2500);
   timer.unref?.();
-  fetch(`${base}/wake`, { method: 'POST', headers: { 'X-Cro-Token': process.env.CRO_AI_TOKEN || '' }, signal: controller.signal })
-    .catch(() => { /* the brain also polls; a missed nudge only costs a few seconds */ })
+  fetch(`${croLocalBaseUrl()}/wake`, { method: 'POST', headers: { 'X-Cro-Token': process.env.CRO_AI_TOKEN || '' }, signal: controller.signal })
+    .catch(() => { /* The local worker polls MongoDB too; a missed nudge is harmless. */ })
     .finally(() => clearTimeout(timer));
 }
 
@@ -360,6 +366,12 @@ async function rejectAction({ actionId, user }) {
 
 async function setOptOut(userId, optOut) {
   await User.updateOne({ _id: userId }, { $set: { croAiOptOut: Boolean(optOut) } });
+  if (optOut) {
+    // Statistical language models cannot subtract one author's historical counts; flag a clean rebuild for admins.
+    await CroState.updateOne({ _id: 'status' }, {
+      $set: { rebuildRequired: true, rebuildReason: 'member-opt-out', rebuildRequestedAt: new Date() }
+    }, { upsert: true });
+  }
 }
 
 // ------------------------------------------------------------------ what the /cro page shows
@@ -434,15 +446,105 @@ async function tick() {
 }
 
 let timer = null;
+let pythonProcess = null;
+let pythonRestartTimer = null;
+let pythonStopping = false;
+let pythonRestartDelay = 2000;
+
+function startLocalPythonBrain() {
+  if (pythonProcess || pythonRestartTimer || pythonStopping || process.env.NODE_ENV === 'test') return;
+  if (process.env.CRO_AI_LOCAL_WORKER === 'off') {
+    logger.warn('Cro AI local Python worker is disabled (CRO_AI_LOCAL_WORKER=off).');
+    return;
+  }
+  if (!process.env.MONGODB_URI) {
+    logger.warn('Cro AI cannot start: MONGODB_URI is missing.');
+    return;
+  }
+
+  const projectRoot = path.resolve(__dirname, '..', '..');
+  const brainDir = path.join(projectRoot, 'cro-ai');
+  const script = path.join(brainDir, 'run.py');
+  const configuredPython = (process.env.CRO_AI_PYTHON || '').trim();
+  const executable = configuredPython || (process.platform === 'win32' ? 'py' : 'python3');
+  const args = configuredPython ? [script] : (process.platform === 'win32' ? ['-3', script] : [script]);
+
+  // The same ephemeral secret is inherited by Python and used only for the loopback wake endpoint.
+  if (!process.env.CRO_AI_TOKEN) process.env.CRO_AI_TOKEN = crypto.randomBytes(32).toString('hex');
+  process.env.CRO_AI_PORT = process.env.CRO_AI_PORT || '8100';
+  process.env.CRO_AI_DB_PATH = process.env.CRO_AI_DB_PATH || path.join(brainDir, 'data', 'cro-working-cache.sqlite3');
+
+  logger.info(`Starting Cro AI locally with ${executable} ${args.join(' ')}`);
+  try {
+    pythonProcess = spawn(executable, args, {
+      cwd: brainDir,
+      env: { ...process.env },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+  } catch (error) {
+    pythonProcess = null;
+    logger.error('Could not start the local Cro AI Python process.', error);
+    schedulePythonRestart();
+    return;
+  }
+
+  pythonProcess.stdout?.on('data', (chunk) => {
+    for (const line of String(chunk).split(/\r?\n/).filter(Boolean)) logger.info(`[Cro AI] ${line}`);
+  });
+  pythonProcess.stderr?.on('data', (chunk) => {
+    for (const line of String(chunk).split(/\r?\n/).filter(Boolean)) logger.warn(`[Cro AI] ${line}`);
+  });
+  pythonProcess.once('error', (error) => {
+    logger.error('Cro AI Python process could not be launched. Install cro-ai/requirements.txt and check CRO_AI_PYTHON.', error);
+    if (pythonProcess) pythonProcess = null;
+    schedulePythonRestart();
+  });
+  pythonProcess.once('exit', (code, signal) => {
+    const wasStopping = pythonStopping;
+    pythonProcess = null;
+    if (wasStopping) return;
+    logger.error(`Cro AI Python process exited (code=${code}, signal=${signal || 'none'}).`);
+    schedulePythonRestart();
+  });
+}
+
+function schedulePythonRestart() {
+  if (pythonStopping || pythonRestartTimer || process.env.NODE_ENV === 'test') return;
+  const delay = pythonRestartDelay;
+  pythonRestartDelay = Math.min(pythonRestartDelay * 2, 30000);
+  pythonRestartTimer = setTimeout(() => {
+    pythonRestartTimer = null;
+    startLocalPythonBrain();
+  }, delay);
+  pythonRestartTimer.unref?.();
+}
+
 function startCroAiWorker() {
   if (timer || !enabled()) return;
+  pythonStopping = false;
   ensureCroUser().catch((error) => logger.error('Cro AI account could not be created', error));
+  startLocalPythonBrain();
   timer = setInterval(tick, TICK_MS);
   timer.unref?.();
 }
 function stopCroAiWorker() {
   if (timer) clearInterval(timer);
   timer = null;
+  pythonStopping = true;
+  if (pythonRestartTimer) clearTimeout(pythonRestartTimer);
+  pythonRestartTimer = null;
+  if (pythonProcess) {
+    const child = pythonProcess;
+    pythonProcess = null;
+    child.kill('SIGTERM');
+    let exited = false;
+    child.once('exit', () => { exited = true; });
+    const killTimer = setTimeout(() => {
+      if (!exited) child.kill('SIGKILL');
+    }, 4000);
+    killTimer.unref?.();
+  }
 }
 
 module.exports = {

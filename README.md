@@ -134,11 +134,14 @@ npm install
 cp .env.example .env
 ```
 
-Set `MONGODB_URI` and a long, unique `SESSION_SECRET` in `.env`. Keep `APP_URL=http://localhost:3000` for local development. Then start the app:
+Set `MONGODB_URI` and a long, unique `SESSION_SECRET` in `.env`. Keep `APP_URL=http://localhost:3000` for local development. Cro AI also needs Python 3 and its dependencies installed once:
 
 ```sh
+python -m pip install -r cro-ai/requirements.txt
 npm run dev
 ```
+
+On Windows, use `py -3 -m pip install -r cro-ai/requirements.txt` if needed. `npm run dev` starts Crowdwide and its local Cro/LINGUA worker automatically; no separate service or second terminal is required. Cro's durable learned brain is stored in the same MongoDB database using GridFS.
 
 Open [http://localhost:3000](http://localhost:3000). To run the test suite, use `npm test`. For a production-style start, use `npm start`.
 

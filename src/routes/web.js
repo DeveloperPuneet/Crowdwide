@@ -49,6 +49,8 @@ router.post('/welcome/skip', requireAuth, requireVerified, interactionLimiter, c
 router.get('/dashboard', requireAuth, requireVerified, onboardingController.onboardingGate, controller.dashboard);
 router.get('/cro', requireAuth, requireVerified, croController.page);
 router.post('/cro/ask', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.ask);
+router.post('/cro/chat', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.chat);
+router.get('/cro/chat/:id/status', requireAuth, requireVerified, croController.chatStatus);
 router.post('/cro/actions/:id/approve', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.approve);
 router.post('/cro/actions/:id/reject', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.reject);
 router.post('/cro/optout', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.optOut);
