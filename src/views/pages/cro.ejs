@@ -60,7 +60,7 @@
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <label class="visually-hidden" for="cro-chat-input">Message Cro</label>
       <textarea id="cro-chat-input" name="message" rows="2" maxlength="1800" required placeholder="Ask Cro something..."></textarea>
-      <button class="btn btn-primary" type="submit" aria-label="Send message"><%- icon('send', { size: 17 }) %><span>Send</span></button>
+      <button class="button button-primary" type="submit" aria-label="Send message"><%- icon('send', { size: 17 }) %><span>Send</span></button>
     </form>
     <p class="cro-chat-footnote">Cro uses LINGUA, not a large language model. It will be honest when it doesn't know.</p>
     <div class="cro-chat-error" id="cro-chat-error" role="status" hidden></div>
@@ -98,7 +98,7 @@
           <div><label for="cro-kind">Format</label><select id="cro-kind" name="kind"><option value="post">Post</option><option value="article">Article</option><option value="poll">Poll</option></select></div>
           <% if (communities.length) { %><div><label for="cro-community">Publish location</label><select id="cro-community" name="community"><option value="">My profile</option><% communities.forEach((c) => { %><option value="<%= c._id %>"><%= c.name %></option><% }) %></select></div><% } %>
         </div>
-        <button class="btn btn-primary cro-submit" type="submit"><%- icon('sparkles', { size: 16 }) %> Generate draft</button>
+        <button class="button button-primary cro-submit" type="submit"><%- icon('sparkles', { size: 16 }) %> Generate draft</button>
         <p class="cro-helper">Nothing is published until you approve it.</p>
       </form>
     </section>
@@ -131,7 +131,7 @@
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <% if (a.kind === 'poll') { %><label>Poll question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>"><label>Options · one per line</label><textarea name="pollOptions" class="cro-poll-options"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea><% } %>
           <label>Draft content</label><textarea name="body" class="cro-draft-body"><%= a.payload && a.payload.body %></textarea>
-          <div class="cro-draft-actions"><button class="btn btn-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="btn cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
+          <div class="cro-draft-actions"><button class="button button-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="button button-ghost cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
         </form>
       </article>
     <% }) %>
@@ -148,7 +148,7 @@
             <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="from" value="admin">
             <% if (a.kind === 'poll') { %><label>Poll question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>"><label>Options · one per line</label><textarea name="pollOptions" class="cro-poll-options"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea><% } %>
             <label>Content</label><textarea name="body" class="cro-draft-body"><%= a.payload && a.payload.body %></textarea>
-            <div class="cro-draft-actions"><button class="btn btn-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="btn cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
+            <div class="cro-draft-actions"><button class="button button-primary" type="submit"><%- icon('check', { size: 16 }) %> Approve and publish</button><button class="button button-ghost cro-discard" type="submit" formaction="/cro/actions/<%= a._id %>/reject"><%- icon('x', { size: 16 }) %> Discard</button></div>
           </form>
         </article>
       <% }) %>
@@ -162,7 +162,7 @@
   <section class="cro-panel cro-privacy-panel">
     <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('lock', { size: 19 }) %></span><div><h2>Learning and privacy</h2><p>Your content preferences are respected.</p></div></div>
     <p>Cro learns language patterns only from eligible public posts and comments. Private communities, followers-only profiles, drafts, bots and opted-out members are excluded.</p>
-    <form method="post" action="/cro/optout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>"><button class="btn" type="submit"><%= optOut ? 'Allow learning from my public posts' : 'Opt out of Cro learning from my content' %></button></form>
+    <form method="post" action="/cro/optout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>"><button class="button button-ghost" type="submit"><%- icon('shield-check', { size: 16 }) %><%= optOut ? 'Allow learning from my public posts' : 'Opt out of Cro learning from my content' %></button></form>
   </section>
 </main>
 <script nonce="<%= locals.cspNonce || '' %>">

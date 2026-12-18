@@ -45,7 +45,24 @@
 		</nav>
 		<% } %>
 		<%- include('../partials/setup-card', { setup: locals.setup }) %>
-		<% if (locals.showDeviceSecurityPrompt) { %><aside class="settings-block" role="note" data-dismissible-prompt><div class="settings-block-heading"><div><h3>Protect your account with 2FA</h3><p>You have more than two active device sessions. Add an authenticator step to help protect your account.</p></div><form method="post" action="/settings/security/2fa/dismiss-device-prompt" data-optimistic-dismiss><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="returnTo" value="/dashboard"><button class="round-action" type="submit" aria-label="Dismiss 2FA reminder" title="Dismiss"><%- icon('x', { size: 16 }) %></button></form></div><div class="onboarding-actions"><a class="button button-small button-primary" href="/settings/security/2fa">Set up 2FA</a></div></aside><% } %>
+		<% if (locals.showDeviceSecurityPrompt) { %>
+		<aside class="dashboard-security-prompt" role="note" data-dismissible-prompt>
+			<span class="dashboard-security-icon" aria-hidden="true"><%- icon('shield-check', { size: 21 }) %></span>
+			<div class="dashboard-security-copy">
+				<span class="dashboard-security-eyebrow">Account security</span>
+				<h3>Protect your account with 2FA</h3>
+				<p>You have more than two active device sessions. Add an authenticator step to keep your account safer.</p>
+			</div>
+			<div class="dashboard-security-actions">
+				<a class="button button-small button-primary" href="/settings/security/2fa">Set up 2FA <%- icon('arrow-right', { size: 15 }) %></a>
+				<form method="post" action="/settings/security/2fa/dismiss-device-prompt" data-optimistic-dismiss>
+					<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+					<input type="hidden" name="returnTo" value="/dashboard">
+					<button class="dashboard-security-dismiss" type="submit" aria-label="Dismiss 2FA reminder" title="Dismiss"><%- icon('x', { size: 16 }) %></button>
+				</form>
+			</div>
+		</aside>
+		<% } %>
 		<% if (locals.awayInfo) { %>
 		<aside class="welcome-back-card" aria-label="While you were away">
 			<div class="welcome-back-head"><span class="welcome-back-icon"><%- icon('sparkles', { size: 20 }) %></span><div><strong>Welcome back!</strong><p>Here is what happened in the last <%= awayInfo.days === 1 ? 'day' : awayInfo.days + ' days' %>.</p></div></div>

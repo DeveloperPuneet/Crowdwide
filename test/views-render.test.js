@@ -516,7 +516,12 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
     people: [], joinedCommunities: [], following: []
   };
   const html = await render('pages/dashboard.ejs', data);
-  const securityPrompt = await render('pages/dashboard.ejs', { ...data, showDeviceSecurityPrompt: true });
+  const securityPrompt = await render('pages/dashboard.ejs', {
+    ...data,
+    showDeviceSecurityPrompt: true,
+    qotd: { text: 'What did you learn today?', tag: 'qotd' },
+    qotdAnswers: 2
+  });
   const adFreeHtml = await render('pages/dashboard.ejs', {
     ...data,
     currentUser: { ...currentUser, adFreeUntil: new Date(Date.now() + 60 * 60 * 1000) }
@@ -531,6 +536,7 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
   assert.match(html, /data-share-sheet/);
   assert.match(securityPrompt, /more than two active device sessions/);
   assert.match(securityPrompt, /action="\/settings\/security\/2fa\/dismiss-device-prompt"/);
+  assert.match(securityPrompt, /dashboard-security-prompt[\s\S]*class="qotd-card"/);
   assert.doesNotMatch(html, /<details class="app-nav-more/, 'the top bar no longer repeats the sidebar More menu');
   assert.doesNotMatch(html, /\/advertising|data-campaign-id|sitewide-feed-ads|Sponsored/);
   assert.match(html, /feed-sentinel/);
@@ -545,6 +551,19 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
   assert.match(html, /value="c1" selected/);
   assert.match(html, /value="q1" data-community="c1" selected/);
   assert.match(html, /src="\/uploads\/sketch\.png" alt="" class="community-card-avatar-image"/);
+});
+
+test('Cro workspace actions use Crowdwide buttons with aligned icon markup', async () => {
+  const html = await render('pages/cro.ejs', {
+    title: 'Cro AI', pagePath: '/cro', noIndex: true,
+    currentUser, enabled: true, online: true, state: null, chatMessages: [],
+    mine: [], history: [], jobs: [], adminQueue: [], communities: [],
+    isAdmin: false, replyNeedsApproval: false, optOut: false
+  });
+  assert.match(html, /class="button button-primary cro-submit"/);
+  assert.match(html, /class="button button-primary" type="submit" aria-label="Send message"/);
+  assert.match(html, /class="button button-ghost"/);
+  assert.doesNotMatch(html, /class="btn\b/);
 });
 
 test('docs page renders the API endpoints, and info pages cover help', async () => {

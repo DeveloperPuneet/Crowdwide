@@ -107,3 +107,14 @@
 .cro-chat-footnote{margin:8px 2px 0;color:var(--tx-lo);font-size:.72rem}
 .cro-chat-error{margin-top:8px;color:var(--ac-rose);font-size:.8rem}
 @media(max-width:560px){.cro-chat-panel{padding:13px}.cro-chat-message{max-width:94%}.cro-chat-form button span{display:none}}
+
+/* Keep Cro actions consistent with Crowdwide's shared button system. */
+.cro-workspace .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;line-height:1.25;text-decoration:none}
+.cro-workspace .button .icon{display:block;flex:none}
+.cro-workspace .cro-chat-form .button{min-height:45px;padding-inline:16px}
+.cro-workspace .cro-submit{min-height:46px}
+.cro-workspace .cro-draft-actions .button{min-height:42px;padding:10px 15px}
+.cro-workspace .cro-discard{border-color:var(--bd-2);color:var(--tx-mid)}
+.cro-workspace .cro-discard:hover{border-color:color-mix(in srgb,var(--ac-rose) 42%,var(--bd-2));background:color-mix(in srgb,var(--ac-rose) 8%,var(--sf-2));color:var(--ac-rose)}
+.cro-workspace .cro-chat-form .button:disabled{transform:none}
+@media(max-width:560px){.cro-workspace .cro-draft-actions .button{flex:1 1 150px}.cro-workspace .cro-chat-form .button{width:46px;min-width:46px;padding:0}.cro-workspace .cro-chat-form .button span{display:none}}
