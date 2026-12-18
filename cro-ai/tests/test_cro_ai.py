@@ -138,10 +138,54 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.assertEqual(fact["claimStatus"], "unverified")
         self.assertEqual(fact["confidence"], 0.35)
 
+    def test_public_post_is_learned_and_searchable_in_the_same_ingestion_step(self):
+        db, _, alice = make_world()
+        svc = make_service(db, learn_cold_start_max=10)
+        post_id = add_post(db, alice, "A cat is a domesticated mammal.")
+        self.assertTrue(svc.learn_step())
+        answer = svc.brain.converse("What is a cat?")
+        self.assertTrue(answer.ok)
+        self.assertIn("A cat is a domesticated mammal.", answer.text)
+        self.assertEqual(
+            db["cro_sources"].find_one({"sourceId": post_id})["status"], "processed",
+        )
+
+    def test_eligible_public_comment_is_learned_as_evidence_not_training_text(self):
+        db, _, alice = make_world()
+        svc = make_service(db, learn_cold_start_max=10)
+        post_id = add_post(db, alice, "A public topic for an eligible learning comment.")
+        comment_id = db.comments.insert_one({
+            "post": post_id, "author": alice,
+            "body": "A cat eats meat-based food every day.",
+            "createdAt": utcnow(),
+        }).inserted_id
+        comment = db.comments.find_one({"_id": comment_id})
+        svc._learn_rows("comments", [comment])
+        reply = CroBrain(mongo_db=db).converse("What does a cat eat?")
+        self.assertTrue(reply.ok)
+        self.assertIn("meat-based food", reply.text)
+        self.assertEqual(
+            db["cro_sources"].find_one({"sourceId": comment_id})["sourceType"], "comments",
+        )
+        self.assertEqual(
+            db["cro_training_examples"].count_documents({"sourceId": comment_id}), 0,
+        )
+
     def test_follow_up_uses_the_previous_question_topic(self):
         reply = CroBrain(mongo_db=self.db).converse("What about it?", context="What is Crowdwide?")
         self.assertTrue(reply.ok)
         self.assertIn("social discovery platform", reply.text)
+
+    def test_contextual_follow_up_resolves_pronoun_from_conversation_pairs(self):
+        b = CroBrain(mongo_db=self.db)
+        self.engine.extract("A cat is a domesticated mammal.", "posts", ObjectId())
+        reply = b.converse(
+            "What is it?",
+            context="User: What is a cat?\nCro: A cat is a domesticated mammal.\n"
+                    "User: What about its classification?\nCro: I do not have a sourced answer.",
+        )
+        self.assertTrue(reply.ok)
+        self.assertIn("A cat is a domesticated mammal.", reply.text)
 
     def test_extraction_is_idempotent_and_source_hash_persistent(self):
         source = ObjectId()
@@ -245,6 +289,7 @@ class NeuralModelTests(unittest.TestCase):
 
         restarted = CroBrain(mongo_db=db)
         self.assertEqual(restarted.model.version, "cro-cbow-v1")
+        self.assertEqual(restarted.active_model_version, result["version"])
         self.assertTrue(restarted.generate("cats are", seed=4))
         retried = restarted.train_batch(texts, "persistent-test-batch")
         self.assertTrue(retried["alreadyPublished"])
@@ -419,7 +464,105 @@ class ServiceTests(unittest.TestCase):
         add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text="What is it?")
         with patch.object(self.svc.brain, "converse", return_value=Reply("Crowdwide is a social discovery platform.")) as converse:
             self.svc.process_jobs()
-        converse.assert_called_once_with("What is crowdwide?", context="What is Crowdwide?")
+        converse.assert_called_once_with(
+            "What is crowdwide?",
+            context="User: What is Crowdwide?\nCro: Crowdwide is a social discovery platform.",
+        )
+
+    def test_chat_topic_change_does_not_send_unrelated_prior_context_to_answerer(self):
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice,
+            "messages": [
+                {"role": "user", "content": "What is a cat?"},
+                {"role": "assistant", "content": "A cat is a mammal."},
+            ],
+        }).inserted_id
+        add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice,
+                text="What is a dog?")
+        with patch.object(self.svc.brain, "converse", return_value=Reply("Unknown.")) as converse:
+            self.svc.process_jobs()
+        converse.assert_called_once_with("What is a dog?", context="")
+
+    def test_chat_uses_last_three_completed_exchanges_and_resolves_to_relevant_topic(self):
+        question_ids = [ObjectId() for _ in range(4)]
+        messages = []
+        exchanges = [
+            ("What is a cat?", "A cat is a domesticated mammal."),
+            ("What does it eat?", "Cats generally eat meat-based food."),
+            ("How does it communicate?", "Cats communicate in several ways."),
+        ]
+        for job_id, (question, answer) in zip(question_ids, exchanges):
+            messages.extend([
+                {"role": "user", "content": question, "job": job_id},
+                {"role": "assistant", "content": answer, "job": job_id},
+            ])
+        messages.append({"role": "user", "content": "Where does it live?", "job": question_ids[-1]})
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice, "messages": messages,
+        }).inserted_id
+        add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice,
+                text="Where does it live?")
+        with patch.object(self.svc.brain, "converse", return_value=Reply("Unknown.")) as converse:
+            self.svc.process_jobs()
+        args, kwargs = converse.call_args
+        self.assertEqual(args[0], "Where does cat live?")
+        self.assertEqual(kwargs["context"].count("User:"), 3)
+        self.assertIn("How does it communicate?", kwargs["context"])
+        self.assertNotIn("Where does it live?", kwargs["context"])
+
+    def test_real_three_turn_cat_conversation_uses_prior_answers_and_sourced_facts(self):
+        for claim in (
+            "A cat is a domesticated mammal.",
+            "A cat eats meat-based food.",
+            "A cat lives in homes and outdoors.",
+        ):
+            self.svc.store.knowledge.extract(claim, "posts", ObjectId())
+        conversation_id = self.db.croconversations.insert_one({
+            "user": self.alice, "messages": [],
+        }).inserted_id
+        questions = ["What is a cat?", "What does it eat?", "Where does it live?"]
+        replies = []
+        for question in questions:
+            job_id = add_job(
+                self.db, type="chat", conversation=conversation_id,
+                requestedBy=self.alice, text=question,
+            )
+            self.db.croconversations.update_one(
+                {"_id": conversation_id},
+                {"$push": {"messages": {
+                    "role": "user", "content": question, "job": job_id,
+                }}},
+            )
+            self.assertEqual(self.svc.process_jobs(), 1)
+            saved = self.db.croconversations.find_one({"_id": conversation_id})
+            replies.append(saved["messages"][-1]["content"])
+        self.assertIn("domesticated mammal", replies[0])
+        self.assertIn("meat-based food", replies[1])
+        self.assertIn("homes and outdoors", replies[2])
+
+    def test_conversation_context_ignores_unanswered_and_limits_to_three_pairs(self):
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice,
+            "messages": [
+                {"role": "user", "content": "older question"},
+                {"role": "assistant", "content": "older answer"},
+                {"role": "user", "content": "second question"},
+                {"role": "assistant", "content": "second answer"},
+                {"role": "user", "content": "third question"},
+                {"role": "assistant", "content": "third answer"},
+                {"role": "user", "content": "latest question"},
+                {"role": "assistant", "content": "latest answer"},
+                {"role": "user", "content": "still waiting"},
+            ],
+        }).inserted_id
+        self.assertEqual(
+            self.svc.store.conversation_context(conversation),
+            [
+                {"question": "second question", "answer": "second answer"},
+                {"question": "third question", "answer": "third answer"},
+                {"question": "latest question", "answer": "latest answer"},
+            ][-3:],
+        )
 
     def test_heartbeat_distinguishes_trained_sources_from_language_batches(self):
         for kind, count in (("posts", 2), ("comments", 1)):
@@ -592,6 +735,54 @@ class LearningTests(unittest.TestCase):
     def test_autopost_is_gated_and_not_repeated(self):
         self.assertFalse(self.svc.autopost_step(), "Cro must not draft unsupported facts")
         self.assertEqual(self.db.croactions.count_documents({}), 0)
+
+    def test_learning_job_records_actual_source_and_current_extraction_stage(self):
+        post_id = add_post(self.db, self.alice, "A cat is a domesticated mammal.", createdAt=self.t(1))
+        post = self.db.posts.find_one({"_id": post_id})
+        self.svc._learn_rows("posts", [post])
+        job = self.db["cro_learning_jobs"].find_one({"sourceId": post_id})
+        self.assertEqual(job["status"], "done")
+        self.assertEqual(job["stage"], "done")
+        self.assertEqual(job["sourceType"], "posts")
+        self.assertEqual(job["authorId"], self.alice)
+        self.assertGreater(job["result"]["facts"], 0)
+
+    def test_expired_processing_learning_job_is_recovered_after_restart(self):
+        post_id = add_post(self.db, self.alice, "A cat is a domesticated mammal.", createdAt=self.t(1))
+        post = self.db.posts.find_one({"_id": post_id})
+        self.svc.store.upsert_learning_job("posts", post_id, "processing")
+        self.db["cro_learning_jobs"].update_one(
+            {"sourceId": post_id},
+            {"$set": {"updatedAt": utcnow() - timedelta(minutes=5), "stage": "extracting-concepts-and-claims"}},
+        )
+        self.assertEqual(self.svc._process_learning_retries(), 1)
+        job = self.db["cro_learning_jobs"].find_one({"sourceId": post_id})
+        self.assertEqual(job["status"], "done")
+        self.assertTrue(self.svc.brain.converse("What is a cat?").ok)
+
+    def test_article_is_outlined_and_stays_attributed_to_unverified_claims(self):
+        claims = [
+            "A cat is a domesticated mammal.",
+            "A cat has whiskers that help it sense its surroundings.",
+            "A cat eats meat-based food.",
+        ]
+        for claim in claims:
+            self.svc.store.knowledge.extract(claim, "posts", ObjectId())
+        draft = self.svc.writer.draft("article", "cat")
+        self.assertTrue(draft.ok, draft.error)
+        self.assertTrue(draft.body.startswith("# Cat"))
+        self.assertIn("## What people have reported", draft.body)
+        self.assertIn("## How to read these reports", draft.body)
+        self.assertIn("## Conclusion", draft.body)
+        self.assertIn("not been independently verified", draft.body)
+        self.assertIn("A cat eats meat-based food.", draft.body)
+
+    def test_poll_generation_produces_clear_distinct_options(self):
+        draft = self.svc.writer.draft("poll", "coffee or tea or COFFEE")
+        self.assertTrue(draft.ok, draft.error)
+        self.assertIn("prefer", draft.poll_question.lower())
+        self.assertEqual(draft.poll_options, ["coffee", "tea"])
+        self.assertFalse(self.svc.writer.draft("poll", "coffee or COFFEE").ok)
 
 
 if __name__ == "__main__":

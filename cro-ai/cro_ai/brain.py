@@ -38,6 +38,22 @@ _BINARY_OPERATORS = {
     ast.Pow: operator.pow,
 }
 _UNARY_OPERATORS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+_ANAPHORIC_WORDS = {
+    "it", "its", "itself", "they", "them", "their", "theirs", "themselves",
+    "this", "that", "those", "these", "he", "she", "him", "her", "his", "hers",
+}
+
+
+def _context_topic(context: str) -> str:
+    lines = list(reversed((context or "").splitlines()))
+    candidates = [line.split(":", 1)[1].strip() for line in lines if line.lower().startswith("user:")]
+    if not candidates:
+        candidates = [context]
+    for candidate in candidates:
+        topic = question_topic(candidate)
+        if topic and not (set(topic.split()) & _ANAPHORIC_WORDS):
+            return topic
+    return ""
 
 
 def _calculate(text: str) -> str | None:
@@ -76,6 +92,7 @@ class CroBrain:
         self.mongo_db = mongo_db
         self.knowledge = KnowledgeEngine(mongo_db) if mongo_db is not None else None
         self.model = CompactLanguageModel()
+        self.active_model_version = self.model.version
         self._last_batch_id = ""
         if mongo_db is not None:
             self.knowledge.seed_identity()
@@ -90,6 +107,7 @@ class CroBrain:
             raise RuntimeError("The active Cro language-model pointer is missing its model document.")
         if not self.model.restore(document.get("weights") or {}):
             raise RuntimeError("The active Cro language-model weights are invalid.")
+        self.active_model_version = str(document.get("version") or self.model.version)
         self._last_batch_id = str((document.get("trainingMetadata") or {}).get("batchId") or "")
 
     def train_batch(self, texts: list[str], batch_id: str) -> dict:
@@ -141,6 +159,7 @@ class CroBrain:
                     upsert=True,
                 )
             self.model = candidate
+            self.active_model_version = version
             self._last_batch_id = batch_id
             return {**metrics, "version": version}
 
@@ -154,11 +173,12 @@ class CroBrain:
 
         topic = question_topic(text)
         resolved_question = text
-        if context and re.search(r"\b(?:it|they|them|that|this)\b", text, re.I):
-            previous_topic = question_topic(context)
-            if previous_topic and previous_topic not in {"it", "they", "them", "that", "this"}:
+        if context and re.search(r"\b(?:it|they|them|that|this|those|these|he|she|him|her)\b", text, re.I):
+            previous_topic = _context_topic(context)
+            if previous_topic:
                 resolved_question = re.sub(
-                    r"\b(?:it|they|them|that|this)\b", previous_topic, text, count=1, flags=re.I,
+                    r"\b(?:it|they|them|that|this|those|these|he|she|him|her)\b",
+                    previous_topic, text, count=1, flags=re.I,
                 )
                 topic = question_topic(resolved_question)
 
@@ -291,5 +311,5 @@ class CroBrain:
             "tokens_seen": self.model.tokens_seen,
             "vocabulary": len(self.model.vocabulary),
             "parameters": len(self.model.vocabulary) * (2 * 16 + 1),
-            "version": self.model.version,
+            "version": self.active_model_version,
         }

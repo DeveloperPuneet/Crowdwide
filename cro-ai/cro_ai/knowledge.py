@@ -27,7 +27,7 @@ DEFINITION_RE = re.compile(
     r"(?P<negation>not\s+)?(?P<object>[^.!?]{3,240})[.!?]?$", re.I,
 )
 PROPERTY_RE = re.compile(
-    r"^\s*(?P<subject>[A-Za-z][A-Za-z0-9 _-]{1,79})\s+(?P<relation>has|have|uses|can|cannot|contain[s]?|eat[s]?|communicate[s]?|work[s]?)\s+"
+    r"^\s*(?P<subject>[A-Za-z][A-Za-z0-9 _-]{1,79})\s+(?P<relation>has|have|uses|can|cannot|contain[s]?|eat[s]?|live[s]?|communicate[s]?|work[s]?)\s+"
     r"(?P<negation>not\s+)?(?P<object>[^.!?]{3,240})[.!?]?$", re.I,
 )
 
@@ -43,6 +43,19 @@ def normalize_entity(value: str) -> str:
     return value.lower()
 
 
+def _stem_term(value: str) -> str:
+    if len(value) > 5 and value.endswith("ies"):
+        return value[:-3] + "y"
+    if len(value) > 5 and value.endswith("ing"):
+        stem = value[:-3]
+        return stem[:-1] if len(stem) > 2 and stem[-1] == stem[-2] else stem
+    if len(value) > 4 and value.endswith("ed"):
+        return value[:-2]
+    if len(value) > 3 and value.endswith("s") and not value.endswith(("ss", "us", "is")):
+        return value[:-1]
+    return value
+
+
 def display_entity(value: str) -> str:
     value = normalize_entity(value)
     return " ".join(word.capitalize() if len(word) > 1 else word.upper() for word in value.split())
@@ -51,7 +64,7 @@ def display_entity(value: str) -> str:
 def question_topic(text: str) -> str:
     text = re.sub(r"^(?:what about|and|also)\b\s*", "", text or "", flags=re.I)
     text = re.sub(
-        r"^(?:please\s+)?(?:what\s+(?:is|are|does|do|did)|who\s+(?:is|are)|where\s+(?:is|are)|"
+        r"^(?:please\s+)?(?:what\s+(?:is|are|does|do|did)|who\s+(?:is|are)|where\s+(?:is|are|does|do|did)|"
         r"when\s+(?:did|was|is)|why\s+(?:can|could|do|does|did|is|are|will|would)|"
         r"how\s+(?:do|does|did|is|are|can|could|will|would)|"
         r"can\s+you|could\s+you|would\s+you|define|explain|tell\s+me\s+(?:all\s+)?about)\b",
@@ -344,11 +357,12 @@ class KnowledgeEngine:
              "evidence": 1, "sourceIds": 1, "sourceAuthorIds": 1, "claimStatus": 1,
              "polarity": 1, "conflictGroup": 1},
         ).limit(100))
-        query_terms = set(terms)
+        query_terms = {_stem_term(term) for term in terms}
 
         def rank(fact: dict) -> tuple[float, float]:
             statement = str(fact.get("statement") or "").lower()
-            overlap = len(query_terms.intersection(re.findall(r"[a-z0-9]+", statement)))
+            statement_terms = {_stem_term(term) for term in re.findall(r"[a-z0-9]+", statement)}
+            overlap = len(query_terms.intersection(statement_terms))
             direct = fact.get("subjectKey") == key or fact.get("object") == key
             semantic = similarity(search_text, statement) if similarity else 0.0
             return (float(direct) * 2 + overlap / max(1, len(query_terms)) + semantic * 0.5,
@@ -361,10 +375,13 @@ class KnowledgeEngine:
                        similarity=None, related_terms=None, context: str = "") -> dict | None:
         topic = topic or question_topic(question)
         facts = self.retrieve(
-            topic, query=f"{context} {question}", similarity=similarity, related_terms=related_terms,
+            topic, query=question, similarity=similarity, related_terms=related_terms,
         )
         if not facts:
             return None
+        kind = question_kind(question)
+        if kind == "define":
+            facts.sort(key=lambda fact: fact.get("predicate") not in {"is", "are"})
         unique = []
         seen = set()
         for fact in facts:
@@ -376,7 +393,6 @@ class KnowledgeEngine:
                 unique.append(fact)
         if not unique:
             return None
-        kind = question_kind(question)
         name = display_entity(unique[0].get("subjectKey") or topic)
         conflicting = [fact for fact in unique if fact.get("claimStatus") == "conflicting"]
         supported = [fact for fact in unique if fact.get("claimStatus") != "conflicting"]

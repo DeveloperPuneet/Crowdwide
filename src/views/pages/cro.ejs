@@ -8,8 +8,8 @@
   const number = (v) => Number(v || 0).toLocaleString();
   const metrics = [
     { label: 'Trained sources', value: croState?.documents, icon: 'file-text' },
-    { label: 'LINGUA batches', value: croState?.languageBatches, icon: 'layers' },
-    { label: 'Sentences', value: croState?.sentences, icon: 'layers' },
+    { label: 'Neural training documents', value: croState?.languageBatches, icon: 'layers' },
+    { label: 'Tokens learned', value: croState?.sentences, icon: 'layers' },
     { label: 'Vocabulary', value: croState?.vocabulary, icon: 'folder' },
     { label: 'Word observations', value: croState?.wordOccurrences, icon: 'bar-chart' },
     { label: 'Grammar patterns', value: croState?.grammarPatterns, icon: 'layers' },
@@ -25,7 +25,7 @@
       <div>
         <div class="cro-eyebrow">CROWWIDE INTELLIGENCE</div>
         <h1>Cro AI <span class="ai-badge">AI</span></h1>
-        <p>Your community-aware assistant, powered by LINGUA.</p>
+        <p>Your community-aware assistant, powered by Cro's independent local engine.</p>
       </div>
     </div>
     <div class="cro-health <%= !enabled ? 'is-disabled' : online ? 'is-online' : 'is-offline' %>">
@@ -48,7 +48,7 @@
     <div class="cro-chat-heading">
       <div class="cro-chat-intro">
         <div class="cro-chat-avatar"><img src="/images/cro-ai.svg" alt=""></div>
-        <div><span class="cro-kicker">YOUR AI COMPANION</span><h2 id="cro-chat-title">Talk to Cro</h2><p>Ask questions and explore what LINGUA currently knows.</p></div>
+        <div><span class="cro-kicker">YOUR AI COMPANION</span><h2 id="cro-chat-title">Talk to Cro</h2><p>Ask questions and explore Cro's sourced knowledge.</p></div>
       </div>
       <% if (typeof chatConversation !== 'undefined' && chatConversation) { %>
         <form class="cro-chat-clear-form" id="cro-chat-clear-form" method="post" action="/cro/chat/clear">
@@ -71,7 +71,7 @@
       <textarea id="cro-chat-input" name="message" rows="2" maxlength="1800" required placeholder="Ask Cro something..."></textarea>
       <button class="button button-primary" type="submit" aria-label="Send message"><%- icon('send', { size: 17 }) %><span>Send</span></button>
     </form>
-    <p class="cro-chat-footnote">Cro uses LINGUA, not a large language model. It will be honest when it doesn't know.</p>
+    <p class="cro-chat-footnote">Cro uses its own compact neural language model, not a large language model. It will be honest when it doesn't know.</p>
     <div class="cro-chat-error" id="cro-chat-error" role="status" hidden></div>
   </section>
 
@@ -115,8 +115,8 @@
     <section class="cro-panel cro-how-panel">
       <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('lightbulb', { size: 19 }) %></span><div><h2>How Cro works</h2><p>A transparent, locally run intelligence system.</p></div></div>
       <div class="cro-steps">
-        <div><b>01</b><span><strong>Learns from public content</strong><small>Eligible public posts and comments help LINGUA learn language patterns.</small></span></div>
-        <div><b>02</b><span><strong>Reasons with LINGUA</strong><small>Logic, facts, grammar knowledge and statistical language patterns.</small></span></div>
+        <div><b>01</b><span><strong>Learns from public content</strong><small>Eligible public posts and comments feed Cro's separate evidence and language-learning pipelines.</small></span></div>
+        <div><b>02</b><span><strong>Reasons with Cro's engine</strong><small>Evidence retrieval, explicit uncertainty, and statistical language patterns.</small></span></div>
         <div><b>03</b><span><strong>Acts through Crowdwide</strong><small>Normal platform permissions, notifications and approval rules apply.</small></span></div>
       </div>
       <div class="cro-engine-note"><%- icon('shield-check', { size: 16 }) %><span>Cro is not an LLM. It distinguishes supported answers from uncertain ones.</span></div>
@@ -172,6 +172,25 @@
           </form>
         </article>
       <% }) %>
+      <section class="cro-section">
+        <div class="cro-section-heading"><div><span class="cro-kicker">SYSTEM STATUS</span><h2>Engine and model</h2><p>Values reported by the running worker's latest MongoDB heartbeat.</p></div></div>
+        <div class="cro-learning-foot">
+          <span>Model: <%= croState?.modelVersion || 'Not reported' %></span>
+          <span>Parameters: <%= number(croState?.modelParameters) %></span>
+          <span>Worker RSS: <%= Number(croState?.processMemoryMb || 0).toFixed(1) %> MiB</span>
+          <span>Worker CPU time: <%= Number(croState?.processCpuSeconds || 0).toFixed(1) %> s</span>
+        </div>
+      </section>
+    </section>
+    <section class="cro-section" id="admin-live-learning" data-cro-learning-monitor>
+      <div class="cro-section-heading">
+        <div><span class="cro-kicker">LIVE LEARNING</span><h2>Current learning operations</h2><p>Live records from MongoDB. Source text is shown only while its post or comment remains public and eligible.</p></div>
+        <span class="cro-count" data-learning-updated>Waiting for status…</span>
+      </div>
+      <div class="cro-learning-foot" data-learning-statistics aria-live="polite"></div>
+      <div class="cro-training-list" data-learning-operations aria-live="polite">
+        <p class="cro-training-no-facts">Loading persisted learning jobs…</p>
+      </div>
     </section>
     <section class="cro-section" id="admin-training">
       <div class="cro-section-heading">
@@ -371,6 +390,120 @@
     };
     const jobTimer = setInterval(refreshJobs, 5000);
     refreshJobs();
+  }
+
+  const learningMonitor = document.querySelector('[data-cro-learning-monitor]');
+  if (learningMonitor) {
+    const operationList = learningMonitor.querySelector('[data-learning-operations]');
+    const statistics = learningMonitor.querySelector('[data-learning-statistics]');
+    const updated = learningMonitor.querySelector('[data-learning-updated]');
+    let loadingLearning = false;
+    const renderLearning = (data) => {
+      if (!data.available) {
+        updated.textContent = 'Worker database unavailable';
+        return;
+      }
+      const counts = data.statistics || {};
+      statistics.replaceChildren();
+      [
+        `Posts learned: ${counts.posts || 0}`, `Comments learned: ${counts.comments || 0}`,
+        `Facts: ${counts.facts || 0}`, `Concepts: ${counts.concepts || 0}`,
+        `Relationships: ${counts.relationships || 0}`,
+        `Jobs pending: ${counts.pendingJobs || 0}`, `Jobs failed: ${counts.failedJobs || 0}`,
+        `Training queued: ${counts.pendingTraining || 0}`, `Training completed: ${counts.completedTraining || 0}`,
+        `Training failed: ${counts.failedTraining || 0}`
+      ].forEach((label) => {
+        const item = document.createElement('span');
+        item.textContent = label;
+        statistics.append(item);
+      });
+      operationList.replaceChildren();
+      (data.operations || []).forEach((operation) => {
+        const card = document.createElement('article');
+        card.className = 'cro-training-document';
+        const heading = document.createElement('header');
+        const type = document.createElement('span');
+        type.className = 'cro-kind';
+        type.textContent = operation.contentType || operation.sourceType;
+        const author = document.createElement('span');
+        author.className = 'cro-training-author';
+        author.textContent = operation.author || 'Member';
+        heading.append(type, author);
+        const body = document.createElement('p');
+        body.className = 'cro-training-body';
+        body.textContent = operation.body || '';
+        const meta = document.createElement('small');
+        meta.className = 'cro-training-meta';
+        meta.textContent = `Source ${operation.sourceId} · ${operation.status} · ${operation.stage} · started ${
+          operation.startedAt ? new Date(operation.startedAt).toLocaleString() : 'unknown'
+        } · published ${
+          operation.publishedAt ? new Date(operation.publishedAt).toLocaleString() : 'unknown'
+        } · stage updated ${
+          operation.stageStartedAt ? new Date(operation.stageStartedAt).toLocaleString() : 'unknown'
+        }`;
+        card.append(heading, body, meta);
+        const result = operation.result || {};
+        const details = document.createElement('small');
+        details.className = 'cro-training-meta';
+        details.textContent = `Extracted ${result.concepts || 0} concepts, ${result.facts || 0} facts, ${
+          result.relationships || 0
+        } relationships${result.duplicate ? ' · duplicate source' : ''}${
+          operation.error ? ` · error: ${operation.error}` : ''
+        }`;
+        card.append(details);
+        const extracted = [
+          ['Concepts', operation.concepts || []],
+          ['Relationships', operation.relationships || []],
+          ['Facts and provenance', (operation.facts || []).map((fact) =>
+            `${fact.statement} · ${fact.claimStatus} · ${fact.evidence} · confidence ${
+              Math.round((fact.confidence || 0) * 100)
+            }%`)]
+        ];
+        extracted.forEach(([label, values]) => {
+          if (!values.length) return;
+          const list = document.createElement('small');
+          list.className = 'cro-training-meta';
+          list.textContent = `${label}: ${values.join(' | ')}`;
+          card.append(list);
+        });
+        if (operation.languageExample) {
+          const example = document.createElement('small');
+          example.className = 'cro-training-meta';
+          example.textContent = `Language example: ${operation.languageExample.status} · ${
+            operation.languageExample.attempts || 0
+          } attempts`;
+          card.append(example);
+        } else if (operation.sourceType === 'comments') {
+          const example = document.createElement('small');
+          example.className = 'cro-training-meta';
+          example.textContent = 'Language example: comments are not included in neural training.';
+          card.append(example);
+        }
+        operationList.append(card);
+      });
+      if (!operationList.childElementCount) {
+        const empty = document.createElement('p');
+        empty.className = 'cro-training-no-facts';
+        empty.textContent = 'No recent public-content learning jobs are recorded.';
+        operationList.append(empty);
+      }
+      updated.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    };
+    const refreshLearning = async () => {
+      if (loadingLearning || document.visibilityState === 'hidden') return;
+      loadingLearning = true;
+      try {
+        const response = await fetch('/cro/admin/learning/status', { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Admin learning status is unavailable.');
+        renderLearning(await response.json());
+      } catch (err) {
+        updated.textContent = err.message || 'Learning status unavailable';
+      } finally {
+        loadingLearning = false;
+      }
+    };
+    refreshLearning();
+    window.setInterval(refreshLearning, 5000);
   }
 })();
 </script>

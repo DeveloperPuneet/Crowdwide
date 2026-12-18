@@ -44,12 +44,15 @@ exports.chat = async (req, res) => {
     const userId = req.session.user.id;
     let conversation = await CroConversation.findOne({ user: userId });
     if (!conversation) conversation = await CroConversation.create({ user: userId, messages: [] });
-    conversation.messages.push({ role: 'user', content: text });
+    conversation.messages.push({ role: 'user', content: text, job: null });
     if (conversation.messages.length > 200) conversation.messages.splice(0, conversation.messages.length - 200);
     await conversation.save();
+    const userMessageId = conversation.messages[conversation.messages.length - 1]._id;
     const job = await CroJob.create({ type: 'chat', requestedBy: userId, conversation: conversation._id, text });
-    conversation.lastJob = job._id;
-    await conversation.save();
+    await CroConversation.updateOne(
+      { _id: conversation._id, 'messages._id': userMessageId },
+      { $set: { 'messages.$.job': job._id, lastJob: job._id } },
+    );
     croAi.wake();
     return res.json({ ok: true, conversationId: String(conversation._id), jobId: String(job._id) });
   } catch (error) {
@@ -92,6 +95,16 @@ exports.jobStatus = async (req, res) => {
     status: { $in: ['pending', 'processing'] }
   }).select('_id').lean();
   return res.json({ ok: true, jobIds: jobs.map((job) => String(job._id)) });
+};
+
+exports.adminLearningStatus = async (req, res) => {
+  if (req.session.user?.role !== 'admin') return res.status(403).json({ ok: false });
+  try {
+    return res.json({ ok: true, ...(await croAi.getAdminLearningMonitor()) });
+  } catch (error) {
+    logger.error('Cro admin learning status could not be loaded', error);
+    return res.status(503).json({ ok: false, error: 'Learning status is temporarily unavailable.' });
+  }
 };
 
 exports.approve = async (req, res) => {

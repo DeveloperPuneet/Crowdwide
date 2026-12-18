@@ -155,24 +155,49 @@ class Store:
         return chain
 
     # ------------------------------------------------------------------ chat history
-    def conversation_context(self, conversation_id) -> str:
+    def conversation_context(self, conversation_id, limit: int = 3) -> list[dict[str, str]]:
         cid = oid(conversation_id)
         if not cid:
-            return ""
+            return []
         row = self.conversations.find_one({"_id": cid}, {"messages": 1}) or {}
         messages = row.get("messages") or []
-        previous = [m for m in messages[:-1] if m.get("role") == "user"]
-        return short(previous[-1].get("content", ""), 300) if previous else ""
+        users_by_job = {}
+        pending_legacy = []
+        pairs = []
+        for message in messages:
+            job_id = str(message.get("job")) if message.get("job") else ""
+            if message.get("role") == "user":
+                if job_id:
+                    users_by_job[job_id] = message
+                else:
+                    pending_legacy.append(message)
+                continue
+            if message.get("role") != "assistant":
+                continue
+            if job_id:
+                question = users_by_job.pop(job_id, None)
+            else:
+                question = pending_legacy.pop(0) if pending_legacy else None
+            if question and question.get("content") and message.get("content"):
+                pairs.append({
+                    "question": short(question["content"], 300),
+                    "answer": short(message["content"], 500),
+                })
+        safe_limit = max(0, int(limit))
+        return pairs[-safe_limit:] if safe_limit else []
 
-    def append_assistant_message(self, conversation_id, text: str, confidence: str = "") -> None:
+    def append_assistant_message(self, conversation_id, text: str, confidence: str = "",
+                                 job_id=None) -> None:
         cid = oid(conversation_id)
         if not cid:
             return
+        message = {"_id": ObjectId(), "role": "assistant", "content": text[:4000],
+                   "confidence": confidence[:60], "createdAt": utcnow()}
+        if job_id and (parsed_job_id := oid(job_id)):
+            message["job"] = parsed_job_id
         self.conversations.update_one(
             {"_id": cid},
-            {"$push": {"messages": {"$each": [{"_id": ObjectId(), "role": "assistant", "content": text[:4000],
-                                               "confidence": confidence[:60], "createdAt": utcnow()}],
-                                    "$slice": -200}},
+            {"$push": {"messages": {"$each": [message], "$slice": -200}},
              "$set": {"updatedAt": utcnow()}}
         )
 
@@ -480,17 +505,34 @@ class Store:
         self.db["cro_learning_jobs"].update_one(
             {"sourceType": source_type, "sourceId": source_id},
             {"$set": {"sourceType": source_type, "sourceId": source_id, "status": status,
-                      "contentHash": content_hash, "updatedAt": now},
+                      "contentHash": content_hash, "updatedAt": now,
+                      **({"stage": "queued"} if status == "pending" else {})},
              "$setOnInsert": {"attempts": 0, "createdAt": now}},
+            upsert=True,
+        )
+
+    def set_learning_stage(self, source_type: str, row: dict, stage: str) -> None:
+        now = utcnow()
+        self.db["cro_learning_jobs"].update_one(
+            {"sourceType": source_type, "sourceId": row["_id"]},
+            {"$set": {
+                "sourceType": source_type, "sourceId": row["_id"], "status": "processing",
+                "stage": stage, "stageStartedAt": now, "updatedAt": now,
+                "authorId": row.get("author"), "postId": row.get("post") if source_type == "comments" else row["_id"],
+                "sourceCreatedAt": row.get("createdAt"), "sourceUpdatedAt": row.get("updatedAt"),
+                "contentType": row.get("type") or ("comment" if source_type == "comments" else "post"),
+                "error": "",
+            }, "$setOnInsert": {"attempts": 0, "createdAt": now}},
             upsert=True,
         )
 
     def finish_learning_job(self, source_type: str, source_id: ObjectId, status: str,
                             result: dict | None = None) -> None:
+        now = utcnow()
         self.db["cro_learning_jobs"].update_one(
             {"sourceType": source_type, "sourceId": source_id},
-            {"$set": {"status": status, "result": result or {}, "processedAt": utcnow(),
-                      "updatedAt": utcnow()}},
+            {"$set": {"status": status, "stage": status, "result": result or {},
+                      "processedAt": now, "updatedAt": now, "stageStartedAt": now}},
         )
 
     def retry_learning_job(self, source_type: str, source_id: ObjectId, *,
@@ -514,11 +556,13 @@ class Store:
         )
         return status
 
-    def due_learning_retries(self, limit: int = 3) -> list[dict]:
+    def due_learning_retries(self, limit: int = 3, stale_seconds: int = 180) -> list[dict]:
         now = utcnow()
         return list(self.db["cro_learning_jobs"].find({
-            "status": "retry",
-            "$or": [{"retryAt": {"$lte": now}}, {"retryAt": None}],
+            "$or": [
+                {"status": "retry", "$or": [{"retryAt": {"$lte": now}}, {"retryAt": None}]},
+                {"status": "processing", "updatedAt": {"$lte": now - timedelta(seconds=stale_seconds)}},
+            ],
         }).sort("retryAt", ASCENDING).limit(limit))
 
     def reconcile_missing_sources(self, limit: int = 100) -> int:

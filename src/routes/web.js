@@ -53,6 +53,7 @@ router.post('/cro/chat', requireAuth, requireVerified, interactionLimiter, csrfS
 router.post('/cro/chat/clear', requireAuth, requireVerified, csrfSynchronisedProtection, croController.clearChat);
 router.get('/cro/chat/:id/status', requireAuth, requireVerified, croController.chatStatus);
 router.get('/cro/jobs/status', requireAuth, requireVerified, croController.jobStatus);
+router.get('/cro/admin/learning/status', requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin'), croController.adminLearningStatus);
 router.post('/cro/actions/:id/approve', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.approve);
 router.post('/cro/actions/:id/reject', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.reject);
 router.get('/badges', requireAuth, requireVerified, badgeController.badgesPage);

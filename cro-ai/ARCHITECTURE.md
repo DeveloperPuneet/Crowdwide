@@ -54,6 +54,64 @@ from retrieved, attributed, confidence-labeled claims; unsupported questions
 must remain unanswered. Intent parsing and text operations will use Cro-owned
 rules and evidence retrieval rather than LINGUA.
 
+## Current generation assessment
+
+The CBOW network is deliberately **not treated as a coherent conversation or
+article generator**. It has static 16-dimensional token embeddings, a
+four-token left context and negative-sampling training. It has no contextual
+token representations, attention, sentence-level objective, pretrained
+language knowledge, or useful guarantee of grammatical continuations. Its
+vocabulary is capped at 768 tokens (at most 25,344 scalar parameters), so
+calling its next-token samples natural language would be misleading.
+
+Cro now separates that model from user-facing text generation:
+
+- The neural CBOW model remains incrementally trainable and can contribute
+  token-vector similarity; generated continuations are not used in answers
+  or content.
+- Question understanding and multi-turn reference resolution use explicit
+  Cro-owned parsing over at most the last three completed Q&A pairs.
+- `cro_ai/generation.py` implements controlled natural-language generation
+  for articles. It plans a title, introduction, attributed evidence, evidence
+  limitations and conclusion, then realizes retrieved claims as a readable
+  outline. It fails closed without at least two distinct sourced statements.
+- Replies compose retrieved evidence and label it as unverified. Polls are
+  generated from distinct supplied or learned options.
+
+This grounded generator is a practical lightweight text-generation
+architecture, **not a pretrained neural language model**. It improves
+coherence and factual restraint, not open-domain fluency. A compact pretrained
+decoder was not integrated: this environment could not resolve external
+model hosts, a model download/runtime would add unmeasured deployment
+dependencies, and no validated quantized artifact is present in the
+repository. Do not describe the current Cro system as LLM-equivalent.
+
+## Worker resource measurement
+
+A synthetic benchmark ran in the local development container with the Python
+worker, `mongomock`, 120 eligible posts, 120 eligible comments, one
+four-example neural batch, and 100 repeated fact-grounded questions:
+
+| Metric | Measurement |
+|---|---:|
+| Ingested public sources | 240 |
+| Extracted facts | 360 |
+| Model vocabulary / parameter count | 18 / 594 |
+| Source ingestion wall time / CPU time | 2.967 s / 2.918 s |
+| One bounded training batch wall time / CPU time | 0.020 s / 0.020 s |
+| Fact-answer latency, median / p95 | 10.827 ms / 11.179 ms |
+| Python process peak RSS | 38,084 KiB |
+
+These are repeatable local measurements of the worker logic with an in-memory
+MongoDB test double, not a Render benchmark. RSS excludes the Node service and
+external MongoDB; database network latency, cold starts, and concurrent
+platform traffic are not represented. The ingestion loop can consume nearly
+one CPU core while processing a slice, so user jobs are drained before
+background learning, and the per-slice size remains bounded. A Render free
+instance deployment and its actual CPU/RAM limits could not be exercised
+from this environment; the measurements do not certify a production
+resource fit.
+
 ## Independent target architecture
 
 1. **Website boundary:** Keep the existing Node routes, access checks,
