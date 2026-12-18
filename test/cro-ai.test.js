@@ -136,6 +136,7 @@ test('Cro dashboard only returns active draft jobs and recent terminal actions',
 
 test('admins can read Cro training documents and extracted facts', async (t) => {
   const sourceId = oid();
+  const legacySourceId = oid();
   const authorId = oid();
   const findResult = (rows) => ({
     sort() { return this; },
@@ -151,6 +152,14 @@ test('admins can read Cro training documents and extracted facts', async (t) => 
           sourceId,
           status: 'processed',
           processedAt: new Date('2026-12-18T11:00:00Z'),
+        }]) };
+      }
+      if (name === 'crolearnedsources') {
+        return { find: () => findResult([{
+          kind: 'posts',
+          sourceId: legacySourceId,
+          sourceCreatedAt: new Date('2026-12-17T10:00:00Z'),
+          learnedAt: new Date('2026-12-18T10:30:00Z'),
         }]) };
       }
       if (name === 'cro_facts') {
@@ -178,7 +187,10 @@ test('admins can read Cro training documents and extracted facts', async (t) => 
 
   t.mock.method(require('../src/models/Post'), 'find', () => ({
     select() { return this; },
-    lean: async () => [{ _id: sourceId, author: authorId, body: 'Cats are mammals.', createdAt: new Date('2026-12-18T10:00:00Z') }],
+    lean: async () => [
+      { _id: sourceId, author: authorId, body: 'Cats are mammals.', createdAt: new Date('2026-12-18T10:00:00Z') },
+      { _id: legacySourceId, author: authorId, body: 'Dogs are mammals.', createdAt: new Date('2026-12-17T10:00:00Z') },
+    ],
   }));
   t.mock.method(require('../src/models/Comment'), 'find', () => ({
     select() { return this; },
@@ -189,12 +201,19 @@ test('admins can read Cro training documents and extracted facts', async (t) => 
     lean: async () => [{ _id: authorId, name: 'Alice' }],
   }));
 
-  const documents = await croAi.getAdminTrainingDocuments();
-  assert.equal(documents.length, 1);
-  assert.equal(documents[0].kind, 'posts');
-  assert.equal(documents[0].body, 'Cats are mammals.');
-  assert.equal(documents[0].authorName, 'Alice');
-  assert.equal(documents[0].facts[0].statement, 'Cats are mammals.');
+  const firstPage = await croAi.getAdminTrainingDocuments(1, 0);
+  const secondPage = await croAi.getAdminTrainingDocuments(1, 1);
+  assert.equal(firstPage.documents.length, 1);
+  assert.equal(firstPage.hasMore, true);
+  assert.equal(secondPage.documents.length, 1);
+  assert.equal(secondPage.hasMore, false);
+  const current = firstPage.documents[0];
+  const legacy = secondPage.documents[0];
+  assert.equal(current.kind, 'posts');
+  assert.equal(current.body, 'Cats are mammals.');
+  assert.equal(current.authorName, 'Alice');
+  assert.equal(current.facts[0].statement, 'Cats are mammals.');
+  assert.equal(legacy.body, 'Dogs are mammals.');
 });
 
 test('clearing Cro chat removes the conversation and all saved chat jobs', async (t) => {

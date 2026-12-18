@@ -99,7 +99,7 @@ def classify(command: str) -> Intent:
     if looks_like_question(text):
         topic = re.sub(
             r"^(?:please\s+)?(?:what(?:\s+is|\s+are)?|who(?:\s+is|\s+are)?|where(?:\s+is|\s+are)?|"
-            r"when(?:\s+did|\s+was|\s+is)?|why(?:\s+do|\s+does|\s+did)?|"
+            r"when(?:\s+did|\s+was|\s+is)?|why(?:\s+can|\s+could|\s+do|\s+does|\s+did|\s+is|\s+are|\s+will|\s+would)?|"
             r"how(?:\s+do|\s+does|\s+did|\s+is|\s+are|\s+can)?|define|explain|"
             r"tell\s+me\s+(?:all\s+)?about)\b\s*",
             "", text, flags=re.I,

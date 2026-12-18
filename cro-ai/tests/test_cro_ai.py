@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import mongomock  # noqa: E402
 from bson import ObjectId  # noqa: E402
 
-from cro_ai.brain import CroBrain  # noqa: E402
+from cro_ai.brain import CroBrain, Reply  # noqa: E402
 from cro_ai.config import Settings  # noqa: E402
 from cro_ai.intent import classify, split_options  # noqa: E402
 from cro_ai.service import CroService  # noqa: E402
@@ -122,11 +122,23 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.assertEqual(normalize_entity("Cro_AI"), "cro ai")
         self.assertEqual(question_topic("What is cro_ai?"), "cro ai")
         self.assertEqual(question_topic("Tell me about cats"), "cats")
+        self.assertEqual(question_topic("Why can a simple disagreement turn into an argument?"),
+                         "simple disagreement turn into an argument")
 
     def test_identity_is_persisted_in_mongo(self):
         row = self.db["cro_identity"].find_one({"key": "name"})
         self.assertTrue(row["verified"])
         self.assertIn("Cro AI", row["statement"])
+
+    def test_crowdwide_identity_answer_is_coherent_and_specific(self):
+        cro = CroBrain(os.path.join(tempfile.mkdtemp(), "identity.sqlite3"), seed=3)
+        cro.knowledge = self.engine
+        cro.mongo_db = self.db
+        reply = cro.converse("What is Crowdwide?")
+        self.assertTrue(reply.ok)
+        self.assertIn("social discovery platform", reply.text)
+        self.assertIn("open or private communities", reply.text)
+        self.assertIn("new voices and communities", reply.text)
 
     def test_extraction_is_idempotent_and_source_hash_persistent(self):
         source = ObjectId()
@@ -168,6 +180,26 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.assertEqual(set(after["sourceIds"]), set(before["sourceIds"]))
         self.assertIn(first_source, after["sourceIds"])
         self.assertIn(second_source, after["sourceIds"])
+
+    def test_questions_are_not_stored_or_repeated_as_facts(self):
+        source = ObjectId()
+        question = "Why can a simple disagreement turn into an argument?"
+        result = self.engine.extract(question, "posts", source)
+        self.assertEqual(result["facts"], 0)
+        polluted = {
+            "key": "why|can|a simple disagreement turn into an argument",
+            "subjectKey": "why", "predicate": "can",
+            "object": "a simple disagreement turn into an argument",
+            "statement": question, "confidence": 0.35, "sourceIds": [source],
+        }
+        self.db["cro_facts"].insert_one(polluted)
+        answer = self.engine.compose_answer(question)
+        self.assertIsNone(answer)
+        cro = CroBrain(os.path.join(tempfile.mkdtemp(), "question.sqlite3"), seed=3)
+        cro.knowledge = self.engine
+        cro.mongo_db = self.db
+        reply = cro.converse(question)
+        self.assertNotIn(question, reply.text)
 
 
 def make_world():
@@ -309,6 +341,46 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(saved["messages"][-1]["role"], "assistant")
         self.assertIn("42", saved["messages"][-1]["content"])
 
+    def test_chat_does_not_mix_previous_question_into_repeated_question(self):
+        question = "What is Crowdwide?"
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice,
+            "messages": [
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": "Crowdwide is a social discovery platform."},
+                {"role": "user", "content": question},
+            ],
+        }).inserted_id
+        add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text=question)
+        with patch.object(self.svc.brain, "converse", return_value=Reply("Crowdwide is a social discovery platform.")) as converse:
+            self.svc.process_jobs()
+        converse.assert_called_once_with(question)
+
+    def test_chat_resolves_follow_up_pronoun_without_history_wrapper(self):
+        conversation = self.db.croconversations.insert_one({
+            "user": self.alice,
+            "messages": [
+                {"role": "user", "content": "What is Crowdwide?"},
+                {"role": "assistant", "content": "Crowdwide is a social discovery platform."},
+                {"role": "user", "content": "What is it?"},
+            ],
+        }).inserted_id
+        add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text="What is it?")
+        with patch.object(self.svc.brain, "converse", return_value=Reply("Crowdwide is a social discovery platform.")) as converse:
+            self.svc.process_jobs()
+        converse.assert_called_once_with("What is crowdwide?")
+
+    def test_heartbeat_distinguishes_trained_sources_from_language_batches(self):
+        for kind, count in (("posts", 2), ("comments", 1)):
+            self.db.crolearnedsources.insert_many([
+                {"kind": kind, "sourceId": ObjectId()} for _ in range(count)
+            ])
+        self.svc.brain.stats = lambda: {"documents": 12}
+        self.svc.heartbeat()
+        state = self.db.crostates.find_one({"_id": "status"})
+        self.assertEqual(state["documents"], 3)
+        self.assertEqual(state["languageBatches"], 12)
+
     def test_no_cro_account_means_no_work(self):
         self.db.users.delete_one({"_id": self.cro})
         add_job(self.db, post=add_post(self.db, self.alice, "x"), requestedBy=self.alice, text="@cro hi")
@@ -360,6 +432,19 @@ class LearningTests(unittest.TestCase):
         self.drain()
         self.assertGreater(self.svc.brain.stats()["sentences"], count)
         self.assertEqual(self.svc.brain.get_meta("learned_posts"), "2")
+
+    def test_backfill_visits_posts_with_newer_updated_at_without_skipping(self):
+        for n in range(32):
+            add_post(
+                self.db, self.alice,
+                f"Topic{n} is a useful public learning example for Cro today.",
+                createdAt=self.t(n),
+                updatedAt=self.t(1000),
+            )
+        self.drain()
+        self.assertEqual(self.db["crolearnedsources"].count_documents({"kind": "posts"}), 32)
+        checkpoint = self.db["cro_learning_checkpoints"].find_one({"kind": "posts"})
+        self.assertTrue(checkpoint["complete"])
 
     def test_post_edit_updates_without_duplicate_knowledge(self):
         post = add_post(self.db, self.alice, "Cats are mammals.", createdAt=self.t(1))

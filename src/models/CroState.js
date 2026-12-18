@@ -11,6 +11,7 @@ const croStateSchema = new mongoose.Schema({
   sentences: { type: Number, default: 0 },
   facts: { type: Number, default: 0 },
   documents: { type: Number, default: 0 },
+  languageBatches: { type: Number, default: 0 },
   vocabulary: { type: Number, default: 0 },
   wordOccurrences: { type: Number, default: 0 },
   grammarPatterns: { type: Number, default: 0 },

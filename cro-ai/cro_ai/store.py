@@ -49,6 +49,7 @@ class Store:
         self._cro_id: ObjectId | None = None
         self.db["crolearnedsources"].create_index([("kind", ASCENDING), ("sourceId", ASCENDING)], unique=True)
         self.db["crolearnedsources"].create_index([("learnedAt", DESCENDING)])
+        self.db["cro_learning_checkpoints"].create_index([("kind", ASCENDING)], unique=True)
         self.knowledge = KnowledgeEngine(db)
         self.knowledge.seed_identity()
 
@@ -188,7 +189,7 @@ class Store:
             "body": {"$type": "string", "$ne": ""},
         }
         if since:
-            query["$or"] = [{"createdAt": {"$gt": since}}, {"updatedAt": {"$gt": since}}]
+            query["createdAt"] = {"$gt": since}
         order = DESCENDING if newest_first else ASCENDING
         rows = list(self.posts.find(query, {"body": 1, "createdAt": 1, "updatedAt": 1, "revision": 1,
                                             "hashtags": 1, "type": 1, "poll": 1, "author": 1})
@@ -203,7 +204,7 @@ class Store:
             "body": {"$type": "string", "$ne": ""},
         }
         if since:
-            query["$or"] = [{"createdAt": {"$gt": since}}, {"updatedAt": {"$gt": since}}]
+            query["createdAt"] = {"$gt": since}
         order = DESCENDING if newest_first else ASCENDING
         rows = list(self.comments.find(query, {"body": 1, "createdAt": 1, "updatedAt": 1, "post": 1, "author": 1})
                     .sort("createdAt", order).limit(limit))
@@ -218,6 +219,100 @@ class Store:
              "author": {"$nin": self._excluded_author_ids()},
              "community": {"$nin": self._private_community_ids()}}, {"_id": 1})}
         return [row for row in rows if row.get("post") in ok]
+
+    def initialize_post_backfill(self, maximum: int) -> dict:
+        checkpoint = self.db["cro_learning_checkpoints"].find_one({"kind": "posts"})
+        if checkpoint:
+            return checkpoint
+        rows = self.learnable_posts(None, maximum, newest_first=True) if maximum > 0 else []
+        if rows:
+            first = rows[0]
+            checkpoint = {
+                "kind": "posts", "complete": False,
+                "createdAt": first.get("createdAt"),
+                "updatedAt": utcnow(),
+            }
+        else:
+            checkpoint = {"kind": "posts", "complete": True, "updatedAt": utcnow()}
+        self.db["cro_learning_checkpoints"].update_one(
+            {"kind": "posts"}, {"$setOnInsert": checkpoint}, upsert=True,
+        )
+        return self.db["cro_learning_checkpoints"].find_one({"kind": "posts"}) or checkpoint
+
+    def post_backfill_slice(self, checkpoint: dict, limit: int) -> list[dict]:
+        query: dict[str, Any] = {
+            "status": "published",
+            "type": {"$in": ["post", "article", "poll"]},
+            "author": {"$nin": self._excluded_author_ids()},
+            "community": {"$nin": self._private_community_ids()},
+            "body": {"$type": "string", "$ne": ""},
+        }
+        if checkpoint.get("createdAt"):
+            if checkpoint.get("sourceId"):
+                query["$or"] = [
+                    {"createdAt": {"$gt": checkpoint["createdAt"]}},
+                    {"createdAt": checkpoint["createdAt"], "_id": {"$gt": checkpoint["sourceId"]}},
+                ]
+            else:
+                query["createdAt"] = {"$gte": checkpoint["createdAt"]}
+        return list(self.posts.find(
+            query, {"body": 1, "createdAt": 1, "updatedAt": 1, "revision": 1,
+                    "hashtags": 1, "type": 1, "poll": 1, "author": 1},
+        ).sort([("createdAt", ASCENDING), ("_id", ASCENDING)]).limit(limit))
+
+    def advance_post_backfill(self, last_row: dict | None, *, complete: bool = False) -> None:
+        update: dict[str, Any] = {"updatedAt": utcnow(), "complete": complete}
+        if last_row:
+            update.update(createdAt=last_row.get("createdAt"), sourceId=last_row.get("_id"))
+        self.db["cro_learning_checkpoints"].update_one(
+            {"kind": "posts"}, {"$set": update}, upsert=True,
+        )
+
+    def initialize_post_edit_checkpoint(self) -> dict:
+        checkpoint = self.db["cro_learning_checkpoints"].find_one({"kind": "posts-edits"})
+        if checkpoint:
+            return checkpoint
+        now = utcnow()
+        self.db["cro_learning_checkpoints"].update_one(
+            {"kind": "posts-edits"},
+            {"$setOnInsert": {"kind": "posts-edits", "cursorAt": now, "updatedAt": now}},
+            upsert=True,
+        )
+        return self.db["cro_learning_checkpoints"].find_one({"kind": "posts-edits"}) or {
+            "kind": "posts-edits", "cursorAt": now,
+        }
+
+    def edited_posts_slice(self, checkpoint: dict, created_before: datetime, limit: int) -> list[dict]:
+        query: dict[str, Any] = {
+            "status": "published",
+            "type": {"$in": ["post", "article", "poll"]},
+            "author": {"$nin": self._excluded_author_ids()},
+            "community": {"$nin": self._private_community_ids()},
+            "body": {"$type": "string", "$ne": ""},
+            "createdAt": {"$lte": created_before},
+        }
+        if checkpoint.get("sourceId"):
+            query["$or"] = [
+                {"updatedAt": {"$gt": checkpoint["cursorAt"]}},
+                {"updatedAt": checkpoint["cursorAt"], "_id": {"$gt": checkpoint["sourceId"]}},
+            ]
+        else:
+            query["updatedAt"] = {"$gt": checkpoint["cursorAt"]}
+        return list(self.posts.find(
+            query, {"body": 1, "createdAt": 1, "updatedAt": 1, "revision": 1,
+                    "hashtags": 1, "type": 1, "poll": 1, "author": 1},
+        ).sort([("updatedAt", ASCENDING), ("_id", ASCENDING)]).limit(limit))
+
+    def advance_post_edit_checkpoint(self, last_row: dict) -> None:
+        self.db["cro_learning_checkpoints"].update_one(
+            {"kind": "posts-edits"},
+            {"$set": {"cursorAt": last_row.get("updatedAt") or last_row["createdAt"],
+                      "sourceId": last_row["_id"], "updatedAt": utcnow()}},
+            upsert=True,
+        )
+
+    def learned_source_count(self, kind: str) -> int:
+        return self.db["crolearnedsources"].count_documents({"kind": kind})
 
     def cold_start_floor(self, n: int) -> datetime:
         """Creation time of the n-th newest public post: a fresh database learns from there forward, not all history."""

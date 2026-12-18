@@ -7,7 +7,8 @@
   const kindLabel = (k) => ({ quote_post: 'Repost', reply_post: 'Reply post' }[k] || String(k || 'Draft').replace(/^./, c => c.toUpperCase()));
   const number = (v) => Number(v || 0).toLocaleString();
   const metrics = [
-    { label: 'Documents', value: croState?.documents, icon: 'file-text' },
+    { label: 'Trained sources', value: croState?.documents, icon: 'file-text' },
+    { label: 'LINGUA batches', value: croState?.languageBatches, icon: 'layers' },
     { label: 'Sentences', value: croState?.sentences, icon: 'layers' },
     { label: 'Vocabulary', value: croState?.vocabulary, icon: 'folder' },
     { label: 'Word observations', value: croState?.wordOccurrences, icon: 'bar-chart' },
@@ -76,7 +77,7 @@
 
   <section class="cro-section">
     <div class="cro-section-heading">
-      <div><span class="cro-kicker">LEARNING OVERVIEW</span><h2>What Cro knows</h2><p>Live statistics from LINGUA's persisted knowledge base.</p></div>
+      <div><span class="cro-kicker">LEARNING OVERVIEW</span><h2>What Cro knows</h2><p>Trained sources and language-model statistics from Cro's persisted knowledge.</p></div>
       <div class="cro-sync"><span class="<%= croState?.catchingUp ? 'is-learning' : '' %>"></span><%= croState?.catchingUp ? 'Learning new content' : 'Incremental learning' %></div>
     </div>
     <div class="cro-metrics">
@@ -154,6 +155,8 @@
   <% if (isAdmin) { %>
     <%
       const trainingDocuments = (typeof adminTrainingDocuments !== 'undefined' && adminTrainingDocuments) || [];
+      const currentTrainingPage = (typeof trainingPage !== 'undefined' && trainingPage) || 1;
+      const trainingHasMore = typeof adminTrainingHasMore !== 'undefined' && adminTrainingHasMore;
     %>
     <section class="cro-section" id="admin">
       <div class="cro-section-heading"><div><span class="cro-kicker">ADMINISTRATION</span><h2>Cro's publishing queue</h2><p><%= replyNeedsApproval ? 'Replies and original content wait for admin review.' : 'Cro replies to pings automatically. Its own posts, polls and articles wait here.' %></p></div><span class="cro-count"><%= adminQueue.length %> pending</span></div>
@@ -173,7 +176,7 @@
     <section class="cro-section" id="admin-training">
       <div class="cro-section-heading">
         <div><span class="cro-kicker">TRAINING DOCUMENTS</span><h2>Documents used by Cro</h2><p>Admin-only view of eligible source documents and extracted facts currently linked to Cro's knowledge.</p></div>
-        <span class="cro-count"><%= trainingDocuments.length %> documents</span>
+        <span class="cro-count">Page <%= currentTrainingPage %> · <%= trainingDocuments.length %> shown</span>
       </div>
       <% if (!trainingDocuments.length) { %>
         <div class="cro-empty-state"><span><%- icon('book-open', { size: 25 }) %></span><strong>No training documents found</strong><p>Eligible public posts and comments that have been processed will appear here.</p></div>
@@ -206,6 +209,16 @@
             </article>
           <% }) %>
         </div>
+      <% } %>
+      <% if (currentTrainingPage > 1 || (trainingHasMore && currentTrainingPage < 101)) { %>
+        <nav class="cro-training-pagination" aria-label="Training document pages">
+          <% if (currentTrainingPage > 1) { %>
+            <a class="button button-ghost" href="/cro?trainingPage=<%= currentTrainingPage - 1 %>#admin-training">Previous</a>
+          <% } %>
+          <% if (trainingHasMore && currentTrainingPage < 101) { %>
+            <a class="button button-ghost" href="/cro?trainingPage=<%= currentTrainingPage + 1 %>#admin-training">Next</a>
+          <% } %>
+        </nav>
       <% } %>
     </section>
   <% } %>

@@ -12,12 +12,16 @@ from .textutil import clean_for_learning, sanitize_public
 
 
 ENTITY_RE = re.compile(r"\b[A-Z][A-Za-z0-9]*(?:[\s_-]+[A-Z][A-Za-z0-9]*)*\b")
-IS_CLAIM_RE = re.compile(
-    r"^\s*(?:what\s+(?:is|are)|who\s+(?:is|are)|where\s+(?:is|are)|when\s+(?:did|was|is)|"
-    r"why\s+(?:do|does|did)|how\s+(?:do|does|did|is|are)|define|explain|tell\s+me\s+about|"
-    r"compare)\b",
+QUESTION_SENTENCE_RE = re.compile(
+    r"^\s*(?:what|who|where|when|why|how|which|can|could|would|will|do|does|did|"
+    r"is|are|was|were)\b",
     re.I,
 )
+QUESTION_STOP_WORDS = {
+    "a", "an", "and", "are", "about", "can", "could", "did", "do", "does", "for", "how",
+    "into", "is", "it", "me", "of", "on", "or", "the", "that", "this", "to", "was", "were",
+    "what", "when", "where", "which", "who", "why", "will", "would",
+}
 DEFINITION_RE = re.compile(
     r"^\s*(?P<subject>[A-Za-z][A-Za-z0-9 _-]{1,79})\s+(?:is|are|means|refers to)\s+"
     r"(?P<object>[^.!?]{3,240})[.!?]?$", re.I,
@@ -45,9 +49,13 @@ def display_entity(value: str) -> str:
 
 
 def question_topic(text: str) -> str:
-    text = re.sub(r"^(?:please\s+)?(?:what\s+is|what\s+are|who\s+is|who\s+are|where\s+is|where\s+are|"
-                   r"when\s+(?:did|was|is)|why\s+(?:do|does|did)|how\s+(?:do|does|did|is|are|can)|"
-                   r"define|explain|tell\s+me\s+(?:all\s+)?about)\b", "", text or "", flags=re.I)
+    text = re.sub(
+        r"^(?:please\s+)?(?:what\s+(?:is|are|does|do|did)|who\s+(?:is|are)|where\s+(?:is|are)|"
+        r"when\s+(?:did|was|is)|why\s+(?:can|could|do|does|did|is|are|will|would)|"
+        r"how\s+(?:do|does|did|is|are|can|could|will|would)|"
+        r"can\s+you|could\s+you|would\s+you|define|explain|tell\s+me\s+(?:all\s+)?about)\b",
+        "", text or "", flags=re.I,
+    )
     text = re.sub(r"^(?:me\s+)?(?:what\s+you\s+know\s+about)\b", "", text, flags=re.I)
     return normalize_entity(text)
 
@@ -114,7 +122,7 @@ class KnowledgeEngine:
             ("role", "assistant", "Cro AI answers questions, summarizes eligible content, and drafts posts, articles and polls."),
             ("foundation", "LINGUA", "Cro AI uses the existing LINGUA language engine for linguistic structure and generation."),
             ("limitations", "evidence", "Cro AI does not invent factual knowledge and does not verify ordinary user claims."),
-            ("platform", "Crowdwide", "Crowdwide is a social discovery platform with posts, comments, communities, polls, articles and private chat."),
+            ("platform", "Crowdwide", "Crowdwide is a social discovery platform built around communities and curiosity rather than follower counts. People share posts and articles, run polls, join open or private communities, chat one-to-one or in groups, and use a For You feed designed to surface new voices and communities."),
             ("approval", "human review", "Cro's drafts and autonomous posts require the member or admin approval defined by Crowdwide policy."),
         ]
         now = utcnow()
@@ -156,6 +164,8 @@ class KnowledgeEngine:
         concepts = facts = relationships = 0
         for raw_sentence in re.split(r"(?<=[.!?])\s+", cleaned):
             sentence = raw_sentence.strip()
+            if sentence.endswith("?") or QUESTION_SENTENCE_RE.match(sentence):
+                continue
             match = DEFINITION_RE.match(sentence) or PROPERTY_RE.match(sentence)
             if not match:
                 continue
@@ -246,7 +256,8 @@ class KnowledgeEngine:
              "evidence": 1, "sourceIds": 1},
         ).sort([("confidence", -1), ("updatedAt", -1)]).limit(limit))
         if not candidates:
-            terms = re.sub(r"\W+", " ", key).split()
+            terms = [term for term in re.sub(r"\W+", " ", key).split()
+                     if term not in QUESTION_STOP_WORDS and len(term) > 1]
             if terms:
                 candidates = list(self.db["cro_facts"].find(
                     {"subjectKey": {"$in": terms}},
@@ -264,7 +275,9 @@ class KnowledgeEngine:
         seen = set()
         for fact in facts:
             statement = sanitize_public(str(fact.get("statement") or ""), 500).strip()
-            if statement and statement.lower() not in seen:
+            if (statement and not statement.endswith("?")
+                    and not QUESTION_SENTENCE_RE.match(statement)
+                    and statement.lower() not in seen):
                 seen.add(statement.lower())
                 unique.append(fact)
         if not unique:

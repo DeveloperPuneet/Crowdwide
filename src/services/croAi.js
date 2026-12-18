@@ -382,38 +382,45 @@ async function setOptOut(userId, optOut) {
 }
 
 // ------------------------------------------------------------------ what the /cro page shows
-async function getAdminTrainingDocuments(limit = 50) {
-  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return [];
+async function getAdminTrainingDocuments(limit = 50, offset = 0) {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return { documents: [], hasMore: false };
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+  const safeOffset = Math.min(5000, Math.max(0, Number(offset) || 0));
+  const fetchLimit = safeOffset + safeLimit + 1;
   const db = mongoose.connection.db;
-  let sources = [];
-  try {
-    sources = await db.collection('cro_sources')
-      .find({ status: 'processed' })
-      .sort({ processedAt: -1, updatedAt: -1 })
-      .limit(safeLimit)
-      .toArray();
-  } catch (error) {
-    logger.warn('Could not read Cro training documents', error);
-    return [];
-  }
-  if (!sources.length) {
+  const loadSources = async (collection, filter, sort) => {
     try {
-      sources = await db.collection('crolearnedsources')
-        .find({})
-        .sort({ learnedAt: -1 })
-        .limit(safeLimit)
-        .toArray();
+      return await db.collection(collection).find(filter).sort(sort).limit(fetchLimit).toArray();
     } catch (error) {
-      logger.warn('Could not read Cro source provenance', error);
+      logger.warn(`Could not read Cro source collection ${collection}`, error);
       return [];
     }
+  };
+  const [currentSources, legacySources] = await Promise.all([
+    loadSources('cro_sources', { status: 'processed' }, { processedAt: -1, updatedAt: -1 }),
+    loadSources('crolearnedsources', {}, { learnedAt: -1 })
+  ]);
+  const sourceMap = new Map();
+  for (const source of [...legacySources.map((row) => ({
+    ...row, sourceType: row.kind, processedAt: row.learnedAt, status: 'legacy'
+  })), ...currentSources]) {
+    const sourceId = source.sourceId;
+    const kind = source.sourceType || source.kind;
+    if (mongoose.isValidObjectId(sourceId) && ['posts', 'comments'].includes(kind)) {
+      sourceMap.set(`${kind}:${String(sourceId)}`, source);
+    }
   }
+  const sources = [...sourceMap.values()]
+    .sort((a, b) => new Date(b.processedAt || b.updatedAt || b.learnedAt || 0)
+      - new Date(a.processedAt || a.updatedAt || a.learnedAt || 0))
+    .slice(safeOffset, safeOffset + safeLimit + 1);
+  const hasMore = sources.length > safeLimit;
+  const pageSources = sources.slice(0, safeLimit);
 
   const postIds = [];
   const commentIds = [];
-  for (const source of sources) {
-    const sourceId = source.sourceId || source.sourceId;
+  for (const source of pageSources) {
+    const sourceId = source.sourceId;
     if (!mongoose.isValidObjectId(sourceId)) continue;
     if (source.sourceType === 'posts' || source.kind === 'posts') postIds.push(sourceId);
     if (source.sourceType === 'comments' || source.kind === 'comments') commentIds.push(sourceId);
@@ -427,7 +434,7 @@ async function getAdminTrainingDocuments(limit = 50) {
       .select('_id body author post createdAt updatedAt')
       .lean() : [],
     (async () => {
-      const sourceIds = sources
+      const sourceIds = pageSources
         .map((source) => source.sourceId)
         .filter((id) => mongoose.isValidObjectId(id));
       if (!sourceIds.length) return [];
@@ -455,7 +462,7 @@ async function getAdminTrainingDocuments(limit = 50) {
   const postMap = new Map(posts.map((post) => [String(post._id), post]));
   const commentMap = new Map(comments.map((comment) => [String(comment._id), comment]));
 
-  return sources.flatMap((source) => {
+  const documents = pageSources.flatMap((source) => {
     const sourceId = source.sourceId;
     if (!mongoose.isValidObjectId(sourceId)) return [];
     const key = String(sourceId);
@@ -484,9 +491,10 @@ async function getAdminTrainingDocuments(limit = 50) {
       })).slice(0, 20),
     }];
   }).sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+  return { documents, hasMore };
 }
 
-async function getDashboard(user) {
+async function getDashboard(user, { trainingPage = 1 } = {}) {
   const userId = user.id || user._id;
   const activityCutoff = new Date(Date.now() - 3 * 60 * 60 * 1000);
   const [mine, history, jobs, failedJobs, state, adminTrainingDocuments] = await Promise.all([
@@ -501,14 +509,19 @@ async function getDashboard(user) {
     CroJob.find({ requestedBy: userId, type: 'draft', status: { $in: ['pending', 'processing'] } }).sort({ createdAt: -1 }).limit(10).lean(),
     CroJob.find({ requestedBy: userId, type: 'draft', status: 'failed', updatedAt: { $gte: activityCutoff } }).sort({ updatedAt: -1 }).limit(10).lean(),
     CroState.findById('status').lean(),
-    user.role === 'admin' ? getAdminTrainingDocuments(50) : Promise.resolve([])
+    user.role === 'admin'
+      ? getAdminTrainingDocuments(50, (Math.max(1, Number(trainingPage) || 1) - 1) * 50)
+      : Promise.resolve({ documents: [], hasMore: false })
   ]);
   let adminQueue = [];
   if (user.role === 'admin') {
     adminQueue = (await CroAction.find({ mode: 'self', status: 'proposed' }).sort({ createdAt: -1 }).limit(30).lean()).filter((a) => approverRole(a) === 'admin');
   }
   const online = Boolean(state?.heartbeatAt) && Date.now() - new Date(state.heartbeatAt).getTime() < HEARTBEAT_FRESH_MS;
-  return { mine, history, jobs, failedJobs, adminQueue, adminTrainingDocuments,
+  return { mine, history, jobs, failedJobs, adminQueue,
+    adminTrainingDocuments: adminTrainingDocuments.documents,
+    adminTrainingHasMore: adminTrainingDocuments.hasMore,
+    trainingPage: Math.max(1, Number(trainingPage) || 1),
     state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
 }
 

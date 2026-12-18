@@ -11,7 +11,9 @@ const back = (res, hash = '') => res.redirect(`/cro${hash}`);
 // GET /cro - Cro AI: drafts waiting for the member's approval, chat, and recent activity.
 exports.page = async (req, res) => {
   const user = sessionUser(req);
-  const data = await croAi.getDashboard(user);
+  const parsedPage = Number.parseInt(req.query.trainingPage, 10);
+  const trainingPage = Number.isFinite(parsedPage) ? Math.min(101, Math.max(1, parsedPage)) : 1;
+  const data = await croAi.getDashboard(user, { trainingPage });
   const [communities, chatConversation] = await Promise.all([
     Community.find({ $or: [{ members: user.id }, { owner: user.id }] }).select('name').sort({ name: 1 }).limit(50).lean().catch(() => []),
     CroConversation.findOne({ user: user.id }).lean()
