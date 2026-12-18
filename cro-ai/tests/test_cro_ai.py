@@ -17,6 +17,7 @@ from cro_ai.intent import classify, split_options  # noqa: E402
 from cro_ai.service import CroService  # noqa: E402
 from cro_ai.store import Store, utcnow  # noqa: E402
 from cro_ai.textutil import clean_for_learning, sanitize_public, strip_handles  # noqa: E402
+from cro_ai.knowledge import KnowledgeEngine, normalize_entity, question_topic  # noqa: E402
 
 BRAIN = None
 
@@ -109,6 +110,64 @@ class BrainTests(unittest.TestCase):
     def test_claim_check(self):
         out = brain().check_claims("Cats are mammals. Zorbs are blue.")
         self.assertIn("Matches what I know", out.text)
+
+
+class HybridKnowledgeTests(unittest.TestCase):
+    def setUp(self):
+        self.db = mongomock.MongoClient(tz_aware=True)["crowdwide"]
+        self.engine = KnowledgeEngine(self.db)
+        self.engine.seed_identity()
+
+    def test_question_alias_normalization(self):
+        self.assertEqual(normalize_entity("Cro_AI"), "cro ai")
+        self.assertEqual(question_topic("What is cro_ai?"), "cro ai")
+        self.assertEqual(question_topic("Tell me about cats"), "cats")
+
+    def test_identity_is_persisted_in_mongo(self):
+        row = self.db["cro_identity"].find_one({"key": "name"})
+        self.assertTrue(row["verified"])
+        self.assertIn("Cro AI", row["statement"])
+
+    def test_extraction_is_idempotent_and_source_hash_persistent(self):
+        source = ObjectId()
+        first = self.engine.extract("Cats are mammals.", "posts", source)
+        second = self.engine.extract("Cats are mammals.", "posts", source)
+        self.assertGreater(first["facts"], 0)
+        self.assertEqual(second["facts"], 0)
+        self.assertEqual(self.db["cro_facts"].count_documents({"subjectKey": "cats"}), 1)
+
+    def test_shared_fact_accepts_multiple_sources_without_update_conflict(self):
+        first_source = ObjectId()
+        second_source = ObjectId()
+        self.engine.extract("Cats are mammals.", "posts", first_source)
+        self.engine.extract("Cats are mammals.", "posts", second_source)
+        fact = self.db["cro_facts"].find_one({"subjectKey": "cats"})
+        self.assertIsNotNone(fact)
+        self.assertEqual(len(fact["sourceIds"]), 2)
+        relationship = self.db["cro_relationships"].find_one({"subjectKey": "cats"})
+        self.assertIsNotNone(relationship)
+        self.assertEqual(len(relationship["sourceIds"]), 2)
+
+    def test_updating_fact_preserves_previous_sources(self):
+        first_source = ObjectId()
+        second_source = ObjectId()
+        self.engine.extract("Cats are mammals.", "posts", first_source)
+        fact_key = "cats|is|mammals"
+        fact = self.db["cro_facts"].find_one({"key": fact_key})
+        self.db["cro_facts"].update_one(
+            {"key": fact_key},
+            {"$addToSet": {"sourceIds": second_source}},
+        )
+        self.db["cro_facts"].update_one(
+            {"key": fact_key},
+            {"$set": {"statement": "Cats are mammals and have whiskers.", "confidence": 0.8}},
+        )
+        before = self.db["cro_facts"].find_one({"key": fact_key})
+        self.engine.extract("Cats are mammals.", "posts", second_source)
+        after = self.db["cro_facts"].find_one({"key": fact_key})
+        self.assertEqual(set(after["sourceIds"]), set(before["sourceIds"]))
+        self.assertIn(first_source, after["sourceIds"])
+        self.assertIn(second_source, after["sourceIds"])
 
 
 def make_world():
@@ -301,6 +360,46 @@ class LearningTests(unittest.TestCase):
         self.drain()
         self.assertGreater(self.svc.brain.stats()["sentences"], count)
         self.assertEqual(self.svc.brain.get_meta("learned_posts"), "2")
+
+    def test_post_edit_updates_without_duplicate_knowledge(self):
+        post = add_post(self.db, self.alice, "Cats are mammals.", createdAt=self.t(1))
+        self.drain()
+        count = self.db["cro_facts"].count_documents({})
+        self.db.posts.update_one({"_id": post}, {"$set": {"body": "Cats are mammals.", "updatedAt": self.t(30), "revision": 1}})
+        self.drain()
+        self.assertEqual(self.db["cro_facts"].count_documents({}), count)
+
+    def test_bad_learning_record_is_bounded_and_does_not_stop_future_learning(self):
+        bad = add_post(self.db, self.alice, "Cats are mammals and live closely with many people.", createdAt=self.t(1))
+        good = add_post(self.db, self.alice, "Dogs are mammals and live closely with many people.", createdAt=self.t(2))
+
+        original = self.store.knowledge.extract if hasattr(self, "store") else self.svc.store.knowledge.extract
+        def sometimes_fail(text, source_type, source_id, *args, **kwargs):
+            if source_id == bad:
+                raise RuntimeError("permanent test write failure")
+            return original(text, source_type, source_id, *args, **kwargs)
+
+        self.svc.store.knowledge.extract = sometimes_fail
+        self.assertTrue(self.svc.learn_step())
+        bad_job = self.db["cro_learning_jobs"].find_one({"sourceId": bad})
+        good_job = self.db["cro_learning_jobs"].find_one({"sourceId": good})
+        self.assertIn(bad_job["status"], {"retry", "failed"})
+        self.assertEqual(good_job["status"], "done")
+        self.assertLessEqual(bad_job["attempts"], self.svc.s.learning_job_attempts)
+
+        retry_source = ObjectId()
+        self.db["cro_learning_jobs"].insert_one({
+            "sourceType": "posts", "sourceId": retry_source, "attempts": 0,
+        })
+        for _ in range(3):
+            status = self.store.retry_learning_job(
+                "posts", retry_source, max_attempts=3,
+            ) if hasattr(self, "store") else self.svc.store.retry_learning_job(
+                "posts", retry_source, max_attempts=3,
+            )
+        terminal = self.db["cro_learning_jobs"].find_one({"sourceId": retry_source})
+        self.assertEqual(status, "failed")
+        self.assertEqual(terminal["attempts"], 3)
 
     def test_cold_start_only_goes_back_so_far(self):
         svc = make_service(self.db, learn_cold_start_max=2)

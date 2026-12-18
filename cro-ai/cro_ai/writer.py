@@ -100,14 +100,32 @@ class Writer:
         limits = self.store.word_limits()
         if len(facts) < 2:
             return self._unknown("article", term)
-        parts = [f"# {term[:1].upper() + term[1:]}: what we know", " ".join(facts[:6])]
+        title = term[:1].upper() + term[1:]
+        unique_facts: list[str] = []
+        seen = set()
+        for sentence in facts:
+            normalized = re.sub(r"\W+", " ", sentence.lower()).strip()
+            if normalized not in seen:
+                seen.add(normalized)
+                unique_facts.append(sentence)
+        if not unique_facts:
+            return self._unknown("article", term)
+        parts = [
+            f"# {title}",
+            f"{title} is a topic Cro can describe from evidence in its built-in LINGUA knowledge. "
+            f"The following points group related facts without treating each statement as a personal opinion.",
+            "## What it is",
+            " ".join(unique_facts[:3]),
+        ]
         examples = self.brain.examples(base)
         if examples:
-            parts += [f"## Kinds of {term} I know", f"I know of {_list_phrase(examples[:8])}."]
+            examples_text = _list_phrase(examples[:8])
+            parts += ["## Known kinds", f"LINGUA identifies examples such as {examples_text}. These are taxonomy examples, not recent statistics."]
+        if len(unique_facts) > 3:
+            parts += ["## Related facts", " ".join(unique_facts[3:6])]
         voice = self._voice_line(term, seed)
-        parts += ["## Over to you", f"What is your experience with {term}? Share it in the comments."]
         if voice:
-            parts.insert(-2, voice)
+            parts += ["## How people describe it", voice]
         body = "\n\n".join(parts)
         if word_count(body) > limits["article"]:
             body = trim_words(body, limits["article"])

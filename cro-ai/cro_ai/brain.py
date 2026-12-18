@@ -17,6 +17,7 @@ import os
 import shutil
 import tempfile
 import sqlite3
+import hashlib
 from datetime import datetime, timezone
 from gridfs import GridFSBucket
 from dataclasses import dataclass, field
@@ -27,6 +28,8 @@ from lingua.companion import Companion
 from lingua.database import connect
 from lingua.learner import LanguageLearner
 
+from .knowledge import KnowledgeEngine, normalize_entity, question_topic
+from .neural import LightweightClassifier
 from .textutil import sanitize_public
 
 CONFIDENCE_LABEL = {
@@ -72,6 +75,36 @@ class CroBrain:
         self.lock = threading.RLock()
         self.mongo_db = mongo_db
         self.mongo_bucket = GridFSBucket(mongo_db, bucket_name="crobrain") if mongo_db is not None else None
+        self.knowledge = KnowledgeEngine(mongo_db) if mongo_db is not None else None
+        self.neural = LightweightClassifier()
+        if mongo_db is not None:
+            model = mongo_db["cro_neural_models"].find_one(
+                {"name": "cro-intent", "active": True}, sort=[("createdAt", -1)])
+            if model is None:
+                examples = {
+                    "define": ["what is", "define", "tell me about", "explain"],
+                    "compare": ["compare", "versus", "difference", "between"],
+                    "why": ["why", "reason"],
+                    "how": ["how", "works", "process"],
+                    "where": ["where", "location"],
+                    "when": ["when", "time", "date"],
+                    "who": ["who", "person"],
+                }
+                weights = {"__bias__": 0.0}
+                model_weights = {}
+                for label, terms in examples.items():
+                    model_weights[label] = {"__bias__": 0.0, **{term: 1.0 for term in terms}}
+                now = datetime.now(timezone.utc)
+                mongo_db["cro_neural_models"].insert_one({
+                    "name": "cro-intent", "version": "lightweight-naive-bayes-v1",
+                    "framework": "none", "active": True, "weights": model_weights,
+                    "config": {"maxTokens": 256, "offlineTraining": True},
+                    "trainingMetadata": {"method": "deterministic-seed", "trained": False},
+                    "createdAt": now,
+                })
+                model = {"weights": model_weights, "version": "lightweight-naive-bayes-v1"}
+            self.neural.restore(model)
+            self.knowledge.seed_identity()
         if self.mongo_bucket is not None:
             self._restore_from_mongo(db_path)
         self.db_path = db_path
@@ -180,6 +213,27 @@ class CroBrain:
     def converse(self, text: str) -> Reply:
         """Answer a question or command through Lingua's Companion, then make the result fit for a public comment."""
         with self.lock:
+            if self.knowledge is not None:
+                identity_topic = normalize_entity(text)
+                resolved_topic = normalize_entity(question_topic(text))
+                aliases = {
+                    "cro ai": "Cro AI", "cro_ai": "Cro AI", "cro": "Cro AI",
+                    "crowdwide": "Crowdwide",
+                }
+                for alias, canonical in aliases.items():
+                    if resolved_topic == alias or normalize_entity(identity_topic) == alias:
+                        identity_key = "name" if canonical == "Cro AI" else "platform"
+                        row = self.mongo_db["cro_identity"].find_one({"key": identity_key})
+                        if row:
+                            return Reply(sanitize_public(row["statement"], 1900), ok=True,
+                                         kind="identity", confidence="proven")
+                topic = question_topic(text)
+                styles = ("simple", "detailed", "conversational", "technical")
+                style = styles[int(hashlib.sha256(text.lower().encode()).hexdigest(), 16) % len(styles)]
+                composed = self.knowledge.compose_answer(text, topic, style=style)
+                if composed:
+                    return Reply(composed["text"], ok=composed["ok"], kind=composed["kind"],
+                                 confidence=composed["confidence"], reasoning=composed["reasoning"])
             self.companion.reset()
             try:
                 result = self.companion.converse(text)

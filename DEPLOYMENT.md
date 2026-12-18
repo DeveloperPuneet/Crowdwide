@@ -415,3 +415,12 @@ For local development, install Python 3 and `python -m pip install -r cro-ai/req
 Approval: anything Cro writes **for a member** waits for **that member** on `/cro`. Cro's own posts, polls and articles wait for an **admin** on `/cro#admin`. Replies to pings publish by themselves unless `CRO_AI_REPLY_APPROVAL=on`.
 
 Cro's durable learned brain is stored in MongoDB GridFS (`crobrain` bucket), with its snapshot pointer in `crobrainstate`. The local SQLite file is a disposable working cache restored from MongoDB at startup. The local health/wake listener binds only to `127.0.0.1` and uses `CRO_AI_PORT` (default `8100`), separate from Crowdwide's website `PORT`. See [`cro-ai/README.md`](./cro-ai/README.md) for details and settings.
+
+Extracted knowledge and source jobs are persisted in MongoDB collections
+`cro_concepts`, `cro_facts`, `cro_relationships`, `cro_sources`,
+`cro_learning_events`, `cro_learning_jobs`, `cro_identity`,
+`cro_neural_models`, `cro_training_examples`, `cro_model_metrics`, and
+`cro_knowledge_versions`. Source edits and deletions update or retire their
+attributions incrementally; ordinary posts never retrain the neural hint.
+Run `python cro-ai/train_neural.py` only as a separate offline job when
+maintainers intentionally want to update the lightweight classifier.

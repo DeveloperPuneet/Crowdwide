@@ -51,6 +51,7 @@ class Settings:
     token: str = ""
     seed: int | None = None
     max_job_attempts: int = 3
+    learning_job_attempts: int = 3
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -74,4 +75,5 @@ class Settings:
             port=_int("CRO_AI_PORT", 8100, 1, 65535),
             token=env.get("CRO_AI_TOKEN", "").strip(),
             seed=int(seed_raw) if seed_raw.lstrip("-").isdigit() else None,
+            learning_job_attempts=_int("CRO_AI_LEARNING_JOB_ATTEMPTS", 3, 1, 10),
         )

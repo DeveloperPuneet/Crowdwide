@@ -152,6 +152,9 @@
   </section>
 
   <% if (isAdmin) { %>
+    <%
+      const trainingDocuments = (typeof adminTrainingDocuments !== 'undefined' && adminTrainingDocuments) || [];
+    %>
     <section class="cro-section" id="admin">
       <div class="cro-section-heading"><div><span class="cro-kicker">ADMINISTRATION</span><h2>Cro's publishing queue</h2><p><%= replyNeedsApproval ? 'Replies and original content wait for admin review.' : 'Cro replies to pings automatically. Its own posts, polls and articles wait here.' %></p></div><span class="cro-count"><%= adminQueue.length %> pending</span></div>
       <% if (!adminQueue.length) { %><div class="cro-empty-state"><span><%- icon('shield-check', { size: 25 }) %></span><strong>Queue is clear</strong><p>There is no Cro content waiting for admin approval.</p></div><% } %>
@@ -166,6 +169,44 @@
           </form>
         </article>
       <% }) %>
+    </section>
+    <section class="cro-section" id="admin-training">
+      <div class="cro-section-heading">
+        <div><span class="cro-kicker">TRAINING DOCUMENTS</span><h2>Documents used by Cro</h2><p>Admin-only view of eligible source documents and extracted facts currently linked to Cro's knowledge.</p></div>
+        <span class="cro-count"><%= trainingDocuments.length %> documents</span>
+      </div>
+      <% if (!trainingDocuments.length) { %>
+        <div class="cro-empty-state"><span><%- icon('book-open', { size: 25 }) %></span><strong>No training documents found</strong><p>Eligible public posts and comments that have been processed will appear here.</p></div>
+      <% } else { %>
+        <div class="cro-training-list">
+          <% trainingDocuments.forEach((document) => { %>
+            <article class="cro-training-document">
+              <header>
+                <span class="cro-kind"><%= document.kind === 'comments' ? 'Comment' : 'Post' %></span>
+                <span class="cro-training-author"><%= document.authorName %></span>
+              </header>
+              <p class="cro-training-body"><%= document.body %></p>
+              <small class="cro-training-meta">
+                Source <%= document.sourceId %>
+                · <%= document.updatedAt ? new Date(document.updatedAt).toLocaleString() : (document.createdAt ? new Date(document.createdAt).toLocaleString() : 'Unknown date') %>
+                · <%= document.status %>
+              </small>
+              <% if (document.facts && document.facts.length) { %>
+                <div class="cro-training-facts">
+                  <strong>Extracted facts</strong>
+                  <ul>
+                    <% document.facts.forEach((fact) => { %>
+                      <li><span><%= fact.statement %></span><small><%= fact.evidence %> · confidence <%= (fact.confidence * 100).toFixed(0) %>%</small></li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% } else { %>
+                <p class="cro-training-no-facts">No structured facts extracted from this source.</p>
+              <% } %>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
     </section>
   <% } %>
 

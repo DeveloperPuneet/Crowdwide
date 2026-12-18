@@ -134,6 +134,69 @@ test('Cro dashboard only returns active draft jobs and recent terminal actions',
   assert.ok(jobQueries[1].updatedAt.$gte instanceof Date);
 });
 
+test('admins can read Cro training documents and extracted facts', async (t) => {
+  const sourceId = oid();
+  const authorId = oid();
+  const findResult = (rows) => ({
+    sort() { return this; },
+    limit() { return this; },
+    project() { return this; },
+    toArray: async () => rows,
+  });
+  const nativeDb = {
+    collection(name) {
+      if (name === 'cro_sources') {
+        return { find: () => findResult([{
+          sourceType: 'posts',
+          sourceId,
+          status: 'processed',
+          processedAt: new Date('2026-12-18T11:00:00Z'),
+        }]) };
+      }
+      if (name === 'cro_facts') {
+        return { find: () => findResult([{
+          statement: 'Cats are mammals.',
+          subjectKey: 'cats',
+          predicate: 'is',
+          object: 'mammals',
+          confidence: 0.35,
+          evidence: 'user-generated',
+          sourceIds: [sourceId],
+        }]) };
+      }
+      throw new Error(`Unexpected collection ${name}`);
+    }
+  };
+  const previousReadyState = mongoose.connection.readyState;
+  const previousDb = mongoose.connection.db;
+  mongoose.connection.readyState = 1;
+  mongoose.connection.db = nativeDb;
+  t.after(() => {
+    mongoose.connection.readyState = previousReadyState;
+    mongoose.connection.db = previousDb;
+  });
+
+  t.mock.method(require('../src/models/Post'), 'find', () => ({
+    select() { return this; },
+    lean: async () => [{ _id: sourceId, author: authorId, body: 'Cats are mammals.', createdAt: new Date('2026-12-18T10:00:00Z') }],
+  }));
+  t.mock.method(require('../src/models/Comment'), 'find', () => ({
+    select() { return this; },
+    lean: async () => [],
+  }));
+  t.mock.method(User, 'find', () => ({
+    select() { return this; },
+    lean: async () => [{ _id: authorId, name: 'Alice' }],
+  }));
+
+  const documents = await croAi.getAdminTrainingDocuments();
+  assert.equal(documents.length, 1);
+  assert.equal(documents[0].kind, 'posts');
+  assert.equal(documents[0].body, 'Cats are mammals.');
+  assert.equal(documents[0].authorName, 'Alice');
+  assert.equal(documents[0].facts[0].statement, 'Cats are mammals.');
+});
+
 test('clearing Cro chat removes the conversation and all saved chat jobs', async (t) => {
   const operations = [];
   t.mock.method(CroConversation, 'deleteOne', async (query) => { operations.push(['conversation', query]); return { deletedCount: 1 }; });

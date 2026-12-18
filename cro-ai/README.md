@@ -31,6 +31,12 @@ MongoDB is the durable source of truth for Cro's learned brain:
 - The complete LINGUA SQLite knowledge database is checkpointed and snapshotted into MongoDB GridFS (`crobrain.files` and `crobrain.chunks`).
 - `crobrainstate` stores the active snapshot pointer and metadata.
 - `crolearnedsources` stores provenance references to Crowdwide posts and comments used for learning.
+- `cro_concepts`, `cro_facts`, `cro_relationships`, `cro_sources`, `cro_learning_events`, and `cro_learning_jobs`
+  store incrementally extracted, evidence-labeled knowledge and resumable source-processing jobs.
+- `cro_identity` stores verified identity and platform facts.
+- `cro_neural_models`, `cro_training_examples`, `cro_model_metrics`, and `cro_knowledge_versions` store
+  lightweight model metadata and knowledge/version state. The default neural hint is framework-free and
+  the worker never retrains it for ordinary posts.
 - `crojobs`, `croactions` and `crostates` continue to store work, proposed actions and worker status.
 
 The SQLite file under `cro-ai/data/` is only a local working cache used by LINGUA's existing implementation. At startup, Cro restores it from the latest MongoDB GridFS snapshot. After a small configurable number of learning slices (default five), when the backlog clears, and during graceful shutdown, the updated brain is saved back to MongoDB. If the process crashes mid-batch, the older MongoDB snapshot's watermark causes those unsnapshotted slices to be replayed. Deleting the local cache does not delete learned knowledge.
@@ -67,8 +73,21 @@ The source provenance collection makes it possible to audit which Crowdwide reco
 | `CRO_AI_TOKEN` | generated | Shared secret for the local wake endpoint |
 | `CRO_AI_POLL_SECONDS` | 5 | MongoDB job polling interval |
 | `CRO_AI_PERSIST_EVERY_SLICES` | 5 | Full-brain MongoDB snapshot frequency during backlog learning |
+| `CRO_AI_LEARNING_JOB_ATTEMPTS` | 3 | Maximum bounded retries for a failing incremental knowledge record |
 | `CRO_AI_LEARN_EVERY_MINUTES` / `_SLICE` / `_MAX` | 10 / 25 / 4000 | Learning cadence, batch size and cold-start limit |
 | `CRO_AI_AUTOPOST_HOURS` | 24 | Hours between Cro's own proposed posts (0 disables) |
+
+## Offline neural model training
+
+The neural component is optional and never required for request handling. To update it outside the
+Render web process:
+
+```sh
+MONGODB_URI='mongodb://...' python cro-ai/train_neural.py
+```
+
+The script stores a small token classifier in MongoDB. Cro falls back to deterministic LINGUA and
+rule-based intent handling whenever no active model or weights are available.
 
 ## Tests
 

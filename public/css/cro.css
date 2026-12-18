@@ -75,6 +75,18 @@
 .cro-state-pill{flex:none;max-width:40%;overflow:hidden;padding:5px 8px;border-radius:7px;background:var(--sf-3);color:var(--tx-mid);font-size:.7rem;text-overflow:ellipsis;white-space:nowrap}
 .cro-state-pill.s-published,.cro-state-pill.s-done{color:var(--ac-teal)}
 .cro-state-pill.s-failed,.cro-state-pill.s-rejected,.cro-state-pill.s-skipped{color:var(--ac-rose)}
+.cro-training-list{display:grid;gap:12px}
+.cro-training-document{padding:16px;border:1px solid var(--bd-1);border-radius:16px;background:var(--sf-2)}
+.cro-training-document header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cro-training-author{color:var(--tx-lo);font-size:.78rem}
+.cro-training-body{margin:0;padding:12px;border:1px solid var(--bd-1);border-radius:11px;background:var(--sf-1);color:var(--tx-hi);font-size:.86rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cro-training-meta{display:block;margin-top:7px;color:var(--tx-lo);font-size:.72rem}
+.cro-training-facts{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd-1)}
+.cro-training-facts>strong{color:var(--tx-hi);font-size:.78rem}
+.cro-training-facts ul{display:grid;gap:7px;margin:7px 0 0;padding:0;list-style:none}
+.cro-training-facts li{display:grid;gap:3px;padding:8px 10px;border-radius:9px;background:var(--sf-3);color:var(--tx-mid);font-size:.79rem}
+.cro-training-facts li small{color:var(--tx-lo);font-size:.68rem}
+.cro-training-no-facts{margin:10px 0 0;color:var(--tx-lo);font-size:.76rem}
 @media(max-width:820px){.cro-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cro-main-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.cro-workspace{width:calc(100% - 22px);padding-top:17px}.cro-topbar{align-items:flex-start;flex-direction:column;padding:17px}.cro-brand img{width:49px;height:49px}.cro-brand h1{font-size:1.4rem}.cro-health{align-self:flex-start}.cro-metric{padding:12px}.cro-metric strong{font-size:1.12rem}.cro-learning-foot{display:grid;gap:7px}.cro-section-heading{align-items:flex-start}.cro-form-row{grid-template-columns:1fr}.cro-panel{padding:16px}.cro-draft-card{padding:13px}.cro-draft-actions button{flex:1;justify-content:center}.cro-list-row{gap:8px;padding:10px}.cro-state-pill{font-size:.65rem}}
 

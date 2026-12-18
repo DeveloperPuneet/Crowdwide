@@ -79,7 +79,15 @@ class CroService:
         previous = self.store.conversation_context(job.get("conversation"))
         prompt = question
         if previous:
-            prompt = f"Earlier in this conversation, the member asked: {previous}. Current question: {question}"
+            resolved = question
+            if re.search(r"\b(?:they|them|it|that|this)\b", question, re.I):
+                prior_topic = re.sub(
+                    r"^(?:what\s+(?:is|are)|who\s+(?:is|are)|tell\s+me\s+about|define|explain)\b\s*",
+                    "", previous, flags=re.I,
+                ).strip(" ?!.")
+                if prior_topic:
+                    resolved = re.sub(r"\b(?:they|them|it|that|this)\b", prior_topic, question, count=1, flags=re.I)
+            prompt = f"Earlier in this conversation, the member asked: {previous}. Current question: {resolved}"
         reply = self.brain.converse(prompt)
         answer = reply.text or "I don't know that yet. I can answer questions supported by my current knowledge."
         self.store.append_assistant_message(job.get("conversation"), answer, reply.confidence)
@@ -206,8 +214,40 @@ class CroService:
                 f"{short(text, 200)}").strip()
 
     # ================================================================== learning
+    def _process_learning_retries(self) -> int:
+        processed = 0
+        for job in self.store.due_learning_retries(limit=3):
+            kind = str(job.get("sourceType") or "")
+            source_id = job.get("sourceId")
+            row = None
+            if kind == "posts":
+                row = self.store.posts.find_one({"_id": source_id})
+            elif kind == "comments":
+                row = self.store.comments.find_one({"_id": source_id})
+            if not row:
+                self.store.finish_learning_job(kind, source_id, "obsolete")
+                continue
+            text = clean_for_learning(row.get("body", ""))
+            if not text:
+                self.store.finish_learning_job(kind, source_id, "skipped")
+                continue
+            try:
+                result = self.store.knowledge.extract(
+                    text, kind, source_id, row.get("author"), evidence="user-generated",
+                )
+                self.store.finish_learning_job(kind, source_id, "done", result)
+                processed += 1
+            except Exception as exc:
+                status = self.store.retry_learning_job(
+                    kind, source_id, max_attempts=self.s.learning_job_attempts,
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+                log.warning("learning retry for %s source %s ended in %s", kind, source_id, status)
+        return processed
+
     def learn_step(self) -> bool:
         """Learn from one slice of new public content. Returns True while there is still a backlog."""
+        self._process_learning_retries()
         wm_posts = parse_dt(self.brain.get_meta("wm_posts"))
         wm_comments = parse_dt(self.brain.get_meta("wm_comments"))
         if wm_posts is None and wm_comments is None:
@@ -225,7 +265,27 @@ class CroService:
             if texts:
                 self.brain.learn(texts, source=f"crowdwide:{kind}:{rows[-1]['createdAt'].date().isoformat()}")
                 self.store.record_learned_sources(kind, learned_rows)
-            self.brain.set_meta(f"wm_{kind}", rows[-1]["createdAt"].isoformat())
+            for row, text in cleaned_rows:
+                if not text:
+                    continue
+                self.store.upsert_learning_job(kind, row["_id"], "processing")
+                try:
+                    result = self.store.knowledge.extract(
+                        text, kind, row["_id"], row.get("author"),
+                        evidence="user-generated",
+                    )
+                    self.store.finish_learning_job(kind, row["_id"], "done", result)
+                except Exception as exc:
+                    status = self.store.retry_learning_job(
+                        kind, row["_id"], max_attempts=self.s.learning_job_attempts,
+                        error=f"{type(exc).__name__}: {exc}",
+                    )
+                    log.warning("learning source %s %s ended in %s", kind, row["_id"], status)
+            last_change = max(
+                (row.get("updatedAt") or row["createdAt"] for row in rows),
+                default=rows[-1]["createdAt"],
+            )
+            self.brain.set_meta(f"wm_{kind}", last_change.isoformat())
             total = int(self.brain.get_meta(f"learned_{kind}", "0") or 0) + len(texts)
             self.brain.set_meta(f"learned_{kind}", str(total))
             self.learn_slices_since_flush += 1
@@ -234,6 +294,7 @@ class CroService:
                 self.learn_slices_since_flush = 0
             self.backlog = True
             return True
+        self.store.reconcile_missing_sources()
         self.backlog = False
         if self.learn_slices_since_flush:
             self.brain.flush_to_mongo()

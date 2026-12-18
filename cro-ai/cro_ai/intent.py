@@ -63,7 +63,8 @@ def looks_like_question(text: str) -> bool:
     if not t:
         return False
     first = re.split(r"\W+", t.lower())[0]
-    return bool(t.endswith("?") or first in QUESTION_WORDS or MATH_RE.search(t)
+    context_words = set(QUESTION_WORDS) | {"who", "where", "when", "why", "how", "define", "explain"}
+    return bool(t.endswith("?") or first in context_words or MATH_RE.search(t)
                 or COMPARE.match(t) or EXAMPLES.match(t) or DESCRIBE.match(t) or WRITE.match(t))
 
 
@@ -96,7 +97,15 @@ def classify(command: str) -> Intent:
     if m:
         return Intent("summarize", delivery, text=(m.group("text") or "").strip())
     if looks_like_question(text):
-        return Intent("ask", delivery, topic=text)
+        topic = re.sub(
+            r"^(?:please\s+)?(?:what(?:\s+is|\s+are)?|who(?:\s+is|\s+are)?|where(?:\s+is|\s+are)?|"
+            r"when(?:\s+did|\s+was|\s+is)?|why(?:\s+do|\s+does|\s+did)?|"
+            r"how(?:\s+do|\s+does|\s+did|\s+is|\s+are|\s+can)?|define|explain|"
+            r"tell\s+me\s+(?:all\s+)?about)\b\s*",
+            "", text, flags=re.I,
+        ).strip(" ?!.")
+        topic = re.sub(r"[_-]+", " ", topic).strip()
+        return Intent("ask", delivery, topic=topic or text)
     return Intent("help", delivery)
 
 

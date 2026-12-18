@@ -382,10 +382,114 @@ async function setOptOut(userId, optOut) {
 }
 
 // ------------------------------------------------------------------ what the /cro page shows
+async function getAdminTrainingDocuments(limit = 50) {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return [];
+  const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+  const db = mongoose.connection.db;
+  let sources = [];
+  try {
+    sources = await db.collection('cro_sources')
+      .find({ status: 'processed' })
+      .sort({ processedAt: -1, updatedAt: -1 })
+      .limit(safeLimit)
+      .toArray();
+  } catch (error) {
+    logger.warn('Could not read Cro training documents', error);
+    return [];
+  }
+  if (!sources.length) {
+    try {
+      sources = await db.collection('crolearnedsources')
+        .find({})
+        .sort({ learnedAt: -1 })
+        .limit(safeLimit)
+        .toArray();
+    } catch (error) {
+      logger.warn('Could not read Cro source provenance', error);
+      return [];
+    }
+  }
+
+  const postIds = [];
+  const commentIds = [];
+  for (const source of sources) {
+    const sourceId = source.sourceId || source.sourceId;
+    if (!mongoose.isValidObjectId(sourceId)) continue;
+    if (source.sourceType === 'posts' || source.kind === 'posts') postIds.push(sourceId);
+    if (source.sourceType === 'comments' || source.kind === 'comments') commentIds.push(sourceId);
+  }
+
+  const [posts, comments, facts] = await Promise.all([
+    postIds.length ? Post.find({ _id: { $in: postIds } })
+      .select('_id body author type createdAt updatedAt revision')
+      .lean() : [],
+    commentIds.length ? Comment.find({ _id: { $in: commentIds } })
+      .select('_id body author post createdAt updatedAt')
+      .lean() : [],
+    (async () => {
+      const sourceIds = sources
+        .map((source) => source.sourceId)
+        .filter((id) => mongoose.isValidObjectId(id));
+      if (!sourceIds.length) return [];
+      try {
+        return await db.collection('cro_facts')
+          .find({ sourceIds: { $in: sourceIds } })
+          .project({ statement: 1, subjectKey: 1, predicate: 1, object: 1,
+            confidence: 1, evidence: 1, sourceIds: 1, updatedAt: 1 })
+          .limit(500)
+          .toArray();
+      } catch (error) {
+        logger.warn('Could not read Cro extracted facts', error);
+        return [];
+      }
+    })()
+  ]);
+
+  const authorIds = [...new Set([
+    ...posts.map((post) => String(post.author)).filter(Boolean),
+    ...comments.map((comment) => String(comment.author)).filter(Boolean),
+  ])];
+  const authors = authorIds.length ? await User.find({ _id: { $in: authorIds } })
+    .select('_id name username').lean().catch(() => []) : [];
+  const authorNames = new Map(authors.map((author) => [String(author._id), author.name || author.username || 'Member']));
+  const postMap = new Map(posts.map((post) => [String(post._id), post]));
+  const commentMap = new Map(comments.map((comment) => [String(comment._id), comment]));
+
+  return sources.flatMap((source) => {
+    const sourceId = source.sourceId;
+    if (!mongoose.isValidObjectId(sourceId)) return [];
+    const key = String(sourceId);
+    const kind = source.sourceType || source.kind;
+    const document = kind === 'comments' ? commentMap.get(key) : postMap.get(key);
+    if (!document) return [];
+    const linkedFacts = facts.filter((fact) =>
+      (fact.sourceIds || []).some((id) => String(id) === key));
+    return [{
+      kind,
+      sourceId: key,
+      body: String(document.body || '').slice(0, 4000),
+      authorId: document.author ? String(document.author) : '',
+      authorName: document.author ? authorNames.get(String(document.author)) || 'Member' : 'Member',
+      createdAt: document.createdAt || source.sourceCreatedAt || source.processedAt || source.learnedAt || null,
+      updatedAt: document.updatedAt || source.updatedAt || null,
+      revision: document.revision || 0,
+      status: source.status || 'processed',
+      facts: linkedFacts.map((fact) => ({
+        statement: String(fact.statement || ''),
+        subjectKey: fact.subjectKey || '',
+        predicate: fact.predicate || '',
+        object: fact.object || '',
+        confidence: Number(fact.confidence || 0),
+        evidence: fact.evidence || 'user-generated',
+      })).slice(0, 20),
+    }];
+  }).sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+}
+
 async function getDashboard(user) {
   const userId = user.id || user._id;
   const activityCutoff = new Date(Date.now() - 3 * 60 * 60 * 1000);
-  const [mine, history, jobs, failedJobs, state] = await Promise.all([
+  const [mine, history, jobs, failedJobs, state, adminTrainingDocuments] = await Promise.all([
     CroAction.find({ approver: userId, mode: 'for_user', status: 'proposed' }).sort({ createdAt: -1 }).limit(20).lean(),
     CroAction.find({
       $and: [
@@ -396,14 +500,16 @@ async function getDashboard(user) {
     }).sort({ createdAt: -1 }).limit(15).lean(),
     CroJob.find({ requestedBy: userId, type: 'draft', status: { $in: ['pending', 'processing'] } }).sort({ createdAt: -1 }).limit(10).lean(),
     CroJob.find({ requestedBy: userId, type: 'draft', status: 'failed', updatedAt: { $gte: activityCutoff } }).sort({ updatedAt: -1 }).limit(10).lean(),
-    CroState.findById('status').lean()
+    CroState.findById('status').lean(),
+    user.role === 'admin' ? getAdminTrainingDocuments(50) : Promise.resolve([])
   ]);
   let adminQueue = [];
   if (user.role === 'admin') {
     adminQueue = (await CroAction.find({ mode: 'self', status: 'proposed' }).sort({ createdAt: -1 }).limit(30).lean()).filter((a) => approverRole(a) === 'admin');
   }
   const online = Boolean(state?.heartbeatAt) && Date.now() - new Date(state.heartbeatAt).getTime() < HEARTBEAT_FRESH_MS;
-  return { mine, history, jobs, failedJobs, adminQueue, state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
+  return { mine, history, jobs, failedJobs, adminQueue, adminTrainingDocuments,
+    state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
 }
 
 // ------------------------------------------------------------------ background tick
@@ -569,6 +675,6 @@ module.exports = {
   CRO_HANDLES, PING_PATTERN, AUTO_KINDS, DRAFT_KINDS, CroPublishError,
   enabled, replyNeedsApproval, croEmail, ensureCroUser, getCroUserId, isCroUserId, hasPing,
   handlePing, createDraftJob, approverRole, canDecide, integrityProblem, executeAction, approveAction, rejectAction,
-  setOptOut, getDashboard, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
+  setOptOut, getDashboard, getAdminTrainingDocuments, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
   _resetForTests: () => { croUserId = ''; }
 };

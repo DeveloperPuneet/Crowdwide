@@ -15,6 +15,7 @@ from typing import Any, Iterable
 
 from bson import ObjectId
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
+from .knowledge import KnowledgeEngine
 
 DEFAULT_POST_WORDS = 60
 DEFAULT_ARTICLE_WORDS = 300
@@ -48,6 +49,8 @@ class Store:
         self._cro_id: ObjectId | None = None
         self.db["crolearnedsources"].create_index([("kind", ASCENDING), ("sourceId", ASCENDING)], unique=True)
         self.db["crolearnedsources"].create_index([("learnedAt", DESCENDING)])
+        self.knowledge = KnowledgeEngine(db)
+        self.knowledge.seed_identity()
 
     # ------------------------------------------------------------------ the Cro AI account
     def cro_user_id(self, email: str) -> ObjectId | None:
@@ -185,9 +188,10 @@ class Store:
             "body": {"$type": "string", "$ne": ""},
         }
         if since:
-            query["createdAt"] = {"$gt": since}
+            query["$or"] = [{"createdAt": {"$gt": since}}, {"updatedAt": {"$gt": since}}]
         order = DESCENDING if newest_first else ASCENDING
-        rows = list(self.posts.find(query, {"body": 1, "createdAt": 1, "hashtags": 1, "type": 1, "poll": 1, "author": 1})
+        rows = list(self.posts.find(query, {"body": 1, "createdAt": 1, "updatedAt": 1, "revision": 1,
+                                            "hashtags": 1, "type": 1, "poll": 1, "author": 1})
                     .sort("createdAt", order).limit(limit))
         if newest_first:
             rows.reverse()
@@ -199,9 +203,9 @@ class Store:
             "body": {"$type": "string", "$ne": ""},
         }
         if since:
-            query["createdAt"] = {"$gt": since}
+            query["$or"] = [{"createdAt": {"$gt": since}}, {"updatedAt": {"$gt": since}}]
         order = DESCENDING if newest_first else ASCENDING
-        rows = list(self.comments.find(query, {"body": 1, "createdAt": 1, "post": 1, "author": 1})
+        rows = list(self.comments.find(query, {"body": 1, "createdAt": 1, "updatedAt": 1, "post": 1, "author": 1})
                     .sort("createdAt", order).limit(limit))
         if newest_first:
             rows.reverse()
@@ -250,22 +254,89 @@ class Store:
     # ------------------------------------------------------------------ source provenance for learned material
     def record_learned_sources(self, kind: str, rows: list[dict]) -> None:
         """Keep provenance in MongoDB without copying private source text into a second collection."""
-        from pymongo import UpdateOne
-        operations = []
         now = utcnow()
         for row in rows:
             source_id = row.get("_id")
             if not source_id:
                 continue
-            operations.append(UpdateOne(
+            self.db["crolearnedsources"].update_one(
                 {"kind": kind, "sourceId": source_id},
                 {"$set": {"kind": kind, "sourceId": source_id, "author": row.get("author"),
                           "postId": row.get("post") if kind == "comments" else source_id,
                           "sourceCreatedAt": row.get("createdAt"), "learnedAt": now}},
-                upsert=True
-            ))
-        if operations:
-            self.db["crolearnedsources"].bulk_write(operations, ordered=False)
+                upsert=True,
+            )
+
+    def upsert_learning_job(self, source_type: str, source_id: ObjectId, status: str = "pending",
+                            content_hash: str = "") -> None:
+        now = utcnow()
+        self.db["cro_learning_jobs"].update_one(
+            {"sourceType": source_type, "sourceId": source_id},
+            {"$set": {"sourceType": source_type, "sourceId": source_id, "status": status,
+                      "contentHash": content_hash, "updatedAt": now},
+             "$setOnInsert": {"attempts": 0, "createdAt": now}},
+            upsert=True,
+        )
+
+    def finish_learning_job(self, source_type: str, source_id: ObjectId, status: str,
+                            result: dict | None = None) -> None:
+        self.db["cro_learning_jobs"].update_one(
+            {"sourceType": source_type, "sourceId": source_id},
+            {"$set": {"status": status, "result": result or {}, "processedAt": utcnow(),
+                      "updatedAt": utcnow()}},
+        )
+
+    def retry_learning_job(self, source_type: str, source_id: ObjectId, *,
+                           max_attempts: int = 3, error: str = "") -> str:
+        now = utcnow()
+        job = self.db["cro_learning_jobs"].find_one(
+            {"sourceType": source_type, "sourceId": source_id},
+            {"attempts": 1},
+        ) or {}
+        attempts = int(job.get("attempts", 0)) + 1
+        if attempts >= max_attempts:
+            status = "failed"
+            retry_at = None
+        else:
+            status = "retry"
+            retry_at = now + timedelta(minutes=min(15, 1 * (2 ** max(0, attempts - 1))))
+        self.db["cro_learning_jobs"].update_one(
+            {"sourceType": source_type, "sourceId": source_id},
+            {"$set": {"status": status, "attempts": attempts, "retryAt": retry_at,
+                      "error": error[:500], "updatedAt": now}},
+        )
+        return status
+
+    def due_learning_retries(self, limit: int = 3) -> list[dict]:
+        now = utcnow()
+        return list(self.db["cro_learning_jobs"].find({
+            "status": "retry",
+            "$or": [{"retryAt": {"$lte": now}}, {"retryAt": None}],
+        }).sort("retryAt", ASCENDING).limit(limit))
+
+    def reconcile_missing_sources(self, limit: int = 100) -> int:
+        """Remove facts whose source post/comment was deleted or is no longer eligible."""
+        changed = 0
+        for source in list(self.db["cro_sources"].find({"status": "processed"}).limit(limit)):
+            source_id = source.get("sourceId")
+            kind = source.get("sourceType")
+            if kind == "posts":
+                exists = self.posts.find_one({"_id": source_id, "status": "published"})
+            elif kind == "comments":
+                exists = self.comments.find_one({"_id": source_id})
+                if exists:
+                    post = self.posts.find_one({"_id": exists.get("post"), "status": "published"})
+                    exists = post if post else None
+            else:
+                exists = None
+            if not exists:
+                self.knowledge.mark_unavailable(kind, source_id)
+                self.db["cro_learning_jobs"].update_one(
+                    {"sourceType": kind, "sourceId": source_id},
+                    {"$set": {"status": "obsolete", "updatedAt": utcnow()}},
+                )
+                changed += 1
+        return changed
 
     # ------------------------------------------------------------------ status heartbeat
     def heartbeat(self, **fields: Any) -> None:
