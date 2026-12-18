@@ -27,6 +27,7 @@ const { logEvent } = require('../services/accountHistory');
 const countWords = require('../utils/wordCount');
 const { isValidTimezone } = require('../services/newsletterWorker');
 const { removeUserFromCommunities } = require('../services/communityMembership');
+const croAi = require('../services/croAi');
 
 const flash = (req, type, message) => { req.session.flash = { type, message }; };
 
@@ -44,6 +45,18 @@ exports.page = async (req, res) => {
   await ensureUsername(req.session.user.id).catch(() => null);
   const data = await settingsData(req);
   res.render('pages/settings', { title: 'Settings', pagePath: '/settings', noIndex: true, section: req.params.section || 'profile', sessionID: req.sessionID, pushConfigured: isPushConfigured(), pushPublicKey: getPublicKey(), ...data });
+};
+
+exports.setCroLearningOptOut = async (req, res) => {
+  const optOut = req.body.optOut === 'on' || req.body.optOut === 'true';
+  try {
+    await croAi.setOptOut(req.session.user.id, optOut);
+    flash(req, 'success', optOut ? 'Cro will no longer learn from your posts.' : 'Cro may learn from your public posts again.');
+  } catch (error) {
+    logger.error('Cro learning preference could not be saved', error);
+    flash(req, 'error', 'Your Cro learning preference could not be saved. Please try again.');
+  }
+  res.redirect('/settings/privacy');
 };
 
 exports.dismissTwoFactorPrompt = async (req, res) => {

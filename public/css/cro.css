@@ -75,16 +75,15 @@
 .cro-state-pill{flex:none;max-width:40%;overflow:hidden;padding:5px 8px;border-radius:7px;background:var(--sf-3);color:var(--tx-mid);font-size:.7rem;text-overflow:ellipsis;white-space:nowrap}
 .cro-state-pill.s-published,.cro-state-pill.s-done{color:var(--ac-teal)}
 .cro-state-pill.s-failed,.cro-state-pill.s-rejected,.cro-state-pill.s-skipped{color:var(--ac-rose)}
-.cro-privacy-panel{margin-top:28px}
-.cro-privacy-panel>p{max-width:760px;margin:0 0 14px;color:var(--tx-mid);font-size:.86rem;line-height:1.6}
-.cro-privacy-panel form{display:flex}
-.cro-privacy-panel button{font-size:.82rem}
 @media(max-width:820px){.cro-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cro-main-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.cro-workspace{width:calc(100% - 22px);padding-top:17px}.cro-topbar{align-items:flex-start;flex-direction:column;padding:17px}.cro-brand img{width:49px;height:49px}.cro-brand h1{font-size:1.4rem}.cro-health{align-self:flex-start}.cro-metric{padding:12px}.cro-metric strong{font-size:1.12rem}.cro-learning-foot{display:grid;gap:7px}.cro-section-heading{align-items:flex-start}.cro-form-row{grid-template-columns:1fr}.cro-panel{padding:16px}.cro-draft-card{padding:13px}.cro-draft-actions button{flex:1;justify-content:center}.cro-list-row{gap:8px;padding:10px}.cro-state-pill{font-size:.65rem}}
 
 /* Private Cro chat */
 .cro-chat-panel{margin:0 0 28px;padding:19px;border:1px solid var(--bd-1);border-radius:20px;background:var(--sf-2);box-shadow:0 10px 30px rgba(0,0,0,.04)}
-.cro-chat-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cro-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cro-chat-intro{display:flex;align-items:center;gap:12px;min-width:0}
+.cro-chat-clear-form{flex:none}
+.cro-chat-clear{display:inline-flex;align-items:center;gap:7px;min-height:38px;font-size:.78rem}
 .cro-chat-avatar{width:43px;height:43px;flex:none;padding:3px;border:1px solid var(--bd-1);border-radius:14px;background:var(--sf-1)}
 .cro-chat-avatar img{display:block;width:100%;height:100%;border-radius:10px}
 .cro-chat-heading h2{margin:0;color:var(--tx-hi);font-size:1.08rem}
@@ -106,7 +105,7 @@
 .cro-chat-form button:disabled{opacity:.65;cursor:wait}
 .cro-chat-footnote{margin:8px 2px 0;color:var(--tx-lo);font-size:.72rem}
 .cro-chat-error{margin-top:8px;color:var(--ac-rose);font-size:.8rem}
-@media(max-width:560px){.cro-chat-panel{padding:13px}.cro-chat-message{max-width:94%}.cro-chat-form button span{display:none}}
+@media(max-width:560px){.cro-chat-panel{padding:13px}.cro-chat-heading{align-items:flex-start}.cro-chat-clear span{display:none}.cro-chat-clear{width:38px;justify-content:center;padding:0}.cro-chat-message{max-width:94%}.cro-chat-form button span{display:none}}
 
 /* Keep Cro actions consistent with Crowdwide's shared button system. */
 .cro-workspace .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;line-height:1.25;text-decoration:none}

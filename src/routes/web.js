@@ -50,10 +50,11 @@ router.get('/dashboard', requireAuth, requireVerified, onboardingController.onbo
 router.get('/cro', requireAuth, requireVerified, croController.page);
 router.post('/cro/ask', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.ask);
 router.post('/cro/chat', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.chat);
+router.post('/cro/chat/clear', requireAuth, requireVerified, csrfSynchronisedProtection, croController.clearChat);
 router.get('/cro/chat/:id/status', requireAuth, requireVerified, croController.chatStatus);
+router.get('/cro/jobs/status', requireAuth, requireVerified, croController.jobStatus);
 router.post('/cro/actions/:id/approve', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.approve);
 router.post('/cro/actions/:id/reject', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.reject);
-router.post('/cro/optout', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, croController.optOut);
 router.get('/badges', requireAuth, requireVerified, badgeController.badgesPage);
 router.post('/setup/dismiss', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, badgeController.dismissSetup);
 router.get('/wallet', requireAuth, requireVerified, wavesController.wallet);
@@ -248,6 +249,7 @@ router.post('/settings/security/2fa/dismiss-device-prompt', requireAuth, require
 router.post('/settings/security/devices/:id/logout', requireAuth, requireVerified, settingsController.logoutDevice);
 router.post('/settings/security/devices/logout-all', requireAuth, requireVerified, settingsController.logoutAll);
 router.post('/settings/privacy', requireAuth, requireVerified, settingsController.setInactivity);
+router.post('/settings/privacy/cro-learning', requireAuth, requireVerified, csrfSynchronisedProtection, settingsController.setCroLearningOptOut);
 router.post('/settings/notifications', requireAuth, requireVerified, settingsController.setNotifications);
 router.post('/settings/theme', requireAuth, requireVerified, settingsController.setTheme);
 router.post('/settings/appeals', requireAuth, requireVerified, appealController.submitAppeal);

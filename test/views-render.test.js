@@ -562,8 +562,8 @@ test('Cro workspace actions use Crowdwide buttons with aligned icon markup', asy
   });
   assert.match(html, /class="button button-primary cro-submit"/);
   assert.match(html, /class="button button-primary" type="submit" aria-label="Send message"/);
-  assert.match(html, /class="button button-ghost"/);
   assert.doesNotMatch(html, /class="btn\b/);
+  assert.doesNotMatch(html, /Learning and privacy/);
 });
 
 test('docs page renders the API endpoints, and info pages cover help', async () => {
@@ -633,6 +633,19 @@ test('notification settings render grouped, accessible preferences', async () =>
   assert.match(html, /name="commentNotifications"/);
   assert.match(html, /<option value="mentions"[^>]*>Only @mentions/);
   assert.match(html, /notification-option/);
+});
+
+test('Cro learning preference is rendered under Settings privacy', async () => {
+  const html = await render('pages/settings.ejs', {
+    title: 'Settings', pagePath: '/settings/privacy', section: 'privacy', noIndex: true,
+    user: { _id: 'u1', name: 'Puneet', email: 'p@x.com', croAiOptOut: true },
+    sessions: [], ownedCommunities: [], blockedUsers: [], appeals: [], accountEvents: [],
+    sessionID: 'session', pushConfigured: false
+  });
+  assert.match(html, /Cro learning and privacy/);
+  assert.match(html, /action="\/settings\/privacy\/cro-learning"/);
+  assert.match(html, /name="optOut" value="off"/);
+  assert.match(html, /Allow Cro to learn from my public posts/);
 });
 
 test('profile editor exposes the 40-word bio limit', async () => {

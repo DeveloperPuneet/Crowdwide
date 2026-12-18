@@ -322,12 +322,16 @@ async function executeAction(actionId, { decidedBy = null } = {}) {
     const problem = await integrityProblem(claimed);
     if (problem) throw new CroPublishError(problem);
     const result = await publish(claimed);
-    await CroAction.updateOne({ _id: claimed._id }, { $set: { status: 'published', publishedAt: new Date(), result, error: '' } });
+    const finishedAt = new Date();
+    await CroAction.updateOne({ _id: claimed._id }, {
+      $set: { status: 'published', publishedAt: finishedAt, expiresAt: new Date(finishedAt.getTime() + 3 * 60 * 60 * 1000), result, error: '' }
+    });
     return { ok: true, result };
   } catch (error) {
     const message = error instanceof CroPublishError ? error.message : 'Something went wrong while publishing.';
     if (!(error instanceof CroPublishError)) logger.error('Cro AI could not publish an action', error);
-    await CroAction.updateOne({ _id: claimed._id }, { $set: { status: 'failed', error: message } });
+    const finishedAt = new Date();
+    await CroAction.updateOne({ _id: claimed._id }, { $set: { status: 'failed', error: message, expiresAt: new Date(finishedAt.getTime() + 3 * 60 * 60 * 1000) } });
     return { ok: false, error: message };
   }
 }
@@ -360,7 +364,10 @@ async function rejectAction({ actionId, user }) {
   if (!mongoose.isValidObjectId(actionId)) return { ok: false, error: 'That draft was not found.' };
   const action = await CroAction.findById(actionId).lean();
   if (!action || !canDecide(action, user)) return { ok: false, error: 'That draft was not found.' };
-  const result = await CroAction.updateOne({ _id: action._id, status: 'proposed' }, { $set: { status: 'rejected', decidedBy: user.id || user._id, decidedAt: new Date() } });
+  const decidedAt = new Date();
+  const result = await CroAction.updateOne({ _id: action._id, status: 'proposed' }, {
+    $set: { status: 'rejected', decidedBy: user.id || user._id, decidedAt, expiresAt: new Date(decidedAt.getTime() + 3 * 60 * 60 * 1000) }
+  });
   return result.modifiedCount ? { ok: true } : { ok: false, error: 'This was already handled.' };
 }
 
@@ -377,19 +384,26 @@ async function setOptOut(userId, optOut) {
 // ------------------------------------------------------------------ what the /cro page shows
 async function getDashboard(user) {
   const userId = user.id || user._id;
-  const [mine, history, jobs, state, me] = await Promise.all([
+  const activityCutoff = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  const [mine, history, jobs, failedJobs, state] = await Promise.all([
     CroAction.find({ approver: userId, mode: 'for_user', status: 'proposed' }).sort({ createdAt: -1 }).limit(20).lean(),
-    CroAction.find({ $or: [{ requestedBy: userId }, { approver: userId }], status: { $ne: 'proposed' } }).sort({ createdAt: -1 }).limit(15).lean(),
-    CroJob.find({ requestedBy: userId, type: 'draft', status: { $in: ['pending', 'processing', 'failed'] } }).sort({ createdAt: -1 }).limit(10).lean(),
-    CroState.findById('status').lean(),
-    User.findById(userId).select('croAiOptOut').lean()
+    CroAction.find({
+      $and: [
+        { $or: [{ requestedBy: userId }, { approver: userId }] },
+        { $or: [{ expiresAt: { $gt: new Date() } }, { expiresAt: { $exists: false }, updatedAt: { $gte: activityCutoff } }] }
+      ],
+      status: { $in: ['published', 'rejected', 'failed', 'expired'] },
+    }).sort({ createdAt: -1 }).limit(15).lean(),
+    CroJob.find({ requestedBy: userId, type: 'draft', status: { $in: ['pending', 'processing'] } }).sort({ createdAt: -1 }).limit(10).lean(),
+    CroJob.find({ requestedBy: userId, type: 'draft', status: 'failed', updatedAt: { $gte: activityCutoff } }).sort({ updatedAt: -1 }).limit(10).lean(),
+    CroState.findById('status').lean()
   ]);
   let adminQueue = [];
   if (user.role === 'admin') {
     adminQueue = (await CroAction.find({ mode: 'self', status: 'proposed' }).sort({ createdAt: -1 }).limit(30).lean()).filter((a) => approverRole(a) === 'admin');
   }
   const online = Boolean(state?.heartbeatAt) && Date.now() - new Date(state.heartbeatAt).getTime() < HEARTBEAT_FRESH_MS;
-  return { mine, history, jobs, adminQueue, state: state || null, online, optOut: Boolean(me?.croAiOptOut), enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
+  return { mine, history, jobs, failedJobs, adminQueue, state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
 }
 
 // ------------------------------------------------------------------ background tick
@@ -439,7 +453,11 @@ async function tick() {
     if (!(await ensureCroUser())) return;
     await publishAutomatic();
     await notifyNewProposals();
-    await CroAction.updateMany({ status: 'proposed', createdAt: { $lt: new Date(Date.now() - PROPOSAL_TTL_MS) } }, { $set: { status: 'expired' } });
+    const expiredAt = new Date();
+    await CroAction.updateMany(
+      { status: 'proposed', createdAt: { $lt: new Date(expiredAt.getTime() - PROPOSAL_TTL_MS) } },
+      { $set: { status: 'expired', expiresAt: new Date(expiredAt.getTime() + 3 * 60 * 60 * 1000) } }
+    );
   } catch (error) {
     logger.error('Cro AI tick failed', error);
   }

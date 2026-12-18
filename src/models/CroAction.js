@@ -33,6 +33,7 @@ const croActionSchema = new mongoose.Schema({
   decidedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   decidedAt: Date,
   publishedAt: Date,
+  expiresAt: Date,
   result: {
     post: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
     comment: { type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }
@@ -43,8 +44,9 @@ const croActionSchema = new mongoose.Schema({
 croActionSchema.index({ approver: 1, status: 1, createdAt: -1 });
 croActionSchema.index({ requestedBy: 1, createdAt: -1 });
 croActionSchema.index({ status: 1, mode: 1, origin: 1 });
-// Finished work is kept for three months for the history list, then removed.
+// Retain older action records as a safety net; terminal activity expires sooner via expiresAt.
 croActionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 3600 });
+croActionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('CroAction', croActionSchema);
 module.exports.KINDS = KINDS;

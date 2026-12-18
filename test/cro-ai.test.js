@@ -8,6 +8,8 @@ const CroAction = require('../src/models/CroAction');
 const CroJob = require('../src/models/CroJob');
 const CroConversation = require('../src/models/CroConversation');
 const User = require('../src/models/User');
+const croController = require('../src/controllers/croController');
+const settingsController = require('../src/controllers/settingsController');
 const croAi = require('../src/services/croAi');
 const samples = require('./fixtures/cro-action-samples.json');
 
@@ -104,6 +106,63 @@ test('CroAction and CroJob reject bad values and accept private chat jobs', () =
   assert.equal(new CroConversation({ user: oid(), messages: [{ role: 'user', content: 'Hello Cro' }] }).validateSync(), undefined);
 });
 
+test('completed Cro actions use a three-hour TTL while proposals remain unexpired by that index', () => {
+  const index = CroAction.schema.indexes().find(([keys]) => keys.expiresAt === 1);
+  assert.ok(index);
+  assert.equal(index[1].expireAfterSeconds, 0);
+});
+
+test('Cro dashboard only returns active draft jobs and recent terminal actions', async (t) => {
+  const actionQueries = [];
+  const jobQueries = [];
+  const chain = (query) => ({
+    sort() { return this; },
+    limit() { return this; },
+    lean: async () => { query.result = []; return []; }
+  });
+  t.mock.method(CroAction, 'find', (query) => { actionQueries.push(query); return chain(query); });
+  t.mock.method(CroJob, 'find', (query) => { jobQueries.push(query); return chain(query); });
+  t.mock.method(require('../src/models/CroState'), 'findById', () => ({ lean: async () => null }));
+
+  await croAi.getDashboard({ id: String(oid()), role: 'user' });
+
+  assert.deepEqual(actionQueries[0].status, 'proposed');
+  assert.deepEqual(actionQueries[1].status.$in, ['published', 'rejected', 'failed', 'expired']);
+  assert.ok(actionQueries[1].$and.some((clause) => clause.$or?.some((condition) => condition.expiresAt?.$gt)));
+  assert.deepEqual(jobQueries[0].status.$in, ['pending', 'processing']);
+  assert.equal(jobQueries[1].status, 'failed');
+  assert.ok(jobQueries[1].updatedAt.$gte instanceof Date);
+});
+
+test('clearing Cro chat removes the conversation and all saved chat jobs', async (t) => {
+  const operations = [];
+  t.mock.method(CroConversation, 'deleteOne', async (query) => { operations.push(['conversation', query]); return { deletedCount: 1 }; });
+  t.mock.method(CroJob, 'deleteMany', async (query) => { operations.push(['jobs', query]); return { deletedCount: 1 }; });
+  const response = { json(data) { this.data = data; return this; } };
+  await croController.clearChat({
+    session: { user: { id: 'member-id' } },
+    xhr: true
+  }, response);
+
+  assert.deepEqual(response.data, { ok: true });
+  assert.deepEqual(operations, [
+    ['conversation', { user: 'member-id' }],
+    ['jobs', { requestedBy: 'member-id', type: 'chat' }]
+  ]);
+});
+
+test('Cro learning preference is saved through Settings and returns to Privacy', async (t) => {
+  const saved = [];
+  t.mock.method(croAi, 'setOptOut', async (userId, optOut) => { saved.push([userId, optOut]); });
+  const req = { body: { optOut: 'on' }, session: { user: { id: 'member-id' } } };
+  const response = { redirect(path) { this.path = path; } };
+  await settingsController.setCroLearningOptOut(req, response);
+
+  assert.deepEqual(saved, [['member-id', true]]);
+  assert.deepEqual(req.session.flash, { type: 'success', message: 'Cro will no longer learn from your posts.' });
+  assert.equal(response.path, '/settings/privacy');
+});
+
 test('bot flag and opt-out default to false; Cro handles are reserved usernames', () => {
   const user = new User({ name: 'A', email: 'a@b.co', password: 'x' });
   assert.equal(user.isBot, false);
@@ -127,6 +186,13 @@ test('the /cro page renders for a member and shows the admin queue only to admin
   assert.match(member, /Talk to Cro/);
   assert.match(member, /Coffee or tea\?/);
   assert.doesNotMatch(member, /id="admin"/);
+  assert.doesNotMatch(member, /Learning and privacy/);
   const admin = await render({ ...base, isAdmin: true, currentUser: { ...base.currentUser, role: 'admin' } });
   assert.match(admin, /id="admin"/);
+  const withChat = await render({ ...base, chatConversation: { messages: [] }, jobs: [{ _id: oid(), request: { kind: 'post', topic: 'A topic' }, status: 'processing', createdAt: new Date() }] });
+  assert.match(withChat, /Clear chat/);
+  assert.match(withChat, /data-cro-job-id=/);
+  const withFailure = await render({ ...base, failedJobs: [{ request: { kind: 'post', topic: 'A topic' }, error: 'Worker unavailable', updatedAt: new Date() }] });
+  assert.match(withFailure, /Couldn't finish/);
+  assert.match(withFailure, /Worker unavailable/);
 });

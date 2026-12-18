@@ -8,7 +8,7 @@ const flash = (req, type, message) => { req.session.flash = { type, message }; }
 const sessionUser = (req) => ({ id: req.session.user.id, role: req.session.user.role });
 const back = (res, hash = '') => res.redirect(`/cro${hash}`);
 
-// GET /cro - Cro AI: drafts waiting for the member's approval, the "ask Cro" form, history, privacy switch.
+// GET /cro - Cro AI: drafts waiting for the member's approval, chat, and recent activity.
 exports.page = async (req, res) => {
   const user = sessionUser(req);
   const data = await croAi.getDashboard(user);
@@ -65,6 +65,33 @@ exports.chatStatus = async (req, res) => {
   return res.json({ ok: true, status: job?.status || 'done', error: job?.error || '', messages: conversation.messages || [] });
 };
 
+exports.clearChat = async (req, res) => {
+  try {
+    const userId = req.session.user.id;
+    await CroConversation.deleteOne({ user: userId });
+    await CroJob.deleteMany({ requestedBy: userId, type: 'chat' });
+    if (req.xhr || req.get('accept')?.includes('application/json')) return res.json({ ok: true });
+    flash(req, 'success', 'Your Cro chat history has been cleared.');
+    return back(res);
+  } catch (error) {
+    logger.error('Cro chat history could not be cleared', error);
+    if (req.xhr || req.get('accept')?.includes('application/json')) {
+      return res.status(500).json({ ok: false, error: 'Cro chat history could not be cleared. Please try again.' });
+    }
+    flash(req, 'error', 'Cro chat history could not be cleared. Please try again.');
+    return back(res);
+  }
+};
+
+exports.jobStatus = async (req, res) => {
+  const jobs = await CroJob.find({
+    requestedBy: req.session.user.id,
+    type: 'draft',
+    status: { $in: ['pending', 'processing'] }
+  }).select('_id').lean();
+  return res.json({ ok: true, jobIds: jobs.map((job) => String(job._id)) });
+};
+
 exports.approve = async (req, res) => {
   const result = await croAi.approveAction({
     actionId: req.params.id,
@@ -80,11 +107,4 @@ exports.reject = async (req, res) => {
     .catch((error) => { logger.error('Cro reject failed', error); return { ok: false, error: 'Something went wrong. Please try again.' }; });
   flash(req, result.ok ? 'success' : 'error', result.ok ? 'Draft discarded.' : (result.error || 'Could not do that.'));
   back(res, req.body.from === 'admin' ? '#admin' : '');
-};
-
-exports.optOut = async (req, res) => {
-  const on = req.body.optOut === 'on' || req.body.optOut === 'true';
-  await croAi.setOptOut(req.session.user.id, on);
-  flash(req, 'success', on ? 'Cro will no longer learn from your posts.' : 'Cro may learn from your public posts again.');
-  back(res);
 };

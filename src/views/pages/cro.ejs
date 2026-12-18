@@ -45,8 +45,16 @@
 
   <section class="cro-chat-panel" aria-labelledby="cro-chat-title">
     <div class="cro-chat-heading">
-      <div class="cro-chat-avatar"><img src="/images/cro-ai.svg" alt=""></div>
-      <div><span class="cro-kicker">YOUR AI COMPANION</span><h2 id="cro-chat-title">Talk to Cro</h2><p>Ask questions and explore what LINGUA currently knows.</p></div>
+      <div class="cro-chat-intro">
+        <div class="cro-chat-avatar"><img src="/images/cro-ai.svg" alt=""></div>
+        <div><span class="cro-kicker">YOUR AI COMPANION</span><h2 id="cro-chat-title">Talk to Cro</h2><p>Ask questions and explore what LINGUA currently knows.</p></div>
+      </div>
+      <% if (typeof chatConversation !== 'undefined' && chatConversation) { %>
+        <form class="cro-chat-clear-form" id="cro-chat-clear-form" method="post" action="/cro/chat/clear">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="button button-ghost cro-chat-clear" type="submit"><%- icon('trash', { size: 16 }) %><span>Clear chat</span></button>
+        </form>
+      <% } %>
     </div>
     <div class="cro-chat-messages" id="cro-chat-messages" aria-live="polite" aria-label="Conversation with Cro">
       <% if (!croChatMessages.length) { %>
@@ -117,7 +125,13 @@
   <% if (jobs.length) { %>
     <section class="cro-section">
       <div class="cro-section-heading"><div><span class="cro-kicker">WORK QUEUE</span><h2>In progress</h2></div></div>
-      <div class="cro-list"><% jobs.forEach((j) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('edit', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(j.request && j.request.kind) %>: <%= j.request && j.request.topic %></strong><small><%= new Date(j.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= j.status %>"><%= j.status === 'failed' ? (j.error || 'Failed') : j.status %></span></article><% }) %></div>
+      <div class="cro-list" data-cro-jobs><% jobs.forEach((j) => { %><article class="cro-list-row" data-cro-job-id="<%= j._id %>"><span class="cro-list-icon"><%- icon('edit', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(j.request && j.request.kind) %>: <%= j.request && j.request.topic %></strong><small><%= new Date(j.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= j.status %>"><%= j.status %></span></article><% }) %></div>
+    </section>
+  <% } %>
+  <% if (typeof failedJobs !== 'undefined' && failedJobs.length) { %>
+    <section class="cro-section">
+      <div class="cro-section-heading"><div><span class="cro-kicker">RECENT REQUESTS</span><h2>Couldn't finish</h2><p>These issues are kept here for up to three hours.</p></div></div>
+      <div class="cro-list"><% failedJobs.forEach((job) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('info', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(job.request && job.request.kind) %>: <%= job.request && job.request.topic %></strong><small><%= job.error || 'Cro could not complete this request.' %> · <%= new Date(job.updatedAt).toLocaleString() %></small></span><span class="cro-state-pill s-failed">Failed</span></article><% }) %></div>
     </section>
   <% } %>
 
@@ -156,22 +170,19 @@
   <% } %>
 
   <% if (history.length) { %>
-    <section class="cro-section"><div class="cro-section-heading"><div><span class="cro-kicker">ACTIVITY</span><h2>Recent activity</h2></div></div><div class="cro-list"><% history.forEach((a) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('clock', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(a.kind) %></strong><small><%= new Date(a.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= a.status %>"><%= a.status %><%= a.status === 'failed' && a.error ? ': ' + a.error : '' %></span></article><% }) %></div></section>
+    <section class="cro-section"><div class="cro-section-heading"><div><span class="cro-kicker">ACTIVITY</span><h2>Recent activity</h2></div></div><div class="cro-list"><% history.forEach((a) => { %><article class="cro-list-row"><span class="cro-list-icon"><%- icon('clock', { size: 17 }) %></span><span class="cro-list-main"><strong><%= kindLabel(a.kind) %></strong><small><%= new Date(a.publishedAt || a.decidedAt || a.updatedAt || a.createdAt).toLocaleString() %></small></span><span class="cro-state-pill s-<%= a.status %>"><%= a.status %><%= a.status === 'failed' && a.error ? ': ' + a.error : '' %></span></article><% }) %></div></section>
   <% } %>
 
-  <section class="cro-panel cro-privacy-panel">
-    <div class="cro-panel-heading"><span class="cro-panel-icon"><%- icon('lock', { size: 19 }) %></span><div><h2>Learning and privacy</h2><p>Your content preferences are respected.</p></div></div>
-    <p>Cro learns language patterns only from eligible public posts and comments. Private communities, followers-only profiles, drafts, bots and opted-out members are excluded.</p>
-    <form method="post" action="/cro/optout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>"><button class="button button-ghost" type="submit"><%- icon('shield-check', { size: 16 }) %><%= optOut ? 'Allow learning from my public posts' : 'Opt out of Cro learning from my content' %></button></form>
-  </section>
 </main>
 <script nonce="<%= locals.cspNonce || '' %>">
 (() => {
   const form = document.getElementById('cro-chat-form');
+  const clearForm = document.getElementById('cro-chat-clear-form');
   const input = document.getElementById('cro-chat-input');
   const messages = document.getElementById('cro-chat-messages');
   const error = document.getElementById('cro-chat-error');
   if (!form || !input || !messages) return;
+  let chatEpoch = 0;
   const appendMessage = (role, content, id = '') => {
     if (id && messages.querySelector(`[data-message-id="${id}"]`)) return;
     document.getElementById('cro-chat-welcome')?.remove();
@@ -187,10 +198,12 @@
     messages.append(item);
     messages.scrollTop = messages.scrollHeight;
   };
-  const waitForReply = async (conversationId, jobId) => {
+  const waitForReply = async (conversationId, jobId, epoch) => {
     for (let attempt = 0; attempt < 45; attempt += 1) {
       await new Promise(resolve => setTimeout(resolve, 900));
+      if (epoch !== chatEpoch) return;
       const response = await fetch(`/cro/chat/${conversationId}/status?jobId=${encodeURIComponent(jobId)}`, { headers: { 'Accept': 'application/json' } });
+      if (epoch !== chatEpoch) return;
       if (!response.ok) throw new Error('Cro chat status could not be checked.');
       const data = await response.json();
       const latest = (data.messages || []).filter(m => m.role === 'assistant').slice(-1)[0];
@@ -205,9 +218,10 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const message = input.value.trim();
-    if (!message || form.dataset.busy === 'true') return;
+    if (!message || form.dataset.busy === 'true' || clearForm?.dataset.busy === 'true') return;
     error.hidden = true;
     form.dataset.busy = 'true';
+    const epoch = ++chatEpoch;
     const button = form.querySelector('button[type="submit"]');
     const oldButton = button.innerHTML;
     button.disabled = true;
@@ -219,18 +233,47 @@
         body: new URLSearchParams(new FormData(form))
       });
       const data = await response.json();
+      if (epoch !== chatEpoch) return;
       if (!response.ok || !data.ok) throw new Error(data.error || 'Message could not be sent.');
       appendMessage('user', message);
       input.value = '';
-      await waitForReply(data.conversationId, data.jobId);
+      await waitForReply(data.conversationId, data.jobId, epoch);
     } catch (err) {
-      error.textContent = err.message || 'Something went wrong.';
-      error.hidden = false;
+      if (epoch === chatEpoch) {
+        error.textContent = err.message || 'Something went wrong.';
+        error.hidden = false;
+      }
     } finally {
       form.dataset.busy = 'false';
-      button.disabled = false;
+      if (clearForm?.dataset.busy !== 'true') button.disabled = false;
       button.innerHTML = oldButton;
-      input.focus();
+      if (clearForm?.dataset.busy !== 'true') input.focus();
+    }
+  });
+  clearForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!window.confirm('Clear your Cro chat history and queued chat requests? This cannot be undone.')) return;
+    const button = clearForm.querySelector('button[type="submit"]');
+    const sendButton = form.querySelector('button[type="submit"]');
+    clearForm.dataset.busy = 'true';
+    button.disabled = true;
+    sendButton.disabled = true;
+    chatEpoch += 1;
+    try {
+      const response = await fetch(clearForm.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        body: new URLSearchParams(new FormData(clearForm))
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Chat history could not be cleared.');
+      window.location.reload();
+    } catch (err) {
+      error.textContent = err.message || 'Chat history could not be cleared.';
+      error.hidden = false;
+      clearForm.dataset.busy = 'false';
+      button.disabled = false;
+      sendButton.disabled = false;
     }
   });
   input.addEventListener('keydown', event => {
@@ -239,6 +282,42 @@
       form.requestSubmit();
     }
   });
+
+  const jobList = document.querySelector('[data-cro-jobs]');
+  if (jobList) {
+    let checkingJobs = false;
+    const refreshJobs = async () => {
+      if (checkingJobs) return;
+      checkingJobs = true;
+      try {
+        const response = await fetch('/cro/jobs/status', { headers: { 'Accept': 'application/json' } });
+        if (!response.ok) return;
+        const data = await response.json();
+        const activeIds = new Set(data.jobIds || []);
+        let completed = false;
+        jobList.querySelectorAll('[data-cro-job-id]').forEach(row => {
+          if (!activeIds.has(row.dataset.croJobId)) {
+            row.remove();
+            completed = true;
+          }
+        });
+        if (completed) {
+          window.location.reload();
+          return;
+        }
+        if (!jobList.querySelector('[data-cro-job-id]')) {
+          jobList.closest('.cro-section')?.remove();
+          clearInterval(jobTimer);
+        }
+      } catch (err) {
+        console.error('Cro draft status could not be refreshed', err);
+      } finally {
+        checkingJobs = false;
+      }
+    };
+    const jobTimer = setInterval(refreshJobs, 5000);
+    refreshJobs();
+  }
 })();
 </script>
 <%- include('../partials/app-footer') %>
