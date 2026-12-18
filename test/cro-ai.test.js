@@ -1,0 +1,128 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const mongoose = require('mongoose');
+const ejs = require('ejs');
+const { icon } = require('../src/utils/icons');
+const CroAction = require('../src/models/CroAction');
+const CroJob = require('../src/models/CroJob');
+const User = require('../src/models/User');
+const croAi = require('../src/services/croAi');
+const samples = require('./fixtures/cro-action-samples.json');
+
+// These tests need no database (the repo's e2e suite covers the real-Mongo path).
+const oid = () => new mongoose.Types.ObjectId();
+const revive = (value) => {
+  if (Array.isArray(value)) return value.map(revive);
+  if (value && typeof value === 'object') {
+    if ('$oid' in value) return value.$oid;
+    if ('$date' in value) return new Date(value.$date);
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, revive(v)]));
+  }
+  return value;
+};
+
+test('pings: only a real @cro handle counts', () => {
+  for (const yes of ['@cro hi', 'hey @Cro, what is a cat?', '@croai summarize', 'x (@cro_ai)']) assert.ok(croAi.hasPing(yes), yes);
+  for (const no of ['mail@cro.com', '@crowd', '@croissant', 'cro', 'no ping here', '@@cro']) assert.ok(!croAi.hasPing(no), no);
+});
+
+test('approval policy: members approve their own drafts, admins approve Cro\'s own posts, pings publish by themselves', () => {
+  const prev = process.env.CRO_AI_REPLY_APPROVAL;
+  delete process.env.CRO_AI_REPLY_APPROVAL;
+  try {
+    const member = oid(); const other = oid();
+    const forUser = { mode: 'for_user', kind: 'post', origin: 'draft_request', approver: member };
+    assert.equal(croAi.approverRole(forUser), 'requester');
+    assert.ok(croAi.canDecide(forUser, { id: String(member), role: 'user' }));
+    assert.ok(!croAi.canDecide(forUser, { id: String(other), role: 'user' }));
+    assert.ok(!croAi.canDecide(forUser, { id: String(other), role: 'admin' }), 'an admin cannot approve a member\'s draft');
+    const reply = { mode: 'self', kind: 'comment', origin: 'ping' };
+    assert.equal(croAi.approverRole(reply), 'none');
+    assert.ok(!croAi.canDecide(reply, { id: String(member), role: 'admin' }));
+    const own = { mode: 'self', kind: 'poll', origin: 'autonomous' };
+    assert.equal(croAi.approverRole(own), 'admin');
+    assert.ok(croAi.canDecide(own, { id: String(member), role: 'admin' }));
+    assert.ok(!croAi.canDecide(own, { id: String(member), role: 'user' }));
+    assert.equal(croAi.approverRole({ mode: 'self', kind: 'post', origin: 'ping' }), 'admin');
+    process.env.CRO_AI_REPLY_APPROVAL = 'on';
+    assert.equal(croAi.approverRole(reply), 'admin');
+    assert.equal(croAi.approverRole(forUser), 'requester', 'member approval can never be switched off');
+  } finally {
+    if (prev === undefined) delete process.env.CRO_AI_REPLY_APPROVAL; else process.env.CRO_AI_REPLY_APPROVAL = prev;
+  }
+});
+
+test('integrity check refuses actions whose fields do not match their mode', async (t) => {
+  const cro = oid(); const alice = String(oid()); const mallory = String(oid());
+  t.mock.method(User, 'findOne', () => ({ select: () => ({ lean: async () => ({ _id: cro, isBot: true }) }) }));
+  croAi._resetForTests();
+  assert.equal(await croAi.ensureCroUser(), String(cro));
+  assert.equal(await croAi.integrityProblem({ mode: 'self', actor: cro }), '');
+  assert.ok(await croAi.integrityProblem({ mode: 'self', actor: alice }), 'Cro-mode action posting as a member');
+  assert.equal(await croAi.integrityProblem({ mode: 'for_user', actor: alice, requestedBy: alice, approver: alice }), '');
+  assert.ok(await croAi.integrityProblem({ mode: 'for_user', actor: mallory, requestedBy: alice, approver: alice }), 'posting as someone else');
+  assert.ok(await croAi.integrityProblem({ mode: 'for_user', actor: alice, requestedBy: alice, approver: mallory }), 'someone else approving');
+  croAi._resetForTests();
+});
+
+test('trimWords cuts on a sentence when it can', () => {
+  assert.equal(croAi.trimWords('one two three', 5), 'one two three');
+  const out = croAi.trimWords('Cats sleep. Cats eat fish. Cats play all day long with string', 5);
+  assert.ok(out.split(/\s+/).length <= 6);
+  assert.ok(out.endsWith('.') || out.endsWith('…'));
+});
+
+test('actions written by the Python brain are valid CroAction documents', () => {
+  assert.ok(samples.actions.length >= 4);
+  const kinds = new Set();
+  for (const raw of samples.actions) {
+    const doc = revive(raw);
+    delete doc._id;
+    const action = new CroAction(doc);
+    const error = action.validateSync();
+    assert.equal(error, undefined, `${doc.kind}: ${error && error.message}`);
+    kinds.add(doc.kind);
+    assert.equal(doc.status, 'proposed');
+    if (doc.mode === 'for_user') {
+      assert.equal(String(doc.actor), String(doc.requestedBy));
+      assert.equal(String(doc.approver), String(doc.requestedBy));
+      assert.equal(croAi.approverRole(doc), 'requester');
+    } else {
+      assert.equal(String(doc.actor), samples.cro);
+    }
+  }
+  assert.ok(kinds.has('comment') && kinds.has('poll') && kinds.has('post'));
+});
+
+test('CroAction and CroJob reject bad values', () => {
+  assert.ok(new CroAction({ kind: 'delete_account', mode: 'self', status: 'proposed' }).validateSync());
+  assert.ok(new CroAction({ kind: 'comment', mode: 'self', status: 'proposed', actor: oid(), origin: 'ping', payload: { body: 'hi' } }).validateSync() === undefined);
+  assert.ok(new CroJob({ type: 'nope', requestedBy: oid() }).validateSync());
+});
+
+test('bot flag and opt-out default to false; Cro handles are reserved usernames', () => {
+  const user = new User({ name: 'A', email: 'a@b.co', password: 'x' });
+  assert.equal(user.isBot, false);
+  assert.equal(user.croAiOptOut, false);
+  const { validateUsername } = require('../src/services/username');
+  for (const name of ['cro', 'croai', 'cro_ai']) assert.notEqual(validateUsername(name).ok === true, true, name);
+});
+
+test('the /cro page renders for a member and shows the admin queue only to admins', async () => {
+  const views = path.join(__dirname, '..', 'src', 'views');
+  const draft = { _id: oid(), kind: 'poll', note: 'Cro wrote this.', payload: { body: 'Pick one.', pollQuestion: 'Coffee or tea?', pollOptions: ['coffee', 'tea'] } };
+  const base = {
+    title: 'Cro AI', pagePath: '/cro', noIndex: true, icon, csrfToken: 'tok', flash: null,
+    currentUser: { id: 'u1', name: 'Test', role: 'user', wavesBalance: 0 },
+    mine: [draft], history: [{ kind: 'post', status: 'published' }], jobs: [], adminQueue: [{ _id: oid(), kind: 'post', origin: 'autonomous', payload: { body: 'Hello' } }],
+    online: true, enabled: true, optOut: false, replyNeedsApproval: false, communities: [], isAdmin: false
+  };
+  const render = (data) => ejs.renderFile(path.join(views, 'pages', 'cro.ejs'), data, { views: [views] });
+  const member = await render(base);
+  assert.match(member, /Approve and publish/);
+  assert.match(member, /Coffee or tea\?/);
+  assert.doesNotMatch(member, /id="admin"/);
+  const admin = await render({ ...base, isAdmin: true, currentUser: { ...base.currentUser, role: 'admin' } });
+  assert.match(admin, /id="admin"/);
+});

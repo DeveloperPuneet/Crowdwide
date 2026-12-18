@@ -282,6 +282,8 @@ exports.comment = async (req, res) => {
   }
   await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name);
   if (body) await notifyMentionedUsers(body, req.session.user.id, post._id, post.community, 'mentioned you in a comment.');
+  if (body) require('../services/croAi').handlePing({ text: body, actorId: req.session.user.id, post, comment, replyToAuthorId: replyRecipient })
+    .catch((error) => logger.error('Cro AI ping failed', error));
   // Streak/badges for the commenter, and the one-time "first reply" email for the post's author.
   recordContribution(req.session.user.id, { kind: 'comment' });
   handleReplyReceived({ postId: post._id, postAuthorId: post.author, replierId: req.session.user.id, replierName: req.session.user.name, replyText: body });
@@ -662,6 +664,8 @@ exports.replyPost = async (req, res) => {
     .catch((error) => logger.error('Reply-post count failed', error));
   refreshPersonalization(req.session.user.id);
   await notifyMentionedUsers(body, req.session.user.id, reply._id, reply.community);
+  if (body) require('../services/croAi').handlePing({ text: body, actorId: req.session.user.id, post: reply })
+    .catch((error) => logger.error('Cro AI ping failed', error));
   // The original author is told straight away, and the notification opens the reply itself.
   try {
     await notify(source.author, req.session.user.id, 'post_reply', 'replied to your post with a post.', reply._id, source.community, req.session.user.name, `/posts/${reply._id}`);

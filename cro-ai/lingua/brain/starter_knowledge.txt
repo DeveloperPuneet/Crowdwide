@@ -1,0 +1,2469 @@
+Dogs are mammals.
+Cats are mammals.
+Whales are mammals.
+Bats are mammals.
+Horses are mammals.
+Elephants are mammals.
+Mice are mammals.
+Humans are mammals.
+Mammals are animals.
+Birds are animals.
+Fish are animals.
+Reptiles are animals.
+Amphibians are animals.
+Invertebrates are animals.
+Vertebrates are animals.
+Mammals are vertebrates.
+Birds are vertebrates.
+Fish are vertebrates.
+Reptiles are vertebrates.
+Amphibians are vertebrates.
+Animals are living organisms.
+Plants are living organisms.
+Fungi are living organisms.
+Bacteria are living organisms.
+Living organisms require energy.
+Living organisms grow.
+Living organisms reproduce.
+Living organisms respond to their environment.
+Animals consume food.
+Plants produce their own food.
+Plants use photosynthesis.
+Photosynthesis requires sunlight.
+Photosynthesis produces oxygen.
+Photosynthesis uses carbon dioxide.
+Photosynthesis uses water.
+Chlorophyll is a pigment in plants.
+Chlorophyll absorbs light energy.
+Plants have roots.
+Roots absorb water.
+Roots absorb nutrients.
+Roots anchor plants in soil.
+Plants have stems.
+Stems support plants.
+Stems transport water.
+Stems transport nutrients.
+Plants have leaves.
+Leaves are the main site of photosynthesis.
+Leaves contain chlorophyll.
+Plants have flowers.
+Flowers are reproductive structures.
+Flowers produce seeds.
+Seeds contain plant embryos.
+Seeds germinate into new plants.
+Trees are plants.
+Trees have trunks.
+Trunks are woody stems.
+Trees have branches.
+Trees have leaves.
+Trees produce oxygen.
+Trees provide shade.
+Trees provide habitat for animals.
+Grass is a plant.
+Grass has narrow leaves.
+Grass grows close to the ground.
+Ferns are plants.
+Ferns reproduce by spores.
+Mosses are plants.
+Mosses lack true roots.
+Mosses lack true stems.
+Mosses lack true leaves.
+Algae are plant-like organisms.
+Algae live in water.
+Algae perform photosynthesis.
+Fungi are not plants.
+Fungi absorb nutrients from their surroundings.
+Mushrooms are fungi.
+Yeast is a fungus.
+Molds are fungi.
+Bacteria are single-celled organisms.
+Bacteria lack a nucleus.
+Bacteria reproduce by binary fission.
+Viruses are not living organisms.
+Viruses require a host cell to reproduce.
+Cells are the basic unit of life.
+All living organisms are made of cells.
+Cells have a cell membrane.
+Cells contain cytoplasm.
+Cells contain genetic material.
+DNA is genetic material.
+DNA carries hereditary information.
+Genes are segments of DNA.
+Genes determine traits.
+Chromosomes contain DNA.
+Chromosomes are located in the cell nucleus.
+The nucleus is the control center of the cell.
+Mitochondria produce energy for the cell.
+Ribosomes synthesize proteins.
+Proteins are essential molecules for life.
+The cell membrane controls what enters and exits the cell.
+Plant cells have cell walls.
+Cell walls provide structural support.
+Animal cells lack cell walls.
+Plant cells contain chloroplasts.
+Chloroplasts are the site of photosynthesis.
+Vacuoles store water and nutrients.
+Cells divide to form new cells.
+Mitosis is a type of cell division.
+Meiosis produces reproductive cells.
+Tissues are groups of similar cells.
+Organs are made of tissues.
+Organ systems are groups of organs.
+Organisms are made of organ systems.
+The heart is an organ.
+The heart pumps blood.
+The heart is part of the circulatory system.
+Blood carries oxygen to cells.
+Blood carries nutrients to cells.
+Blood carries waste products away from cells.
+Blood vessels are part of the circulatory system.
+Arteries carry blood away from the heart.
+Veins carry blood toward the heart.
+Capillaries connect arteries and veins.
+The lungs are organs.
+The lungs are part of the respiratory system.
+The lungs exchange oxygen and carbon dioxide.
+Breathing brings air into the lungs.
+Oxygen is required for cellular respiration.
+Cellular respiration produces energy.
+Cellular respiration produces carbon dioxide.
+The brain is an organ.
+The brain is part of the nervous system.
+The brain controls body functions.
+The brain processes sensory information.
+The spinal cord is part of the nervous system.
+Nerves transmit signals throughout the body.
+Neurons are nerve cells.
+Neurons transmit electrical signals.
+The stomach is an organ.
+The stomach is part of the digestive system.
+The stomach breaks down food.
+The intestines are part of the digestive system.
+The small intestine absorbs nutrients.
+The large intestine absorbs water.
+The liver is an organ.
+The liver processes nutrients.
+The liver produces bile.
+The kidneys are organs.
+The kidneys filter blood.
+The kidneys produce urine.
+The bladder stores urine.
+The skin is an organ.
+The skin protects the body.
+The skin is the largest organ of the human body.
+Bones are organs.
+Bones form the skeletal system.
+Bones provide structural support.
+Bones protect internal organs.
+Bones produce blood cells.
+Muscles are tissues.
+Muscles contract to produce movement.
+Muscles are attached to bones by tendons.
+Ligaments connect bones to bones.
+Joints are where bones meet.
+The skull protects the brain.
+The rib cage protects the heart and lungs.
+The spine supports the body.
+The human body has 206 bones.
+The human body has more than 600 muscles.
+The human body is made of organ systems.
+The circulatory system transports blood.
+The respiratory system exchanges gases.
+The digestive system processes food.
+The nervous system controls body functions.
+The skeletal system supports the body.
+The muscular system enables movement.
+The immune system defends against disease.
+The endocrine system produces hormones.
+Hormones regulate body functions.
+The excretory system removes waste.
+The reproductive system produces offspring.
+Red blood cells carry oxygen.
+White blood cells fight infection.
+Platelets help blood clot.
+Plasma is the liquid part of blood.
+The human heart has four chambers.
+The heart has two atria.
+The heart has two ventricles.
+The left ventricle pumps blood to the body.
+The right ventricle pumps blood to the lungs.
+The aorta is the largest artery.
+The heart beats continuously.
+The pulse measures heart rate.
+Blood pressure measures the force of blood against artery walls.
+Oxygen enters the blood in the lungs.
+Carbon dioxide leaves the blood in the lungs.
+The diaphragm is a muscle used in breathing.
+Inhalation brings air into the lungs.
+Exhalation expels air from the lungs.
+The trachea is the windpipe.
+The trachea leads to the lungs.
+The bronchi branch from the trachea.
+Bronchioles are smaller branches of the bronchi.
+Alveoli are tiny air sacs in the lungs.
+Gas exchange occurs in the alveoli.
+The esophagus connects the mouth to the stomach.
+Saliva begins the digestion of food.
+Teeth chew food.
+The tongue helps move food.
+The stomach produces acid.
+Digestion breaks food into nutrients.
+Nutrients are absorbed into the bloodstream.
+The liver stores glycogen.
+The pancreas produces insulin.
+Insulin regulates blood sugar.
+The gallbladder stores bile.
+The small intestine is the primary site of nutrient absorption.
+The large intestine is also called the colon.
+The rectum stores feces.
+The anus is the opening of the digestive tract.
+The brain has three main parts.
+The cerebrum controls thinking.
+The cerebellum controls coordination.
+The brainstem controls basic life functions.
+The hypothalamus regulates body temperature.
+The human brain contains billions of neurons.
+The eyes are organs of sight.
+The ears are organs of hearing.
+The nose is an organ of smell.
+The tongue is an organ of taste.
+The skin is an organ of touch.
+Sensory organs send information to the brain.
+The eye contains the retina.
+The retina contains light-sensitive cells.
+The lens focuses light onto the retina.
+The iris controls the size of the pupil.
+The pupil is the opening in the iris.
+The ear contains the eardrum.
+Sound vibrations travel to the inner ear.
+The cochlea is part of the inner ear.
+The cochlea converts sound vibrations into nerve signals.
+The nose contains olfactory receptors.
+Taste buds are located on the tongue.
+The human body maintains homeostasis.
+Homeostasis is the maintenance of stable internal conditions.
+Body temperature is regulated by homeostasis.
+Sweating cools the body.
+Shivering generates body heat.
+The skin helps regulate body temperature.
+The human body is approximately 60 percent water.
+Water is essential for life.
+Water is a compound.
+Water is made of hydrogen and oxygen.
+Water is H2O.
+Water freezes at zero degrees Celsius.
+Water boils at 100 degrees Celsius.
+Water is a liquid at room temperature.
+Ice is the solid form of water.
+Steam is the gaseous form of water.
+Water is a solvent.
+Water dissolves many substances.
+Matter is anything that has mass and volume.
+Matter exists in solid, liquid, and gas states.
+Solids have a definite shape and volume.
+Liquids have a definite volume but no definite shape.
+Gases have no definite shape or volume.
+Plasma is a fourth state of matter.
+Atoms are the basic units of matter.
+Atoms contain protons, neutrons, and electrons.
+Protons have a positive charge.
+Electrons have a negative charge.
+Neutrons have no charge.
+The nucleus of an atom contains protons and neutrons.
+Electrons orbit the nucleus.
+Elements are made of one type of atom.
+The periodic table organizes elements.
+Hydrogen is the lightest element.
+Helium is a noble gas.
+Carbon is an element.
+Oxygen is an element.
+Nitrogen is an element.
+Iron is an element.
+Gold is an element.
+Silver is an element.
+Copper is an element.
+Sodium is an element.
+Chlorine is an element.
+Calcium is an element.
+Compounds are made of two or more elements.
+Molecules are groups of atoms bonded together.
+A water molecule contains two hydrogen atoms and one oxygen atom.
+Carbon dioxide is a compound.
+Carbon dioxide is CO2.
+Carbon dioxide is a greenhouse gas.
+Oxygen is O2.
+Nitrogen is N2.
+Salt is sodium chloride.
+Salt is NaCl.
+Chemical reactions form new substances.
+Chemical bonds hold atoms together.
+Covalent bonds share electrons.
+Ionic bonds transfer electrons.
+Acids have a pH below 7.
+Bases have a pH above 7.
+Neutral substances have a pH of 7.
+pH measures acidity or alkalinity.
+The law of conservation of mass states that matter is not created or destroyed.
+Energy is the ability to do work.
+Energy exists in many forms.
+Kinetic energy is the energy of motion.
+Potential energy is stored energy.
+Thermal energy is heat energy.
+Chemical energy is stored in chemical bonds.
+Electrical energy is the flow of electric charge.
+Light energy is electromagnetic radiation.
+Sound energy is produced by vibrations.
+Energy can change from one form to another.
+Energy is conserved in a closed system.
+Gravity is a force.
+Gravity pulls objects toward each other.
+Gravity gives objects weight.
+The Earth's gravity pulls objects toward its center.
+Mass is the amount of matter in an object.
+Weight is the force of gravity on an object.
+Mass is measured in kilograms.
+Weight is measured in newtons.
+Force is a push or a pull.
+Force can change an object's motion.
+Newton's first law states that objects at rest stay at rest unless acted upon by a force.
+Newton's second law relates force, mass, and acceleration.
+Newton's third law states that every action has an equal and opposite reaction.
+Friction is a force that opposes motion.
+Friction produces heat.
+Inertia is the tendency of an object to resist changes in motion.
+Speed is the distance traveled per unit of time.
+Velocity is speed in a given direction.
+Acceleration is the rate of change of velocity.
+Momentum is mass times velocity.
+Work is force applied over a distance.
+Power is work done per unit of time.
+Simple machines make work easier.
+A lever is a simple machine.
+A pulley is a simple machine.
+An inclined plane is a simple machine.
+A wheel and axle is a simple machine.
+A screw is a simple machine.
+A wedge is a simple machine.
+Electricity is the flow of electric charge.
+Electric current is measured in amperes.
+Voltage is the electrical potential difference.
+Resistance opposes electric current.
+Ohm's law relates voltage, current, and resistance.
+Conductors allow electric current to flow.
+Insulators resist electric current.
+Copper is a good conductor.
+Rubber is a good insulator.
+Electric circuits provide paths for current.
+Series circuits have one path for current.
+Parallel circuits have multiple paths for current.
+Batteries store chemical energy and convert it to electrical energy.
+Generators convert mechanical energy into electrical energy.
+Magnets have north and south poles.
+Like poles repel each other.
+Opposite poles attract each other.
+Magnetism is a force.
+Earth has a magnetic field.
+Electromagnets are magnets created by electric current.
+Light travels in straight lines.
+Light can be reflected.
+Light can be refracted.
+Reflection is the bouncing of light off a surface.
+Refraction is the bending of light as it passes between materials.
+The speed of light is approximately 300,000 kilometers per second.
+Light is a form of electromagnetic radiation.
+The visible spectrum includes colors from red to violet.
+White light contains all visible colors.
+A prism separates white light into colors.
+Sound travels as waves.
+Sound requires a medium to travel.
+Sound travels faster in solids than in gases.
+Sound cannot travel through a vacuum.
+Frequency determines the pitch of a sound.
+Amplitude determines the loudness of a sound.
+The speed of sound in air is approximately 343 meters per second.
+Heat transfers from hotter objects to cooler objects.
+Conduction is heat transfer through direct contact.
+Convection is heat transfer through fluid movement.
+Radiation is heat transfer through electromagnetic waves.
+Temperature measures the average kinetic energy of particles.
+The Celsius scale measures temperature.
+The Kelvin scale measures absolute temperature.
+Absolute zero is the lowest possible temperature.
+Thermal expansion is the increase in size of matter when heated.
+The Earth is a planet.
+The Earth orbits the Sun.
+The Earth is the third planet from the Sun.
+The Earth has one moon.
+The Moon orbits the Earth.
+The Sun is a star.
+The Sun is the center of the solar system.
+The solar system has eight planets.
+Mercury is the closest planet to the Sun.
+Venus is the second planet from the Sun.
+Earth is the third planet from the Sun.
+Mars is the fourth planet from the Sun.
+Jupiter is the largest planet in the solar system.
+Saturn is known for its rings.
+Uranus is an ice giant.
+Neptune is the farthest planet from the Sun.
+Pluto is a dwarf planet.
+The Sun is made mostly of hydrogen and helium.
+The Sun produces energy through nuclear fusion.
+Stars are luminous spheres of plasma.
+The Sun is a medium-sized star.
+Stars form from clouds of gas and dust.
+A galaxy is a system of stars, gas, and dust.
+The Milky Way is the galaxy containing Earth.
+The Milky Way contains billions of stars.
+The universe contains billions of galaxies.
+The universe is expanding.
+A light-year is the distance light travels in one year.
+A constellation is a pattern of stars in the sky.
+The Big Bang theory describes the origin of the universe.
+The Moon reflects sunlight.
+The Moon causes ocean tides.
+The Moon has no atmosphere.
+The Moon's surface has craters.
+Solar eclipses occur when the Moon blocks the Sun.
+Lunar eclipses occur when the Earth blocks sunlight from the Moon.
+The Earth rotates on its axis.
+Earth's rotation causes day and night.
+The Earth revolves around the Sun.
+Earth's revolution causes the seasons.
+Earth's axis is tilted.
+The Earth is approximately 4.5 billion years old.
+The Earth has a molten core.
+The Earth's crust is its outer layer.
+The Earth's mantle lies beneath the crust.
+The Earth's core is divided into inner and outer cores.
+The Earth's magnetic field is generated by its core.
+The atmosphere surrounds the Earth.
+The atmosphere contains nitrogen and oxygen.
+The ozone layer protects Earth from ultraviolet radiation.
+The greenhouse effect traps heat in the atmosphere.
+Weather occurs in the atmosphere.
+Climate is the average weather over time.
+The water cycle moves water through the environment.
+Evaporation converts water to vapor.
+Condensation converts vapor to liquid.
+Precipitation returns water to the surface.
+Rain is liquid precipitation.
+Snow is frozen precipitation.
+Hail is precipitation in the form of ice.
+Clouds are made of water droplets or ice crystals.
+Wind is moving air.
+Wind is caused by differences in air pressure.
+Air pressure decreases with altitude.
+A hurricane is a powerful storm.
+A tornado is a rotating column of air.
+A thunderstorm produces lightning and thunder.
+Lightning is an electrical discharge.
+Thunder is the sound caused by lightning.
+The continents are large landmasses.
+There are seven continents.
+Asia is the largest continent.
+Africa is the second largest continent.
+North America is a continent.
+South America is a continent.
+Antarctica is a continent.
+Europe is a continent.
+Australia is a continent.
+The Pacific Ocean is the largest ocean.
+The Atlantic Ocean is the second largest ocean.
+The Indian Ocean is the third largest ocean.
+The Southern Ocean surrounds Antarctica.
+The Arctic Ocean is the smallest ocean.
+Oceans cover about 71 percent of Earth's surface.
+The ocean contains salt water.
+Fresh water is found in rivers, lakes, and groundwater.
+A river is a natural flowing watercourse.
+The Nile is a major river in Africa.
+The Amazon is a major river in South America.
+The Mississippi is a major river in North America.
+A lake is a body of water surrounded by land.
+A mountain is a large elevation of land.
+Mount Everest is the tallest mountain on Earth.
+A valley is a low area between hills or mountains.
+A desert is a dry region with little rainfall.
+A forest is a large area covered with trees.
+A rainforest is a dense forest with high rainfall.
+A grassland is an area dominated by grasses.
+A tundra is a cold, treeless region.
+A polar region is near the North or South Pole.
+A country is a political territory.
+The United States is a country.
+Canada is a country.
+Mexico is a country.
+Brazil is a country.
+France is a country.
+Germany is a country.
+China is a country.
+India is a country.
+Japan is a country.
+A capital city is the seat of government.
+Washington, D.C. is the capital of the United States.
+London is the capital of the United Kingdom.
+Paris is the capital of France.
+Tokyo is the capital of Japan.
+A map represents geographic features.
+A compass shows direction.
+North, south, east, and west are cardinal directions.
+Latitude measures distance north or south of the equator.
+Longitude measures distance east or west of the prime meridian.
+The equator is an imaginary line around the Earth's middle.
+Rocks are made of minerals.
+Minerals are naturally occurring substances.
+Igneous rocks form from cooled magma.
+Sedimentary rocks form from compressed sediments.
+Metamorphic rocks form from heat and pressure.
+Granite is an igneous rock.
+Limestone is a sedimentary rock.
+Marble is a metamorphic rock.
+The rock cycle describes the transformation of rocks.
+Volcanoes are openings in the Earth's crust.
+Volcanoes erupt lava, ash, and gases.
+Magma is molten rock beneath the surface.
+Lava is molten rock on the surface.
+Earthquakes are shaking of the Earth's surface.
+Earthquakes are caused by the movement of tectonic plates.
+Tectonic plates are large sections of the Earth's crust.
+Plate boundaries are where tectonic plates meet.
+Fossils are preserved remains of ancient organisms.
+Fossils are found in sedimentary rock.
+Soil is the upper layer of the Earth's crust.
+Soil contains minerals, organic matter, water, and air.
+Erosion is the movement of soil and rock.
+Weathering breaks down rocks.
+Mathematics is the study of numbers, quantities, and shapes.
+Numbers represent quantities.
+Natural numbers are counting numbers.
+Whole numbers include zero and natural numbers.
+Integers include positive and negative numbers.
+Rational numbers can be expressed as fractions.
+Irrational numbers cannot be expressed as simple fractions.
+Prime numbers have exactly two factors.
+Composite numbers have more than two factors.
+One is neither prime nor composite.
+Zero is an even number.
+Addition is the operation of combining quantities.
+Subtraction is the operation of finding the difference.
+Multiplication is repeated addition.
+Division is the operation of splitting into equal parts.
+Addition and subtraction are inverse operations.
+Multiplication and division are inverse operations.
+The commutative property states that order does not affect addition or multiplication.
+The associative property states that grouping does not affect addition or multiplication.
+The distributive property relates multiplication and addition.
+A fraction represents a part of a whole.
+A numerator is the top number of a fraction.
+A denominator is the bottom number of a fraction.
+A decimal is a number expressed in base ten.
+A percentage is a fraction out of one hundred.
+An equation states that two expressions are equal.
+A variable is a symbol representing an unknown value.
+Algebra uses variables to solve equations.
+A coefficient is a number multiplied by a variable.
+A constant is a fixed value.
+A function relates an input to an output.
+Geometry is the study of shapes and space.
+A point has no size.
+A line extends infinitely in both directions.
+A line segment has two endpoints.
+A ray has one endpoint and extends infinitely in one direction.
+An angle is formed by two rays meeting at a point.
+A right angle measures 90 degrees.
+An acute angle measures less than 90 degrees.
+An obtuse angle measures more than 90 degrees but less than 180 degrees.
+A straight angle measures 180 degrees.
+A triangle has three sides.
+The sum of angles in a triangle is 180 degrees.
+A right triangle has one right angle.
+An equilateral triangle has three equal sides.
+An isosceles triangle has two equal sides.
+A scalene triangle has no equal sides.
+A square has four equal sides and four right angles.
+A rectangle has four right angles.
+A circle is a round shape.
+The radius is the distance from the center to the edge of a circle.
+The diameter is twice the radius.
+The circumference is the distance around a circle.
+Pi is approximately 3.14159.
+The area of a rectangle is length times width.
+The area of a triangle is one-half base times height.
+The area of a circle is pi times the radius squared.
+The volume of a cube is side cubed.
+Perimeter is the distance around a shape.
+A polygon is a closed shape with straight sides.
+A quadrilateral has four sides.
+A pentagon has five sides.
+A hexagon has six sides.
+An octagon has eight sides.
+A sphere is a three-dimensional circle.
+A cube is a three-dimensional square.
+A cylinder has circular bases.
+A cone has a circular base and a pointed top.
+Symmetry occurs when a shape can be divided into matching parts.
+A pattern is a repeated arrangement.
+Statistics involves collecting and analyzing data.
+The mean is the average of a set of numbers.
+The median is the middle value in a sorted set.
+The mode is the most frequent value.
+Probability measures the likelihood of an event.
+History is the study of past events.
+Ancient Egypt was an early civilization.
+The pyramids were built in ancient Egypt.
+Ancient Greece developed democracy.
+Ancient Rome was a powerful empire.
+The Roman Empire fell in 476 CE.
+The Middle Ages followed the fall of Rome.
+The Renaissance was a period of cultural revival.
+The printing press was invented by Johannes Gutenberg.
+Christopher Columbus sailed to the Americas in 1492.
+The American Revolution began in 1775.
+The United States declared independence in 1776.
+The French Revolution began in 1789.
+The Industrial Revolution began in the 18th century.
+World War I began in 1914.
+World War II began in 1939.
+World War II ended in 1945.
+The Cold War followed World War II.
+The Berlin Wall fell in 1989.
+The first human landed on the Moon in 1969.
+The internet was developed in the late 20th century.
+Albert Einstein developed the theory of relativity.
+Isaac Newton formulated the laws of motion.
+Marie Curie studied radioactivity.
+Charles Darwin developed the theory of evolution.
+Thomas Edison invented the practical light bulb.
+Alexander Graham Bell invented the telephone.
+The Wright brothers achieved the first powered flight.
+Leonardo da Vinci painted the Mona Lisa.
+William Shakespeare wrote plays and sonnets.
+Mahatma Gandhi led India's independence movement.
+Martin Luther King Jr. led the civil rights movement.
+Nelson Mandela was the first Black president of South Africa.
+Technology is the application of scientific knowledge.
+A computer is an electronic device that processes data.
+A computer has a central processing unit.
+The central processing unit executes instructions.
+A computer has memory.
+RAM is temporary memory.
+A hard drive stores data permanently.
+An input device sends data to a computer.
+A keyboard is an input device.
+A mouse is an input device.
+A monitor is an output device.
+A printer is an output device.
+Software is a set of instructions for a computer.
+An operating system manages computer hardware and software.
+Windows is an operating system.
+Linux is an operating system.
+macOS is an operating system.
+An application is a software program.
+A programming language is used to write software.
+Python is a programming language.
+Java is a programming language.
+C++ is a programming language.
+A variable stores data in a program.
+A loop repeats a block of code.
+A function is a reusable block of code.
+An algorithm is a step-by-step procedure.
+A network connects computers.
+The internet is a global network.
+A server provides services to other computers.
+A client requests services from a server.
+A website is a collection of web pages.
+A web browser displays web pages.
+HTML is used to structure web pages.
+HTTP is a protocol for transferring web data.
+A database stores organized data.
+Data is information in a form suitable for processing.
+Information is processed data.
+A bit is the smallest unit of digital data.
+A byte is eight bits.
+Binary uses only zeros and ones.
+Encryption protects data by encoding it.
+A password is a secret string used for authentication.
+A virus is malicious software.
+Antivirus software detects and removes viruses.
+Artificial intelligence enables machines to perform tasks that require intelligence.
+Machine learning is a subset of artificial intelligence.
+Language is a system of communication.
+Grammar is the set of rules governing language.
+A noun is a person, place, thing, or idea.
+A verb is an action word or state of being.
+An adjective describes a noun.
+An adverb describes a verb, adjective, or other adverb.
+A pronoun replaces a noun.
+A preposition shows the relationship between words.
+A conjunction connects words or clauses.
+An interjection expresses emotion.
+A sentence expresses a complete thought.
+A subject is the part of a sentence that performs the action.
+A predicate is the part of a sentence that contains the verb.
+A clause contains a subject and a predicate.
+A phrase is a group of words without a subject-verb pair.
+A synonym is a word with the same or similar meaning.
+An antonym is a word with the opposite meaning.
+A homophone is a word that sounds the same as another word but has a different meaning.
+A prefix is added to the beginning of a word.
+A suffix is added to the end of a word.
+Punctuation marks structure written language.
+A period ends a declarative sentence.
+A question mark ends an interrogative sentence.
+An exclamation mark ends an exclamatory sentence.
+A comma separates parts of a sentence.
+An apostrophe indicates possession or contraction.
+A quotation mark encloses direct speech.
+A capital letter begins a proper noun.
+English uses the Latin alphabet.
+The Latin alphabet has 26 letters.
+Vowels are a, e, i, o, and u.
+Consonants are letters that are not vowels.
+A syllable is a unit of pronunciation.
+A word is a unit of language with meaning.
+A vocabulary is the set of words known by a person.
+A dictionary lists words and their meanings.
+A thesaurus lists synonyms and antonyms.
+A metaphor compares two things without using like or as.
+A simile compares two things using like or as.
+A hyperbole is an exaggeration.
+Personification gives human qualities to non-human things.
+Alliteration is the repetition of initial sounds.
+Onomatopoeia is a word that imitates a sound.
+Literature is written works of art.
+A novel is a long work of fiction.
+A short story is a brief work of fiction.
+A poem is a work of poetry.
+Poetry uses rhythmic and figurative language.
+A play is a dramatic work.
+A drama is a work intended for performance.
+Fiction is imaginative writing.
+Nonfiction is factual writing.
+A biography is the story of a person's life.
+An autobiography is a person's account of their own life.
+A fable is a short story with a moral.
+A myth is a traditional story explaining natural phenomena.
+A legend is a traditional story with historical elements.
+A fairy tale is a children's story with magical elements.
+A genre is a category of literature.
+Mystery is a literary genre.
+Fantasy is a literary genre.
+Science fiction is a literary genre.
+Romance is a literary genre.
+Horror is a literary genre.
+A protagonist is the main character of a story.
+An antagonist is a character who opposes the protagonist.
+A plot is the sequence of events in a story.
+A setting is the time and place of a story.
+A theme is the central idea of a story.
+A narrator is the person telling a story.
+A metaphor is a figure of speech.
+Rhyme is the repetition of similar sounds.
+Meter is the rhythmic structure of poetry.
+A stanza is a group of lines in a poem.
+A chapter is a division of a book.
+An author is a person who writes a book.
+A publisher produces and distributes books.
+A library stores and lends books.
+Agriculture is the practice of farming.
+A farmer cultivates crops and raises livestock.
+Crops are plants grown for food or other uses.
+Wheat is a cereal crop.
+Rice is a cereal crop.
+Corn is a cereal crop.
+Potatoes are a root crop.
+Tomatoes are a fruit crop.
+Soil provides nutrients to crops.
+Fertilizers add nutrients to soil.
+Irrigation supplies water to crops.
+Rain provides natural irrigation.
+Pesticides control pests on crops.
+Livestock are domesticated animals raised for food.
+Cattle are livestock.
+Pigs are livestock.
+Sheep are livestock.
+Chickens are poultry.
+Poultry are domesticated birds raised for food.
+Milk is produced by dairy cattle.
+Eggs are produced by chickens.
+Meat comes from livestock.
+A tractor is a farm vehicle.
+A plow turns over soil.
+A harvester gathers crops.
+Crop rotation alternates crops to maintain soil health.
+Organic farming avoids synthetic chemicals.
+Greenhouses protect plants from weather.
+Seeds are planted to grow crops.
+Harvesting is the gathering of mature crops.
+Ecology is the study of organisms and their environments.
+An ecosystem is a community of organisms and their environment.
+A habitat is the natural home of an organism.
+A population is a group of the same species in an area.
+A community is a group of populations living together.
+A biome is a large ecological region.
+A food chain shows the flow of energy through organisms.
+A food web is a network of interconnected food chains.
+Producers make their own food.
+Consumers eat other organisms.
+Decomposers break down dead organisms.
+Herbivores eat plants.
+Carnivores eat animals.
+Omnivores eat both plants and animals.
+A predator hunts and eats other animals.
+Prey is an animal hunted for food.
+Biodiversity is the variety of life in an ecosystem.
+Extinction is the permanent loss of a species.
+Endangered species are at risk of extinction.
+Conservation protects natural resources and wildlife.
+Pollution contaminates the environment.
+Recycling reprocesses waste materials.
+Deforestation is the removal of forests.
+Climate change alters global weather patterns.
+The greenhouse effect warms the Earth.
+Carbon emissions contribute to climate change.
+Renewable energy comes from natural sources.
+Solar energy comes from the Sun.
+Wind energy comes from moving air.
+Water energy comes from flowing water.
+Medicine is the science of health and disease.
+A disease is a disorder of structure or function.
+Infectious diseases are caused by pathogens.
+Pathogens include bacteria, viruses, and fungi.
+The immune system defends against pathogens.
+Vaccines stimulate immunity.
+Antibiotics treat bacterial infections.
+Antibiotics do not treat viral infections.
+A symptom is a sign of disease.
+A fever is an elevated body temperature.
+A cold is a common viral infection.
+Influenza is a viral infection.
+Diabetes is a metabolic disease.
+Heart disease affects the heart.
+Cancer is uncontrolled cell growth.
+A doctor diagnoses and treats illnesses.
+A nurse provides patient care.
+A hospital provides medical treatment.
+A pharmacy dispenses medicines.
+Surgery is a medical procedure.
+First aid is emergency care.
+A bandage covers and protects a wound.
+A wound is an injury to body tissue.
+A fracture is a broken bone.
+A sprain is an injury to a ligament.
+A burn is damage to skin tissue.
+Hygiene practices maintain health.
+Handwashing prevents the spread of germs.
+Nutrition provides the body with nutrients.
+A balanced diet supports health.
+Vitamins are essential nutrients.
+Minerals are essential nutrients.
+Carbohydrates provide energy.
+Proteins build and repair tissues.
+Fats store energy.
+Fiber aids digestion.
+Water is essential for health.
+Exercise improves physical fitness.
+Sleep is necessary for health.
+Economics is the study of production, distribution, and consumption.
+Goods are tangible products.
+Services are intangible products.
+A market is where buyers and sellers exchange goods and services.
+Supply is the amount of a good available.
+Demand is the desire for a good.
+Price is determined by supply and demand.
+Money is a medium of exchange.
+Currency is a system of money.
+A bank holds and lends money.
+A savings account stores money.
+A loan is borrowed money that must be repaid.
+Interest is the cost of borrowing money.
+A budget is a plan for spending and saving.
+Income is money received.
+Expense is money spent.
+Profit is revenue minus costs.
+Revenue is money received from sales.
+Trade is the exchange of goods and services.
+Imports are goods brought into a country.
+Exports are goods sent out of a country.
+A business produces goods or services.
+A corporation is a type of business organization.
+A worker provides labor.
+Labor is human effort used in production.
+Capital is wealth used to produce goods.
+Taxes are payments to the government.
+Inflation is a general increase in prices.
+A recession is a period of economic decline.
+Economic growth is an increase in production.
+Civics is the study of government and citizenship.
+A government makes and enforces laws.
+A democracy is a government by the people.
+A republic is a government with elected representatives.
+A monarchy is a government headed by a king or queen.
+A constitution is the fundamental law of a nation.
+The United States Constitution was ratified in 1788.
+The Bill of Rights protects individual freedoms.
+The legislative branch makes laws.
+The executive branch enforces laws.
+The judicial branch interprets laws.
+A president is the head of a presidential system.
+A prime minister is the head of a parliamentary system.
+A parliament is a legislative body.
+A congress is a legislative body.
+A court interprets and applies the law.
+A judge presides over a court.
+A law is a rule enforced by a government.
+A citizen is a legal member of a country.
+Voting is a way citizens participate in government.
+Elections choose public officials.
+Rights are freedoms protected by law.
+Responsibilities are duties citizens owe to society.
+A tax is a compulsory payment to the government.
+A police force maintains public order.
+A military defends a country.
+A treaty is a formal agreement between countries.
+The United Nations is an international organization.
+A mayor leads a city government.
+A governor leads a state government.
+General knowledge includes everyday facts.
+A chair is a piece of furniture for sitting.
+A table is a piece of furniture with a flat top.
+A bed is a piece of furniture for sleeping.
+A door is a movable barrier for an entrance.
+A window is an opening in a wall for light and air.
+A house is a building for living.
+A roof covers a building.
+A wall forms the side of a building.
+A floor is the lower surface of a room.
+A key opens a lock.
+A lock secures a door or container.
+Glass is a transparent material.
+Wood is a material from trees.
+Metal is a material made from ore.
+Plastic is a synthetic material.
+Paper is a material made from wood pulp.
+Cloth is a material made from fibers.
+A knife is a cutting tool.
+A hammer is a tool for driving nails.
+A screwdriver is a tool for turning screws.
+A saw is a tool for cutting.
+A nail is a fastener.
+A screw is a threaded fastener.
+A car is a road vehicle.
+A bus is a large passenger vehicle.
+A truck is a vehicle for carrying goods.
+A bicycle is a two-wheeled vehicle.
+An airplane is a flying vehicle.
+A train runs on tracks.
+A ship is a large water vessel.
+A boat is a small water vessel.
+A motorcycle is a two-wheeled motor vehicle.
+A traffic light controls traffic.
+A road is a path for vehicles.
+A bridge carries a road over an obstacle.
+A profession is an occupation requiring training.
+A teacher educates students.
+A doctor treats patients.
+An engineer designs structures and systems.
+A lawyer provides legal advice.
+A chef prepares food.
+A police officer enforces the law.
+A firefighter fights fires.
+A pilot flies aircraft.
+A farmer grows crops and raises animals.
+A tailor makes clothing.
+A carpenter works with wood.
+A plumber installs and repairs pipes.
+An electrician installs and repairs electrical systems.
+A clock measures time.
+A calendar organizes days and months.
+A week has seven days.
+A year has twelve months.
+A day has twenty-four hours.
+An hour has sixty minutes.
+A minute has sixty seconds.
+A ruler measures length.
+A scale measures weight.
+A thermometer measures temperature.
+A clock measures time.
+Money buys goods and services.
+A coin is a piece of metal money.
+A banknote is a piece of paper money.
+A telephone transmits voice communication.
+A radio transmits sound via electromagnetic waves.
+A television displays moving images.
+A camera captures images.
+A computer processes information.
+A refrigerator preserves food.
+An oven cooks food.
+A stove provides heat for cooking.
+A lamp produces light.
+A battery stores electrical energy.
+A mirror reflects light.
+A soap cleans.
+Water is used for drinking and washing.
+Clothing protects the body.
+Shoes protect the feet.
+A hat covers the head.
+A book contains written information.
+A pen is a writing instrument.
+A pencil is a writing instrument.
+An eraser removes pencil marks.
+A bag carries items.
+A box contains items.
+A bottle holds liquids.
+A cup holds liquids.
+A plate holds food.
+A spoon is an eating utensil.
+A fork is an eating utensil.
+A knife is a cutting utensil.
+A bowl holds food.
+A blanket provides warmth.
+A pillow supports the head.
+A towel absorbs water.
+A brush is used for grooming.
+A comb is used for grooming hair.
+A chair has legs.
+A table has legs.
+A house has rooms.
+A kitchen is a room for cooking.
+A bedroom is a room for sleeping.
+A bathroom is a room for hygiene.
+A garden is an area for growing plants.
+A fence encloses an area.
+A gate is an opening in a fence.
+A street is a public road.
+A city is a large settlement.
+A village is a small settlement.
+A building is a structure with walls and a roof.
+A school is a place for education.
+A hospital is a place for medical care.
+A store sells goods.
+A factory produces goods.
+A farm produces crops and livestock.
+A park is a public green space.
+A museum displays objects of interest.
+A library lends books.
+A restaurant serves food.
+An airport is a place for aircraft.
+A station is a place for trains or buses.
+A harbor is a place for ships.
+A post office handles mail.
+A bank provides financial services.
+Fire is a chemical reaction that produces heat and light.
+Fire requires fuel, oxygen, and heat.
+Smoke is a product of burning.
+Ash is a solid residue of burning.
+Light is a form of energy.
+Sound is a form of energy.
+Heat is a form of energy.
+Wind is moving air.
+Rain is falling water droplets.
+Snow is falling ice crystals.
+Ice is frozen water.
+Steam is water vapor.
+Clouds are visible masses of water droplets.
+The sky appears blue during the day.
+The Sun appears to rise in the east.
+The Sun appears to set in the west.
+Stars are visible at night.
+The Moon is visible at night.
+The Earth has day and night.
+The Earth has four seasons.
+Spring follows winter.
+Summer follows spring.
+Autumn follows summer.
+Winter follows autumn.
+A rainbow appears after rain.
+A shadow is formed when an object blocks light.
+A magnet attracts iron.
+Electricity powers many devices.
+Batteries provide portable electricity.
+A bulb produces light from electricity.
+A switch controls an electrical circuit.
+A wire carries electricity.
+Water conducts electricity.
+Metal conducts heat.
+Wood is a poor conductor of heat.
+Air is a poor conductor of heat.
+Sound is produced by vibration.
+The ear detects sound.
+The eye detects light.
+The nose detects odors.
+The tongue detects tastes.
+The skin detects touch.
+The human body has five senses.
+The brain interprets sensory information.
+Memory is the storage of information in the brain.
+Learning is the acquisition of knowledge or skills.
+Language enables communication.
+Writing records language.
+Reading interprets written language.
+Speaking produces spoken language.
+Listening receives spoken language.
+Time passes continuously.
+Seasons change cyclically.
+Day and night alternate.
+The sun rises in the east.
+The sun sets in the west.
+Gravity pulls objects downward.
+Objects fall toward the Earth.
+Water flows downhill.
+Heat rises.
+Air expands when heated.
+Air contracts when cooled.
+Ice floats on water.
+Oil floats on water.
+Salt dissolves in water.
+Sugar dissolves in water.
+Water boils when heated.
+Water freezes when cooled.
+Steam condenses when cooled.
+Ice melts when heated.
+A solid has a fixed shape.
+A liquid takes the shape of its container.
+A gas fills its container.
+Volume is the amount of space an object occupies.
+Density is mass per unit volume.
+Mass is the amount of matter in an object.
+Weight depends on gravity.
+Matter is made of particles.
+Particles are in constant motion.
+Temperature measures particle motion.
+Pressure is force per unit area.
+Air pressure pushes on surfaces.
+Sound travels through air.
+Light travels faster than sound.
+Electricity flows through circuits.
+Magnetism affects magnetic materials.
+Friction slows moving objects.
+Gravity keeps objects on the ground.
+Inertia keeps objects in motion.
+Energy is conserved.
+Living things need water.
+Living things need food.
+Living things need air.
+Living things need suitable temperature.
+Living things grow and develop.
+Living things reproduce.
+Living things respond to stimuli.
+Living things adapt to their environment.
+Animals move to find food.
+Plants grow toward light.
+Birds have feathers.
+Birds have wings.
+Birds lay eggs.
+Birds have beaks.
+Most birds can fly.
+Penguins are birds.
+Penguins cannot fly.
+Penguins swim well.
+Fish live in water.
+Fish have gills.
+Fish breathe through gills.
+Fish have fins.
+Fish have scales.
+Sharks are fish.
+Whales are mammals.
+Whales breathe air.
+Whales live in the ocean.
+Dolphins are mammals.
+Dolphins live in the ocean.
+Dolphins are intelligent animals.
+Bats are mammals.
+Bats can fly.
+Bats use echolocation.
+Elephants are large mammals.
+Elephants have trunks.
+Elephants live in Africa and Asia.
+Lions are mammals.
+Lions are carnivores.
+Lions live in Africa.
+Tigers are mammals.
+Tigers are carnivores.
+Tigers live in Asia.
+Bears are mammals.
+Bears are omnivores.
+Bears live in forests.
+Wolves are mammals.
+Wolves are carnivores.
+Wolves live in packs.
+Dogs are domesticated mammals.
+Dogs are descended from wolves.
+Cats are domesticated mammals.
+Cats are carnivores.
+Horses are mammals.
+Horses are herbivores.
+Horses have hooves.
+Cows are mammals.
+Cows are herbivores.
+Cows produce milk.
+Sheep are mammals.
+Sheep are herbivores.
+Sheep produce wool.
+Pigs are mammals.
+Pigs are omnivores.
+Chickens are birds.
+Chickens are domesticated birds.
+Chickens lay eggs.
+Ducks are birds.
+Ducks live near water.
+Ducks can swim.
+Frogs are amphibians.
+Frogs live in water and on land.
+Frogs have moist skin.
+Toads are amphibians.
+Salamanders are amphibians.
+Snakes are reptiles.
+Snakes have scales.
+Snakes are carnivores.
+Lizards are reptiles.
+Lizards have scales.
+Turtles are reptiles.
+Turtles have shells.
+Crocodiles are reptiles.
+Crocodiles live near water.
+Alligators are reptiles.
+Alligators live in freshwater.
+Insects are invertebrates.
+Insects have six legs.
+Insects have three body parts.
+Ants are insects.
+Bees are insects.
+Bees produce honey.
+Butterflies are insects.
+Butterflies have wings.
+Spiders are arachnids.
+Spiders have eight legs.
+Spiders are not insects.
+Worms are invertebrates.
+Worms live in soil.
+Snails are mollusks.
+Snails have shells.
+Octopuses are mollusks.
+Octopuses live in the ocean.
+Crabs are crustaceans.
+Crabs have shells.
+Lobsters are crustaceans.
+Lobsters live in the ocean.
+Starfish are echinoderms.
+Starfish live in the ocean.
+Corals are animals.
+Corals live in the ocean.
+Corals form reefs.
+Coral reefs support marine life.
+Plankton are small organisms in water.
+Plankton are a food source for many marine animals.
+Seaweed is a type of algae.
+Seaweed grows in the ocean.
+Mammals have hair or fur.
+Mammals produce milk for their young.
+Mammals are warm-blooded.
+Birds are warm-blooded.
+Fish are cold-blooded.
+Reptiles are cold-blooded.
+Amphibians are cold-blooded.
+Mammals give birth to live young.
+Most mammals give birth to live young.
+Platypuses are mammals that lay eggs.
+Birds lay eggs.
+Fish lay eggs.
+Reptiles lay eggs.
+Amphibians lay eggs.
+Insects lay eggs.
+A species is a group of organisms that can interbreed.
+Taxonomy is the science of classification.
+Kingdom, phylum, class, order, family, genus, and species are taxonomic ranks.
+Humans belong to the species Homo sapiens.
+Dogs belong to the species Canis familiaris.
+Cats belong to the species Felis catus.
+Lions belong to the genus Panthera.
+Elephants belong to the family Elephantidae.
+Primates are an order of mammals.
+Humans are primates.
+Monkeys are primates.
+Apes are primates.
+Chimpanzees are apes.
+Gorillas are apes.
+Orangutans are apes.
+Rodents are an order of mammals.
+Mice are rodents.
+Rats are rodents.
+Squirrels are rodents.
+Beavers are rodents.
+Bats are the only mammals capable of true flight.
+Whales are the largest mammals.
+The blue whale is the largest animal on Earth.
+Elephants are the largest land mammals.
+Giraffes are the tallest land animals.
+Cheetahs are the fastest land animals.
+Hummingbirds are small birds.
+Ostriches are large birds.
+Ostriches cannot fly.
+Ostriches can run fast.
+Eagles are birds of prey.
+Eagles have sharp beaks and talons.
+Owls are birds of prey.
+Owls hunt at night.
+Parrots are birds.
+Parrots can mimic speech.
+Penguins live in cold regions.
+Penguins live in the Southern Hemisphere.
+Polar bears live in the Arctic.
+Polar bears are carnivores.
+Camels live in deserts.
+Camels store fat in their humps.
+Kangaroos are marsupials.
+Kangaroos live in Australia.
+Koalas are marsupials.
+Koalas live in Australia.
+Marsupials carry their young in pouches.
+Platypuses are monotremes.
+Monotremes are mammals that lay eggs.
+Echidnas are monotremes.
+Plants are multicellular organisms.
+Plants have cell walls.
+Plants are autotrophs.
+Autotrophs produce their own food.
+Animals are heterotrophs.
+Heterotrophs consume other organisms.
+Fungi are heterotrophs.
+Bacteria can be autotrophs or heterotrophs.
+Deciduous trees shed their leaves in autumn.
+Evergreen trees keep their leaves year-round.
+Pine trees are evergreen trees.
+Oak trees are deciduous trees.
+Maple trees are deciduous trees.
+Roses are flowering plants.
+Tulips are flowering plants.
+Sunflowers are flowering plants.
+Daisies are flowering plants.
+Grasses are flowering plants.
+Ferns reproduce by spores.
+Mosses reproduce by spores.
+Flowers attract pollinators.
+Bees pollinate flowers.
+Butterflies pollinate flowers.
+Pollination leads to seed production.
+Fruits develop from flowers.
+Apples are fruits.
+Oranges are fruits.
+Bananas are fruits.
+Grapes are fruits.
+Strawberries are fruits.
+Carrots are root vegetables.
+Potatoes are tubers.
+Onions are bulbs.
+Lettuce is a leafy vegetable.
+Spinach is a leafy vegetable.
+Broccoli is a vegetable.
+Cabbage is a vegetable.
+Beans are legumes.
+Peas are legumes.
+Legumes fix nitrogen in soil.
+Nitrogen is essential for plant growth.
+Phosphorus is essential for plant growth.
+Potassium is essential for plant growth.
+Plants absorb carbon dioxide.
+Plants release oxygen.
+Plants provide food for animals.
+Plants provide oxygen for animals.
+Plants provide habitat for animals.
+Soil supports plant growth.
+Soil contains organic matter.
+Earthworms improve soil quality.
+Microorganisms decompose organic matter.
+Roots absorb water and minerals.
+Stems transport water and nutrients.
+Leaves exchange gases.
+Stomata are pores on leaves.
+Stomata allow gas exchange.
+Transpiration is the loss of water vapor from plants.
+Photosynthesis occurs in chloroplasts.
+Photosynthesis converts light energy into chemical energy.
+Glucose is produced by photosynthesis.
+Cellulose is a structural component of plant cell walls.
+Wood is made of cellulose and lignin.
+Seeds contain stored food.
+Seeds are dispersed by wind, water, or animals.
+Germination is the beginning of seed growth.
+Seedlings are young plants.
+A plant life cycle includes germination, growth, reproduction, and death.
+Annual plants complete their life cycle in one year.
+Perennial plants live for more than two years.
+Biennial plants complete their life cycle in two years.
+Human anatomy is the study of the human body.
+The human body is organized into cells, tissues, organs, and systems.
+The skeletal system supports and protects the body.
+The muscular system enables movement.
+The circulatory system transports substances.
+The respiratory system exchanges gases.
+The digestive system processes food.
+The nervous system controls body functions.
+The endocrine system regulates body processes.
+The immune system defends against disease.
+The excretory system removes waste.
+The reproductive system produces offspring.
+The integumentary system includes the skin.
+The lymphatic system drains fluid and fights infection.
+Bones are living tissue.
+Bone marrow produces blood cells.
+Cartilage is a flexible connective tissue.
+Cartilage is found at joints.
+Muscles are made of muscle fibers.
+Skeletal muscles are voluntary muscles.
+Smooth muscles are involuntary muscles.
+Cardiac muscle makes up the heart.
+Tendons connect muscles to bones.
+Ligaments connect bones to bones.
+Joints allow movement.
+The skull protects the brain.
+The spine protects the spinal cord.
+The rib cage protects the heart and lungs.
+The pelvis supports the lower body.
+The femur is the thigh bone.
+The humerus is the upper arm bone.
+The tibia is the shin bone.
+The fibula is the calf bone.
+The radius and ulna are forearm bones.
+The cranium is part of the skull.
+The vertebral column is the spine.
+The human body has 206 bones in adulthood.
+Babies have more bones than adults.
+The heart is a muscular organ.
+The heart has four chambers.
+The heart pumps blood through the body.
+Blood vessels transport blood.
+Arteries carry oxygenated blood away from the heart.
+Veins carry deoxygenated blood to the heart.
+Capillaries allow exchange of substances.
+Blood consists of plasma, red blood cells, white blood cells, and platelets.
+Red blood cells contain hemoglobin.
+Hemoglobin carries oxygen.
+White blood cells defend against infection.
+Platelets are involved in blood clotting.
+Blood clotting prevents blood loss.
+The lungs are the main organs of respiration.
+The lungs contain alveoli.
+Gas exchange occurs in the alveoli.
+Oxygen enters the blood in the lungs.
+Carbon dioxide is removed from the blood in the lungs.
+The diaphragm contracts during inhalation.
+The diaphragm relaxes during exhalation.
+The trachea carries air to the lungs.
+The bronchi branch into the lungs.
+The nose filters and warms inhaled air.
+The mouth can also be used for breathing.
+The digestive system begins at the mouth.
+Teeth mechanically break down food.
+Saliva contains enzymes that begin digestion.
+The esophagus moves food to the stomach.
+The stomach stores and digests food.
+Gastric acid kills bacteria in food.
+The small intestine absorbs nutrients.
+The large intestine absorbs water.
+The liver produces bile.
+Bile aids fat digestion.
+The gallbladder stores bile.
+The pancreas produces digestive enzymes.
+The pancreas produces insulin.
+Insulin regulates blood glucose levels.
+The kidneys filter blood.
+The kidneys remove waste products.
+Urine is produced by the kidneys.
+The bladder stores urine.
+The urethra carries urine out of the body.
+The skin protects the body from injury and infection.
+The skin regulates body temperature.
+The skin contains sensory receptors.
+The skin produces vitamin D in sunlight.
+The nervous system includes the brain, spinal cord, and nerves.
+The brain is the control center of the body.
+The cerebrum controls conscious thought.
+The cerebellum coordinates movement.
+The brainstem controls vital functions.
+The spinal cord transmits signals between the brain and body.
+Nerves transmit electrical signals.
+Neurons are the basic units of the nervous system.
+Sensory neurons carry signals to the brain.
+Motor neurons carry signals from the brain.
+The reflex arc allows rapid responses.
+The endocrine system produces hormones.
+Hormones are chemical messengers.
+The pituitary gland regulates other glands.
+The thyroid gland regulates metabolism.
+The adrenal glands produce adrenaline.
+Adrenaline prepares the body for stress.
+The pancreas produces insulin and glucagon.
+Insulin lowers blood glucose.
+Glucagon raises blood glucose.
+The immune system includes white blood cells.
+Antibodies are proteins that fight pathogens.
+The immune system recognizes and attacks foreign substances.
+Vaccines train the immune system.
+The lymphatic system includes lymph nodes.
+Lymph nodes filter lymph.
+The spleen filters blood.
+The thymus produces immune cells.
+The excretory system removes waste products.
+The kidneys are part of the excretory system.
+The lungs excrete carbon dioxide.
+The skin excretes water and salts.
+The reproductive system produces offspring.
+The male reproductive system produces sperm.
+The female reproductive system produces eggs.
+Fertilization occurs when sperm meets an egg.
+Pregnancy is the period of development in the uterus.
+The placenta nourishes the developing fetus.
+Childbirth is the process of giving birth.
+The human body requires oxygen.
+The human body requires water.
+The human body requires nutrients.
+The human body requires sleep.
+The human body maintains homeostasis.
+The human body regulates temperature.
+The human body regulates blood sugar.
+The human body regulates water balance.
+Physics is the study of matter, energy, motion, and forces.
+Motion is a change in position.
+Speed is the rate of motion.
+Velocity is speed in a direction.
+Acceleration is the rate of change of velocity.
+Force is a push or pull.
+Newton's laws describe motion and forces.
+Inertia is resistance to change in motion.
+Friction opposes motion.
+Gravity is a fundamental force.
+Mass is a measure of matter.
+Weight is the force of gravity on mass.
+Energy is the ability to do work.
+Kinetic energy is energy of motion.
+Potential energy is stored energy.
+Thermal energy is heat.
+Chemical energy is stored in bonds.
+Electrical energy is the flow of charge.
+Light is electromagnetic radiation.
+Sound is a mechanical wave.
+Waves transfer energy.
+Frequency is the number of waves per second.
+Wavelength is the distance between waves.
+Amplitude is the height of a wave.
+Reflection is the bouncing of waves.
+Refraction is the bending of waves.
+Diffraction is the spreading of waves.
+Electricity is the flow of electric charge.
+Voltage is electric potential difference.
+Current is the rate of charge flow.
+Resistance opposes current flow.
+Ohm's law relates voltage, current, and resistance.
+Circuits are paths for electric current.
+Series circuits have one path.
+Parallel circuits have multiple paths.
+Magnets have two poles.
+Magnetic fields exert forces.
+Electric currents create magnetic fields.
+Electromagnets use electric current to create magnetism.
+Electromagnetic induction generates electricity from changing magnetic fields.
+Generators convert mechanical energy to electrical energy.
+Motors convert electrical energy to mechanical energy.
+Light travels at approximately 300,000 kilometers per second.
+Light can be reflected, refracted, and absorbed.
+White light is a mixture of colors.
+A prism disperses white light into a spectrum.
+Sound travels as a pressure wave.
+Sound requires a medium.
+Sound travels faster in solids than in air.
+Heat transfers from hot to cold.
+Conduction transfers heat through contact.
+Convection transfers heat through fluids.
+Radiation transfers heat through electromagnetic waves.
+Temperature measures average particle kinetic energy.
+Absolute zero is the lowest possible temperature.
+Thermal expansion is the expansion of matter when heated.
+Pressure is force per unit area.
+Atmospheric pressure decreases with altitude.
+Buoyancy is the upward force exerted by a fluid.
+Density is mass per unit volume.
+Archimedes' principle describes buoyancy.
+Matter is made of atoms.
+Atoms contain protons, neutrons, and electrons.
+The nucleus contains protons and neutrons.
+Electrons orbit the nucleus.
+Elements are defined by their atomic number.
+The periodic table organizes elements by atomic number.
+Chemical reactions rearrange atoms.
+The law of conservation of mass governs chemical reactions.
+Energy is conserved in physical and chemical processes.
+Nuclear energy comes from the nucleus of atoms.
+Nuclear fission splits atomic nuclei.
+Nuclear fusion combines atomic nuclei.
+The Sun produces energy through nuclear fusion.
+Chemistry is the study of matter and its changes.
+Atoms are the basic building blocks of matter.
+Molecules are groups of atoms bonded together.
+Compounds are substances made of two or more elements.
+Mixtures contain two or more substances that are not chemically bonded.
+Elements are pure substances.
+The periodic table lists all known elements.
+Hydrogen is the simplest element.
+Helium is a noble gas.
+Carbon is the basis of organic chemistry.
+Oxygen is essential for respiration.
+Nitrogen makes up most of Earth's atmosphere.
+Iron is a metal used in steel.
+Copper is a good conductor of electricity.
+Gold is a precious metal.
+Silver is a precious metal.
+Sodium is a highly reactive metal.
+Chlorine is a reactive gas.
+Sodium chloride is table salt.
+Water is a compound of hydrogen and oxygen.
+Carbon dioxide is a compound of carbon and oxygen.
+Chemical bonds hold atoms together.
+Covalent bonds involve shared electrons.
+Ionic bonds involve transferred electrons.
+Metallic bonds occur in metals.
+Acids donate protons.
+Bases accept protons.
+pH measures acidity or alkalinity.
+Neutral substances have a pH of 7.
+Chemical reactions can be exothermic or endothermic.
+Exothermic reactions release heat.
+Endothermic reactions absorb heat.
+A catalyst speeds up a chemical reaction.
+Enzymes are biological catalysts.
+The conservation of mass states that matter is neither created nor destroyed.
+Astronomy is the study of celestial objects and space.
+The Sun is a star.
+The Sun is the center of the solar system.
+The solar system includes planets, moons, asteroids, and comets.
+There are eight planets in the solar system.
+Mercury is the smallest planet.
+Venus is the hottest planet.
+Earth is the only known planet with life.
+Mars is called the red planet.
+Jupiter is the largest planet.
+Saturn is famous for its rings.
+Uranus rotates on its side.
+Neptune is the farthest planet from the Sun.
+Pluto is classified as a dwarf planet.
+The Moon is Earth's natural satellite.
+The Moon orbits Earth.
+The Moon causes tides.
+The Moon has no atmosphere.
+Stars are luminous spheres of plasma.
+The Sun is a medium-sized star.
+Stars are classified by temperature and brightness.
+The Milky Way is Earth's galaxy.
+The Milky Way is a spiral galaxy.
+Galaxies contain stars, gas, and dust.
+The universe is expanding.
+The Big Bang theory explains the origin of the universe.
+Light-years measure astronomical distances.
+A constellation is a pattern of stars.
+The Earth rotates once every 24 hours.
+Earth's rotation causes day and night.
+Earth orbits the Sun once every year.
+Earth's orbit causes seasons.
+Earth's axis is tilted at 23.5 degrees.
+The Earth has a magnetic field.
+The Earth's atmosphere protects life.
+The ozone layer absorbs ultraviolet radiation.
+The greenhouse effect warms the Earth.
+The Moon reflects sunlight.
+Solar eclipses occur when the Moon blocks the Sun.
+Lunar eclipses occur when Earth blocks sunlight from the Moon.
+Asteroids are rocky objects in space.
+Comets are icy objects that release gas.
+Meteors are space rocks that burn in the atmosphere.
+A meteorite is a meteor that reaches Earth's surface.
+Space is a vacuum.
+Astronauts travel to space.
+Satellites orbit Earth.
+The International Space Station orbits Earth.
+Spacecraft explore the solar system.
+Geography is the study of Earth's surface and features.
+The Earth has seven continents.
+Asia is the largest continent.
+Africa is the second largest continent.
+North America is a continent.
+South America is a continent.
+Europe is a continent.
+Australia is a continent.
+Antarctica is a continent.
+The Pacific Ocean is the largest ocean.
+The Atlantic Ocean is the second largest ocean.
+The Indian Ocean is the third largest ocean.
+The Southern Ocean surrounds Antarctica.
+The Arctic Ocean is the smallest ocean.
+Oceans cover most of Earth's surface.
+The equator divides Earth into northern and southern hemispheres.
+The prime meridian divides Earth into eastern and western hemispheres.
+A country is a political and geographic entity.
+The United States is a country in North America.
+Canada is a country in North America.
+Mexico is a country in North America.
+Brazil is a country in South America.
+France is a country in Europe.
+Germany is a country in Europe.
+China is a country in Asia.
+India is a country in Asia.
+Japan is a country in Asia.
+Egypt is a country in Africa.
+A capital is the seat of government.
+Washington, D.C. is the capital of the United States.
+London is the capital of the United Kingdom.
+Paris is the capital of France.
+Berlin is the capital of Germany.
+Tokyo is the capital of Japan.
+Beijing is the capital of China.
+New Delhi is the capital of India.
+A river is a flowing body of water.
+The Nile is a river in Africa.
+The Amazon is a river in South America.
+The Mississippi is a river in North America.
+A lake is a body of water surrounded by land.
+The Great Lakes are in North America.
+A mountain is a large landform.
+Mount Everest is the highest mountain.
+The Andes are mountains in South America.
+The Rocky Mountains are in North America.
+A desert is a dry region.
+The Sahara is a desert in Africa.
+A forest is a large area of trees.
+The Amazon rainforest is in South America.
+A climate is the average weather of a region.
+Tropical climates are warm and wet.
+Polar climates are cold and dry.
+Desert climates are dry.
+Temperate climates have moderate temperatures.
+Geology is the study of the Earth's structure and materials.
+The Earth has three main layers.
+The Earth's crust is the outer layer.
+The mantle lies beneath the crust.
+The core is at the center of the Earth.
+The inner core is solid.
+The outer core is liquid.
+Rocks are made of minerals.
+Minerals are naturally occurring inorganic substances.
+Igneous rocks form from cooling magma.
+Sedimentary rocks form from compressed sediments.
+Metamorphic rocks form from heat and pressure.
+The rock cycle describes rock formation and change.
+Volcanoes are openings in the Earth's crust.
+Volcanoes erupt lava, ash, and gas.
+Magma is molten rock underground.
+Lava is molten rock on the surface.
+Earthquakes are caused by tectonic plate movement.
+Tectonic plates are sections of the Earth's crust.
+Plate boundaries are where plates meet.
+Fossils are preserved remains of ancient life.
+Fossils are found in sedimentary rocks.
+Soil is the upper layer of the Earth's crust.
+Soil contains minerals and organic matter.
+Erosion moves soil and rock.
+Weathering breaks down rock.
+Mathematics is the study of numbers and patterns.
+Numbers represent quantities.
+Addition combines quantities.
+Subtraction finds the difference between quantities.
+Multiplication is repeated addition.
+Division splits a quantity into equal parts.
+A fraction represents a part of a whole.
+A decimal represents a number in base ten.
+A percentage is a fraction of one hundred.
+An equation shows two equal expressions.
+A variable represents an unknown value.
+Geometry is the study of shapes and space.
+A point has no dimension.
+A line extends infinitely in two directions.
+A line segment has two endpoints.
+An angle is formed by two rays.
+A right angle is 90 degrees.
+A triangle has three sides.
+The sum of angles in a triangle is 180 degrees.
+A square has four equal sides.
+A rectangle has four right angles.
+A circle is a round shape.
+The radius is half the diameter.
+Pi is approximately 3.14159.
+The area of a rectangle is length times width.
+The area of a circle is pi times radius squared.
+The volume of a cube is side cubed.
+Perimeter is the distance around a shape.
+Symmetry is a balanced arrangement.
+Statistics involves data analysis.
+The mean is the average.
+The median is the middle value.
+The mode is the most frequent value.
+Probability measures likelihood.
+History is the study of past events.
+Ancient Egypt built the pyramids.
+Ancient Greece developed democracy.
+Ancient Rome was a republic and empire.
+The Roman Empire fell in 476 CE.
+The Middle Ages followed the fall of Rome.
+The Renaissance was a cultural revival.
+Johannes Gutenberg invented the printing press.
+Christopher Columbus reached the Americas in 1492.
+The American Revolution began in 1775.
+The United States declared independence in 1776.
+The French Revolution began in 1789.
+The Industrial Revolution began in the 18th century.
+World War I began in 1914.
+World War II began in 1939.
+World War II ended in 1945.
+The Cold War followed World War II.
+The Berlin Wall fell in 1989.
+Humans first landed on the Moon in 1969.
+Albert Einstein developed the theory of relativity.
+Isaac Newton formulated the laws of motion.
+Charles Darwin developed the theory of evolution.
+Marie Curie studied radioactivity.
+Thomas Edison invented the practical light bulb.
+Alexander Graham Bell invented the telephone.
+The Wright brothers achieved the first powered flight.
+William Shakespeare wrote plays and sonnets.
+Leonardo da Vinci painted the Mona Lisa.
+Mahatma Gandhi led India's independence movement.
+Martin Luther King Jr. led the civil rights movement.
+Nelson Mandela was the first Black president of South Africa.
+Technology is the application of scientific knowledge.
+A computer processes data.
+A central processing unit executes instructions.
+RAM is temporary memory.
+A hard drive stores data permanently.
+A keyboard is an input device.
+A monitor is an output device.
+Software is a set of instructions.
+An operating system manages hardware and software.
+Windows is an operating system.
+Linux is an operating system.
+macOS is an operating system.
+Python is a programming language.
+Java is a programming language.
+A variable stores data in a program.
+A loop repeats code.
+A function is a reusable block of code.
+An algorithm is a step-by-step procedure.
+A network connects computers.
+The internet is a global network.
+A server provides services.
+A client requests services.
+A website is a collection of web pages.
+HTML structures web pages.
+HTTP transfers web data.
+A database stores organized data.
+A bit is a binary digit.
+A byte is eight bits.
+Binary uses zeros and ones.
+Encryption encodes data for security.
+A password is used for authentication.
+A virus is malicious software.
+Antivirus software detects viruses.
+Artificial intelligence enables machines to perform intelligent tasks.
+Machine learning is a subset of artificial intelligence.
+Language is a system of communication.
+Grammar is the set of rules of a language.
+A noun names a person, place, thing, or idea.
+A verb expresses action or state.
+An adjective describes a noun.
+An adverb describes a verb or adjective.
+A pronoun replaces a noun.
+A preposition shows relationships between words.
+A conjunction connects words or clauses.
+An interjection expresses emotion.
+A sentence expresses a complete thought.
+A subject performs the action of a sentence.
+A predicate contains the verb.
+A synonym has a similar meaning to another word.
+An antonym has the opposite meaning of another word.
+A prefix is added to the beginning of a word.
+A suffix is added to the end of a word.
+A period ends a declarative sentence.
+A question mark ends a question.
+An exclamation mark ends an exclamation.
+A comma separates parts of a sentence.
+An apostrophe indicates possession or contraction.
+English uses the Latin alphabet.
+The Latin alphabet has 26 letters.
+Vowels are a, e, i, o, and u.
+Consonants are all other letters.
+A syllable is a unit of pronunciation.
+A word is a unit of meaning.
+A dictionary lists words and meanings.
+A thesaurus lists synonyms and antonyms.
+A metaphor compares without like or as.
+A simile compares using like or as.
+Hyperbole is exaggeration.
+Personification gives human qualities to non-human things.
+Alliteration is the repetition of initial sounds.
+Onomatopoeia imitates sounds.
+Literature is written artistic work.
+A novel is a long fictional work.
+A short story is a brief fictional work.
+A poem is a work of poetry.
+Poetry uses rhythm and imagery.
+A play is a dramatic work.
+Fiction is imaginative writing.
+Nonfiction is factual writing.
+A biography tells a person's life story.
+An autobiography is a self-written life story.
+A fable teaches a moral.
+A myth explains natural phenomena.
+A legend has historical elements.
+A fairy tale contains magical elements.
+A genre is a category of literature.
+Mystery is a literary genre.
+Fantasy is a literary genre.
+Science fiction is a literary genre.
+Romance is a literary genre.
+A protagonist is the main character.
+An antagonist opposes the protagonist.
+Plot is the sequence of events.
+Setting is the time and place.
+Theme is the central idea.
+A narrator tells the story.
+Rhyme is the repetition of similar sounds.
+Meter is the rhythm of poetry.
+A stanza is a group of lines in a poem.
+A chapter is a division of a book.
+An author writes books.
+A publisher produces books.
+A library lends books.
+Agriculture is the practice of farming.
+A farmer cultivates crops and raises livestock.
+Crops are plants grown for food.
+Wheat is a cereal crop.
+Rice is a cereal crop.
+Corn is a cereal crop.
+Potatoes are a root crop.
+Soil provides nutrients to plants.
+Fertilizers add nutrients to soil.
+Irrigation supplies water to crops.
+Pesticides control pests.
+Livestock are domesticated animals raised for food.
+Cattle are livestock.
+Pigs are livestock.
+Sheep are livestock.
+Chickens are poultry.
+Milk comes from dairy cattle.
+Eggs come from chickens.
+Meat comes from livestock.
+A tractor is a farm vehicle.
+A plow turns soil.
+A harvester gathers crops.
+Crop rotation maintains soil health.
+Organic farming avoids synthetic chemicals.
+Greenhouses protect plants.
+Seeds grow into crops.
+Harvesting gathers mature crops.
+Ecology is the study of organisms and environments.
+An ecosystem is a community and its environment.
+A habitat is an organism's home.
+A population is a group of the same species.
+A community is a group of populations.
+A biome is a large ecological region.
+A food chain shows energy flow.
+A food web is interconnected food chains.
+Producers make their own food.
+Consumers eat other organisms.
+Decomposers break down dead organisms.
+Herbivores eat plants.
+Carnivores eat animals.
+Omnivores eat both plants and animals.
+A predator hunts prey.
+Prey is hunted for food.
+Biodiversity is the variety of life.
+Extinction is the permanent loss of a species.
+Endangered species are at risk of extinction.
+Conservation protects nature.
+Pollution contaminates the environment.
+Recycling reprocesses waste.
+Deforestation removes forests.
+Climate change alters weather patterns.
+The greenhouse effect warms Earth.
+Carbon emissions contribute to climate change.
+Renewable energy comes from natural sources.
+Solar energy comes from the Sun.
+Wind energy comes from moving air.
+Water energy comes from flowing water.
+Medicine is the science of health and disease.
+A disease is a disorder of the body.
+Infectious diseases are caused by pathogens.
+Pathogens include bacteria, viruses, and fungi.
+The immune system defends against pathogens.
+Vaccines stimulate immunity.
+Antibiotics treat bacterial infections.
+Antibiotics do not treat viral infections.
+A symptom is a sign of disease.
+A fever is an elevated body temperature.
+A cold is a viral infection.
+Influenza is a viral infection.
+Diabetes is a metabolic disease.
+Heart disease affects the heart.
+Cancer is uncontrolled cell growth.
+A doctor diagnoses and treats illness.
+A nurse provides patient care.
+A hospital provides medical treatment.
+A pharmacy dispenses medicine.
+Surgery is a medical procedure.
+First aid is emergency care.
+A bandage covers a wound.
+A fracture is a broken bone.
+A sprain is a ligament injury.
+A burn is skin damage.
+Hygiene maintains health.
+Handwashing prevents germs.
+Nutrition provides nutrients.
+A balanced diet supports health.
+Vitamins are essential nutrients.
+Minerals are essential nutrients.
+Carbohydrates provide energy.
+Proteins build tissues.
+Fats store energy.
+Fiber aids digestion.
+Water is essential for health.
+Exercise improves fitness.
+Sleep is necessary for health.
+Economics is the study of production and consumption.
+Goods are tangible products.
+Services are intangible products.
+A market is where exchange occurs.
+Supply is the amount available.
+Demand is the desire for a good.
+Price is determined by supply and demand.
+Money is a medium of exchange.
+A bank holds and lends money.
+A loan is borrowed money.
+Interest is the cost of borrowing.
+A budget plans spending and saving.
+Income is money received.
+Expense is money spent.
+Profit is revenue minus costs.
+Trade is the exchange of goods.
+Imports are goods brought into a country.
+Exports are goods sent out of a country.
+A business produces goods or services.
+Labor is human effort.
+Capital is wealth used in production.
+Taxes are payments to government.
+Inflation is a rise in prices.
+A recession is an economic decline.
+Economic growth is an increase in production.
+Civics is the study of government and citizenship.
+A government makes and enforces laws.
+A democracy is government by the people.
+A republic has elected representatives.
+A monarchy is headed by a king or queen.
+A constitution is a nation's fundamental law.
+The United States Constitution was ratified in 1788.
+The Bill of Rights protects freedoms.
+The legislative branch makes laws.
+The executive branch enforces laws.
+The judicial branch interprets laws.
+A president heads a presidential system.
+A prime minister heads a parliamentary system.
+A parliament is a legislative body.
+A congress is a legislative body.
+A court interprets the law.
+A judge presides over a court.
+A law is a rule enforced by government.
+A citizen is a legal member of a country.
+Voting is citizen participation.
+Elections choose officials.
+Rights are protected freedoms.
+Responsibilities are citizen duties.
+A tax is a compulsory payment.
+A police force maintains order.
+A military defends a country.
+A treaty is an agreement between countries.
+The United Nations is an international organization.
+A mayor leads a city.
+A governor leads a state.
+General knowledge includes everyday facts.
+A chair is furniture for sitting.
+A table is furniture with a flat top.
+A bed is furniture for sleeping.
+A door is a movable barrier.
+A window lets in light and air.
+A house is a building for living.
+A roof covers a building.
+A wall forms the side of a building.
+A floor is the lower surface of a room.
+A key opens a lock.
+A lock secures a door.
+Glass is a transparent material.
+Wood comes from trees.
+Metal is made from ore.
+Plastic is a synthetic material.
+Paper is made from wood pulp.
+Cloth is made from fibers.
+A knife is a cutting tool.
+A hammer drives nails.
+A screwdriver turns screws.
+A saw cuts material.
+A nail is a fastener.
+A screw is a threaded fastener.
+A car is a road vehicle.
+A bus carries passengers.
+A truck carries goods.
+A bicycle has two wheels.
+An airplane flies.
+A train runs on tracks.
+A ship is a large water vessel.
+A boat is a small water vessel.
+A motorcycle has two wheels.
+A traffic light controls traffic.
+A road is a path for vehicles.
+A bridge carries a road over an obstacle.
+A teacher educates students.
+A doctor treats patients.
+An engineer designs systems.
+A lawyer gives legal advice.
+A chef prepares food.
+A police officer enforces laws.
+A firefighter fights fires.
+A pilot flies aircraft.
+A farmer produces food.
+A tailor makes clothing.
+A carpenter works with wood.
+A plumber repairs pipes.
+An electrician repairs electrical systems.
+A clock measures time.
+A calendar organizes days.
+A week has seven days.
+A year has twelve months.
+A day has twenty-four hours.
+An hour has sixty minutes.
+A minute has sixty seconds.
+A ruler measures length.
+A scale measures weight.
+A thermometer measures temperature.
+Money buys goods and services.
+A coin is metal money.
+A banknote is paper money.
+A telephone transmits voice.
+A radio transmits sound.
+A television displays images.
+A camera captures images.
+A refrigerator preserves food.
+An oven cooks food.
+A stove provides heat for cooking.
+A lamp produces light.
+A battery stores energy.
+A mirror reflects light.
+Soap cleans.
+Water is used for drinking and washing.
+Clothing protects the body.
+Shoes protect the feet.
+A hat covers the head.
+A book contains information.
+A pen writes.
+A pencil writes.
+An eraser removes pencil marks.
+A bag carries items.
+A box contains items.
+A bottle holds liquids.
+A cup holds liquids.
+A plate holds food.
+A spoon is an eating utensil.
+A fork is an eating utensil.
+A knife is a cutting utensil.
+A bowl holds food.
+A blanket provides warmth.
+A pillow supports the head.
+A towel absorbs water.
+A brush is used for grooming.
+A comb is used for hair.
+A chair has legs.
+A table has legs.
+A house has rooms.
+A kitchen is for cooking.
+A bedroom is for sleeping.
+A bathroom is for hygiene.
+A garden is for growing plants.
+A fence encloses an area.
+A gate is an opening in a fence.
+A street is a public road.
+A city is a large settlement.
+A village is a small settlement.
+A building is a structure with walls and a roof.
+A school is for education.
+A hospital is for medical care.
+A store sells goods.
+A factory produces goods.
+A farm produces crops and livestock.
+A park is a public green space.
+A museum displays objects.
+A library lends books.
+A restaurant serves food.
+An airport is for aircraft.
+A station is for trains or buses.
+A harbor is for ships.
+A post office handles mail.
+A bank provides financial services.
+Fire produces heat and light.
+Fire requires fuel, oxygen, and heat.
+Smoke comes from burning.
+Ash is the residue of burning.
+Light is a form of energy.
+Sound is a form of energy.
+Heat is a form of energy.
+Wind is moving air.
+Rain is falling water.
+Snow is falling ice crystals.
+Ice is frozen water.
+Steam is water vapor.
+Clouds are visible water droplets.
+The sky is blue during the day.
+The Sun rises in the east.
+The Sun sets in the west.
+Stars are visible at night.
+The Moon is visible at night.
+The Earth has day and night.
+The Earth has four seasons.
+Spring follows winter.
+Summer follows spring.
+Autumn follows summer.
+Winter follows autumn.
+A rainbow appears after rain.
+A shadow forms when light is blocked.
+A magnet attracts iron.
+Electricity powers devices.
+Batteries provide portable electricity.
+A bulb produces light.
+A switch controls a circuit.
+A wire carries electricity.
+Water conducts electricity.
+Metal conducts heat.
+Wood is a poor conductor.
+Air is a poor conductor.
+Sound is produced by vibration.
+The ear detects sound.
+The eye detects light.
+The nose detects odors.
+The tongue detects tastes.
+The skin detects touch.
+The human body has five senses.
+The brain interprets sensory information.
+Memory is stored information.
+Learning acquires knowledge.
+Language enables communication.
+Writing records language.
+Reading interprets writing.
+Speaking produces speech.
+Listening receives speech.
+Time passes continuously.
+Seasons change cyclically.
+Day and night alternate.
+Gravity pulls objects downward.
+Objects fall toward Earth.
+Water flows downhill.
+Heat rises.
+Air expands when heated.
+Air contracts when cooled.
+Ice floats on water.
+Oil floats on water.
+Salt dissolves in water.
+Sugar dissolves in water.
+Water boils when heated.
+Water freezes when cooled.
+Steam condenses when cooled.
+Ice melts when heated.
+A solid has a fixed shape.
+A liquid takes the shape of its container.
+A gas fills its container.
+Volume is the space an object occupies.
+Density is mass per unit volume.
+Mass is the amount of matter.
+Weight depends on gravity.
+Matter is made of particles.
+Particles are in constant motion.
+Temperature measures particle motion.
+Pressure is force per unit area.
+Air pressure pushes on surfaces.
+Sound travels through air.
+Light travels faster than sound.
+Electricity flows through circuits.
+Magnetism affects magnetic materials.
+Friction slows moving objects.
+Gravity keeps objects on the ground.
+Inertia keeps objects in motion.
+Energy is conserved.
+Living things need water.
+Living things need food.
+Living things need air.
+Living things need suitable temperature.
+Living things grow and develop.
+Living things reproduce.
+Living things respond to stimuli.
+Living things adapt to their environment.
+Animals move to find food.
+Plants grow toward light.
+Birds have feathers.
+Birds have wings.
+Birds lay eggs.
+Birds have beaks.
+Most birds can fly.
+Penguins are birds that cannot fly.
+Fish live in water.
+Fish have gills.
+Fish breathe through gills.
+Fish have fins.
+Fish have scales.
+Sharks are fish.
+Whales are mammals that live in water.
+Dolphins are intelligent mammals.
+Bats are flying mammals.
+Bats use echolocation.
+Elephants have trunks.
+Lions are carnivorous mammals.
+Tigers are carnivorous mammals.
+Bears are omnivorous mammals.
+Wolves live in packs.
+Dogs are domesticated wolves.
+Cats are domesticated mammals.
+Horses are herbivorous mammals.
+Cows produce milk.
+Sheep produce wool.
+Pigs are omnivorous mammals.
+Chickens are domesticated birds.
+Ducks are swimming birds.
+Frogs are amphibians.
+Frogs have moist skin.
+Snakes are reptiles with scales.
+Lizards are reptiles with scales.
+Turtles are reptiles with shells.
+Crocodiles are reptiles.
+Insects have six legs.
+Insects have three body parts.
+Ants are insects.
+Bees produce honey.
+Butterflies have wings.
+Spiders have eight legs.
+Worms live in soil.
+Snails have shells.
+Octopuses live in the ocean.
+Crabs have shells.
+Lobsters live in the ocean.
+Starfish live in the ocean.
+Corals form reefs.
+Plankton are small aquatic organisms.
+Seaweed is algae.
+Mammals have hair or fur.
+Mammals produce milk.
+Mammals are warm-blooded.
+Birds are warm-blooded.
+Fish are cold-blooded.
+Reptiles are cold-blooded.
+Amphibians are cold-blooded.
+Most mammals give birth to live young.
+Platypuses lay eggs.
+Birds lay eggs.
+Fish lay eggs.
+Reptiles lay eggs.
+Amphibians lay eggs.
+Insects lay eggs.
+A species is a group of interbreeding organisms.
+Taxonomy classifies organisms.
+Humans are Homo sapiens.
+Dogs are Canis familiaris.
+Cats are Felis catus.
+Lions are Panthera leo.
+Elephants are Elephantidae.
+Primates are an order of mammals.
+Humans are primates.
+Monkeys are primates.
+Apes are primates.
+Chimpanzees are apes.
+Gorillas are apes.
+Rodents are an order of mammals.
+Mice are rodents.
+Rats are rodents.
+Squirrels are rodents.
+Bats are the only flying mammals.
+The blue whale is the largest animal.
+Elephants are the largest land mammals.
+Giraffes are the tallest land animals.
+Cheetahs are the fastest land animals.
+Ostriches are large flightless birds.
+Eagles are birds of prey.
+Owls hunt at night.
+Parrots can mimic speech.
+Penguins live in cold regions.
+Polar bears live in the Arctic.
+Camels live in deserts.
+Kangaroos are marsupials.
+Koalas are marsupials.
+Marsupials carry young in pouches.
+Platypuses are monotremes.
+Monotremes lay eggs.
+Echidnas are monotremes.
+Plants are multicellular organisms.
+Plants have cell walls.
+Plants are autotrophs.
+Animals are heterotrophs.
+Fungi are heterotrophs.
+Deciduous trees shed leaves in autumn.
+Evergreen trees keep leaves year-round.
+Pine trees are evergreen.
+Oak trees are deciduous.
+Maple trees are deciduous.
+Roses are flowering plants.
+Tulips are flowering plants.
+Sunflowers are flowering plants.
+Daisies are flowering plants.
+Grasses are flowering plants.
+Ferns reproduce by spores.
+Mosses reproduce by spores.
+Flowers attract pollinators.
+Bees pollinate flowers.
+Butterflies pollinate flowers.
+Pollination produces seeds.
+Fruits develop from flowers.
+Apples are fruits.
+Oranges are fruits.
+Bananas are fruits.
+Grapes are fruits.
+Strawberries are fruits.
+Carrots are root vegetables.
+Potatoes are tubers.
+Onions are bulbs.
+Lettuce is a leafy vegetable.
+Spinach is a leafy vegetable.
+Broccoli is a vegetable.
+Cabbage is a vegetable.
+Beans are legumes.
+Peas are legumes.
+Legumes fix nitrogen in soil.
+Nitrogen is essential for plant growth.
+Phosphorus is essential for plant growth.
+Potassium is essential for plant growth.
+Plants absorb carbon dioxide.
+Plants release oxygen.
+Plants provide food for animals.
+Plants provide oxygen for animals.
+Plants provide habitat for animals.
+Soil supports plant growth.
+Soil contains organic matter.
+Earthworms improve soil quality.
+Microorganisms decompose organic matter.
+Roots absorb water and minerals.
+Stems transport water and nutrients.
+Leaves exchange gases.
+Stomata allow gas exchange.
+Transpiration is water loss from plants.
+Photosynthesis occurs in chloroplasts.
+Photosynthesis converts light energy to chemical energy.
+Glucose is produced by photosynthesis.
+Cellulose is a plant cell wall component.
+Wood is made of cellulose and lignin.
+Seeds contain stored food.
+Seeds are dispersed by wind, water, or animals.
+Germination is the start of seed growth.
+Seedlings are young plants.
+A plant life cycle includes growth and reproduction.
+Annual plants complete their life cycle in one year.
+Perennial plants live more than two years.
+Biennial plants complete their life cycle in two years.

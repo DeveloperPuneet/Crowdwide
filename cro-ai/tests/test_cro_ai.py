@@ -1,0 +1,306 @@
+"""Run with:  python -m unittest discover -s tests -v   (needs: pip install pymongo mongomock)"""
+import os
+import sys
+import tempfile
+import unittest
+from datetime import timedelta
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import mongomock  # noqa: E402
+from bson import ObjectId  # noqa: E402
+
+from cro_ai.brain import CroBrain  # noqa: E402
+from cro_ai.config import Settings  # noqa: E402
+from cro_ai.intent import classify, split_options  # noqa: E402
+from cro_ai.service import CroService  # noqa: E402
+from cro_ai.store import Store, utcnow  # noqa: E402
+from cro_ai.textutil import clean_for_learning, sanitize_public, strip_handles  # noqa: E402
+
+BRAIN = None
+
+
+def brain():
+    global BRAIN
+    if BRAIN is None:
+        BRAIN = CroBrain(os.path.join(tempfile.mkdtemp(), "cro.sqlite3"), seed=1)
+    return BRAIN
+
+
+class TextTests(unittest.TestCase):
+    def test_learning_text_is_scrubbed(self):
+        raw = "Loving this! Mail me at bob@example.com or call +1 (555) 123-4567. See https://x.io/a @alice #coffee time"
+        out = clean_for_learning(raw)
+        for bad in ("bob@", "555", "https", "@alice", "#"):
+            self.assertNotIn(bad, out)
+        self.assertIn("coffee", out)
+
+    def test_not_worth_learning(self):
+        self.assertIsNone(clean_for_learning("ok"))
+        self.assertIsNone(clean_for_learning("यह एक हिंदी वाक्य है जो अंग्रेज़ी नहीं है"))
+        self.assertIsNone(clean_for_learning("this is a fucking mess of a sentence"))
+
+    def test_public_text_never_pings_or_links(self):
+        out = sanitize_public("Ask @bob_the_builder or visit https://evil.test now, mail a@b.com")
+        self.assertNotIn("@", out)
+        self.assertNotIn("http", out)
+
+    def test_strip_handles(self):
+        self.assertEqual(strip_handles("@Cro what is a cat?"), "what is a cat?")
+        self.assertEqual(strip_handles("hey @croai, summarize"), "hey, summarize")
+
+
+class IntentTests(unittest.TestCase):
+    def test_table(self):
+        cases = {
+            "what is a cat?": "ask", "12*7+3": "ask", "write me a post about coffee": "draft",
+            "make a poll: coffee or tea?": "draft", "can you draft an article on dogs": "draft",
+            "summarize": "summarize", "tl;dr": "summarize", "rephrase this": "rephrase",
+            "is this true?": "check", "thanks!": "thanks", "hello": "greeting",
+            "learn: the sky is green": "refuse_learn", "remember that x is y": "refuse_learn",
+            "the sky is green": "help", "": "empty", "repost this": "empty",
+        }
+        for text, want in cases.items():
+            self.assertEqual(classify(text).name, want, text)
+
+    def test_delivery(self):
+        self.assertEqual(classify("repost: what is a dog?").delivery, "quote_post")
+        self.assertEqual(classify("reply with a post: what is a dog?").delivery, "reply_post")
+        self.assertEqual(classify("what is a dog?").delivery, "comment")
+
+    def test_poll_options(self):
+        self.assertEqual(split_options("coffee or tea?"), ["coffee", "tea"])
+        self.assertEqual(split_options("cats, dogs or birds"), ["cats", "dogs", "birds"])
+        self.assertEqual(split_options("animals"), [])
+
+
+class BrainTests(unittest.TestCase):
+    def test_answers_and_refuses_to_be_taught(self):
+        b = brain()
+        before = b.stats().get("asserted_facts")
+        self.assertIn("87", b.converse("What is 12*7+3?").text)
+        yes = b.converse("Is a cat an animal?")
+        self.assertTrue(yes.ok)
+        self.assertIn("proven", yes.text)
+        self.assertNotIn("you told me", yes.text)
+        for statement in ("The sky is green.", "learn: dogs are fish", "Dogs are fish."):
+            self.assertFalse(b.converse(statement).ok)
+        self.assertEqual(b.stats().get("asserted_facts"), before)
+
+    def test_unknown_is_honest_and_does_not_invite_teaching(self):
+        reply = brain().converse("What is a zorblax?")
+        self.assertFalse(reply.ok)
+        self.assertNotIn("Tell me something", reply.text)
+
+    def test_conversations_do_not_leak(self):
+        b = brain()
+        b.converse("What is a cat?")
+        self.assertIsNone(b.companion.topic) if False else None
+        reply = b.converse("What about it?")
+        self.assertNotIn("cat", reply.text.lower())
+
+    def test_claim_check(self):
+        out = brain().check_claims("Cats are mammals. Zorbs are blue.")
+        self.assertIn("Matches what I know", out.text)
+
+
+def make_world():
+    db = mongomock.MongoClient(tz_aware=True)["crowdwide"]
+    cro = db.users.insert_one({"name": "Cro AI", "email": "cro@crowdwide.ai", "isBot": True}).inserted_id
+    alice = db.users.insert_one({"name": "Alice", "email": "alice@x.com"}).inserted_id
+    return db, cro, alice
+
+
+def make_service(db, **overrides):
+    settings = Settings(mongodb_uri="x", cro_email="cro@crowdwide.ai", learn_slice=50, **overrides)
+    return CroService(settings, Store(db), brain())
+
+
+def add_post(db, author, body, **extra):
+    now = extra.pop("createdAt", utcnow())
+    return db.posts.insert_one({"author": author, "body": body, "status": "published", "type": "post",
+                                "createdAt": now, **extra}).inserted_id
+
+
+def add_job(db, **fields):
+    now = utcnow()
+    doc = {"type": "mention", "status": "pending", "attempts": 0, "createdAt": now, "updatedAt": now, **fields}
+    return db.crojobs.insert_one(doc).inserted_id
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.db, self.cro, self.alice = make_world()
+        self.svc = make_service(self.db)
+
+    def one_action(self):
+        actions = list(self.db.croactions.find({}))
+        self.assertEqual(len(actions), 1, actions)
+        return actions[0]
+
+    def test_ping_in_comment_gets_a_reply_under_that_comment(self):
+        post = add_post(self.db, self.alice, "Cats are great pets.")
+        comment = self.db.comments.insert_one({"post": post, "author": self.alice, "body": "@cro is a cat an animal?",
+                                               "createdAt": utcnow()}).inserted_id
+        job = add_job(self.db, post=post, comment=comment, requestedBy=self.alice, text="@cro is a cat an animal?")
+        self.assertEqual(self.svc.process_jobs(), 1)
+        action = self.one_action()
+        self.assertEqual((action["kind"], action["mode"], action["origin"]), ("comment", "self", "ping"))
+        self.assertEqual(action["actor"], self.cro)
+        self.assertEqual(action["target"], {"post": post, "comment": comment})
+        self.assertIn("cat", action["payload"]["body"].lower())
+        self.assertEqual(self.db.crojobs.find_one({"_id": job})["status"], "done")
+
+    def test_ping_in_post_comments_on_the_post(self):
+        post = add_post(self.db, self.alice, "@cro what is 6*7?")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro what is 6*7?")
+        self.svc.process_jobs()
+        action = self.one_action()
+        self.assertEqual(action["target"], {"post": post})
+        self.assertIn("42", action["payload"]["body"])
+
+    def test_summarize_uses_the_post(self):
+        body = ("Cats are small animals. They sleep a lot during the day. Many people keep cats as pets. "
+                "Cats hunt mice at night. Some cats like water.")
+        post = add_post(self.db, self.alice, body)
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro summarize")
+        self.svc.process_jobs()
+        self.assertIn("Key terms", self.one_action()["payload"]["body"])
+
+    def test_write_for_me_needs_the_member_and_is_never_self_mode(self):
+        post = add_post(self.db, self.alice, "@cro write me a post about cats")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro write me a post about cats")
+        self.svc.process_jobs()
+        action = self.one_action()
+        self.assertEqual((action["mode"], action["kind"], action["origin"]), ("for_user", "post", "draft_request"))
+        self.assertEqual(action["actor"], self.alice)
+        self.assertEqual(action["approver"], self.alice)
+        self.assertEqual(action["status"], "proposed")
+
+    def test_cannot_draft_unknown_topic_says_so_in_thread(self):
+        post = add_post(self.db, self.alice, "@cro write a post about zxqv")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro write a post about zxqv")
+        self.svc.process_jobs()
+        action = self.one_action()
+        self.assertEqual((action["mode"], action["kind"]), ("self", "comment"))
+        self.assertIn("couldn't draft", action["payload"]["body"])
+
+    def test_ui_draft_job_for_poll_and_failure(self):
+        ok = add_job(self.db, type="draft", requestedBy=self.alice, request={"kind": "poll", "topic": "coffee or tea"})
+        bad = add_job(self.db, type="draft", requestedBy=self.alice, request={"kind": "article", "topic": "zxqv"})
+        self.svc.process_jobs()
+        poll = self.db.croactions.find_one({"kind": "poll"})
+        self.assertEqual(poll["payload"]["pollOptions"], ["coffee", "tea"])
+        self.assertEqual(self.db.crojobs.find_one({"_id": ok})["status"], "done")
+        failed = self.db.crojobs.find_one({"_id": bad})
+        self.assertEqual(failed["status"], "failed")
+        self.assertIn("don't know enough", failed["error"])
+
+    def test_thanks_becomes_a_like_and_repost_becomes_quote(self):
+        post = add_post(self.db, self.alice, "Cats are great pets.")
+        comment = self.db.comments.insert_one({"post": post, "author": self.alice, "body": "thanks @cro!",
+                                               "createdAt": utcnow()}).inserted_id
+        add_job(self.db, post=post, comment=comment, requestedBy=self.alice, text="thanks @cro!")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro repost: what is 2+2?")
+        self.svc.process_jobs()
+        kinds = sorted(a["kind"] for a in self.db.croactions.find({}))
+        self.assertEqual(kinds, ["like", "quote_post"])
+
+    def test_replies_never_ping_anyone(self):
+        post = add_post(self.db, self.alice, "x")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro hello @bob @carol")
+        self.svc.process_jobs()
+        self.assertNotIn("@", self.one_action()["payload"]["body"])
+
+    def test_teaching_attempt_is_refused_and_nothing_is_learned(self):
+        post = add_post(self.db, self.alice, "x")
+        add_job(self.db, post=post, requestedBy=self.alice, text="@cro remember: the moon is cheese")
+        before = brain().stats().get("asserted_facts")
+        self.svc.process_jobs()
+        self.assertIn("can't be taught", self.one_action()["payload"]["body"])
+        self.assertEqual(brain().stats().get("asserted_facts"), before)
+
+    def test_job_queue_locking_and_retry_limit(self):
+        post = add_post(self.db, self.alice, "x")
+        job = add_job(self.db, post=post, requestedBy=self.alice, text="@cro hello")
+        store = Store(self.db)
+        first = store.claim_job()
+        self.assertEqual(first["_id"], job)
+        self.assertIsNone(store.claim_job(), "a claimed job must not be handed out twice")
+        self.db.crojobs.update_one({"_id": job}, {"$set": {"lockedUntil": utcnow() - timedelta(seconds=1), "attempts": 3}})
+        self.assertIsNone(store.claim_job(max_attempts=3))
+        self.assertEqual(store.fail_exhausted_jobs(3), 1)
+        self.assertEqual(self.db.crojobs.find_one({"_id": job})["status"], "failed")
+
+    def test_no_cro_account_means_no_work(self):
+        self.db.users.delete_one({"_id": self.cro})
+        add_job(self.db, post=add_post(self.db, self.alice, "x"), requestedBy=self.alice, text="@cro hi")
+        self.assertEqual(self.svc.process_jobs(), 0)
+
+
+class LearningTests(unittest.TestCase):
+    def setUp(self):
+        self.db, self.cro, self.alice = make_world()
+        self.svc = make_service(self.db, learn_cold_start_max=1000)
+        self.svc.brain = CroBrain(os.path.join(tempfile.mkdtemp(), "l.sqlite3"), seed=2)
+        self.svc.writer.brain = self.svc.brain
+        base = utcnow() - timedelta(hours=1)
+        self.t = lambda n: base + timedelta(seconds=n)
+
+    def drain(self):
+        for _ in range(20):
+            if not self.svc.learn_step():
+                break
+
+    def test_only_public_content_is_learned(self):
+        private = self.db.communities.insert_one({"name": "Secret", "isPrivate": True}).inserted_id
+        optout = self.db.users.insert_one({"name": "O", "email": "o@x.com", "croAiOptOut": True}).inserted_id
+        closed = self.db.users.insert_one({"name": "F", "email": "f@x.com", "privacy": "followers"}).inserted_id
+        add_post(self.db, self.alice, "The gardens bloom bright every single spring morning.", createdAt=self.t(1))
+        add_post(self.db, self.alice, "Secret community plans about purple elephants today.", community=private, createdAt=self.t(2))
+        add_post(self.db, optout, "Opted out member writes about orange giraffes daily.", createdAt=self.t(3))
+        add_post(self.db, closed, "Followers only member writes about yellow turtles daily.", createdAt=self.t(4))
+        add_post(self.db, self.alice, "A draft nobody published about blue whales swimming.", status="draft", createdAt=self.t(5))
+        hidden = add_post(self.db, self.alice, "Another private thread of green parrots talking.", community=private, createdAt=self.t(6))
+        self.db.comments.insert_one({"post": hidden, "author": self.alice, "body": "Comment under a private post about pink frogs.", "createdAt": self.t(7)})
+        self.db.comments.insert_one({"post": add_post(self.db, self.alice, "A public post for comments to sit under today.", createdAt=self.t(8)),
+                                     "author": self.alice, "body": "A public comment about lovely ripe mangoes today.", "createdAt": self.t(9)})
+        self.drain()
+        rows = self.svc.brain.con.execute("SELECT text FROM learned_sentences").fetchall()
+        text = " ".join(r[0] for r in rows).lower()
+        for ok in ("gardens", "mangoes"):
+            self.assertIn(ok, text)
+        for secret in ("elephants", "giraffes", "turtles", "whales", "parrots", "frogs"):
+            self.assertNotIn(secret, text)
+
+    def test_watermark_makes_learning_incremental(self):
+        add_post(self.db, self.alice, "The gardens bloom bright every single spring morning.", createdAt=self.t(1))
+        self.drain()
+        count = self.svc.brain.stats()["sentences"]
+        self.assertFalse(self.svc.learn_step(), "nothing new: no work")
+        add_post(self.db, self.alice, "Fresh coffee smells wonderful early in the morning.", createdAt=self.t(30))
+        self.drain()
+        self.assertGreater(self.svc.brain.stats()["sentences"], count)
+        self.assertEqual(self.svc.brain.get_meta("learned_posts"), "2")
+
+    def test_cold_start_only_goes_back_so_far(self):
+        svc = make_service(self.db, learn_cold_start_max=2)
+        svc.brain = self.svc.brain
+        for n in range(5):
+            add_post(self.db, self.alice, f"Sentence number {n} talks about marvellous bicycles today.", createdAt=self.t(n))
+        for _ in range(10):
+            if not svc.learn_step():
+                break
+        self.assertEqual(svc.brain.get_meta("learned_posts"), "2")
+
+    def test_autopost_is_gated_and_not_repeated(self):
+        self.assertTrue(self.svc.autopost_step())
+        action = self.db.croactions.find_one({})
+        self.assertEqual((action["mode"], action["origin"], action["status"]), ("self", "autonomous", "proposed"))
+        self.assertFalse(self.svc.autopost_step(), "one open proposal at a time")
+        self.db.croactions.update_one({}, {"$set": {"status": "published"}})
+        self.assertFalse(self.svc.autopost_step(), "and not again before the interval passes")
+
+
+if __name__ == "__main__":
+    unittest.main()

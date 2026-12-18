@@ -640,6 +640,8 @@ exports.createPost = async (req, res) => {
 	if (!isDraft && status === 'published') recordContribution(req.session.user.id, { kind: 'post', hashtags: createdPost.hashtags });
 	refreshPersonalization(req.session.user.id); // so the new post shows up, and shapes "for you", on the very next feed load
 	if (!isDraft) await notifyMentionedUsers(body, req.session.user.id, createdPost._id, createdPost.community);
+	if (!isDraft && createdPost.status === 'published' && body) require('../services/croAi').handlePing({ text: body, actorId: req.session.user.id, post: createdPost })
+		.catch((error) => logger.error('Cro AI ping failed', error));
 	if (!isDraft && !media.length) {
 		// Fire-and-forget: unfurling a link must never delay or block the
 		// response to the person posting, so this is deliberately not awaited.

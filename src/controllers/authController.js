@@ -156,7 +156,7 @@ exports.login = async (req, res) => {
   try {
     const email = asText(req.body.email).toLowerCase().trim();
     const password = asText(req.body.password, 1000);
-    const user = email ? await User.findOne({ email }) : null;
+    const user = email ? await User.findOne({ email, isBot: { $ne: true } }) : null;
     if (user?.loginLockedUntil && user.loginLockedUntil > Date.now()) {
       setFlash(req, 'error', 'Too many failed attempts. Try again later.');
       return res.redirect('/auth/login');
@@ -233,7 +233,7 @@ async function finishVerification(req, res, user) {
 exports.verify = async (req, res) => {
   const email = asText(req.body.email).toLowerCase().trim();
   try {
-    const user = email ? await User.findOne({ email }) : null;
+    const user = email ? await User.findOne({ email, isBot: { $ne: true } }) : null;
     const submitted = asText(req.body.code, 12).trim();
     const live = user && !user.isVerified && user.verificationCode && user.verificationExpires && user.verificationExpires >= Date.now() && (user.verificationAttempts || 0) < MAX_VERIFY_ATTEMPTS;
     if (!live || !sameText(user.verificationCode, submitted)) {
@@ -296,7 +296,7 @@ exports.verifyLink = async (req, res) => {
 exports.resendCode = async (req, res) => {
   const email = asText(req.body.email).toLowerCase().trim();
   try {
-    const user = email ? await User.findOne({ email }) : null;
+    const user = email ? await User.findOne({ email, isBot: { $ne: true } }) : null;
     if (user && !user.isVerified) {
       const verificationCode = code();
       user.verificationCode = verificationCode;
@@ -317,7 +317,7 @@ exports.resendCode = async (req, res) => {
 exports.forgot = async (req, res) => {
   try {
     const email = asText(req.body.email).toLowerCase().trim();
-    const user = email ? await User.findOne({ email }) : null;
+    const user = email ? await User.findOne({ email, isBot: { $ne: true } }) : null;
     if (user) {
       const raw = token();
       // Only a hash is stored: a leaked database copy cannot be used to reset anyone's password.

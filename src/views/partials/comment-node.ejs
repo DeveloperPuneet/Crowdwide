@@ -15,7 +15,7 @@
 <article class="thread-comment<%= node.heartedByAuthor ? ' is-hearted' : '' %><%= node.isPinned ? ' is-pinned' : '' %>" data-comment-id="<%= node._id %>" data-original-parent="<%= node.originalParentId ?? node.parent ?? '' %>" data-original-index="<%= node.originalIndex ?? '' %>" data-depth="<%= Math.min(depth, 3) %>">
 	<div class="thread-comment-head">
 		<%- include('avatar', { person: node.author || {}, size: 'tiny', link: true }) %>
-		<strong><a class="name-link" href="/u/<%= node.author?._id %>"><%= node.author?.name || 'Member' %></a></strong>
+		<strong><a class="name-link" href="/u/<%= node.author?._id %>"><%= node.author?.name || 'Member' %></a><% if (locals.croAiUserId && String(node.author?._id) === locals.croAiUserId) { %><span class="ai-badge">AI</span><% } %></strong>
 		<time datetime="<%= new Date(node.createdAt).toISOString() %>"><%= new Date(node.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) %></time>
 		<% if (node.heartedByAuthor) { %><span class="author-heart-badge" title="Hearted by the post author"><%- icon('heart', { size: 12 }) %><span class="visually-hidden">Hearted by the post author</span></span><% } %>
 		<% if (node.isPinned) { %><span class="pinned-comment-badge"><%- icon('map-pin', { size: 12 }) %> Pinned by publisher</span><% } %>

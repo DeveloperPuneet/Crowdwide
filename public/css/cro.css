@@ -1,0 +1,27 @@
+/* Cro AI: the /cro page (drafts to approve, ask form, history) and the "AI" badge beside Cro's name. */
+.ai-badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 6px; font-size: .68em; font-weight: 700; letter-spacing: .04em; vertical-align: middle; color: var(--ink, #080914); background: linear-gradient(90deg, var(--ac-orange), var(--ac-gold)); }
+.cro-page { width: 100%; max-width: 860px; margin: 0 auto; padding: 22px 16px 72px; box-sizing: border-box; }
+.cro-hero { display: flex; gap: 16px; align-items: center; margin: 8px 0 22px; padding: 22px; border: 1px solid var(--bd-1); border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--ac-blue) 10%, var(--sf-2)), var(--sf-2) 60%); }
+.cro-hero img { width: 64px; height: 64px; border-radius: 18px; flex: none; }
+.cro-hero h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--tx-hi); }
+.cro-hero p { margin: 0; color: var(--tx-mid); }
+.cro-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .85rem; color: var(--tx-lo); }
+.cro-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--tx-faint); }
+.cro-status.is-online i { background: var(--ac-teal); }
+.cro-section { margin: 0 0 28px; }
+.cro-section h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--tx-hi); }
+.cro-note { color: var(--tx-lo); font-size: .9rem; margin: 0 0 12px; }
+.cro-card { margin: 0 0 14px; padding: 16px; border: 1px solid var(--bd-1); border-radius: 16px; background: var(--sf-2); }
+.cro-card header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--tx-lo); font-size: .85rem; }
+.cro-kind { padding: 2px 9px; border-radius: 999px; background: var(--sf-3); color: var(--tx-hi); font-weight: 600; text-transform: capitalize; }
+.cro-card label { display: block; margin: 8px 0 4px; font-size: .85rem; color: var(--tx-lo); }
+.cro-card textarea, .cro-card input[type=text], .cro-card select, .cro-ask textarea, .cro-ask input[type=text], .cro-ask select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--bd-1); border-radius: 12px; background: var(--sf-1); color: var(--tx-hi); font: inherit; }
+.cro-card textarea { min-height: 120px; resize: vertical; }
+.cro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.cro-ask { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--bd-1); border-radius: 16px; background: var(--sf-2); }
+.cro-ask .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .cro-ask .row { grid-template-columns: 1fr; } }
+.cro-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cro-history li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 10px 14px; border: 1px solid var(--bd-1); border-radius: 12px; color: var(--tx-mid); font-size: .92rem; }
+.cro-history .s-published { color: var(--ac-teal); } .cro-history .s-failed, .cro-history .s-rejected { color: var(--ac-rose); }
+.cro-empty { color: var(--tx-lo); }

@@ -1,0 +1,222 @@
+{
+ "cro": "6b24f951fccdf544134d9e6f",
+ "alice": "6b24f951fccdf544134d9e70",
+ "actions": [
+  {
+   "kind": "comment",
+   "mode": "self",
+   "origin": "ping",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e6f"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": null,
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e73"
+   },
+   "target": {
+    "post": {
+     "$oid": "6b24f952fccdf544134d9e71"
+    },
+    "comment": {
+     "$oid": "6b24f952fccdf544134d9e72"
+    }
+   },
+   "payload": {
+    "body": "Yes, that's right. Cats are animals.\nBecause: Cats are mammals. (built-in knowledge) \u2192 Mammals are animals. (built-in knowledge) \u2192 Cats are animals. (so, since transitivity of 'isa')\n(proven from what I know)"
+   },
+   "note": "ask",
+   "confidence": "proven",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.086Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.086Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e7b"
+   }
+  },
+  {
+   "kind": "post",
+   "mode": "for_user",
+   "origin": "draft_request",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e75"
+   },
+   "target": {},
+   "payload": {
+    "body": "A cat is an animal and a carnivore. It is a mammal. In addition, it is domesticated mammals and felis catus. It is living organisms and warm-blooded.\n\nWhat do you think about cats? #cat"
+   },
+   "note": "The facts come from my built-in knowledge, so they are provable. The closing question is a template.",
+   "confidence": "draft",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.093Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.093Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e7c"
+   }
+  },
+  {
+   "kind": "like",
+   "mode": "self",
+   "origin": "ping",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e6f"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": null,
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e77"
+   },
+   "target": {
+    "post": {
+     "$oid": "6b24f952fccdf544134d9e76"
+    }
+   },
+   "payload": {},
+   "note": "",
+   "confidence": "",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.093Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.093Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e7d"
+   }
+  },
+  {
+   "kind": "comment",
+   "mode": "self",
+   "origin": "ping",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e6f"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": null,
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e78"
+   },
+   "target": {
+    "post": {
+     "$oid": "6b24f952fccdf544134d9e76"
+    }
+   },
+   "payload": {
+    "body": "I'm Cro AI. Ask me a question (\u201ccro what is a cat?\u201d), maths, or to \u201csummarize\u201d, \u201crephrase\u201d, or \u201cis this true?\u201d on a post. I can also \u201cwrite a post / article / poll about \u2026\u201d for you: you approve it before it goes live. I only know simple facts, and I say so when I don't know."
+   },
+   "note": "help",
+   "confidence": "unknown",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.094Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.094Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e7e"
+   }
+  },
+  {
+   "kind": "poll",
+   "mode": "for_user",
+   "origin": "draft_request",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e79"
+   },
+   "target": {},
+   "payload": {
+    "body": "Vote below, then tell us why in the comments.",
+    "pollQuestion": "Which do you prefer: coffee and tea?",
+    "pollOptions": [
+     "coffee",
+     "tea"
+    ]
+   },
+   "note": "Options are exactly the ones you gave me.",
+   "confidence": "draft",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.094Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.094Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e7f"
+   }
+  },
+  {
+   "kind": "article",
+   "mode": "for_user",
+   "origin": "draft_request",
+   "actor": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "requestedBy": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "approver": {
+    "$oid": "6b24f951fccdf544134d9e70"
+   },
+   "job": {
+    "$oid": "6b24f952fccdf544134d9e7a"
+   },
+   "target": {},
+   "payload": {
+    "body": "# Cats: what we know\n\nA cat is an animal and a carnivore. It is a mammal. Moreover, it is domesticated mammals and felis catus. It is living organisms and warm-blooded. Also, it belongs to the species felis catus. It eats animals.\n\n## Over to you\n\nWhat is your experience with cats? Share it in the comments."
+   },
+   "note": "Facts and kinds come from my built-in knowledge (provable). It is short, so it may publish as a normal post.",
+   "confidence": "draft",
+   "status": "proposed",
+   "createdAt": {
+    "$date": "2026-12-18T09:13:54.100Z"
+   },
+   "updatedAt": {
+    "$date": "2026-12-18T09:13:54.100Z"
+   },
+   "__v": 0,
+   "_id": {
+    "$oid": "6b24f952fccdf544134d9e80"
+   }
+  }
+ ]
+}

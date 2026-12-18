@@ -141,6 +141,7 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       res.locals.currentUser = currentUser;
       res.locals.flash = req.session.flash || null;
       res.locals.csrfToken = generateToken(req);
+      res.locals.croAiUserId = require('./services/croAi').getCroUserId() || '';
       res.locals.appUrl = process.env.APP_URL || `http://localhost:${port}`;
       res.locals.renderMentions = renderMentions;
       res.locals.renderInlineText = renderInlineText;

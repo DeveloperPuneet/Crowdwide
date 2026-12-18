@@ -1,0 +1,102 @@
+<%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
+<%- include('../partials/app-nav', { active: 'cro', currentUser }) %>
+<% if (locals.flash) { %><div class="container" style="padding-top:18px;"><%- include('../partials/flash') %></div><% } %>
+<% const kindLabel = (k) => ({ quote_post: 'repost', reply_post: 'reply post' }[k] || k); %>
+<main class="cro-page">
+	<header class="cro-hero">
+		<img src="/images/cro-ai.svg" alt="" width="64" height="64">
+		<div>
+			<h1>Cro AI <span class="ai-badge">AI</span></h1>
+			<p>Crowdwide's own assistant. Mention <strong>@cro</strong> in a post or comment and it answers. It can also draft posts, articles and polls for you. Nothing it writes for you goes live until you approve it.</p>
+			<span class="cro-status <%= online ? 'is-online' : '' %>"><i></i><%= !enabled ? 'Switched off' : online ? 'Online' : 'Resting - it wakes up when you ask' %></span>
+		</div>
+	</header>
+
+	<% if (enabled) { %>
+	<section class="cro-section" aria-labelledby="ask-cro">
+		<h2 id="ask-cro">Ask Cro to write something</h2>
+		<form class="cro-ask" method="post" action="/cro/ask">
+			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+			<div class="row">
+				<div><label for="cro-kind">What</label>
+					<select id="cro-kind" name="kind"><option value="post">A post</option><option value="article">An article</option><option value="poll">A poll</option></select></div>
+				<% if (communities.length) { %><div><label for="cro-community">Where</label>
+					<select id="cro-community" name="community"><option value="">My profile</option><% communities.forEach((c) => { %><option value="<%= c._id %>"><%= c.name %></option><% }) %></select></div><% } %>
+			</div>
+			<div><label for="cro-topic">About</label><input id="cro-topic" type="text" name="topic" maxlength="200" required placeholder="e.g. cats, or: coffee or tea"></div>
+			<div class="cro-actions"><button class="btn btn-primary" type="submit">Draft it</button></div>
+		</form>
+	</section>
+
+	<% if (jobs.length) { %>
+	<section class="cro-section"><h2>Being written</h2>
+		<ul class="cro-history"><% jobs.forEach((j) => { %><li><span><%= kindLabel(j.request && j.request.kind) %>: <%= j.request && j.request.topic %></span><span class="s-<%= j.status %>"><%= j.status === 'failed' ? (j.error || 'failed') : 'in progress' %></span></li><% }) %></ul>
+	</section>
+	<% } %>
+
+	<section class="cro-section" aria-labelledby="my-drafts">
+		<h2 id="my-drafts">Waiting for your approval</h2>
+		<% if (!mine.length) { %><p class="cro-empty">No drafts waiting.</p><% } %>
+		<% mine.forEach((a) => { %>
+		<article class="cro-card">
+			<header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span><%= a.note || '' %></span></header>
+			<form method="post" action="/cro/actions/<%= a._id %>/approve">
+				<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+				<% if (a.kind === 'poll') { %>
+				<label>Question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>">
+				<label>Options (one per line)</label><textarea name="pollOptions" style="min-height:90px"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea>
+				<% } %>
+				<label>Text - edit it if you like</label><textarea name="body"><%= a.payload && a.payload.body %></textarea>
+				<div class="cro-actions">
+					<button class="btn btn-primary" type="submit">Approve and publish</button>
+					<button class="btn" type="submit" formaction="/cro/actions/<%= a._id %>/reject">Discard</button>
+				</div>
+			</form>
+		</article>
+		<% }) %>
+	</section>
+	<% } %>
+
+	<% if (isAdmin) { %>
+	<section class="cro-section" id="admin" aria-labelledby="admin-q">
+		<h2 id="admin-q">Cro's own posts (admin)</h2>
+		<p class="cro-note"><%= replyNeedsApproval ? 'Replies to pings also wait here.' : 'Replies to pings publish automatically. Cro\'s own posts, polls and articles wait here.' %></p>
+		<% if (!adminQueue.length) { %><p class="cro-empty">Nothing waiting.</p><% } %>
+		<% adminQueue.forEach((a) => { %>
+		<article class="cro-card">
+			<header><span class="cro-kind"><%= kindLabel(a.kind) %></span><span><%= a.origin %></span></header>
+			<form method="post" action="/cro/actions/<%= a._id %>/approve">
+				<input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="from" value="admin">
+				<% if (a.kind === 'poll') { %>
+				<label>Question</label><input type="text" name="pollQuestion" maxlength="200" value="<%= a.payload && a.payload.pollQuestion %>">
+				<label>Options (one per line)</label><textarea name="pollOptions" style="min-height:90px"><%= ((a.payload && a.payload.pollOptions) || []).join('\n') %></textarea>
+				<% } %>
+				<label>Text</label><textarea name="body"><%= a.payload && a.payload.body %></textarea>
+				<div class="cro-actions">
+					<button class="btn btn-primary" type="submit">Approve and publish</button>
+					<button class="btn" type="submit" formaction="/cro/actions/<%= a._id %>/reject">Discard</button>
+				</div>
+			</form>
+		</article>
+		<% }) %>
+	</section>
+	<% } %>
+
+	<% if (history.length) { %>
+	<section class="cro-section"><h2>Recent</h2>
+		<ul class="cro-history"><% history.forEach((a) => { %><li><span><%= kindLabel(a.kind) %></span><span class="s-<%= a.status %>"><%= a.status %><%= a.status === 'failed' && a.error ? ': ' + a.error : '' %></span></li><% }) %></ul>
+	</section>
+	<% } %>
+
+	<section class="cro-section" aria-labelledby="cro-privacy">
+		<h2 id="cro-privacy">Privacy</h2>
+		<p class="cro-note">Cro learns to write from public posts and comments only. It never learns from private communities, followers-only posts or other people's private messages.</p>
+		<form method="post" action="/cro/optout">
+			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+			<input type="hidden" name="optOut" value="<%= optOut ? 'off' : 'on' %>">
+			<button class="btn" type="submit"><%= optOut ? 'Let Cro learn from my public posts again' : 'Stop Cro learning from my posts' %></button>
+		</form>
+	</section>
+</main>
+<%- include('../partials/app-footer') %>
+<%- include('../partials/foot') %>

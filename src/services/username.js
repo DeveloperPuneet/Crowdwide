@@ -2,7 +2,7 @@ const { randomInt } = require('node:crypto');
 const User = require('../models/User');
 
 const USERNAME_PATTERN = /^[a-z0-9_]{3,24}$/;
-const RESERVED = new Set(['admin', 'administrator', 'moderator', 'support', 'crowdwide', 'system', 'root', 'staff', 'help']);
+const RESERVED = new Set(['admin', 'administrator', 'moderator', 'support', 'crowdwide', 'system', 'root', 'staff', 'help', 'cro', 'croai', 'cro_ai']);
 
 function normalizeUsername(value) {
   return String(value || '').trim().replace(/^@+/, '').toLowerCase();
