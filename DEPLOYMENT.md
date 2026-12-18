@@ -408,19 +408,19 @@ These run inside the existing 30-minute lifecycle worker and the 03:17 maintenan
 Cro AI (`@cro`) is Crowdwide's own assistant. It has two halves:
 
 - **The website** (this app) holds Cro's account, publishes through the normal models, and enforces approval, rate limits and privacy. It starts with the server; set `CRO_AI_ENABLED=off` to switch it off.
-- **The brain** (`cro-ai/`, Python/LINGUA) is started and supervised locally by the Node server, reads eligible public content from the same MongoDB, and writes *proposals* into its own `croactions` collection. It never writes posts itself.
+- **The brain** (`cro-ai/`, an independent Python implementation) is started and supervised locally by the Node server, reads eligible public content from the same MongoDB, and writes *proposals* into its own `croactions` collection. It does not import LINGUA, call an AI API, or write posts itself.
 
 For local development, install Python 3 and `python -m pip install -r cro-ai/requirements.txt`, then run `npm run dev`. No separate Cro host, public URL or second terminal is required.
 
 Approval: anything Cro writes **for a member** waits for **that member** on `/cro`. Cro's own posts, polls and articles wait for an **admin** on `/cro#admin`. Replies to pings publish by themselves unless `CRO_AI_REPLY_APPROVAL=on`.
 
-Cro's durable learned brain is stored in MongoDB GridFS (`crobrain` bucket), with its snapshot pointer in `crobrainstate`. The local SQLite file is a disposable working cache restored from MongoDB at startup. The local health/wake listener binds only to `127.0.0.1` and uses `CRO_AI_PORT` (default `8100`), separate from Crowdwide's website `PORT`. See [`cro-ai/README.md`](./cro-ai/README.md) for details and settings.
+Cro's evidence store, training queue, model versions, weights, and active-model pointer are stored in dedicated MongoDB collections. The active compact CPU model is loaded once into worker memory; training happens in small validated batches while the worker is idle. The local health/wake listener binds only to `127.0.0.1` and uses `CRO_AI_PORT` (default `8100`), separate from Crowdwide's website `PORT`. See [`cro-ai/README.md`](./cro-ai/README.md) for details and settings.
 
 Extracted knowledge and source jobs are persisted in MongoDB collections
 `cro_concepts`, `cro_facts`, `cro_relationships`, `cro_sources`,
-`cro_learning_events`, `cro_learning_jobs`, `cro_identity`,
-`cro_neural_models`, `cro_training_examples`, `cro_model_metrics`, and
-`cro_knowledge_versions`. Source edits and deletions update or retire their
-attributions incrementally; ordinary posts never retrain the neural hint.
-Run `python cro-ai/train_neural.py` only as a separate offline job when
-maintainers intentionally want to update the lightweight classifier.
+`cro_learning_events`, `cro_learning_jobs`, `cro_learning_checkpoints`,
+`cro_identity`, `cro_neural_models`, `cro_training_examples`,
+`cro_model_metrics`, `cro_model_state`, and `cro_knowledge_versions`.
+Knowledge extraction is per source and independent from queued neural
+training. The neural network is intentionally small and is not an LLM; Cro
+only presents user-generated claims as unverified reports.

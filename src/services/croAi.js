@@ -5,7 +5,7 @@
 //  * It drafts posts, articles and polls for members. Nothing is published under a member's name until they approve it.
 //  * It can propose posts and polls of its own; an admin approves those.
 //
-// The "brain" is the Python service in /cro-ai (it reads Crowdwide's database, learns from public posts and decides what
+// The "brain" is Cro's independent local Python service in /cro-ai (it reads eligible public content and decides what
 // to say). This file is the "hands": it queues requests for the brain, and publishes what the brain proposes, using the
 // same models and notifications as a person posting by hand. Policy lives here, never in the brain:
 //
@@ -609,7 +609,6 @@ function startLocalPythonBrain() {
   // The same ephemeral secret is inherited by Python and used only for the loopback wake endpoint.
   if (!process.env.CRO_AI_TOKEN) process.env.CRO_AI_TOKEN = crypto.randomBytes(32).toString('hex');
   process.env.CRO_AI_PORT = process.env.CRO_AI_PORT || '8100';
-  process.env.CRO_AI_DB_PATH = process.env.CRO_AI_DB_PATH || path.join(brainDir, 'data', 'cro-working-cache.sqlite3');
 
   logger.info(`Starting Cro AI locally with ${executable} ${args.join(' ')}`);
   try {

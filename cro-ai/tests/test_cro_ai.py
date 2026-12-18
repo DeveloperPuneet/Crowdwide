@@ -18,15 +18,10 @@ from cro_ai.service import CroService  # noqa: E402
 from cro_ai.store import Store, utcnow  # noqa: E402
 from cro_ai.textutil import clean_for_learning, sanitize_public, strip_handles  # noqa: E402
 from cro_ai.knowledge import KnowledgeEngine, normalize_entity, question_topic  # noqa: E402
-
-BRAIN = None
-
+from cro_ai.neural import CompactLanguageModel  # noqa: E402
 
 def brain():
-    global BRAIN
-    if BRAIN is None:
-        BRAIN = CroBrain(os.path.join(tempfile.mkdtemp(), "cro.sqlite3"), seed=1)
-    return BRAIN
+    return CroBrain()
 
 
 class TextTests(unittest.TestCase):
@@ -83,33 +78,27 @@ class IntentTests(unittest.TestCase):
 
 
 class BrainTests(unittest.TestCase):
-    def test_answers_and_refuses_to_be_taught(self):
+    def test_computes_math_and_does_not_invent_unsupported_facts(self):
         b = brain()
-        before = b.stats().get("asserted_facts")
         self.assertIn("87", b.converse("What is 12*7+3?").text)
-        yes = b.converse("Is a cat an animal?")
-        self.assertTrue(yes.ok)
-        self.assertIn("proven", yes.text)
-        self.assertNotIn("you told me", yes.text)
-        for statement in ("The sky is green.", "learn: dogs are fish", "Dogs are fish."):
-            self.assertFalse(b.converse(statement).ok)
-        self.assertEqual(b.stats().get("asserted_facts"), before)
+        unknown = b.converse("Is a cat an animal?")
+        self.assertFalse(unknown.ok)
+        self.assertIn("sourced information", unknown.text)
 
     def test_unknown_is_honest_and_does_not_invite_teaching(self):
         reply = brain().converse("What is a zorblax?")
         self.assertFalse(reply.ok)
-        self.assertNotIn("Tell me something", reply.text)
+        self.assertNotIn("teach me", reply.text)
 
     def test_conversations_do_not_leak(self):
         b = brain()
         b.converse("What is a cat?")
-        self.assertIsNone(b.companion.topic) if False else None
         reply = b.converse("What about it?")
         self.assertNotIn("cat", reply.text.lower())
 
     def test_claim_check(self):
         out = brain().check_claims("Cats are mammals. Zorbs are blue.")
-        self.assertIn("Matches what I know", out.text)
+        self.assertFalse(out.ok)
 
 
 class HybridKnowledgeTests(unittest.TestCase):
@@ -131,14 +120,28 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.assertIn("Cro AI", row["statement"])
 
     def test_crowdwide_identity_answer_is_coherent_and_specific(self):
-        cro = CroBrain(os.path.join(tempfile.mkdtemp(), "identity.sqlite3"), seed=3)
-        cro.knowledge = self.engine
-        cro.mongo_db = self.db
+        cro = CroBrain(mongo_db=self.db)
         reply = cro.converse("What is Crowdwide?")
         self.assertTrue(reply.ok)
         self.assertIn("social discovery platform", reply.text)
         self.assertIn("open or private communities", reply.text)
         self.assertIn("new voices and communities", reply.text)
+
+    def test_new_claim_is_immediately_searchable_and_stays_unverified(self):
+        source_id = ObjectId()
+        self.engine.extract("A cat is an animal.", "posts", source_id)
+        reply = CroBrain(mongo_db=self.db).converse("What is a cat?")
+        self.assertTrue(reply.ok)
+        self.assertIn("unverified", reply.text.lower())
+        self.assertIn("A cat is an animal.", reply.text)
+        fact = self.db["cro_facts"].find_one({"sourceIds": source_id})
+        self.assertEqual(fact["claimStatus"], "unverified")
+        self.assertEqual(fact["confidence"], 0.35)
+
+    def test_follow_up_uses_the_previous_question_topic(self):
+        reply = CroBrain(mongo_db=self.db).converse("What about it?", context="What is Crowdwide?")
+        self.assertTrue(reply.ok)
+        self.assertIn("social discovery platform", reply.text)
 
     def test_extraction_is_idempotent_and_source_hash_persistent(self):
         source = ObjectId()
@@ -181,6 +184,15 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.assertIn(first_source, after["sourceIds"])
         self.assertIn(second_source, after["sourceIds"])
 
+    def test_conflicting_claims_are_flagged_and_not_presented_as_facts(self):
+        self.engine.extract("Cats are mammals.", "posts", ObjectId())
+        self.engine.extract("Cats are reptiles.", "posts", ObjectId())
+        facts = list(self.db["cro_facts"].find({"subjectKey": "cats"}))
+        self.assertEqual({fact["claimStatus"] for fact in facts}, {"conflicting"})
+        answer = self.engine.compose_answer("What are cats?")
+        self.assertIn("conflicting, unverified reports", answer["text"])
+        self.assertEqual(answer["confidence"], "uncertain")
+
     def test_questions_are_not_stored_or_repeated_as_facts(self):
         source = ObjectId()
         question = "Why can a simple disagreement turn into an argument?"
@@ -195,11 +207,48 @@ class HybridKnowledgeTests(unittest.TestCase):
         self.db["cro_facts"].insert_one(polluted)
         answer = self.engine.compose_answer(question)
         self.assertIsNone(answer)
-        cro = CroBrain(os.path.join(tempfile.mkdtemp(), "question.sqlite3"), seed=3)
-        cro.knowledge = self.engine
-        cro.mongo_db = self.db
+        cro = CroBrain(mongo_db=self.db)
         reply = cro.converse(question)
         self.assertNotIn(question, reply.text)
+
+class NeuralModelTests(unittest.TestCase):
+    def test_compact_network_trains_embeddings_and_generates_without_external_runtime(self):
+        model = CompactLanguageModel()
+        texts = [
+            "cats are clever animals cats have whiskers cats chase small balls",
+            "dogs are friendly animals dogs have tails dogs chase round balls",
+            "cats and dogs are common household animals with playful habits",
+            "friendly animals need food water shelter and regular attention",
+        ]
+        candidate, metrics = model.train_candidate(texts, "test-batch")
+        self.assertTrue(metrics["accepted"], metrics)
+        self.assertLessEqual(len(candidate.vocabulary), 768)
+        self.assertEqual(len(candidate.embeddings[0]), 16)
+        self.assertTrue(candidate.generate("cats are", seed=1, max_tokens=8))
+        self.assertGreater(candidate.similarity("cats", "cats"), 0.99)
+        self.assertTrue(candidate.neighbors("cats", limit=3))
+
+    def test_model_weights_and_active_version_survive_restart(self):
+        db = mongomock.MongoClient(tz_aware=True)["cro-model"]
+        first = CroBrain(mongo_db=db)
+        texts = [
+            "cats are clever animals cats have whiskers cats chase small balls",
+            "dogs are friendly animals dogs have tails dogs chase round balls",
+            "cats and dogs are common household animals with playful habits",
+            "friendly animals need food water shelter and regular attention",
+        ]
+        result = first.train_batch(texts, "persistent-test-batch")
+        self.assertTrue(result["accepted"], result)
+        pointer = db["cro_model_state"].find_one({"_id": "language"})
+        stored = db["cro_neural_models"].find_one({"_id": pointer["modelId"]})
+        self.assertGreater(len(stored["weights"]["embeddings"]), 1)
+
+        restarted = CroBrain(mongo_db=db)
+        self.assertEqual(restarted.model.version, "cro-cbow-v1")
+        self.assertTrue(restarted.generate("cats are", seed=4))
+        retried = restarted.train_batch(texts, "persistent-test-batch")
+        self.assertTrue(retried["alreadyPublished"])
+        self.assertEqual(db["cro_neural_models"].count_documents({"name": "cro-language"}), 1)
 
 
 def make_world():
@@ -211,7 +260,7 @@ def make_world():
 
 def make_service(db, **overrides):
     settings = Settings(mongodb_uri="x", cro_email="cro@crowdwide.ai", learn_slice=50, **overrides)
-    return CroService(settings, Store(db), brain())
+    return CroService(settings, Store(db), CroBrain(mongo_db=db))
 
 
 def add_post(db, author, body, **extra):
@@ -237,6 +286,7 @@ class ServiceTests(unittest.TestCase):
         return actions[0]
 
     def test_ping_in_comment_gets_a_reply_under_that_comment(self):
+        self.svc.store.knowledge.extract("A cat is an animal.", "posts", ObjectId())
         post = add_post(self.db, self.alice, "Cats are great pets.")
         comment = self.db.comments.insert_one({"post": post, "author": self.alice, "body": "@cro is a cat an animal?",
                                                "createdAt": utcnow()}).inserted_id
@@ -246,7 +296,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((action["kind"], action["mode"], action["origin"]), ("comment", "self", "ping"))
         self.assertEqual(action["actor"], self.cro)
         self.assertEqual(action["target"], {"post": post, "comment": comment})
-        self.assertIn("cat", action["payload"]["body"].lower())
+        self.assertIn("unverified", action["payload"]["body"].lower())
         self.assertEqual(self.db.crojobs.find_one({"_id": job})["status"], "done")
 
     def test_ping_in_post_comments_on_the_post(self):
@@ -266,6 +316,7 @@ class ServiceTests(unittest.TestCase):
         self.assertIn("Key terms", self.one_action()["payload"]["body"])
 
     def test_write_for_me_needs_the_member_and_is_never_self_mode(self):
+        self.svc.store.knowledge.extract("Cats are mammals.", "posts", ObjectId())
         post = add_post(self.db, self.alice, "@cro write me a post about cats")
         add_job(self.db, post=post, requestedBy=self.alice, text="@cro write me a post about cats")
         self.svc.process_jobs()
@@ -354,7 +405,7 @@ class ServiceTests(unittest.TestCase):
         add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text=question)
         with patch.object(self.svc.brain, "converse", return_value=Reply("Crowdwide is a social discovery platform.")) as converse:
             self.svc.process_jobs()
-        converse.assert_called_once_with(question)
+        converse.assert_called_once_with(question, context="")
 
     def test_chat_resolves_follow_up_pronoun_without_history_wrapper(self):
         conversation = self.db.croconversations.insert_one({
@@ -368,7 +419,7 @@ class ServiceTests(unittest.TestCase):
         add_job(self.db, type="chat", conversation=conversation, requestedBy=self.alice, text="What is it?")
         with patch.object(self.svc.brain, "converse", return_value=Reply("Crowdwide is a social discovery platform.")) as converse:
             self.svc.process_jobs()
-        converse.assert_called_once_with("What is crowdwide?")
+        converse.assert_called_once_with("What is crowdwide?", context="What is Crowdwide?")
 
     def test_heartbeat_distinguishes_trained_sources_from_language_batches(self):
         for kind, count in (("posts", 2), ("comments", 1)):
@@ -391,7 +442,7 @@ class LearningTests(unittest.TestCase):
     def setUp(self):
         self.db, self.cro, self.alice = make_world()
         self.svc = make_service(self.db, learn_cold_start_max=1000)
-        self.svc.brain = CroBrain(os.path.join(tempfile.mkdtemp(), "l.sqlite3"), seed=2)
+        self.svc.brain = CroBrain(mongo_db=self.db)
         self.svc.writer.brain = self.svc.brain
         base = utcnow() - timedelta(hours=1)
         self.t = lambda n: base + timedelta(seconds=n)
@@ -405,33 +456,75 @@ class LearningTests(unittest.TestCase):
         private = self.db.communities.insert_one({"name": "Secret", "isPrivate": True}).inserted_id
         optout = self.db.users.insert_one({"name": "O", "email": "o@x.com", "croAiOptOut": True}).inserted_id
         closed = self.db.users.insert_one({"name": "F", "email": "f@x.com", "privacy": "followers"}).inserted_id
-        add_post(self.db, self.alice, "The gardens bloom bright every single spring morning.", createdAt=self.t(1))
+        public_post = add_post(self.db, self.alice, "The gardens bloom bright every single spring morning.", createdAt=self.t(1))
         add_post(self.db, self.alice, "Secret community plans about purple elephants today.", community=private, createdAt=self.t(2))
         add_post(self.db, optout, "Opted out member writes about orange giraffes daily.", createdAt=self.t(3))
         add_post(self.db, closed, "Followers only member writes about yellow turtles daily.", createdAt=self.t(4))
         add_post(self.db, self.alice, "A draft nobody published about blue whales swimming.", status="draft", createdAt=self.t(5))
         hidden = add_post(self.db, self.alice, "Another private thread of green parrots talking.", community=private, createdAt=self.t(6))
         self.db.comments.insert_one({"post": hidden, "author": self.alice, "body": "Comment under a private post about pink frogs.", "createdAt": self.t(7)})
-        self.db.comments.insert_one({"post": add_post(self.db, self.alice, "A public post for comments to sit under today.", createdAt=self.t(8)),
-                                     "author": self.alice, "body": "A public comment about lovely ripe mangoes today.", "createdAt": self.t(9)})
+        comment_post = add_post(self.db, self.alice, "A public post for comments to sit under today.", createdAt=self.t(8))
+        public_comment = self.db.comments.insert_one({"post": comment_post, "author": self.alice,
+            "body": "A public comment about lovely ripe mangoes today.", "createdAt": self.t(9)}).inserted_id
         self.drain()
         self.assertGreater(self.db.crolearnedsources.count_documents({}), 0)
-        rows = self.svc.brain.con.execute("SELECT text FROM learned_sentences").fetchall()
-        text = " ".join(r[0] for r in rows).lower()
-        for ok in ("gardens", "mangoes"):
-            self.assertIn(ok, text)
+        learned = {row["sourceId"] for row in self.db["cro_sources"].find({"status": "processed"})}
+        self.assertIn(public_post, learned)
+        self.assertIn(public_comment, learned)
+        self.assertNotIn(hidden, learned)
+        self.assertEqual(self.db["cro_training_examples"].count_documents({"sourceType": "comments"}), 0)
+        training_text = " ".join(row.get("text", "") for row in self.db["cro_training_examples"].find({})).lower()
         for secret in ("elephants", "giraffes", "turtles", "whales", "parrots", "frogs"):
-            self.assertNotIn(secret, text)
+            self.assertNotIn(secret, training_text)
 
     def test_watermark_makes_learning_incremental(self):
         add_post(self.db, self.alice, "The gardens bloom bright every single spring morning.", createdAt=self.t(1))
         self.drain()
-        count = self.svc.brain.stats()["sentences"]
+        count = self.svc.store.learned_source_count("posts")
         self.assertFalse(self.svc.learn_step(), "nothing new: no work")
         add_post(self.db, self.alice, "Fresh coffee smells wonderful early in the morning.", createdAt=self.t(30))
         self.drain()
-        self.assertGreater(self.svc.brain.stats()["sentences"], count)
-        self.assertEqual(self.svc.brain.get_meta("learned_posts"), "2")
+        self.assertGreater(self.svc.store.learned_source_count("posts"), count)
+        self.assertEqual(self.svc.store.learned_source_count("posts"), 2)
+
+    def test_posts_are_extracted_individually_and_exact_duplicates_only_train_once(self):
+        body = "Cats are mammals and common pets in many homes around the world."
+        first = add_post(self.db, self.alice, body, createdAt=self.t(1))
+        second = add_post(self.db, self.alice, body, createdAt=self.t(2))
+        self.assertTrue(self.svc.learn_step())
+        self.assertEqual(self.db["cro_sources"].count_documents({"status": "processed"}), 1)
+        duplicate = self.db["cro_sources"].find_one({"sourceId": second})
+        self.assertEqual(duplicate["status"], "duplicate")
+        self.assertEqual(duplicate["duplicateOf"], first)
+        self.assertEqual(self.db["cro_training_examples"].count_documents({"status": "queued"}), 1)
+        self.assertEqual(self.db["cro_facts"].count_documents({"sourceIds": second}), 1)
+
+    def test_training_lease_is_reclaimed_after_restart(self):
+        post = add_post(self.db, self.alice, "Fresh public text gives Cro a small model training sample today.")
+        text = clean_for_learning(self.db.posts.find_one({"_id": post})["body"])
+        self.svc.store.queue_training_example("posts", post, self.alice, text)
+        claimed = self.svc.store.claim_training_examples(limit=1)
+        self.assertEqual(len(claimed), 1)
+        self.db["cro_training_examples"].update_one(
+            {"_id": claimed[0]["_id"]}, {"$set": {"lockUntil": utcnow() - timedelta(seconds=1)}},
+        )
+        restarted_store = Store(self.db)
+        recovered = restarted_store.claim_training_examples(limit=1)
+        self.assertEqual(recovered[0]["_id"], claimed[0]["_id"])
+        self.assertEqual(recovered[0]["attempts"], 2)
+
+    def test_training_runs_in_small_batch_after_knowledge_extraction(self):
+        for index in range(4):
+            add_post(self.db, self.alice,
+                f"Cats are useful animals and post number {index} gives the local language model enough context.",
+                createdAt=self.t(index))
+        self.assertTrue(self.svc.learn_step())
+        queued = self.db["cro_training_examples"].count_documents({"status": "queued"})
+        self.assertEqual(queued, 4)
+        self.assertEqual(self.db["cro_model_state"].count_documents({}), 0)
+        self.svc.train_step()
+        self.assertEqual(self.db["cro_training_examples"].count_documents({"status": "trained"}), 4)
+        self.assertEqual(self.db["cro_model_state"].count_documents({"_id": "language"}), 1)
 
     def test_backfill_visits_posts_with_newer_updated_at_without_skipping(self):
         for n in range(32):
@@ -494,15 +587,11 @@ class LearningTests(unittest.TestCase):
         for _ in range(10):
             if not svc.learn_step():
                 break
-        self.assertEqual(svc.brain.get_meta("learned_posts"), "2")
+        self.assertEqual(svc.store.learned_source_count("posts"), 2)
 
     def test_autopost_is_gated_and_not_repeated(self):
-        self.assertTrue(self.svc.autopost_step())
-        action = self.db.croactions.find_one({})
-        self.assertEqual((action["mode"], action["origin"], action["status"]), ("self", "autonomous", "proposed"))
-        self.assertFalse(self.svc.autopost_step(), "one open proposal at a time")
-        self.db.croactions.update_one({}, {"$set": {"status": "published"}})
-        self.assertFalse(self.svc.autopost_step(), "and not again before the interval passes")
+        self.assertFalse(self.svc.autopost_step(), "Cro must not draft unsupported facts")
+        self.assertEqual(self.db.croactions.count_documents({}), 0)
 
 
 if __name__ == "__main__":

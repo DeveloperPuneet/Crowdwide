@@ -4,8 +4,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from lingua.brain.mind import QUESTION_WORDS
-from lingua.companion import COMPARE, DESCRIBE, EXAMPLES, GREETING, THANKS, WRITE
+QUESTION_WORDS = {
+    "who", "what", "where", "when", "why", "how", "which", "whose", "whom",
+}
+COMPARE = re.compile(r"^(?:compare|contrast|difference between)\b", re.I)
+DESCRIBE = re.compile(r"^(?:describe|define|explain|what is|what are)\b", re.I)
+EXAMPLES = re.compile(r"^(?:give|list|name)\s+(?:me\s+)?(?:some\s+)?examples?\b", re.I)
+GREETING = re.compile(r"^(?:hi|hello|hey|good morning|good afternoon|good evening)\b", re.I)
+THANKS = re.compile(r"^(?:thanks|thank you|thx)\b", re.I)
+WRITE = re.compile(r"^(?:write|draft|create|make|compose)\b", re.I)
 
 DRAFT_RE = re.compile(
     r"^(?:(?:please|pls|hey|hi)\s+)*(?:(?:can|could|would|will)\s+you\s+)?(?:(?:please|pls)\s+)?"
@@ -47,6 +54,7 @@ class Intent:
     draft_kind: str = ""            # post | article | poll          (draft only)
     topic: str = ""                 # draft: what to write about; ask: the question
     text: str = ""                  # summarize / rephrase / check: text the member typed after the command
+    question: str = ""              # original question phrasing, retained for "why/how" response composition
 
 
 def _delivery(text: str) -> tuple[str, str]:
@@ -105,7 +113,7 @@ def classify(command: str) -> Intent:
             "", text, flags=re.I,
         ).strip(" ?!.")
         topic = re.sub(r"[_-]+", " ", topic).strip()
-        return Intent("ask", delivery, topic=topic or text)
+        return Intent("ask", delivery, topic=topic or text, question=text)
     return Intent("help", delivery)
 
 

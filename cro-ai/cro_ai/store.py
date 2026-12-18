@@ -10,6 +10,7 @@ Collection names match the Mongoose models in src/models/CroJob.js, CroAction.js
 from __future__ import annotations
 
 import re
+import hashlib
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
 
@@ -46,10 +47,15 @@ class Store:
         self.state = db["crostates"]
         self.conversations = db["croconversations"]
         self.settings = db["sitesettings"]
+        self.training_examples = db["cro_training_examples"]
         self._cro_id: ObjectId | None = None
         self.db["crolearnedsources"].create_index([("kind", ASCENDING), ("sourceId", ASCENDING)], unique=True)
         self.db["crolearnedsources"].create_index([("learnedAt", DESCENDING)])
         self.db["cro_learning_checkpoints"].create_index([("kind", ASCENDING)], unique=True)
+        self.training_examples.create_index(
+            [("sourceType", ASCENDING), ("sourceId", ASCENDING)], unique=True, sparse=True,
+        )
+        self.training_examples.create_index([("status", ASCENDING), ("createdAt", ASCENDING)])
         self.knowledge = KnowledgeEngine(db)
         self.knowledge.seed_identity()
 
@@ -179,6 +185,31 @@ class Store:
 
     def _private_community_ids(self) -> list[ObjectId]:
         return [row["_id"] for row in self.communities.find({"isPrivate": True}, {"_id": 1})]
+
+    def source_is_eligible(self, kind: str, source_id) -> dict | None:
+        """Recheck visibility and opt-out immediately before a source is learned."""
+        author_filter = {"$nin": self._excluded_author_ids()}
+        public_community_filter = {"$nin": self._private_community_ids()}
+        if kind == "posts":
+            return self.posts.find_one({
+                "_id": source_id, "status": "published",
+                "type": {"$in": ["post", "article", "poll"]},
+                "author": author_filter, "community": public_community_filter,
+                "body": {"$type": "string", "$ne": ""},
+            })
+        if kind == "comments":
+            comment = self.comments.find_one({
+                "_id": source_id, "author": author_filter,
+                "body": {"$type": "string", "$ne": ""},
+            })
+            if not comment:
+                return None
+            parent = self.posts.find_one({
+                "_id": comment.get("post"), "status": "published",
+                "author": author_filter, "community": public_community_filter,
+            })
+            return comment if parent else None
+        return None
 
     def learnable_posts(self, since: datetime | None, limit: int, newest_first: bool = False) -> list[dict]:
         query: dict[str, Any] = {
@@ -318,7 +349,8 @@ class Store:
         """Creation time of the n-th newest public post: a fresh database learns from there forward, not all history."""
         if n <= 0:
             return utcnow()
-        rows = list(self.posts.find({"status": "published", "community": {"$nin": self._private_community_ids()}},
+        rows = list(self.posts.find({"status": "published", "author": {"$nin": self._excluded_author_ids()},
+                                    "community": {"$nin": self._private_community_ids()}},
                                     {"createdAt": 1}).sort("createdAt", DESCENDING).skip(n - 1).limit(1))
         return (rows[0]["createdAt"] - timedelta(milliseconds=1)) if rows else datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -361,6 +393,86 @@ class Store:
                           "sourceCreatedAt": row.get("createdAt"), "learnedAt": now}},
                 upsert=True,
             )
+
+    def learning_watermark(self, kind: str) -> datetime | None:
+        row = self.db["cro_learning_checkpoints"].find_one({"kind": f"watermark-{kind}"})
+        return row.get("createdAt") if row else None
+
+    def set_learning_watermark(self, kind: str, value: datetime) -> None:
+        self.db["cro_learning_checkpoints"].update_one(
+            {"kind": f"watermark-{kind}"},
+            {"$set": {"kind": f"watermark-{kind}", "createdAt": value, "updatedAt": utcnow()}},
+            upsert=True,
+        )
+
+    def queue_training_example(self, kind: str, source_id: ObjectId, author, text: str) -> bool:
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        existing = self.training_examples.find_one({"sourceType": kind, "sourceId": source_id})
+        if existing and existing.get("contentHash") == digest:
+            return False
+        if existing and existing.get("status") in {"trained", "processing"}:
+            self.request_learning_rebuild("source-updated-after-training")
+        now = utcnow()
+        self.training_examples.update_one(
+            {"sourceType": kind, "sourceId": source_id},
+            {"$set": {
+                "sourceType": kind, "sourceId": source_id, "authorId": author,
+                "contentHash": digest, "text": text, "status": "queued",
+                "attempts": 0, "retryAt": None, "lockUntil": None, "updatedAt": now,
+            }, "$setOnInsert": {"createdAt": now}},
+            upsert=True,
+        )
+        return True
+
+    def claim_training_examples(self, limit: int = 4, max_attempts: int = 3,
+                                lock_seconds: int = 180) -> list[dict]:
+        now = utcnow()
+        self.training_examples.update_many(
+            {"status": "processing", "attempts": {"$gte": max_attempts}, "lockUntil": {"$lt": now}},
+            {"$set": {"status": "failed", "error": "Cro could not finish this training batch.",
+                      "updatedAt": now}, "$unset": {"text": ""}},
+        )
+        claimed = []
+        while len(claimed) < limit:
+            row = self.training_examples.find_one_and_update(
+                {
+                    "attempts": {"$lt": max_attempts},
+                    "$or": [
+                        {"status": "queued", "$or": [{"retryAt": None}, {"retryAt": {"$lte": now}}]},
+                        {"status": "processing", "lockUntil": {"$lt": now}},
+                    ],
+                },
+                {"$set": {"status": "processing", "lockUntil": now + timedelta(seconds=lock_seconds),
+                          "updatedAt": now},
+                 "$inc": {"attempts": 1}},
+                sort=[("createdAt", ASCENDING)],
+                return_document=ReturnDocument.AFTER,
+            )
+            if not row:
+                break
+            claimed.append(row)
+        return claimed
+
+    def finish_training_example(self, example_id: ObjectId, status: str, *,
+                                max_attempts: int = 3, error: str = "") -> str:
+        row = self.training_examples.find_one({"_id": example_id}, {"attempts": 1}) or {}
+        attempts = int(row.get("attempts", 0))
+        now = utcnow()
+        if status == "retry" and attempts < max_attempts:
+            self.training_examples.update_one(
+                {"_id": example_id},
+                {"$set": {"status": "queued", "retryAt": now + timedelta(minutes=min(15, 2 ** (attempts - 1))),
+                          "lockUntil": None, "error": error[:500], "updatedAt": now}},
+            )
+            return "queued"
+        terminal = "failed" if status == "retry" else status
+        self.training_examples.update_one(
+            {"_id": example_id},
+            {"$set": {"status": terminal, "lockUntil": None, "retryAt": None,
+                      "updatedAt": now, **({"error": error[:500]} if error else {})},
+             "$unset": {"text": ""}},
+        )
+        return terminal
 
     def upsert_learning_job(self, source_type: str, source_id: ObjectId, status: str = "pending",
                             content_hash: str = "") -> None:
@@ -412,24 +524,22 @@ class Store:
     def reconcile_missing_sources(self, limit: int = 100) -> int:
         """Remove facts whose source post/comment was deleted or is no longer eligible."""
         changed = 0
-        for source in list(self.db["cro_sources"].find({"status": "processed"}).limit(limit)):
+        for source in list(self.db["cro_sources"].find({"status": {"$in": ["processed", "duplicate"]}}).limit(limit)):
             source_id = source.get("sourceId")
             kind = source.get("sourceType")
-            if kind == "posts":
-                exists = self.posts.find_one({"_id": source_id, "status": "published"})
-            elif kind == "comments":
-                exists = self.comments.find_one({"_id": source_id})
-                if exists:
-                    post = self.posts.find_one({"_id": exists.get("post"), "status": "published"})
-                    exists = post if post else None
-            else:
-                exists = None
+            exists = self.source_is_eligible(kind, source_id)
             if not exists:
                 self.knowledge.mark_unavailable(kind, source_id)
                 self.db["cro_learning_jobs"].update_one(
                     {"sourceType": kind, "sourceId": source_id},
                     {"$set": {"status": "obsolete", "updatedAt": utcnow()}},
                 )
+                self.training_examples.update_one(
+                    {"sourceType": kind, "sourceId": source_id},
+                    {"$set": {"status": "obsolete", "updatedAt": utcnow()},
+                     "$unset": {"text": ""}},
+                )
+                self.request_learning_rebuild("source-became-ineligible")
                 changed += 1
         return changed
 
@@ -438,6 +548,15 @@ class Store:
         now = utcnow()
         self.state.update_one({"_id": "status"},
                               {"$set": {**fields, "heartbeatAt": now, "updatedAt": now}}, upsert=True)
+
+    def request_learning_rebuild(self, reason: str) -> None:
+        now = utcnow()
+        self.state.update_one(
+            {"_id": "status"},
+            {"$set": {"rebuildRequired": True, "rebuildReason": reason[:120],
+                      "rebuildRequestedAt": now, "updatedAt": now}},
+            upsert=True,
+        )
 
 
 def parse_dt(value: str | None) -> datetime | None:

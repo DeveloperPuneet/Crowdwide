@@ -9,15 +9,12 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 
-from lingua.brain.morph import singular_phrase
-
 from .brain import CroBrain
 from .intent import split_options, topic_term
 from .store import Store
 from .textutil import has_blocked_term, sanitize_public, slug_tag, trim_words, word_count
 
-VOICE_MIN_SENTENCES = 500   # below this the n-gram model has seen too little community writing to sound like anyone
-
+VOICE_MIN_TOKENS = 4000   # avoid generating community-style text from a tiny sample
 
 @dataclass
 class Draft:
@@ -61,7 +58,7 @@ class Writer:
         return self.draft_post(term, seed)
 
     def _facts(self, term: str, seed: int | None) -> tuple[str, list[str]]:
-        base = singular_phrase(term)
+        base = term.strip()
         text = self.brain.describe(base, seed=seed)
         return base, _sentences(text)
 
@@ -70,7 +67,7 @@ class Writer:
                                         f"Try a simpler or more common topic, or write it yourself and I can help with a poll.")
 
     def _voice_line(self, term: str, seed: int | None) -> str:
-        if self.brain.stats().get("sentences", 0) < VOICE_MIN_SENTENCES:
+        if self.brain.stats().get("tokens_seen", 0) < VOICE_MIN_TOKENS:
             return ""
         line = self.brain.generate(f"People on Crowdwide say {term}", seed=seed, max_tokens=22)
         line = re.sub(r"^People on Crowdwide say\s+", "", line, flags=re.I).strip()
@@ -92,7 +89,7 @@ class Writer:
         tag = slug_tag(base)
         closing = f"What do you think about {term}?"
         body = " ".join(keep) + f"\n\n{closing}" + (f" #{tag}" if tag else "")
-        note = "The facts come from my built-in knowledge, so they are provable. The closing question is a template."
+        note = "The statements come from unverified public posts; review them before publishing. The closing question is a template."
         return Draft(True, "post", sanitize_public(trim_words(body, limit) if word_count(body) > limit else body, 3900), note=note)
 
     def draft_article(self, term: str, seed: int | None = None) -> Draft:
@@ -112,25 +109,25 @@ class Writer:
             return self._unknown("article", term)
         parts = [
             f"# {title}",
-            f"{title} is a topic Cro can describe from evidence in its built-in LINGUA knowledge. "
-            f"The following points group related facts without treating each statement as a personal opinion.",
-            "## What it is",
-            " ".join(unique_facts[:3]),
+            f"The following statements were extracted from public Crowdwide posts about {title}. "
+            "They are user reports, not independently verified facts.",
+            "## Public reports",
+            " ".join(f"An unverified post says: {sentence}" for sentence in unique_facts[:3]),
         ]
         examples = self.brain.examples(base)
         if examples:
             examples_text = _list_phrase(examples[:8])
-            parts += ["## Known kinds", f"LINGUA identifies examples such as {examples_text}. These are taxonomy examples, not recent statistics."]
+            parts += ["## Related terms", f"Other extracted terms include {examples_text}; these are not verified categories or statistics."]
         if len(unique_facts) > 3:
-            parts += ["## Related facts", " ".join(unique_facts[3:6])]
+            parts += ["## More public reports", " ".join(f"An unverified post says: {sentence}" for sentence in unique_facts[3:6])]
         voice = self._voice_line(term, seed)
         if voice:
-            parts += ["## How people describe it", voice]
+            parts += ["## A statistical language-model continuation", voice]
         body = "\n\n".join(parts)
         if word_count(body) > limits["article"]:
             body = trim_words(body, limits["article"])
-        note = ("Facts and kinds come from my built-in knowledge (provable)."
-                + (" One paragraph is statistical, learned from community writing: check it." if voice else "")
+        note = ("Statements are unverified reports extracted from public posts; check them before approval."
+                + (" The closing paragraph is statistical language generation, not checked for truth." if voice else "")
                 + (" It is short, so it may publish as a normal post." if word_count(body) < limits["post"] else ""))
         return Draft(True, "article", sanitize_public(body, 3900), note=note)
 
@@ -145,7 +142,7 @@ class Writer:
                 options = [k[:1].upper() + k[1:] for k in rng.sample(kinds, min(4, len(kinds)))]
                 question = f"Which {base} do you like best?"
                 return self._poll(question, options, f"A quick poll about {term}. Vote, then tell us why in the comments.",
-                                  "Options are kinds of that topic from my built-in knowledge.")
+                                  "Options are extracted from unverified public posts.")
             return Draft(False, "poll", error="I need two options (“coffee or tea”) or a topic whose kinds I know, like “animals”.")
         if len(options) < 2:
             return Draft(False, "poll", error="Give me a topic or two options, for example “make a poll: coffee or tea”.")
@@ -178,16 +175,16 @@ class Writer:
 
     def _fact_post(self, today: date) -> Draft | None:
         rng = random.Random(today.toordinal())
-        with self.brain.lock:
-            terms = [t for t, kind in self.brain.mind.lex.kinds.items() if kind == "count" and " " not in t and len(t) > 2]
+        terms = [term for term in self.brain.topics() if " " not in term and len(term) > 2]
         rng.shuffle(terms)
         for term in terms[:40]:
             _, facts = self._facts(term, today.toordinal())
             if len(facts) >= 2:
                 tag = slug_tag(term)
-                body = "Did you know?\n" + " ".join(facts[:3]) + f"\n\nWhat else do you know about {term}? #{tag}"
+                reports = " ".join(f"An unverified public post reports: {fact}" for fact in facts[:3])
+                body = reports + f"\n\nWhat else do you know about {term}? #{tag}"
                 return Draft(True, "post", sanitize_public(body, 3900),
-                             note="A fact post from my built-in knowledge (provable). I pick the topic at random.")
+                             note="Statements are unverified reports extracted from public posts; check them before approval.")
         return None
 
     # ------------------------------------------------------------------ commentary for a quote-post

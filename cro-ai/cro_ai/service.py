@@ -6,6 +6,7 @@ ping) or waits for a human (everything written for a member, and Cro's own posts
 from __future__ import annotations
 
 import logging
+import hashlib
 import re
 import threading
 import time
@@ -18,7 +19,7 @@ from .brain import CroBrain, Reply
 from .config import Settings
 from .intent import Intent, classify
 from .knowledge import question_topic
-from .store import Store, parse_dt, short, utcnow
+from .store import Store, short, utcnow
 from .textutil import clean_for_learning, sanitize_public, strip_handles, trim_words, word_count
 from .writer import Draft, Writer
 
@@ -41,9 +42,7 @@ class CroService:
         self.started = utcnow()
         self.last_learn_check = 0.0
         self.backlog = True
-        self.learn_slices_since_flush = 0
         self._post_backfill_cursor: dict | None = None
-        self._post_backfill_slices = 0
 
     # ================================================================== jobs
     def process_jobs(self, limit: int = 20) -> int:
@@ -87,7 +86,8 @@ class CroService:
                 prompt = re.sub(
                     r"\b(?:they|them|it|that|this)\b", prior_topic, question, count=1, flags=re.I,
                 )
-        reply = self.brain.converse(prompt)
+        reply_context = previous if prompt != question else ""
+        reply = self.brain.converse(prompt, context=reply_context)
         answer = reply.text or "I don't know that yet. I can answer questions supported by my current knowledge."
         self.store.append_assistant_message(job.get("conversation"), answer, reply.confidence)
         self.store.finish_job(job["_id"], "done")
@@ -196,7 +196,7 @@ class CroService:
         if intent.name == "refuse_learn":
             return Reply(LEARN_REFUSED, ok=True, kind="refuse", confidence="stated")
         if intent.name == "ask":
-            reply = brain.converse(intent.topic)
+            reply = brain.converse(intent.question or intent.topic)
             if reply.kind == "learned" or not reply.text:
                 return Reply(HELP, ok=False, kind="help")
             if not reply.ok:
@@ -218,13 +218,11 @@ class CroService:
         for job in self.store.due_learning_retries(limit=3):
             kind = str(job.get("sourceType") or "")
             source_id = job.get("sourceId")
-            row = None
-            if kind == "posts":
-                row = self.store.posts.find_one({"_id": source_id})
-            elif kind == "comments":
-                row = self.store.comments.find_one({"_id": source_id})
+            row = self.store.source_is_eligible(kind, source_id)
             if not row:
+                self.store.knowledge.mark_unavailable(kind, source_id)
                 self.store.finish_learning_job(kind, source_id, "obsolete")
+                self.store.request_learning_rebuild("source-became-ineligible")
                 continue
             text = clean_for_learning(row.get("body", ""))
             if not text:
@@ -235,6 +233,9 @@ class CroService:
                     text, kind, source_id, row.get("author"), evidence="user-generated",
                 )
                 self.store.finish_learning_job(kind, source_id, "done", result)
+                self.store.record_learned_sources(kind, [row])
+                if kind == "posts" and not result.get("duplicate"):
+                    self.store.queue_training_example(kind, source_id, row.get("author"), text)
                 processed += 1
             except Exception as exc:
                 status = self.store.retry_learning_job(
@@ -245,28 +246,35 @@ class CroService:
         return processed
 
     def _learn_rows(self, kind: str, rows: list[dict]) -> None:
-        cleaned_rows = [(row, clean_for_learning(row.get("body", ""))) for row in rows]
-        learned_rows = [row for row, text in cleaned_rows if text]
-        texts = [text for _, text in cleaned_rows if text]
-        if texts:
-            self.brain.learn(texts, source=f"crowdwide:{kind}:{rows[-1]['createdAt'].date().isoformat()}")
-            self.store.record_learned_sources(kind, learned_rows)
-        for row, text in cleaned_rows:
-            if not text:
+        for row in rows:
+            source_id = row["_id"]
+            eligible_row = self.store.source_is_eligible(kind, source_id)
+            if not eligible_row:
+                self.store.knowledge.mark_unavailable(kind, source_id)
+                self.store.finish_learning_job(kind, source_id, "obsolete")
+                self.store.request_learning_rebuild("source-became-ineligible")
                 continue
-            self.store.upsert_learning_job(kind, row["_id"], "processing")
+            row = eligible_row
+            text = clean_for_learning(row.get("body", ""))
+            if not text:
+                self.store.upsert_learning_job(kind, source_id, "skipped")
+                self.store.finish_learning_job(kind, source_id, "skipped")
+                continue
+            self.store.upsert_learning_job(kind, source_id, "processing")
             try:
                 result = self.store.knowledge.extract(
-                    text, kind, row["_id"], row.get("author"), evidence="user-generated",
+                    text, kind, source_id, row.get("author"), evidence="user-generated",
                 )
-                self.store.finish_learning_job(kind, row["_id"], "done", result)
+                self.store.record_learned_sources(kind, [row])
+                if kind == "posts" and not result.get("duplicate"):
+                    self.store.queue_training_example(kind, source_id, row.get("author"), text)
+                self.store.finish_learning_job(kind, source_id, "done", result)
             except Exception as exc:
                 status = self.store.retry_learning_job(
-                    kind, row["_id"], max_attempts=self.s.learning_job_attempts,
+                    kind, source_id, max_attempts=self.s.learning_job_attempts,
                     error=f"{type(exc).__name__}: {exc}",
                 )
-                log.warning("learning source %s %s ended in %s", kind, row["_id"], status)
-        self.brain.set_meta(f"learned_{kind}", str(self.store.learned_source_count(kind)))
+                log.warning("learning source %s %s ended in %s", kind, source_id, status)
 
     def learn_step(self) -> bool:
         """Learn from one slice of new public content. Returns True while there is still a backlog."""
@@ -282,56 +290,85 @@ class CroService:
                     "kind": "posts", "complete": False,
                     "createdAt": rows[-1].get("createdAt"), "sourceId": rows[-1]["_id"],
                 }
-                self.brain.set_meta("wm_posts", rows[-1]["createdAt"].isoformat())
-                self._post_backfill_slices += 1
-                if self._post_backfill_slices >= self.s.persist_every_slices:
-                    self.brain.flush_to_mongo()
-                    self.store.advance_post_backfill(rows[-1])
-                    self._post_backfill_cursor = None
-                    self._post_backfill_slices = 0
+                self.store.advance_post_backfill(rows[-1])
+                self._post_backfill_cursor = None
                 self.backlog = True
                 return True
-            if self._post_backfill_cursor:
-                self.brain.flush_to_mongo()
-                self.store.advance_post_backfill(self._post_backfill_cursor)
-                self._post_backfill_cursor = None
-                self._post_backfill_slices = 0
             self.store.advance_post_backfill(None, complete=True)
 
-        wm_posts = parse_dt(self.brain.get_meta("wm_posts"))
-        wm_comments = parse_dt(self.brain.get_meta("wm_comments"))
+        wm_posts = self.store.learning_watermark("posts")
+        wm_comments = self.store.learning_watermark("comments")
         if wm_posts is None and wm_comments is None:
             floor = self.store.cold_start_floor(self.s.learn_cold_start_max)
-            self.brain.set_meta("wm_posts", floor.isoformat())
-            self.brain.set_meta("wm_comments", floor.isoformat())
+            self.store.set_learning_watermark("posts", floor)
+            self.store.set_learning_watermark("comments", floor)
             wm_posts = wm_comments = floor
         for kind, wm, fetch in (("posts", wm_posts, self.store.learnable_posts), ("comments", wm_comments, self.store.learnable_comments)):
             rows = fetch(wm, self.s.learn_slice)
             if not rows:
                 continue
             self._learn_rows(kind, rows)
-            self.brain.set_meta(f"wm_{kind}", rows[-1]["createdAt"].isoformat())
-            self.learn_slices_since_flush += 1
-            if self.learn_slices_since_flush >= self.s.persist_every_slices:
-                self.brain.flush_to_mongo()
-                self.learn_slices_since_flush = 0
+            self.store.set_learning_watermark(kind, rows[-1]["createdAt"])
             self.backlog = True
             return True
         if wm_posts:
             edited = self.store.edited_posts_slice(edit_checkpoint, wm_posts, self.s.learn_slice)
             if edited:
                 self._learn_rows("posts", edited)
-                self.brain.flush_to_mongo()
                 self.store.advance_post_edit_checkpoint(edited[-1])
-                self.learn_slices_since_flush = 0
                 self.backlog = True
                 return True
         self.store.reconcile_missing_sources()
         self.backlog = False
-        if self.learn_slices_since_flush:
-            self.brain.flush_to_mongo()
-            self.learn_slices_since_flush = 0
         return False
+
+    def train_step(self) -> int:
+        """Train a bounded neural batch from eligible posts, separately from fact extraction."""
+        examples = self.store.claim_training_examples(limit=self.s.train_batch_size)
+        if not examples:
+            return 0
+        texts = []
+        valid_examples = []
+        for example in examples:
+            kind = str(example.get("sourceType") or "")
+            source_id = example.get("sourceId")
+            row = self.store.source_is_eligible(kind, source_id)
+            if not row:
+                self.store.knowledge.mark_unavailable(kind, source_id)
+                self.store.finish_training_example(example["_id"], "obsolete")
+                self.store.request_learning_rebuild("source-became-ineligible")
+                continue
+            current_text = clean_for_learning(row.get("body", ""))
+            if not current_text:
+                self.store.finish_training_example(example["_id"], "skipped")
+                continue
+            digest = hashlib.sha256(current_text.encode("utf-8")).hexdigest()
+            if digest != example.get("contentHash"):
+                self.store.queue_training_example(kind, source_id, row.get("author"), current_text)
+                continue
+            texts.append(current_text)
+            valid_examples.append(example)
+        if not valid_examples:
+            return 0
+        batch_id = hashlib.sha256("|".join(
+            f"{row.get('sourceType')}:{row.get('sourceId')}:{row.get('contentHash')}" for row in valid_examples
+        ).encode("utf-8")).hexdigest()
+        try:
+            result = self.brain.train_batch(texts, batch_id)
+        except Exception as exc:
+            log.exception("Cro neural training batch failed")
+            for example in valid_examples:
+                self.store.finish_training_example(
+                    example["_id"], "retry", max_attempts=self.s.learning_job_attempts,
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            return len(valid_examples)
+        status = "trained" if result.get("accepted") else "rejected"
+        for example in valid_examples:
+            self.store.finish_training_example(example["_id"], status)
+        if not result.get("accepted"):
+            log.info("Cro neural candidate rejected: %s", result.get("reason", "validation"))
+        return len(valid_examples)
 
     # ================================================================== Cro's own initiative
     def autopost_step(self) -> bool:
@@ -359,16 +396,16 @@ class CroService:
         learned_posts = self.store.learned_source_count("posts")
         learned_comments = self.store.learned_source_count("comments")
         self.store.heartbeat(
-            version="1", startedAt=self.started,
+            version="2", startedAt=self.started,
             learnedPosts=learned_posts,
             learnedComments=learned_comments,
-            sentences=stats.get("sentences", 0), facts=stats.get("asserted_facts", stats.get("facts", 0)),
+            sentences=stats.get("tokens_seen", 0), facts=stats.get("facts", 0),
             documents=learned_posts + learned_comments, languageBatches=stats.get("documents", 0),
-            vocabulary=stats.get("vocabulary", 0),
-            wordOccurrences=stats.get("word_occurrences", 0), grammarPatterns=stats.get("grammar_candidates", 0),
-            categoryHypotheses=stats.get("category_hypotheses", 0), learningEvents=stats.get("learning_events", 0),
+            vocabulary=stats.get("vocabulary", 0), wordOccurrences=stats.get("tokens_seen", 0),
+            grammarPatterns=0, categoryHypotheses=0,
+            learningEvents=self.store.db["cro_learning_events"].count_documents({}),
             catchingUp=self.backlog, queue=self.store.pending_job_count(),
-            research=self.s.research, webLookup=self.s.web_lookup)
+            research=False, webLookup=False)
 
     def run_forever(self, stop: threading.Event, wake: threading.Event) -> None:
         log.info("Cro AI worker started")
@@ -381,6 +418,7 @@ class CroService:
                     if self.backlog or due:
                         self.last_learn_check = time.monotonic()
                         self.learn_step()
+                    self.train_step()
                     self.autopost_step()
                 if time.monotonic() - last_beat > 15:
                     self.heartbeat()

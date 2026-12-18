@@ -34,9 +34,7 @@ def main() -> int:
     client.admin.command("ping")
     logging.info("Connected to MongoDB database %r", db.name)
 
-    brain = CroBrain(settings.db_path, research=settings.research, web=settings.web_lookup,
-                     learn_facts=settings.learn_facts, seed=settings.seed, mongo_db=db)
-    brain.flush_to_mongo()
+    brain = CroBrain(mongo_db=db)
     service = CroService(settings, Store(db), brain)
     stop, wake = threading.Event(), threading.Event()
     def request_stop(*_):
@@ -59,10 +57,6 @@ def main() -> int:
         stop.set()
     finally:
         stop.set()
-        try:
-            brain.flush_to_mongo()
-        except Exception:
-            logging.exception("Could not persist Lingua brain during shutdown")
         server.shutdown()
         client.close()
     return 0
