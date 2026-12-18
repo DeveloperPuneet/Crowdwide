@@ -216,6 +216,111 @@ test('admins can read Cro training documents and extracted facts', async (t) => 
   assert.equal(legacy.body, 'Dogs are mammals.');
 });
 
+test('admin learning monitor reports persisted counts and only eligible source text', async (t) => {
+  const sourceId = oid();
+  const authorId = oid();
+  const nativeDb = {
+    collection(name) {
+      if (name === 'cro_learning_jobs') {
+        return {
+          aggregate: () => ({ toArray: async () => [{ _id: 'processing', count: 1 }] }),
+          find: () => ({
+            sort() { return this; },
+            limit() { return this; },
+            toArray: async () => [{
+              sourceType: 'posts', sourceId, status: 'processing', stage: 'extracting-concepts-and-claims',
+              authorId, createdAt: new Date('2026-12-18T10:00:00Z'),
+              sourceCreatedAt: new Date('2026-12-18T09:00:00Z'), result: { concepts: 1, facts: 2 },
+            }],
+          })
+        };
+      }
+      if (name === 'cro_training_examples') {
+        return {
+          aggregate: () => ({ toArray: async () => [{ _id: 'queued', count: 2 }] }),
+          find: () => ({
+            project() { return this; },
+            limit() { return this; },
+            toArray: async () => [{ sourceId, status: 'queued', attempts: 0 }],
+          })
+        };
+      }
+      if (name === 'crolearnedsources') {
+        return { countDocuments: async (filter) => filter.kind === 'posts' ? 5 : 3 };
+      }
+      if (['cro_facts', 'cro_concepts', 'cro_relationships'].includes(name)) {
+        return {
+          countDocuments: async () => ({ cro_facts: 12, cro_concepts: 9, cro_relationships: 4 })[name],
+          find: () => ({
+            project() { return this; },
+            limit() { return this; },
+            toArray: async () => name === 'cro_facts' ? [{
+              statement: 'A cat is a domesticated mammal.', subjectKey: 'cat', object: 'domesticated mammal',
+              confidence: 0.35, evidence: 'user-generated', claimStatus: 'unverified', sourceIds: [sourceId],
+            }] : name === 'cro_relationships' ? [{
+              subjectKey: 'cat', predicate: 'is', objectKey: 'domesticated mammal', sourceIds: [sourceId],
+            }] : [{ key: 'cat', name: 'Cat' }, { key: 'domesticated mammal', name: 'Domesticated mammal' }],
+          })
+        };
+      }
+      if (name === 'cro_learning_events') {
+        return { find: () => ({
+          sort() { return this; },
+          limit() { return this; },
+          toArray: async () => [{ kind: 'processed', sourceId, sourceType: 'posts', facts: 2 }],
+        }) };
+      }
+      throw new Error(`Unexpected collection ${name}`);
+    }
+  };
+  const previousReadyState = mongoose.connection.readyState;
+  const previousDb = mongoose.connection.db;
+  mongoose.connection.readyState = 1;
+  mongoose.connection.db = nativeDb;
+  t.after(() => {
+    mongoose.connection.readyState = previousReadyState;
+    mongoose.connection.db = previousDb;
+  });
+  const modelQuery = (result) => ({ select() { return this; }, lean: async () => result });
+  t.mock.method(require('../src/models/Post'), 'find', () => modelQuery([{
+    _id: sourceId, body: 'A cat is a domesticated mammal.', author: authorId,
+    createdAt: new Date('2026-12-18T09:00:00Z'),
+  }]));
+  t.mock.method(require('../src/models/Comment'), 'find', () => modelQuery([]));
+  t.mock.method(User, 'find', () => modelQuery([{ _id: authorId, name: 'Alice' }]));
+  t.mock.method(require('../src/models/Community'), 'find', () => modelQuery([]));
+
+  const monitor = await croAi.getAdminLearningMonitor();
+  assert.equal(monitor.available, true);
+  assert.equal(monitor.statistics.posts, 5);
+  assert.equal(monitor.statistics.comments, 3);
+  assert.equal(monitor.statistics.facts, 12);
+  assert.equal(monitor.statistics.pendingTraining, 2);
+  assert.equal(monitor.operations[0].body, 'A cat is a domesticated mammal.');
+  assert.equal(monitor.operations[0].author, 'Alice');
+  assert.equal(monitor.operations[0].stage, 'extracting-concepts-and-claims');
+  assert.equal(monitor.operations[0].facts[0].claimStatus, 'unverified');
+  assert.deepEqual(monitor.operations[0].concepts, ['Cat', 'Domesticated mammal']);
+  assert.equal(monitor.operations[0].languageExample.status, 'queued');
+  assert.equal(monitor.events[0].facts, 2);
+});
+
+test('admin learning status endpoint checks role authorization', async (t) => {
+  t.mock.method(croAi, 'getAdminLearningMonitor', async () => ({ available: true, operations: [] }));
+  const controller = require('../src/controllers/croController');
+  const denied = {
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  };
+  await controller.adminLearningStatus({ session: { user: { role: 'user' } } }, denied);
+  assert.equal(denied.statusCode, 403);
+  const authorized = {
+    json(body) { this.body = body; return this; },
+  };
+  await controller.adminLearningStatus({ session: { user: { role: 'admin' } } }, authorized);
+  assert.deepEqual(authorized.body, { ok: true, available: true, operations: [] });
+});
+
 test('clearing Cro chat removes the conversation and all saved chat jobs', async (t) => {
   const operations = [];
   t.mock.method(CroConversation, 'deleteOne', async (query) => { operations.push(['conversation', query]); return { deletedCount: 1 }; });
@@ -271,6 +376,10 @@ test('the /cro page renders for a member and shows the admin queue only to admin
   assert.doesNotMatch(member, /Learning and privacy/);
   const admin = await render({ ...base, isAdmin: true, currentUser: { ...base.currentUser, role: 'admin' } });
   assert.match(admin, /id="admin"/);
+  assert.match(admin, /id="admin-live-learning"/);
+  assert.match(admin, /data-cro-learning-monitor/);
+  assert.match(admin, /\/cro\/admin\/learning\/status/);
+  assert.doesNotMatch(member, /id="admin-live-learning"/);
   const withChat = await render({ ...base, chatConversation: { messages: [] }, jobs: [{ _id: oid(), request: { kind: 'post', topic: 'A topic' }, status: 'processing', createdAt: new Date() }] });
   assert.match(withChat, /Clear chat/);
   assert.match(withChat, /data-cro-job-id=/);

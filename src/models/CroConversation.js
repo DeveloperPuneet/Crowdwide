@@ -4,6 +4,7 @@ const messageSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'assistant'], required: true },
   content: { type: String, required: true, maxlength: 4000 },
   confidence: { type: String, maxlength: 60, default: '' },
+  job: { type: mongoose.Schema.Types.ObjectId, ref: 'CroJob', default: null },
   createdAt: { type: Date, default: Date.now }
 }, { _id: true });
 

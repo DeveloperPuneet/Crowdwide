@@ -10,6 +10,7 @@ import hashlib
 import re
 import threading
 import time
+import os
 from datetime import timedelta
 from typing import Any
 
@@ -78,18 +79,40 @@ class CroService:
         if not question:
             self.store.finish_job(job["_id"], "failed", error="Please enter a message.")
             return
-        previous = self.store.conversation_context(job.get("conversation"))
+        exchanges = self.store.conversation_context(job.get("conversation"), limit=3)
+        context = ""
         prompt = question
-        if previous and re.search(r"\b(?:they|them|it|that|this)\b", question, re.I):
-            prior_topic = question_topic(previous)
-            if prior_topic and prior_topic not in {"they", "them", "it", "that", "this"}:
+        references = r"\b(?:it|they|them|this|that|those|these|he|she|him|her)\b"
+        continues_topic = bool(
+            re.search(references, question, re.I)
+            or re.match(r"^\s*(?:what|how)\s+about\b", question, re.I)
+            or re.match(r"^\s*(?:and|also)\b", question, re.I)
+        )
+        if exchanges and continues_topic:
+            context = "\n".join(
+                f"User: {exchange['question']}\nCro: {exchange['answer']}"
+                for exchange in exchanges
+            )
+        if exchanges and re.search(references, question, re.I):
+            ignored = {
+                "it", "its", "itself", "they", "them", "their", "theirs", "themselves",
+                "this", "that", "those", "these", "he", "she", "him", "her", "his", "hers",
+            }
+            prior_topic = ""
+            for exchange in reversed(exchanges):
+                candidate = question_topic(exchange["question"])
+                if candidate and not (set(candidate.split()) & ignored):
+                    prior_topic = candidate
+                    break
+            if prior_topic:
                 prompt = re.sub(
-                    r"\b(?:they|them|it|that|this)\b", prior_topic, question, count=1, flags=re.I,
+                    references, prior_topic, question, count=1, flags=re.I,
                 )
-        reply_context = previous if prompt != question else ""
-        reply = self.brain.converse(prompt, context=reply_context)
+        reply = self.brain.converse(prompt, context=context)
         answer = reply.text or "I don't know that yet. I can answer questions supported by my current knowledge."
-        self.store.append_assistant_message(job.get("conversation"), answer, reply.confidence)
+        self.store.append_assistant_message(
+            job.get("conversation"), answer, reply.confidence, job_id=job.get("_id"),
+        )
         self.store.finish_job(job["_id"], "done")
 
     # ------------------------------------------------------------------ "write me a post" from the /cro page
@@ -228,6 +251,7 @@ class CroService:
             if not text:
                 self.store.finish_learning_job(kind, source_id, "skipped")
                 continue
+            self.store.set_learning_stage(kind, row, "recovering-and-extracting")
             try:
                 result = self.store.knowledge.extract(
                     text, kind, source_id, row.get("author"), evidence="user-generated",
@@ -248,6 +272,7 @@ class CroService:
     def _learn_rows(self, kind: str, rows: list[dict]) -> None:
         for row in rows:
             source_id = row["_id"]
+            self.store.set_learning_stage(kind, row, "checking-eligibility")
             eligible_row = self.store.source_is_eligible(kind, source_id)
             if not eligible_row:
                 self.store.knowledge.mark_unavailable(kind, source_id)
@@ -260,16 +285,19 @@ class CroService:
                 self.store.upsert_learning_job(kind, source_id, "skipped")
                 self.store.finish_learning_job(kind, source_id, "skipped")
                 continue
-            self.store.upsert_learning_job(kind, source_id, "processing")
+            self.store.set_learning_stage(kind, row, "extracting-concepts-and-claims")
             try:
                 result = self.store.knowledge.extract(
                     text, kind, source_id, row.get("author"), evidence="user-generated",
                 )
+                self.store.set_learning_stage(kind, row, "saving-knowledge-and-provenance")
                 self.store.record_learned_sources(kind, [row])
                 if kind == "posts" and not result.get("duplicate"):
+                    self.store.set_learning_stage(kind, row, "queueing-language-example")
                     self.store.queue_training_example(kind, source_id, row.get("author"), text)
                 self.store.finish_learning_job(kind, source_id, "done", result)
             except Exception as exc:
+                self.store.set_learning_stage(kind, row, "failed")
                 status = self.store.retry_learning_job(
                     kind, source_id, max_attempts=self.s.learning_job_attempts,
                     error=f"{type(exc).__name__}: {exc}",
@@ -395,8 +423,18 @@ class CroService:
         stats = self.brain.stats()
         learned_posts = self.store.learned_source_count("posts")
         learned_comments = self.store.learned_source_count("comments")
+        try:
+            with open("/proc/self/statm", encoding="ascii") as statm:
+                resident_pages = int(statm.read().split()[1])
+            memory_mb = resident_pages * os.sysconf("SC_PAGE_SIZE") / (1024 * 1024)
+        except (OSError, ValueError, IndexError, AttributeError):
+            memory_mb = 0
         self.store.heartbeat(
             version="2", startedAt=self.started,
+            modelVersion=stats.get("version", "unknown"),
+            modelParameters=stats.get("parameters", 0),
+            processCpuSeconds=time.process_time(),
+            processMemoryMb=round(memory_mb, 2),
             learnedPosts=learned_posts,
             learnedComments=learned_comments,
             sentences=stats.get("tokens_seen", 0), facts=stats.get("facts", 0),

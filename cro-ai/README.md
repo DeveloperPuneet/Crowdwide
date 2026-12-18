@@ -42,14 +42,19 @@ Cro has two separate learning paths:
   It learns from eligible, cleaned public posts in batches of at most
   `CRO_AI_TRAIN_BATCH_SIZE` examples. A held-out-window validation check
   gates model publication. The active version is loaded once from MongoDB
-  at worker startup and remains in memory for inference. Its embeddings can
-  assist semantic retrieval, and its generation is only statistical text,
-  never factual evidence.
+  at worker startup and remains in memory for inference. This network is
+  not a coherent free-form generator: its embeddings assist lightweight
+  lexical similarity, and sampled continuations are not used in replies or
+  articles.
 
-This is a compact language-pattern model, not an LLM. Question parsing and
-answer composition are Cro-owned rules plus evidence retrieval. Cro does
-not invent facts to fill gaps: it distinguishes reports from verified
-platform identity and says when it lacks evidence.
+**Generation:** Cro uses a separate controlled language-generation pipeline
+(`cro_ai/generation.py`) for articles. It plans an introduction, attributed
+evidence section, limitations, and conclusion, then realizes only retrieved
+claims plus explicit connective text. Questions are parsed by Cro-owned
+logic, resolved against the last three completed Q&A pairs, and answered
+from MongoDB evidence. This produces coherent, bounded writing without
+claiming LLM fluency or making up facts. Polls use distinct supplied or
+learned options and remain in the existing approval workflow.
 
 The worker's bounded training queue uses processing leases and retry limits.
 An expired lease can be claimed after a restart. Model documents are
@@ -84,8 +89,15 @@ not added to the learning queue.
 
 Opting out prevents future use and flags the model for a clean rebuild
 because a learned neural model cannot subtract a single author's past
-updates. The admin Cro page continues to show source records and extracted
-claims for audit.
+updates. The admin Cro page shows persisted learning stages, eligible
+source text, source IDs, permitted author names, outcomes, extracted
+concept/fact counts, and MongoDB-backed queue statistics. The status panel
+refreshes every five seconds while visible and requires admin-panel access.
+
+The worker records a learning-stage timestamp and source metadata in
+`cro_learning_jobs`. Stale processing jobs are retried after three minutes;
+training examples retain their existing expiring leases. Private conversations
+are not included in either learning queue.
 
 ## Configuration
 

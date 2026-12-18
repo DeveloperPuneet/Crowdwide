@@ -525,6 +525,140 @@ async function getDashboard(user, { trainingPage = 1 } = {}) {
     state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
 }
 
+async function getAdminLearningMonitor() {
+  const db = mongoose.connection.db;
+  if (mongoose.connection.readyState !== 1 || !db) {
+    return { available: false, statistics: {}, operations: [], events: [] };
+  }
+  const learningJobs = db.collection('cro_learning_jobs');
+  const examples = db.collection('cro_training_examples');
+  const learnedSources = db.collection('crolearnedsources');
+  const facts = db.collection('cro_facts');
+  const concepts = db.collection('cro_concepts');
+  const relationships = db.collection('cro_relationships');
+  const eventsCollection = db.collection('cro_learning_events');
+  const [
+    posts, comments, factCount, conceptCount, relationshipCount,
+    jobCounts, exampleCounts, jobs, events
+  ] = await Promise.all([
+    learnedSources.countDocuments({ kind: 'posts' }),
+    learnedSources.countDocuments({ kind: 'comments' }),
+    facts.countDocuments({}),
+    concepts.countDocuments({}),
+    relationships.countDocuments({}),
+    learningJobs.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]).toArray(),
+    examples.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]).toArray(),
+    learningJobs.find({}).sort({ updatedAt: -1 }).limit(10).toArray(),
+    eventsCollection.find({}).sort({ createdAt: -1 }).limit(10).toArray()
+  ]);
+  const jobStats = Object.fromEntries(jobCounts.map((row) => [row._id, row.count]));
+  const exampleStats = Object.fromEntries(exampleCounts.map((row) => [row._id, row.count]));
+  const postIds = jobs.filter((job) => job.sourceType === 'posts').map((job) => job.sourceId);
+  const commentIds = jobs.filter((job) => job.sourceType === 'comments').map((job) => job.sourceId);
+  const [postRows, commentRows] = await Promise.all([
+    postIds.length ? Post.find({ _id: { $in: postIds }, status: 'published' })
+      .select('_id body author community type createdAt updatedAt').lean() : [],
+    commentIds.length ? Comment.find({ _id: { $in: commentIds } })
+      .select('_id body author post createdAt updatedAt').lean() : []
+  ]);
+  const parentPostIds = [...new Set(commentRows.map((row) => String(row.post)).filter(Boolean))];
+  const parentRows = parentPostIds.length ? await Post.find({
+    _id: { $in: parentPostIds }, status: 'published'
+  }).select('_id author community').lean() : [];
+  const allAuthorIds = [...new Set([
+    ...postRows.map((row) => String(row.author)),
+    ...commentRows.map((row) => String(row.author)),
+    ...parentRows.map((row) => String(row.author))
+  ].filter(Boolean))];
+  const [authors, privateCommunities] = await Promise.all([
+    allAuthorIds.length ? User.find({
+      _id: { $in: allAuthorIds }, isBot: { $ne: true },
+      croAiOptOut: { $ne: true }, privacy: { $ne: 'followers' }
+    }).select('_id name username').lean() : [],
+    Community.find({ isPrivate: true }).select('_id').lean()
+  ]);
+  const allowedAuthors = new Set(authors.map((author) => String(author._id)));
+  const authorNames = new Map(authors.map((author) => [
+    String(author._id), author.name || author.username || 'Member'
+  ]));
+  const privateCommunityIds = new Set(privateCommunities.map((community) => String(community._id)));
+  const publicPost = (post) => post && allowedAuthors.has(String(post.author))
+    && (!post.community || !privateCommunityIds.has(String(post.community)));
+  const postMap = new Map(postRows.filter(publicPost).map((post) => [String(post._id), post]));
+  const parentMap = new Map(parentRows.filter(publicPost).map((post) => [String(post._id), post]));
+  const commentMap = new Map(commentRows.filter((comment) =>
+    allowedAuthors.has(String(comment.author)) && parentMap.has(String(comment.post)))
+    .map((comment) => [String(comment._id), comment]));
+  const operations = jobs.flatMap((job) => {
+    const kind = job.sourceType;
+    const sourceId = String(job.sourceId || '');
+    const source = kind === 'comments' ? commentMap.get(sourceId) : postMap.get(sourceId);
+    if (!source || !['posts', 'comments'].includes(kind)) return [];
+    return [{
+      sourceId, sourceType: kind, contentType: job.contentType || (kind === 'comments' ? 'comment' : source.type || 'post'),
+      author: authorNames.get(String(source.author)) || 'Member',
+      publishedAt: source.createdAt || job.sourceCreatedAt || null,
+      startedAt: job.createdAt || null, updatedAt: job.updatedAt || null,
+      stageStartedAt: job.stageStartedAt || null, stage: job.stage || job.status,
+      status: job.status || 'pending', body: String(source.body || '').slice(0, 4000),
+      result: job.result || {}, error: String(job.error || '').slice(0, 500)
+    }];
+  });
+  const operationIds = operations.map((operation) => new mongoose.Types.ObjectId(operation.sourceId));
+  const [linkedFacts, linkedRelationships, languageExamples] = operationIds.length
+    ? await Promise.all([
+      facts.find({ sourceIds: { $in: operationIds } })
+        .project({ statement: 1, subjectKey: 1, predicate: 1, object: 1, confidence: 1, evidence: 1, claimStatus: 1, sourceIds: 1 })
+        .limit(250).toArray(),
+      relationships.find({ sourceIds: { $in: operationIds } })
+        .project({ subjectKey: 1, predicate: 1, objectKey: 1, sourceIds: 1 })
+        .limit(250).toArray(),
+      examples.find({ sourceId: { $in: operationIds } })
+        .project({ sourceId: 1, status: 1, attempts: 1, contentHash: 1, createdAt: 1, updatedAt: 1 })
+        .limit(250).toArray()
+    ])
+    : [[], [], []];
+  const sourceIdsFor = (row) => (row.sourceIds || []).map(String);
+  const conceptKeys = [...new Set(linkedFacts.flatMap((fact) => [fact.subjectKey, fact.object]).filter(Boolean))];
+  const conceptRows = conceptKeys.length
+    ? await concepts.find({ key: { $in: conceptKeys } }).project({ key: 1, name: 1 }).limit(100).toArray()
+    : [];
+  const conceptNames = new Map(conceptRows.map((concept) => [concept.key, concept.name || concept.key]));
+  for (const operation of operations) {
+    const linkedToSource = (row) => sourceIdsFor(row).includes(operation.sourceId);
+    operation.facts = linkedFacts.filter(linkedToSource).map((fact) => ({
+      statement: String(fact.statement || ''), confidence: Number(fact.confidence || 0),
+      evidence: String(fact.evidence || 'user-generated'),
+      claimStatus: String(fact.claimStatus || 'unverified')
+    })).slice(0, 20);
+    operation.concepts = [...new Set(linkedFacts.filter(linkedToSource).flatMap((fact) =>
+      [fact.subjectKey, fact.object].map((key) => conceptNames.get(key) || key).filter(Boolean)))].slice(0, 20);
+    operation.relationships = linkedRelationships.filter(linkedToSource).map((relationship) =>
+      `${relationship.subjectKey} ${relationship.predicate} ${relationship.objectKey}`).slice(0, 20);
+    operation.languageExample = languageExamples.find((example) =>
+      String(example.sourceId) === operation.sourceId) || null;
+  }
+  return {
+    available: true,
+    statistics: {
+      posts, comments, facts: factCount, concepts: conceptCount, relationships: relationshipCount,
+      learningJobs: jobStats, trainingExamples: exampleStats,
+      pendingJobs: Number(jobStats.pending || 0) + Number(jobStats.processing || 0) + Number(jobStats.retry || 0),
+      failedJobs: Number(jobStats.failed || 0),
+      pendingTraining: Number(exampleStats.queued || 0) + Number(exampleStats.processing || 0),
+      failedTraining: Number(exampleStats.failed || 0),
+      completedTraining: Number(exampleStats.trained || 0)
+    },
+    operations,
+    events: events.map((event) => ({
+      kind: event.kind || '', sourceType: event.sourceType || '', sourceId: String(event.sourceId || ''),
+      createdAt: event.createdAt || null, concepts: Number(event.concepts || 0),
+      facts: Number(event.facts || 0), relationships: Number(event.relationships || 0),
+      duplicateOf: event.duplicateOf ? String(event.duplicateOf) : ''
+    }))
+  };
+}
+
 // ------------------------------------------------------------------ background tick
 async function notifyNewProposals() {
   const { notify } = interaction();
@@ -687,6 +821,6 @@ module.exports = {
   CRO_HANDLES, PING_PATTERN, AUTO_KINDS, DRAFT_KINDS, CroPublishError,
   enabled, replyNeedsApproval, croEmail, ensureCroUser, getCroUserId, isCroUserId, hasPing,
   handlePing, createDraftJob, approverRole, canDecide, integrityProblem, executeAction, approveAction, rejectAction,
-  setOptOut, getDashboard, getAdminTrainingDocuments, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
+  setOptOut, getDashboard, getAdminTrainingDocuments, getAdminLearningMonitor, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
   _resetForTests: () => { croUserId = ''; }
 };

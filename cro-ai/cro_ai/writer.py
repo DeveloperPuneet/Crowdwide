@@ -1,4 +1,4 @@
-"""Drafting posts, articles and polls. Facts come from the brain (provable); the closing line may be statistical.
+"""Drafting posts, evidence-structured articles and polls.
 
 Every draft carries a `note` saying what is solid and what is not, because a member reads it before approving.
 """
@@ -13,8 +13,8 @@ from .brain import CroBrain
 from .intent import split_options, topic_term
 from .store import Store
 from .textutil import has_blocked_term, sanitize_public, slug_tag, trim_words, word_count
+from .generation import GroundedGenerator
 
-VOICE_MIN_TOKENS = 4000   # avoid generating community-style text from a tiny sample
 
 @dataclass
 class Draft:
@@ -38,10 +38,23 @@ def _list_phrase(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def singular_phrase(text: str) -> str:
+    words = (text or "").split()
+    if not words:
+        return ""
+    last = words[-1]
+    if len(last) > 4 and last.lower().endswith("ies"):
+        words[-1] = last[:-3] + "y"
+    elif len(last) > 3 and last.lower().endswith("s") and not last.lower().endswith(("ss", "us", "is")):
+        words[-1] = last[:-1]
+    return " ".join(words)
+
+
 class Writer:
     def __init__(self, brain: CroBrain, store: Store):
         self.brain = brain
         self.store = store
+        self.generator = GroundedGenerator()
 
     # ------------------------------------------------------------------ member-requested drafts
     def draft(self, kind: str, topic: str, seed: int | None = None) -> Draft:
@@ -66,15 +79,6 @@ class Writer:
         return Draft(False, kind, error=f"I don't know enough about “{term}” to write about it truthfully yet. "
                                         f"Try a simpler or more common topic, or write it yourself and I can help with a poll.")
 
-    def _voice_line(self, term: str, seed: int | None) -> str:
-        if self.brain.stats().get("tokens_seen", 0) < VOICE_MIN_TOKENS:
-            return ""
-        line = self.brain.generate(f"People on Crowdwide say {term}", seed=seed, max_tokens=22)
-        line = re.sub(r"^People on Crowdwide say\s+", "", line, flags=re.I).strip()
-        if has_blocked_term(line) or not 5 <= word_count(line) <= 22 or not re.search(r"[.!?]$", line):
-            return ""
-        return line[0].upper() + line[1:]
-
     def draft_post(self, term: str, seed: int | None = None) -> Draft:
         base, facts = self._facts(term, seed)
         if not facts:
@@ -97,39 +101,13 @@ class Writer:
         limits = self.store.word_limits()
         if len(facts) < 2:
             return self._unknown("article", term)
-        title = term[:1].upper() + term[1:]
-        unique_facts: list[str] = []
-        seen = set()
-        for sentence in facts:
-            normalized = re.sub(r"\W+", " ", sentence.lower()).strip()
-            if normalized not in seen:
-                seen.add(normalized)
-                unique_facts.append(sentence)
-        if not unique_facts:
+        body = self.generator.article(term, facts, self.brain.examples(base), limits["article"])
+        if not body:
             return self._unknown("article", term)
-        parts = [
-            f"# {title}",
-            f"The following statements were extracted from public Crowdwide posts about {title}. "
-            "They are user reports, not independently verified facts.",
-            "## Public reports",
-            " ".join(f"An unverified post says: {sentence}" for sentence in unique_facts[:3]),
-        ]
-        examples = self.brain.examples(base)
-        if examples:
-            examples_text = _list_phrase(examples[:8])
-            parts += ["## Related terms", f"Other extracted terms include {examples_text}; these are not verified categories or statistics."]
-        if len(unique_facts) > 3:
-            parts += ["## More public reports", " ".join(f"An unverified post says: {sentence}" for sentence in unique_facts[3:6])]
-        voice = self._voice_line(term, seed)
-        if voice:
-            parts += ["## A statistical language-model continuation", voice]
-        body = "\n\n".join(parts)
-        if word_count(body) > limits["article"]:
-            body = trim_words(body, limits["article"])
-        note = ("Statements are unverified reports extracted from public posts; check them before approval."
-                + (" The closing paragraph is statistical language generation, not checked for truth." if voice else "")
-                + (" It is short, so it may publish as a normal post." if word_count(body) < limits["post"] else ""))
-        return Draft(True, "article", sanitize_public(body, 3900), note=note)
+        note = "Structured from retrieved, attributed public-post claims. Claims are unverified; review them before approval."
+        if word_count(body) < limits["post"]:
+            note += " It is short, so it may publish as a normal post."
+        return Draft(True, "article", body, note=note)
 
     def draft_poll(self, topic: str, seed: int | None = None) -> Draft:
         options = split_options(topic)
@@ -150,7 +128,14 @@ class Writer:
         return self._poll(question, options, "Vote below, then tell us why in the comments.", "Options are exactly the ones you gave me.")
 
     def _poll(self, question: str, options: list[str], body: str, note: str) -> Draft:
-        options = [o[:80] for o in options][:4]
+        unique_options = {}
+        for option in options:
+            option = re.sub(r"\s+", " ", option).strip()
+            if option:
+                unique_options.setdefault(option.casefold(), option[:80])
+        options = list(unique_options.values())[:4]
+        if len(options) < 2:
+            return Draft(False, "poll", error="A poll needs at least two distinct options.")
         if any(has_blocked_term(o) for o in options + [question]):
             return Draft(False, "poll", error="I won't write that poll.")
         return Draft(True, "poll", body=body, poll_question=question[:200], poll_options=options, note=note)
