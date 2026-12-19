@@ -30,6 +30,9 @@
 .cro-metric strong{margin-top:2px;color:var(--tx-hi);font-size:1.28rem;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 .cro-learning-foot{display:flex;flex-wrap:wrap;gap:9px 20px;margin-top:12px;padding:10px 2px;color:var(--tx-lo);font-size:.76rem}
 .cro-learning-foot span{display:inline-flex;align-items:center;gap:6px}
+.cro-engine-panel{display:grid;gap:7px;margin-top:12px;padding:14px 16px;border:1px solid var(--bd-1,rgba(128,128,128,.25));border-radius:14px;background:var(--sf-1,rgba(128,128,128,.06))}
+.cro-engine-row{margin:0;font-size:.82rem;line-height:1.45;color:var(--tx-lo);overflow-wrap:anywhere}
+.cro-engine-row strong{color:var(--tx-hi,inherit)}
 .cro-main-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px;margin-bottom:30px}
 .cro-panel{min-width:0;padding:20px;border:1px solid var(--bd-1);border-radius:18px;background:var(--sf-2)}
 .cro-panel-heading{display:flex;align-items:center;gap:11px;margin-bottom:17px}

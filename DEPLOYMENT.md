@@ -408,13 +408,13 @@ These run inside the existing 30-minute lifecycle worker and the 03:17 maintenan
 Cro AI (`@cro`) is Crowdwide's own assistant. It has two halves:
 
 - **The website** (this app) holds Cro's account, publishes through the normal models, and enforces approval, rate limits and privacy. It starts with the server; set `CRO_AI_ENABLED=off` to switch it off.
-- **The brain** (`cro-ai/`, an independent Python implementation) is started and supervised locally by the Node server, reads eligible public content from the same MongoDB, and writes *proposals* into its own `croactions` collection. It does not import LINGUA, call an AI API, or write posts itself.
-
-For local development, install Python 3 and `python -m pip install -r cro-ai/requirements.txt`, then run `npm run dev`. No separate Cro host, public URL or second terminal is required.
+- **The brain** (`src/cro/`, pure Node.js) runs inside the same server process, reads eligible public posts/comments from MongoDB, and writes *proposals* into `croactions`. It needs no Python, no second service and no AI API. Learning and training are throttled by a governor that pauses when the event loop lags, memory is high, or web requests are in flight, so it is safe on Render's free tier.
 
 Approval: anything Cro writes **for a member** waits for **that member** on `/cro`. Cro's own posts, polls and articles wait for an **admin** on `/cro#admin`. Replies to pings publish by themselves unless `CRO_AI_REPLY_APPROVAL=on`.
 
-Cro's evidence store, training queue, model versions, weights, and active-model pointer are stored in dedicated MongoDB collections. The active compact CPU model is loaded once into worker memory; training happens in small validated batches while the worker is idle. The local health/wake listener binds only to `127.0.0.1` and uses `CRO_AI_PORT` (default `8100`), separate from Crowdwide's website `PORT`. See [`cro-ai/README.md`](./cro-ai/README.md) for details and settings.
+Cro's evidence store, passages, training queue, model versions (about 100 KB each, only 3 kept) and the active-model pointer live in dedicated MongoDB collections. The admin page `/cro#admin` shows live learning progress, server-protection state and knowledge counts.
+
+Cro's own posts, polls and articles wait for admin approval unless `CRO_AI_AUTOPUBLISH=on`. Tuning variables (all optional; defaults suit Render free tier): `CRO_AI_POLL_SECONDS`, `CRO_AI_LEARN_EVERY_MINUTES`, `CRO_AI_LEARN_SLICE`, `CRO_AI_LEARN_MAX`, `CRO_AI_TRAIN_BATCH_SIZE`, `CRO_AI_AUTOPOST_HOURS`, `CRO_AI_STEP_PAUSE_MS`, `CRO_AI_MAX_LAG_MS`, `CRO_AI_MEMORY_LIMIT_MB`, `CRO_AI_MAX_INFLIGHT`, `CRO_AI_MAX_FACTS`, `CRO_AI_MAX_PASSAGES`, `CRO_AI_MAX_CONCEPTS`, `CRO_AI_LOCAL_WORKER=off` to disable the engine.
 
 Extracted knowledge and source jobs are persisted in MongoDB collections
 `cro_concepts`, `cro_facts`, `cro_relationships`, `cro_sources`,

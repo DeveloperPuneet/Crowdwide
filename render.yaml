@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: crowdwide
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node --max-old-space-size=384 server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: CRO_AI_ENABLED
+        value: "on"
