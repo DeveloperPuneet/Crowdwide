@@ -270,6 +270,7 @@ test('admin learning monitor reports persisted counts and only eligible source t
           toArray: async () => [{ kind: 'processed', sourceId, sourceType: 'posts', facts: 2 }],
         }) };
       }
+      if (name === 'cro_passages') return { estimatedDocumentCount: async () => 7 };
       throw new Error(`Unexpected collection ${name}`);
     }
   };
@@ -303,6 +304,7 @@ test('admin learning monitor reports persisted counts and only eligible source t
   assert.deepEqual(monitor.operations[0].concepts, ['Cat', 'Domesticated mammal']);
   assert.equal(monitor.operations[0].languageExample.status, 'queued');
   assert.equal(monitor.events[0].facts, 2);
+  assert.equal(monitor.statistics.passages, 7);
 });
 
 test('admin learning status endpoint checks role authorization', async (t) => {

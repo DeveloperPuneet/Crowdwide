@@ -5,8 +5,8 @@
 //  * It drafts posts, articles and polls for members. Nothing is published under a member's name until they approve it.
 //  * It can propose posts and polls of its own; an admin approves those.
 //
-// The "brain" is Cro's independent local Python service in /cro-ai (it reads eligible public content and decides what
-// to say). This file is the "hands": it queues requests for the brain, and publishes what the brain proposes, using the
+// The "brain" is Cro's Node.js engine in /src/cro, running inside this same process (it reads eligible public content and
+// decides what to say). This file is the "hands": it queues requests for the brain, and publishes what the brain proposes, using the
 // same models and notifications as a person posting by hand. Policy lives here, never in the brain:
 //
 //   proposed by Cro for ...                      who must approve        publishes
@@ -14,8 +14,6 @@
 //   a draft written for a member                 that member (always)    when they approve
 //   Cro's own post/poll/article                  an admin                when an admin approves
 const crypto = require('crypto');
-const path = require('path');
-const { spawn } = require('child_process');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const User = require('../models/User');
@@ -26,13 +24,14 @@ const CroAction = require('../models/CroAction');
 const CroJob = require('../models/CroJob');
 const CroState = require('../models/CroState');
 const logger = require('./logger');
+const croEngine = require('../cro/engine');
 const countWords = require('../utils/wordCount');
 const { extractHashtags } = require('../utils/hashtags');
 const { getWordLimits } = require('./siteConfig');
 const { isRepeatPost } = require('../utils/spamDetection');
 const { checkPostingRestriction } = require('../utils/postingRestriction');
 
-// Keep in step with CRO_HANDLES in cro-ai/cro_ai/textutil.py.
+// Keep in step with CRO_HANDLES in src/cro/text.js.
 const CRO_HANDLES = ['cro', 'croai', 'cro_ai', 'cro-ai', 'cro.ai'];
 const PING_PATTERN = new RegExp(`(?<![\\w@])@(?:${CRO_HANDLES.map((h) => h.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')})(?![A-Za-z0-9])`, 'i');
 const AUTO_KINDS = new Set(['comment', 'quote_post', 'reply_post', 'like']);
@@ -52,6 +51,7 @@ const intEnv = (name, fallback) => {
 };
 const enabled = () => truthy(process.env.CRO_AI_ENABLED, true);
 const replyNeedsApproval = () => truthy(process.env.CRO_AI_REPLY_APPROVAL, false);
+const autopublish = () => truthy(process.env.CRO_AI_AUTOPUBLISH, false) && !replyNeedsApproval();
 const croEmail = () => (process.env.CRO_AI_EMAIL || 'cro@crowdwide.ai').trim().toLowerCase();
 
 class CroPublishError extends Error {} // a problem the person can understand and fix, shown as-is
@@ -98,19 +98,9 @@ const isCroUserId = (id) => Boolean(croUserId) && String(id) === croUserId;
 const hasPing = (text) => PING_PATTERN.test(String(text || ''));
 
 // ------------------------------------------------------------------ requests going to the brain
-function croLocalBaseUrl() {
-  const port = Number.parseInt(process.env.CRO_AI_PORT || '8100', 10);
-  return `http://127.0.0.1:${Number.isFinite(port) ? port : 8100}`;
-}
-
+// The engine runs in this process and also polls MongoDB, so a missed nudge only costs a few seconds.
 function wake() {
-  if (typeof fetch !== 'function') return;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
-  timer.unref?.();
-  fetch(`${croLocalBaseUrl()}/wake`, { method: 'POST', headers: { 'X-Cro-Token': process.env.CRO_AI_TOKEN || '' }, signal: controller.signal })
-    .catch(() => { /* The local worker polls MongoDB too; a missed nudge is harmless. */ })
-    .finally(() => clearTimeout(timer));
+  try { croEngine.wakeEngine(); } catch { /* the engine polls the queue anyway */ }
 }
 
 // Called after a post, comment or reply is saved. Never throws: a Cro problem must not break someone's post.
@@ -173,6 +163,8 @@ async function createDraftJob({ userId, kind, topic, communityId }) {
 function approverRole(action) {
   if (action.mode === 'for_user') return 'requester';
   if (action.origin === 'ping' && AUTO_KINDS.has(action.kind) && !replyNeedsApproval()) return 'none';
+  // CRO_AI_AUTOPUBLISH=on lets Cro publish its own posts/polls/articles without waiting for an admin.
+  if (action.origin === 'autonomous' && autopublish()) return 'none';
   return 'admin';
 }
 
@@ -517,12 +509,25 @@ async function getDashboard(user, { trainingPage = 1 } = {}) {
   if (user.role === 'admin') {
     adminQueue = (await CroAction.find({ mode: 'self', status: 'proposed' }).sort({ createdAt: -1 }).limit(30).lean()).filter((a) => approverRole(a) === 'admin');
   }
-  const online = Boolean(state?.heartbeatAt) && Date.now() - new Date(state.heartbeatAt).getTime() < HEARTBEAT_FRESH_MS;
+  const online = Boolean(croEngine.getEngine()) || (Boolean(state?.heartbeatAt) && Date.now() - new Date(state.heartbeatAt).getTime() < HEARTBEAT_FRESH_MS);
   return { mine, history, jobs, failedJobs, adminQueue,
     adminTrainingDocuments: adminTrainingDocuments.documents,
     adminTrainingHasMore: adminTrainingDocuments.hasMore,
     trainingPage: Math.max(1, Number(trainingPage) || 1),
-    state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval() };
+    state: state || null, online, enabled: enabled(), replyNeedsApproval: replyNeedsApproval(), autopublish: autopublish() };
+}
+
+// What the engine is doing right now: live from this process when it runs here, otherwise its last saved heartbeat.
+async function getEngineStatus() {
+  try {
+    const running = croEngine.getEngine();
+    if (running) return { live: true, ...(await running.liveStatus()) };
+    const state = await CroState.findById('status').lean();
+    return state?.engine ? { live: false, ...state.engine, heartbeatAt: state.heartbeatAt } : null;
+  } catch (error) {
+    logger.warn('Cro engine status could not be read', error);
+    return null;
+  }
 }
 
 async function getAdminLearningMonitor() {
@@ -537,9 +542,10 @@ async function getAdminLearningMonitor() {
   const concepts = db.collection('cro_concepts');
   const relationships = db.collection('cro_relationships');
   const eventsCollection = db.collection('cro_learning_events');
+  const passagesCollection = db.collection('cro_passages');
   const [
     posts, comments, factCount, conceptCount, relationshipCount,
-    jobCounts, exampleCounts, jobs, events
+    jobCounts, exampleCounts, jobs, events, passageCount, engine
   ] = await Promise.all([
     learnedSources.countDocuments({ kind: 'posts' }),
     learnedSources.countDocuments({ kind: 'comments' }),
@@ -549,7 +555,9 @@ async function getAdminLearningMonitor() {
     learningJobs.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]).toArray(),
     examples.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]).toArray(),
     learningJobs.find({}).sort({ updatedAt: -1 }).limit(10).toArray(),
-    eventsCollection.find({}).sort({ createdAt: -1 }).limit(10).toArray()
+    eventsCollection.find({}).sort({ createdAt: -1 }).limit(10).toArray(),
+    passagesCollection.estimatedDocumentCount().catch(() => 0),
+    getEngineStatus()
   ]);
   const jobStats = Object.fromEntries(jobCounts.map((row) => [row._id, row.count]));
   const exampleStats = Object.fromEntries(exampleCounts.map((row) => [row._id, row.count]));
@@ -641,7 +649,7 @@ async function getAdminLearningMonitor() {
   return {
     available: true,
     statistics: {
-      posts, comments, facts: factCount, concepts: conceptCount, relationships: relationshipCount,
+      posts, comments, facts: factCount, concepts: conceptCount, relationships: relationshipCount, passages: passageCount,
       learningJobs: jobStats, trainingExamples: exampleStats,
       pendingJobs: Number(jobStats.pending || 0) + Number(jobStats.processing || 0) + Number(jobStats.retry || 0),
       failedJobs: Number(jobStats.failed || 0),
@@ -649,6 +657,7 @@ async function getAdminLearningMonitor() {
       failedTraining: Number(exampleStats.failed || 0),
       completedTraining: Number(exampleStats.trained || 0)
     },
+    engine,
     operations,
     events: events.map((event) => ({
       kind: event.kind || '', sourceType: event.sourceType || '', sourceId: String(event.sourceId || ''),
@@ -690,7 +699,10 @@ async function publishAutomatic() {
   const cap = intEnv('CRO_AI_MAX_PER_HOUR', 60);
   let budget = cap - await CroAction.countDocuments({ mode: 'self', status: 'published', publishedAt: { $gte: hour } });
   if (budget <= 0) return 0;
-  const waiting = await CroAction.find({ status: 'proposed', mode: 'self', origin: 'ping', kind: { $in: [...AUTO_KINDS] } }).sort({ createdAt: 1 }).limit(Math.min(10, budget)).lean();
+  const filter = autopublish()
+    ? { status: 'proposed', mode: 'self', $or: [{ origin: 'ping', kind: { $in: [...AUTO_KINDS] } }, { origin: 'autonomous' }] }
+    : { status: 'proposed', mode: 'self', origin: 'ping', kind: { $in: [...AUTO_KINDS] } };
+  const waiting = await CroAction.find(filter).sort({ createdAt: 1 }).limit(Math.min(10, budget)).lean();
   let done = 0;
   for (const action of waiting) {
     await executeAction(action._id);
@@ -717,110 +729,44 @@ async function tick() {
 }
 
 let timer = null;
-let pythonProcess = null;
-let pythonRestartTimer = null;
-let pythonStopping = false;
-let pythonRestartDelay = 2000;
+let engineStarting = false;
 
-function startLocalPythonBrain() {
-  if (pythonProcess || pythonRestartTimer || pythonStopping || process.env.NODE_ENV === 'test') return;
+// Starts the in-process Cro engine (learning, chat, drafting). Safe to call twice; never throws.
+async function startEngine() {
+  if (engineStarting || croEngine.getEngine() || process.env.NODE_ENV === 'test') return;
   if (process.env.CRO_AI_LOCAL_WORKER === 'off') {
-    logger.warn('Cro AI local Python worker is disabled (CRO_AI_LOCAL_WORKER=off).');
+    logger.warn('Cro AI engine is disabled (CRO_AI_LOCAL_WORKER=off).');
     return;
   }
-  if (!process.env.MONGODB_URI) {
-    logger.warn('Cro AI cannot start: MONGODB_URI is missing.');
-    return;
-  }
-
-  const projectRoot = path.resolve(__dirname, '..', '..');
-  const brainDir = path.join(projectRoot, 'cro-ai');
-  const script = path.join(brainDir, 'run.py');
-  const configuredPython = (process.env.CRO_AI_PYTHON || '').trim();
-  const executable = configuredPython || (process.platform === 'win32' ? 'py' : 'python3');
-  const args = configuredPython ? [script] : (process.platform === 'win32' ? ['-3', script] : [script]);
-
-  // The same ephemeral secret is inherited by Python and used only for the loopback wake endpoint.
-  if (!process.env.CRO_AI_TOKEN) process.env.CRO_AI_TOKEN = crypto.randomBytes(32).toString('hex');
-  process.env.CRO_AI_PORT = process.env.CRO_AI_PORT || '8100';
-
-  logger.info(`Starting Cro AI locally with ${executable} ${args.join(' ')}`);
+  engineStarting = true;
   try {
-    pythonProcess = spawn(executable, args, {
-      cwd: brainDir,
-      env: { ...process.env },
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true
-    });
+    await croEngine.startEngine();
   } catch (error) {
-    pythonProcess = null;
-    logger.error('Could not start the local Cro AI Python process.', error);
-    schedulePythonRestart();
-    return;
+    logger.error('Cro AI engine could not start; retrying in 30 seconds.', error);
+    const retry = setTimeout(startEngine, 30000);
+    retry.unref?.();
+  } finally {
+    engineStarting = false;
   }
-
-  pythonProcess.stdout?.on('data', (chunk) => {
-    for (const line of String(chunk).split(/\r?\n/).filter(Boolean)) logger.info(`[Cro AI] ${line}`);
-  });
-  pythonProcess.stderr?.on('data', (chunk) => {
-    for (const line of String(chunk).split(/\r?\n/).filter(Boolean)) logger.warn(`[Cro AI] ${line}`);
-  });
-  pythonProcess.once('error', (error) => {
-    logger.error('Cro AI Python process could not be launched. Install cro-ai/requirements.txt and check CRO_AI_PYTHON.', error);
-    if (pythonProcess) pythonProcess = null;
-    schedulePythonRestart();
-  });
-  pythonProcess.once('exit', (code, signal) => {
-    const wasStopping = pythonStopping;
-    pythonProcess = null;
-    if (wasStopping) return;
-    logger.error(`Cro AI Python process exited (code=${code}, signal=${signal || 'none'}).`);
-    schedulePythonRestart();
-  });
-}
-
-function schedulePythonRestart() {
-  if (pythonStopping || pythonRestartTimer || process.env.NODE_ENV === 'test') return;
-  const delay = pythonRestartDelay;
-  pythonRestartDelay = Math.min(pythonRestartDelay * 2, 30000);
-  pythonRestartTimer = setTimeout(() => {
-    pythonRestartTimer = null;
-    startLocalPythonBrain();
-  }, delay);
-  pythonRestartTimer.unref?.();
 }
 
 function startCroAiWorker() {
   if (timer || !enabled()) return;
-  pythonStopping = false;
   ensureCroUser().catch((error) => logger.error('Cro AI account could not be created', error));
-  startLocalPythonBrain();
+  startEngine();
   timer = setInterval(tick, TICK_MS);
   timer.unref?.();
 }
-function stopCroAiWorker() {
+async function stopCroAiWorker() {
   if (timer) clearInterval(timer);
   timer = null;
-  pythonStopping = true;
-  if (pythonRestartTimer) clearTimeout(pythonRestartTimer);
-  pythonRestartTimer = null;
-  if (pythonProcess) {
-    const child = pythonProcess;
-    pythonProcess = null;
-    child.kill('SIGTERM');
-    let exited = false;
-    child.once('exit', () => { exited = true; });
-    const killTimer = setTimeout(() => {
-      if (!exited) child.kill('SIGKILL');
-    }, 4000);
-    killTimer.unref?.();
-  }
+  await croEngine.stopEngine().catch((error) => logger.warn('Cro AI engine did not stop cleanly', error));
 }
 
 module.exports = {
   CRO_HANDLES, PING_PATTERN, AUTO_KINDS, DRAFT_KINDS, CroPublishError,
   enabled, replyNeedsApproval, croEmail, ensureCroUser, getCroUserId, isCroUserId, hasPing,
   handlePing, createDraftJob, approverRole, canDecide, integrityProblem, executeAction, approveAction, rejectAction,
-  setOptOut, getDashboard, getAdminTrainingDocuments, getAdminLearningMonitor, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
+  setOptOut, getEngineStatus, autopublish, getDashboard, getAdminTrainingDocuments, getAdminLearningMonitor, publishAutomatic, notifyNewProposals, tick, startCroAiWorker, stopCroAiWorker, wake, trimWords,
   _resetForTests: () => { croUserId = ''; }
 };

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 // A request waiting for Cro AI: someone pinged @cro ("mention") or asked for a draft on the /cro page ("draft").
-// The Python service claims jobs from this collection (cro-ai/cro_ai/store.py).
+// The Cro engine claims jobs from this collection (src/cro/store.js).
 const croJobSchema = new mongoose.Schema({
   type: { type: String, enum: ['mention', 'draft', 'chat'], required: true },
   // One job per post/comment that pinged Cro, so an edit or a retry can never answer twice.

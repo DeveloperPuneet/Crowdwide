@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
-// One thing Cro AI wants to publish. The Python service (cro-ai/) writes these as "proposed"; the website decides
+// One thing Cro AI wants to publish. The Cro engine (src/cro/) writes these as "proposed"; the website decides
 // whether a person has to approve first (see src/services/croAi.js) and does the actual publishing.
-// Keep the field names in step with cro-ai/cro_ai/service.py and test/fixtures/cro-action-samples.json.
+// Keep the field names in step with src/cro/service.js and test/fixtures/cro-action-samples.json.
 const KINDS = ['comment', 'post', 'article', 'poll', 'quote_post', 'reply_post', 'like'];
 const STATUSES = ['proposed', 'approved', 'publishing', 'published', 'rejected', 'failed', 'expired'];
 

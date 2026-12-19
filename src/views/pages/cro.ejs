@@ -25,7 +25,7 @@
       <div>
         <div class="cro-eyebrow">CROWWIDE INTELLIGENCE</div>
         <h1>Cro AI <span class="ai-badge">AI</span></h1>
-        <p>Your community-aware assistant, powered by Cro's independent local engine.</p>
+        <p>Your community-aware assistant. It answers from what Crowdwide members have posted, and remembers your last 3 questions.</p>
       </div>
     </div>
     <div class="cro-health <%= !enabled ? 'is-disabled' : online ? 'is-online' : 'is-offline' %>">
@@ -41,7 +41,7 @@
   <% if (!enabled) { %>
     <section class="cro-alert"><strong>Cro AI is disabled.</strong><span>Set CRO_AI_ENABLED=true and restart Crowdwide to enable it.</span></section>
   <% } else if (!online) { %>
-    <section class="cro-alert cro-alert-warn"><strong>Cro's local engine has not checked in yet.</strong><span>Check the Crowdwide server terminal for Python startup or dependency errors. The engine should start automatically with Crowdwide.</span></section>
+    <section class="cro-alert cro-alert-warn"><strong>Cro's local engine has not checked in yet.</strong><span>Cro's engine runs inside the Crowdwide server and starts automatically once MongoDB is connected. If this stays on for more than a minute, check the server log for “Cro AI” messages and that CRO_AI_LOCAL_WORKER is not set to off.</span></section>
   <% } %>
 
   <section class="cro-chat-panel" aria-labelledby="cro-chat-title">
@@ -173,12 +173,12 @@
         </article>
       <% }) %>
       <section class="cro-section">
-        <div class="cro-section-heading"><div><span class="cro-kicker">SYSTEM STATUS</span><h2>Engine and model</h2><p>Values reported by the running worker's latest MongoDB heartbeat.</p></div></div>
+        <div class="cro-section-heading"><div><span class="cro-kicker">SYSTEM STATUS</span><h2>Engine and model</h2><p>Values reported by the engine's latest MongoDB heartbeat.</p></div></div>
         <div class="cro-learning-foot">
           <span>Model: <%= croState?.modelVersion || 'Not reported' %></span>
           <span>Parameters: <%= number(croState?.modelParameters) %></span>
-          <span>Worker RSS: <%= Number(croState?.processMemoryMb || 0).toFixed(1) %> MiB</span>
-          <span>Worker CPU time: <%= Number(croState?.processCpuSeconds || 0).toFixed(1) %> s</span>
+          <span>Server RSS: <%= Number(croState?.processMemoryMb || 0).toFixed(1) %> MiB</span>
+          <span>Server CPU time: <%= Number(croState?.processCpuSeconds || 0).toFixed(1) %> s</span>
         </div>
       </section>
     </section>
@@ -186,6 +186,9 @@
       <div class="cro-section-heading">
         <div><span class="cro-kicker">LIVE LEARNING</span><h2>Current learning operations</h2><p>Live records from MongoDB. Source text is shown only while its post or comment remains public and eligible.</p></div>
         <span class="cro-count" data-learning-updated>Waiting for status…</span>
+      </div>
+      <div class="cro-engine-panel" data-engine-panel aria-live="polite">
+        <p class="cro-training-no-facts">Waiting for the engine's first report…</p>
       </div>
       <div class="cro-learning-foot" data-learning-statistics aria-live="polite"></div>
       <div class="cro-training-list" data-learning-operations aria-live="polite">
@@ -397,18 +400,59 @@
     const operationList = learningMonitor.querySelector('[data-learning-operations]');
     const statistics = learningMonitor.querySelector('[data-learning-statistics]');
     const updated = learningMonitor.querySelector('[data-learning-updated]');
+    const enginePanel = learningMonitor.querySelector('[data-engine-panel]');
     let loadingLearning = false;
+    const ago = (value) => {
+      if (!value) return 'never';
+      const seconds = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 1000));
+      return seconds < 90 ? `${seconds}s ago` : seconds < 5400 ? `${Math.round(seconds / 60)} min ago` : `${Math.round(seconds / 3600)} h ago`;
+    };
+    const renderEngine = (engine) => {
+      enginePanel.replaceChildren();
+      if (!engine) {
+        const none = document.createElement('p');
+        none.className = 'cro-training-no-facts';
+        none.textContent = 'The engine has not reported yet.';
+        enginePanel.append(none);
+        return;
+      }
+      const remaining = engine.remaining || {};
+      const left = Number(remaining.posts || 0) + Number(remaining.comments || 0);
+      const guard = engine.governor || {};
+      const model = engine.model || {};
+      const know = engine.knowledge || {};
+      const rows = [
+        ['Doing now', `${engine.activity || 'Idle'}${engine.activitySince ? ` (since ${ago(engine.activitySince)})` : ''}`],
+        ['Learning queue', engine.backlog ? `catching up: about ${left} public posts/comments still to read` : 'caught up with all public content'],
+        ['Speed', `${engine.throughputPerMin || 0} sources/min, ${(engine.pacing || {}).slice || '?'} per slice, ${(engine.pacing || {}).pauseMs || '?'} ms rest between slices`],
+        ['Server protection', engine.paused ? `PAUSED: ${engine.pauseReason}` : `running politely (lag ${guard.lagMs ?? 0} ms, memory ${guard.rssMb ?? 0} MB, ${guard.inflight ?? 0} visitors in flight)`],
+        ['Language model', `${model.version || 'none'}: ${model.documents || 0} posts trained, ${model.vocabulary || 0} words, loss ${model.loss == null ? 'n/a' : Number(model.loss).toFixed(2)}, last saved ${ago(model.lastCheckpointAt)}${model.dirty ? ' (unsaved progress waits for the next save)' : ''}`],
+        ['Knowledge in MongoDB', `${know.facts || 0} facts, ${know.passages || 0} post passages, ${know.concepts || 0} concepts (limits ${(engine.limits || {}).facts || '?'} / ${(engine.limits || {}).passages || '?'} / ${(engine.limits || {}).concepts || '?'})`],
+        ['This session', `${(engine.totals || {}).learned || 0} sources learned, ${(engine.totals || {}).trained || 0} posts trained, ${(engine.totals || {}).jobs || 0} requests answered`],
+        ['Last problem', engine.lastError ? `${engine.lastError.message} (${ago(engine.lastError.at)})` : 'none']
+      ];
+      if (engine.rebuilding) rows.splice(1, 0, ['Privacy rebuild', 'in progress: removing opted-out or deleted content and retraining']);
+      rows.forEach(([label, value]) => {
+        const row = document.createElement('p');
+        row.className = 'cro-engine-row';
+        const strong = document.createElement('strong');
+        strong.textContent = `${label}: `;
+        row.append(strong, document.createTextNode(value));
+        enginePanel.append(row);
+      });
+    };
     const renderLearning = (data) => {
       if (!data.available) {
         updated.textContent = 'Worker database unavailable';
         return;
       }
+      renderEngine(data.engine);
       const counts = data.statistics || {};
       statistics.replaceChildren();
       [
         `Posts learned: ${counts.posts || 0}`, `Comments learned: ${counts.comments || 0}`,
         `Facts: ${counts.facts || 0}`, `Concepts: ${counts.concepts || 0}`,
-        `Relationships: ${counts.relationships || 0}`,
+        `Relationships: ${counts.relationships || 0}`, `Post passages: ${counts.passages || 0}`,
         `Jobs pending: ${counts.pendingJobs || 0}`, `Jobs failed: ${counts.failedJobs || 0}`,
         `Training queued: ${counts.pendingTraining || 0}`, `Training completed: ${counts.completedTraining || 0}`,
         `Training failed: ${counts.failedTraining || 0}`

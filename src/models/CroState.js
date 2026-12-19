@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// A single heartbeat document the Python service updates, so the /cro page can show whether Cro AI is running.
+// A single heartbeat document the Cro engine (src/cro) updates, so the /cro page can show whether Cro AI is running.
 const croStateSchema = new mongoose.Schema({
   _id: { type: String },
   heartbeatAt: Date,
@@ -27,7 +27,9 @@ const croStateSchema = new mongoose.Schema({
   catchingUp: { type: Boolean, default: false },
   queue: { type: Number, default: 0 },
   research: { type: Boolean, default: false },
-  webLookup: { type: Boolean, default: false }
+  webLookup: { type: Boolean, default: false },
+  // Live engine snapshot (activity, pacing, model, resource guard) written by src/cro/service.js heartbeat.
+  engine: { type: mongoose.Schema.Types.Mixed, default: null }
 }, { collection: 'crostates', timestamps: true });
 
 module.exports = mongoose.model('CroState', croStateSchema);
