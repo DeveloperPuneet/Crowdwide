@@ -15,17 +15,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <% if (locals.gaMeasurementId) { %>
   <!-- Google tag (gtag.js): loaded after the page is interactive so analytics never competes with content. -->
   <script nonce="<%= locals.cspNonce || '' %>">
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-VW1V8S9J0V');
+    gtag('config', '<%= locals.gaMeasurementId %>');
+    (function () {
+      var events = <%- JSON.stringify(locals.analyticsEvents || []).replace(/</g, '\\u003c') %>;
+      events.forEach(function (item) {
+        if (item && typeof item.name === 'string') gtag('event', item.name, item.params || {});
+      });
+      document.addEventListener('click', function (event) {
+        var target = event.target.closest('[data-cw-event]');
+        if (!target) return;
+        var params = {};
+        if (target.dataset.cwMethod) params.method = target.dataset.cwMethod;
+        gtag('event', target.dataset.cwEvent, params);
+      });
+      document.addEventListener('submit', function (event) {
+        var form = event.target.closest('[data-cw-submit-event]');
+        if (!form) return;
+        var params = {};
+        if (form.dataset.cwMethod) params.method = form.dataset.cwMethod;
+        gtag('event', form.dataset.cwSubmitEvent, params);
+      });
+    })();
     window.addEventListener('load', function () {
-      var load = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-VW1V8S9J0V'; document.head.appendChild(s); };
+      var load = function () { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=<%= locals.gaMeasurementId %>'; document.head.appendChild(s); };
       if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 4000 }); else setTimeout(load, 1500);
     });
   </script>
+  <% } %>
   <title><%= /Crowdwide$/.test(title) ? title : title + ' · Crowdwide' %></title>
   <meta name="description" content="<%= locals.description || 'Crowdwide is a calmer social network for real discovery, thoughtful communities, and voices worth finding.' %>">
   <% if (process.env.GOOGLE_SITE_VERIFICATION) { %><meta name="google-site-verification" content="<%= process.env.GOOGLE_SITE_VERIFICATION %>"><% } %>

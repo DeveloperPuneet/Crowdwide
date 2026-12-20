@@ -402,3 +402,18 @@ These run inside the existing 30-minute lifecycle worker and the 03:17 maintenan
 * **Setup nudges**: a "Finish setting up" card on the dashboard lists skipped steps (welcome tour, interests, photo, bio, follows, community, 2FA, push; panel password and 2FA for staff). One in-app notification (plus push for required items) goes out at most every 3 days, never repeating an item within 14 days, and stops for anyone who is not active.
 * **Unverified sign-ups**: four short emails at 1 hour, 1 day, 3 days and 7 days after sign-up, each with a one-click verify link, then nothing more. Requires working mail (`npm run mail:test`). Accounts older than 30 days are left alone.
 * Production **must** set `SESSION_SECRET`; without it a random one is generated per process and everyone is signed out on each restart.
+
+
+## Google Analytics 4
+
+Crowdwide keeps the existing GA4 property ID (`G-VW1V8S9J0V`) as its default. Set
+`GA_MEASUREMENT_ID` in the deployment environment only if you need to override
+that property. Analytics events are emitted for verified email/social sign-ups,
+successful logins, onboarding start/completion/skip, and a member's first public
+post. The client also records signup CTA clicks and registration form/provider
+selection. Event parameters are limited to the authentication method; Crowdwide
+does not send names, email addresses, passwords, or post text to GA4.
+
+After deploying, verify the events in GA4 DebugView or Realtime using a test
+account. A `sign_up` event for email registration fires only after the email is
+verified, not when the registration form is merely submitted.

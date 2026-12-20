@@ -41,6 +41,7 @@ const surveyService = require('../services/surveys');
 const { partnershipPages, PARTNERSHIP_PRIVACY_SECTION, PARTNERSHIP_TERMS_OF_USE_SECTION } = require('../utils/partnershipPages');
 const { attachReplyPostCounts } = require('../services/replyPostCounts');
 const { attachPollVoters } = require('../services/pollVoters');
+const { queueAnalyticsEvent } = require('../services/analytics');
 
 const addViewerLikeState = (posts, viewerId) => posts.map((post) => ({
 	...post,
@@ -633,7 +634,25 @@ exports.createPost = async (req, res) => {
 		}
 		throw error;
 	}
+	let firstPostPublished = false;
 	if (!isDraft && status === 'published') {
+		try {
+			const firstPost = await User.updateOne(
+				{ _id: req.session.user.id, firstPostPublishedAt: { $exists: false } },
+				{ $set: { firstPostPublishedAt: new Date() } }
+			);
+			if (firstPost.modifiedCount === 1) {
+				const earlierPublishedPost = await Post.exists({
+					author: req.session.user.id,
+					status: 'published',
+					_id: { $lt: createdPost._id }
+				});
+				firstPostPublished = !earlierPublishedPost;
+			}
+			if (firstPostPublished && !wantsJson) queueAnalyticsEvent(req, 'first_post_published');
+		} catch (error) {
+			logger.warn('Could not record first-post analytics marker', error);
+		}
 		rewardWavesForAction({ userId: req.session.user.id, action: 'post', referenceType: 'post', referenceId: createdPost._id })
 			.catch((error) => logger.error('Could not award Waves for published post', error));
 	}
@@ -650,7 +669,7 @@ exports.createPost = async (req, res) => {
 				.catch((error) => logger.error('Link preview update failed', error));
 		}
 	}
-	if (wantsJson) return res.json(await createdPostPayload(createdPost.toObject(), req.session.user.id, res));
+	if (wantsJson) return res.json(await createdPostPayload(createdPost.toObject(), req.session.user.id, res, { firstPostPublished }));
 	if (isDraft) {
 		req.session.flash = { type: 'success', message: 'Draft saved. It is visible only to you.' };
 	} else if (status === 'scheduled') {

@@ -25,6 +25,7 @@ const { alertOnCriticalError } = require('./services/alerting');
 const User = require('./models/User');
 const { getVisiblePartners } = require('./services/partnerships');
 const assets = require('./services/assets');
+const { consumeAnalyticsEvents } = require('./services/analytics');
 
 function createApp({ port = process.env.PORT || 3000 } = {}) {
   const app = express();
@@ -151,6 +152,8 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       res.locals.badgeMedal = badgeMedal;
       res.locals.asset = assets.asset;
       res.locals.cssBundles = assets.cssBundleUrls();
+      res.locals.gaMeasurementId = process.env.GA_MEASUREMENT_ID || 'G-VW1V8S9J0V';
+      res.locals.analyticsEvents = consumeAnalyticsEvents(req);
       res.locals.gifsEnabled = gifsEnabled();
       // The public landing and privacy pages must render even while MongoDB is unavailable.
       const publicVerificationPage = req.method === 'GET' && (req.path === '/' || req.path === '/privacy');

@@ -7,6 +7,7 @@ const { sendSecurityAlert } = require('../services/mailer');
 const { establishSession, landingPath } = require('./authController');
 const logger = require('../services/logger');
 const { logEvent } = require('../services/accountHistory');
+const { queueAnalyticsEvent } = require('../services/analytics');
 
 function generateRecoveryCodes(count = 8) {
   const codes = [];
@@ -168,12 +169,17 @@ exports.verifyLogin = async (req, res) => {
       return res.redirect('/auth/2fa');
     }
 
+    const authMethod = req.session.pendingTwoFactorMethod || 'email';
+    const completedSignup = Boolean(req.session.pendingTwoFactorSignup);
     delete req.session.pendingTwoFactorUser;
     delete req.session.pendingTwoFactorExpiresAt;
+    delete req.session.pendingTwoFactorMethod;
+    delete req.session.pendingTwoFactorSignup;
     user.twoFactorAttempts = 0;
     user.twoFactorLockedUntil = undefined;
     await user.save();
     await establishSession(req, user);
+    queueAnalyticsEvent(req, completedSignup ? 'sign_up' : 'login', { method: authMethod });
     if (req.body.recoveryCode) {
       const remaining = user.recoveryCodes.filter((entry) => !entry.usedAt).length;
       req.session.flash = { type: 'success', message: `Signed in with a recovery code. ${remaining} recovery code${remaining === 1 ? '' : 's'} left - regenerate them soon from Settings.` };

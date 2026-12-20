@@ -16,6 +16,7 @@ const { passwordProblem } = require('../utils/passwordPolicy');
 const { revokeSessions } = require('../services/sessions');
 const { sha256, linkMatches } = require('../services/unverified');
 const { evaluateBadges } = require('../services/badgeSweep');
+const { queueAnalyticsEvent } = require('../services/analytics');
 
 // Compared against when an email is unknown, so "no such account" takes as long as "wrong password".
 const DUMMY_HASH = bcrypt.hashSync('crowdwide-timing-equaliser', 10);
@@ -200,9 +201,12 @@ exports.login = async (req, res) => {
     if (user.twoFactorEnabled) {
       req.session.pendingTwoFactorUser = user.id;
       req.session.pendingTwoFactorExpiresAt = Date.now() + 10 * 60 * 1000;
+      req.session.pendingTwoFactorMethod = 'email';
+      req.session.pendingTwoFactorSignup = false;
       return res.redirect('/auth/2fa');
     }
     await establishSession(req, user);
+    queueAnalyticsEvent(req, 'login', { method: 'email' });
     res.redirect(landingPath(req));
   } catch (error) {
     logger.error('Sign in failed', error);
@@ -223,6 +227,8 @@ async function finishVerification(req, res, user) {
   let welcome = { granted: false, amount: 0 };
   try { welcome = await grantWelcomeBonus(user._id); } catch (bonusError) { logger.warn('Welcome bonus could not be granted', bonusError); }
   await establishSession(req, user);
+  queueAnalyticsEvent(req, 'sign_up', { method: 'email' });
+  queueAnalyticsEvent(req, 'email_verified');
   evaluateBadges(user._id).catch((error) => logger.warn('Badge check after verification failed', error));
   if (welcome.granted) setFlash(req, 'success', `Welcome to Crowdwide! ${welcome.amount.toLocaleString()} Waves were added to your wallet. Earn more by posting, commenting and joining communities - see how in your wallet.`);
   // New members start with onboarding (interests, people, communities); it hands them on to

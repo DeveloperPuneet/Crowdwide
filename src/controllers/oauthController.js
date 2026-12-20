@@ -16,6 +16,7 @@ const { sendSecurityAlert } = require('../services/mailer');
 const { logEvent } = require('../services/accountHistory');
 const { hashPassword } = require('../utils/passwords');
 const { establishSession, landingPath, safeReturnPath } = require('./authController');
+const { queueAnalyticsEvent } = require('../services/analytics');
 
 const ATTEMPT_TTL_MS = 10 * 60 * 1000;
 const PENDING_TTL_MS = 15 * 60 * 1000;
@@ -118,15 +119,20 @@ async function signInOrStartSignup(req, res, profile) {
   if (user.twoFactorEnabled) {
     req.session.pendingTwoFactorUser = user.id;
     req.session.pendingTwoFactorExpiresAt = Date.now() + 10 * 60 * 1000;
+    req.session.pendingTwoFactorMethod = profile.provider;
+    req.session.pendingTwoFactorSignup = Boolean(verifiedNow);
     return res.redirect('/auth/2fa');
   }
 
   await establishSession(req, user);
   if (verifiedNow) return welcomeNewMember(req, res, user);
+  queueAnalyticsEvent(req, 'login', { method: profile.provider });
   return res.redirect(landingPath(req));
 }
 
 async function welcomeNewMember(req, res, user) {
+  const provider = user.socialLogins?.[user.socialLogins.length - 1]?.provider;
+  queueAnalyticsEvent(req, 'sign_up', { method: provider });
   let welcome = { granted: false, amount: 0 };
   try { welcome = await grantWelcomeBonus(user._id); } catch (bonusError) { logger.warn('Welcome bonus could not be granted', bonusError); }
   if (welcome.granted) setFlash(req, 'success', `Welcome to Crowdwide! ${welcome.amount.toLocaleString()} Waves were added to your wallet. Earn more by posting, commenting and joining communities - see how in your wallet.`);

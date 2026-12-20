@@ -13,6 +13,7 @@ const { landingPath } = require('./authController');
 const { parseHashtagList } = require('../utils/hashtags');
 const { ONBOARDING_INTERESTS, INTEREST_VALUES, categoriesForInterests } = require('../utils/onboardingInterests');
 const logger = require('../services/logger');
+const { queueAnalyticsEvent, consumeAnalyticsEvents } = require('../services/analytics');
 
 const MAX_FOLLOWS = 20;
 const MAX_JOINS = 10;
@@ -28,7 +29,10 @@ const validIds = (value, max, exclude = []) => {
 const count = (value) => Math.min(99, Math.max(0, parseInt(value, 10) || 0));
 
 function continueResponse(req, res, nextUrl, result = 'next') {
-  if (req.xhr) return res.json({ ok: true, nextUrl, result });
+  if (req.xhr) {
+    const analyticsEvents = consumeAnalyticsEvents(req);
+    return res.json({ ok: true, nextUrl, result, ...(analyticsEvents.length ? { analyticsEvents } : {}) });
+  }
   return res.redirect(nextUrl);
 }
 
@@ -37,7 +41,13 @@ async function onboardingGate(req, res, next) {
   if (req.method !== 'GET' || req.session.onboardingChecked) return next();
   try {
     const user = await User.findById(req.session.user.id).select('onboardingCompletedAt onboardingSkippedAt').lean();
-    if (user && !user.onboardingCompletedAt && !user.onboardingSkippedAt) return res.redirect('/welcome');
+    if (user && !user.onboardingCompletedAt && !user.onboardingSkippedAt) {
+      // Keep any queued auth events for the welcome page: this dashboard request
+      // is only a redirect and will not render the events itself.
+      const pendingEvents = Array.isArray(res.locals.analyticsEvents) ? res.locals.analyticsEvents : [];
+      if (pendingEvents.length) req.session.analyticsEvents = [...pendingEvents, ...(req.session.analyticsEvents || [])].slice(-10);
+      return res.redirect('/welcome');
+    }
     req.session.onboardingChecked = true;
   } catch (error) {
     logger.warn('Onboarding check failed', error);
@@ -99,6 +109,10 @@ exports.page = async (req, res) => {
   const step = Math.min(4, Math.max(1, parseInt(req.query.step, 10) || 1));
   const user = await User.findById(req.session.user.id).select('hashtags following joinedCommunities blockedUsers').lean();
   const tags = user.hashtags || [];
+  if (step === 1 && !req.session.onboardingAnalyticsStarted) {
+    req.session.onboardingAnalyticsStarted = true;
+    res.locals.analyticsEvents = [...(res.locals.analyticsEvents || []), { name: 'onboarding_started', params: {} }];
+  }
   const data = {
     title: 'Welcome to Crowdwide',
     pagePath: '/welcome',
@@ -176,19 +190,31 @@ exports.joinCommunities = async (req, res) => {
     }
   }
   if (joined) refreshPersonalization(userId);
-  await User.updateOne({ _id: userId }, { $set: { onboardingCompletedAt: new Date() }, $unset: { onboardingSkippedAt: 1 } });
+  const completion = await User.updateOne(
+    { _id: userId, onboardingCompletedAt: { $exists: false } },
+    { $set: { onboardingCompletedAt: new Date() }, $unset: { onboardingSkippedAt: 1 } }
+  );
+  if (completion.modifiedCount === 1) queueAnalyticsEvent(req, 'onboarding_completed');
   req.session.onboardingChecked = true;
   continueResponse(req, res, `/welcome?step=4&followed=${count(req.body.followed)}&joined=${joined}`);
 };
 
 exports.finish = async (req, res) => {
-  await User.updateOne({ _id: req.session.user.id, onboardingCompletedAt: { $exists: false } }, { $set: { onboardingCompletedAt: new Date() } });
+  const result = await User.updateOne(
+    { _id: req.session.user.id, onboardingCompletedAt: { $exists: false } },
+    { $set: { onboardingCompletedAt: new Date() }, $unset: { onboardingSkippedAt: 1 } }
+  );
+  if (result.modifiedCount === 1) queueAnalyticsEvent(req, 'onboarding_completed');
   req.session.onboardingChecked = true;
   continueResponse(req, res, landingPath(req), 'finished');
 };
 
 exports.skip = async (req, res) => {
-  await User.updateOne({ _id: req.session.user.id, onboardingCompletedAt: { $exists: false } }, { $set: { onboardingSkippedAt: new Date() } });
+  const result = await User.updateOne(
+    { _id: req.session.user.id, onboardingCompletedAt: { $exists: false } },
+    { $set: { onboardingSkippedAt: new Date() } }
+  );
+  if (result.modifiedCount === 1) queueAnalyticsEvent(req, 'onboarding_skipped');
   req.session.onboardingChecked = true;
   continueResponse(req, res, landingPath(req), 'skipped');
 };

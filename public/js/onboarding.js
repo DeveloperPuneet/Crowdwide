@@ -94,6 +94,11 @@
         headers: { 'X-CSRF-Token': csrfToken(), 'X-Requested-With': 'XMLHttpRequest' }
       });
       if (!data?.ok || !data.nextUrl) throw new Error(data?.error || 'Could not save this step.');
+      (data.analyticsEvents || []).forEach((item) => {
+        if (item && typeof item.name === 'string' && typeof window.gtag === 'function') {
+          window.gtag('event', item.name, item.params || {});
+        }
+      });
       if (data.result === 'skipped' || data.result === 'finished') finishInPlace(data.result, data.nextUrl);
       else await loadStep(data.nextUrl);
     } catch (error) {

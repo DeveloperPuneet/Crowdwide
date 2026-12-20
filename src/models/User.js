@@ -222,7 +222,8 @@ const userSchema = new mongoose.Schema({
   // First-time onboarding (interests, people, communities). A user with neither
   // field set - every existing account too - is shown it once.
   onboardingCompletedAt: Date,
-  onboardingSkippedAt: Date
+  onboardingSkippedAt: Date,
+  firstPostPublishedAt: Date
 }, { timestamps: true });
 
 // Feed ranking counts followers ("who follows this author") from this field.

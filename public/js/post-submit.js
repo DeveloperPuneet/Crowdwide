@@ -245,6 +245,9 @@
 
     function succeed(card, data) {
       const wasDraft = card.cwIsDraft;
+      if (data.firstPostPublished && typeof window.gtag === 'function') {
+        window.gtag('event', 'first_post_published');
+      }
       failed = null;
       store.clear();
       resetComposer();

@@ -334,7 +334,12 @@ test('onboarding skip responds with JSON for in-place tour dismissal', async (t)
   t.mock.method(User, 'updateOne', async () => ({ modifiedCount: 1 }));
   const response = { json(data) { this.data = data; }, redirect(path) { this.path = path; } };
   await onboarding.skip({ xhr: true, session: { user: { id: 'u1' }, returnTo: '/communities/sketch-club' } }, response);
-  assert.deepEqual(response.data, { ok: true, nextUrl: '/communities/sketch-club', result: 'skipped' });
+  assert.deepEqual(response.data, {
+    ok: true,
+    nextUrl: '/communities/sketch-club',
+    result: 'skipped',
+    analyticsEvents: [{ name: 'onboarding_skipped', params: {} }]
+  });
   assert.equal(response.path, undefined);
 });
 
