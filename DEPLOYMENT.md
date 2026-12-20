@@ -402,25 +402,3 @@ These run inside the existing 30-minute lifecycle worker and the 03:17 maintenan
 * **Setup nudges**: a "Finish setting up" card on the dashboard lists skipped steps (welcome tour, interests, photo, bio, follows, community, 2FA, push; panel password and 2FA for staff). One in-app notification (plus push for required items) goes out at most every 3 days, never repeating an item within 14 days, and stops for anyone who is not active.
 * **Unverified sign-ups**: four short emails at 1 hour, 1 day, 3 days and 7 days after sign-up, each with a one-click verify link, then nothing more. Requires working mail (`npm run mail:test`). Accounts older than 30 days are left alone.
 * Production **must** set `SESSION_SECRET`; without it a random one is generated per process and everyone is signed out on each restart.
-
-## Cro AI
-
-Cro AI (`@cro`) is Crowdwide's own assistant. It has two halves:
-
-- **The website** (this app) holds Cro's account, publishes through the normal models, and enforces approval, rate limits and privacy. It starts with the server; set `CRO_AI_ENABLED=off` to switch it off.
-- **The brain** (`src/cro/`, pure Node.js) runs inside the same server process, reads eligible public posts/comments from MongoDB, and writes *proposals* into `croactions`. It needs no Python, no second service and no AI API. Learning and training are throttled by a governor that pauses when the event loop lags, memory is high, or web requests are in flight, so it is safe on Render's free tier.
-
-Approval: anything Cro writes **for a member** waits for **that member** on `/cro`. Cro's own posts, polls and articles wait for an **admin** on `/cro#admin`. Replies to pings publish by themselves unless `CRO_AI_REPLY_APPROVAL=on`.
-
-Cro's evidence store, passages, training queue, model versions (about 100 KB each, only 3 kept) and the active-model pointer live in dedicated MongoDB collections. The admin page `/cro#admin` shows live learning progress, server-protection state and knowledge counts.
-
-Cro's own posts, polls and articles wait for admin approval unless `CRO_AI_AUTOPUBLISH=on`. Tuning variables (all optional; defaults suit Render free tier): `CRO_AI_POLL_SECONDS`, `CRO_AI_LEARN_EVERY_MINUTES`, `CRO_AI_LEARN_SLICE`, `CRO_AI_LEARN_MAX`, `CRO_AI_TRAIN_BATCH_SIZE`, `CRO_AI_AUTOPOST_HOURS`, `CRO_AI_STEP_PAUSE_MS`, `CRO_AI_MAX_LAG_MS`, `CRO_AI_MEMORY_LIMIT_MB`, `CRO_AI_MAX_INFLIGHT`, `CRO_AI_MAX_FACTS`, `CRO_AI_MAX_PASSAGES`, `CRO_AI_MAX_CONCEPTS`, `CRO_AI_LOCAL_WORKER=off` to disable the engine.
-
-Extracted knowledge and source jobs are persisted in MongoDB collections
-`cro_concepts`, `cro_facts`, `cro_relationships`, `cro_sources`,
-`cro_learning_events`, `cro_learning_jobs`, `cro_learning_checkpoints`,
-`cro_identity`, `cro_neural_models`, `cro_training_examples`,
-`cro_model_metrics`, `cro_model_state`, and `cro_knowledge_versions`.
-Knowledge extraction is per source and independent from queued neural
-training. The neural network is intentionally small and is not an LLM; Cro
-only presents user-generated claims as unverified reports.

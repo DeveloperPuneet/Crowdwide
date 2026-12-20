@@ -37,8 +37,6 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
   app.use(botGuard.gate);
   // gzip/brotli for HTML, CSS, JS and JSON (media is already compressed and is skipped automatically).
   app.use(compression());
-  // Counts requests in flight so Cro's background learning pauses while visitors are being served.
-  app.use(require('./cro/engine').governorMiddleware());
 
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
@@ -143,7 +141,6 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       res.locals.currentUser = currentUser;
       res.locals.flash = req.session.flash || null;
       res.locals.csrfToken = generateToken(req);
-      res.locals.croAiUserId = require('./services/croAi').getCroUserId() || '';
       res.locals.appUrl = process.env.APP_URL || `http://localhost:${port}`;
       res.locals.renderMentions = renderMentions;
       res.locals.renderInlineText = renderInlineText;

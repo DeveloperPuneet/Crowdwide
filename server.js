@@ -22,8 +22,7 @@ process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rej
 const shutdown = () => {
   stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker();
   setTimeout(() => process.exit(0), 9000).unref();
-  // Save Cro's learned model to MongoDB before the process ends (Render sends SIGTERM on every deploy and spin-down).
-  Promise.resolve(require('./src/services/croAi').stopCroAiWorker()).finally(() => server.close(() => process.exit(0)));
+  server.close(() => process.exit(0));
 };
 process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
@@ -47,7 +46,6 @@ async function initializeDatabaseServices() {
       startMaintenanceWorker();
       startReengagementWorker();
       startLifecycleWorker();
-      require('./src/services/croAi').startCroAiWorker();
       servicesStarted = true;
     }
   } catch (error) {

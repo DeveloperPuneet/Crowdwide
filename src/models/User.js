@@ -185,9 +185,8 @@ const userSchema = new mongoose.Schema({
   twoFactorAttempts: { type: Number, default: 0 },
   twoFactorLockedUntil: Date,
   isVerified: { type: Boolean, default: false },
-  // Cro AI's own account: never signs in, never gets email. croAiOptOut keeps a member's posts out of what Cro learns from.
+  // Bot accounts never sign in.
   isBot: { type: Boolean, default: false },
-  croAiOptOut: { type: Boolean, default: false },
   following: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   // People who asked to follow this (private) profile and are waiting for approval.
   followRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],

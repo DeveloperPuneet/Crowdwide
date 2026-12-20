@@ -140,7 +140,7 @@ Set `MONGODB_URI` and a long, unique `SESSION_SECRET` in `.env`. Keep `APP_URL=h
 npm run dev
 ```
 
-`npm run dev` starts Crowdwide and Cro AI together (Cro runs inside the Node process; no Python, no second terminal). Everything Cro learns is stored in the same MongoDB database.
+`npm run dev` starts Crowdwide.
 
 Open [http://localhost:3000](http://localhost:3000). To run the test suite, use `npm test`. For a production-style start, use `npm start`.
 

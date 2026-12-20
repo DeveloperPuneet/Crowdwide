@@ -12,10 +12,6 @@ const Community = require('../models/Community');
 const Message = require('../models/Message');
 const GroupConversation = require('../models/GroupConversation');
 const GroupMessage = require('../models/GroupMessage');
-const CroConversation = require('../models/CroConversation');
-const CroState = require('../models/CroState');
-const CroJob = require('../models/CroJob');
-const CroAction = require('../models/CroAction');
 const { uploadBuffer, mediaUrl } = require('../services/storageCluster');
 const { parseHashtagList } = require('../utils/hashtags');
 const { sendSecurityAlert } = require('../services/mailer');
@@ -27,7 +23,6 @@ const { logEvent } = require('../services/accountHistory');
 const countWords = require('../utils/wordCount');
 const { isValidTimezone } = require('../services/newsletterWorker');
 const { removeUserFromCommunities } = require('../services/communityMembership');
-const croAi = require('../services/croAi');
 
 const flash = (req, type, message) => { req.session.flash = { type, message }; };
 
@@ -45,18 +40,6 @@ exports.page = async (req, res) => {
   await ensureUsername(req.session.user.id).catch(() => null);
   const data = await settingsData(req);
   res.render('pages/settings', { title: 'Settings', pagePath: '/settings', noIndex: true, section: req.params.section || 'profile', sessionID: req.sessionID, pushConfigured: isPushConfigured(), pushPublicKey: getPublicKey(), ...data });
-};
-
-exports.setCroLearningOptOut = async (req, res) => {
-  const optOut = req.body.optOut === 'on' || req.body.optOut === 'true';
-  try {
-    await croAi.setOptOut(req.session.user.id, optOut);
-    flash(req, 'success', optOut ? 'Cro will no longer learn from your posts.' : 'Cro may learn from your public posts again.');
-  } catch (error) {
-    logger.error('Cro learning preference could not be saved', error);
-    flash(req, 'error', 'Your Cro learning preference could not be saved. Please try again.');
-  }
-  res.redirect('/settings/privacy');
 };
 
 exports.dismissTwoFactorPrompt = async (req, res) => {
@@ -253,13 +236,12 @@ exports.setTheme = async (req, res) => {
 
 exports.downloadData = async (req, res) => {
   const user = await User.findById(req.session.user.id).lean();
-  const [posts, communities, croConversation] = await Promise.all([
+  const [posts, communities] = await Promise.all([
     Post.find({ author: user._id }).select('body type community createdAt').lean(),
-    Community.find({ owner: user._id }).select('name slug description createdAt').lean(),
-    CroConversation.findOne({ user: user._id }).select('messages createdAt updatedAt').lean()
+    Community.find({ owner: user._id }).select('name slug description createdAt').lean()
   ]);
   await User.updateOne({ _id: user._id }, { dataDownloadRequestedAt: new Date() });
-  res.attachment('crowdwide-data.json').json({ exportedAt: new Date().toISOString(), account: { name: user.name, email: user.email, bio: user.bio, createdAt: user.createdAt }, posts, communities, croConversation });
+  res.attachment('crowdwide-data.json').json({ exportedAt: new Date().toISOString(), account: { name: user.name, email: user.email, bio: user.bio, createdAt: user.createdAt }, posts, communities });
 };
 
 exports.deleteAccount = async (req, res) => {
@@ -284,14 +266,7 @@ exports.deleteAccount = async (req, res) => {
     Message.deleteMany({ $or: [{ sender: userId }, { recipient: userId }] }),
     GroupMessage.deleteMany({ sender: userId }),
     GroupConversation.deleteMany({ creator: userId }),
-    GroupConversation.updateMany({ members: userId }, { $pull: { members: userId } }),
-    CroConversation.deleteOne({ user: userId }),
-    CroState.updateOne({ _id: 'status' }, {
-      $set: { rebuildRequired: true, rebuildReason: 'account-deletion', rebuildRequestedAt: new Date() }
-    }, { upsert: true }),
-    // Retain source IDs until a rebuild can reconcile the model; account-owned posts are deleted above.
-    CroJob.deleteMany({ requestedBy: userId }),
-    CroAction.deleteMany({ $or: [{ requestedBy: userId }, { approver: userId }, { actor: userId }] })
+    GroupConversation.updateMany({ members: userId }, { $pull: { members: userId } })
   ]);
   req.session.destroy(() => res.redirect('/'));
 };

@@ -553,19 +553,6 @@ test('dashboard renders the organic feed and does not include Crowdwide ad place
   assert.match(html, /src="\/uploads\/sketch\.png" alt="" class="community-card-avatar-image"/);
 });
 
-test('Cro workspace actions use Crowdwide buttons with aligned icon markup', async () => {
-  const html = await render('pages/cro.ejs', {
-    title: 'Cro AI', pagePath: '/cro', noIndex: true,
-    currentUser, enabled: true, online: true, state: null, chatMessages: [],
-    mine: [], history: [], jobs: [], adminQueue: [], communities: [],
-    isAdmin: false, replyNeedsApproval: false, optOut: false
-  });
-  assert.match(html, /class="button button-primary cro-submit"/);
-  assert.match(html, /class="button button-primary" type="submit" aria-label="Send message"/);
-  assert.doesNotMatch(html, /class="btn\b/);
-  assert.doesNotMatch(html, /Learning and privacy/);
-});
-
 test('docs page renders the API endpoints, and info pages cover help', async () => {
   const docs = await render('pages/docs.ejs', { title: 'Developer docs', pagePath: '/docs', description: 'API docs' });
   assert.match(docs, /\/api\/v1\/posts/);
@@ -633,19 +620,6 @@ test('notification settings render grouped, accessible preferences', async () =>
   assert.match(html, /name="commentNotifications"/);
   assert.match(html, /<option value="mentions"[^>]*>Only @mentions/);
   assert.match(html, /notification-option/);
-});
-
-test('Cro learning preference is rendered under Settings privacy', async () => {
-  const html = await render('pages/settings.ejs', {
-    title: 'Settings', pagePath: '/settings/privacy', section: 'privacy', noIndex: true,
-    user: { _id: 'u1', name: 'Puneet', email: 'p@x.com', croAiOptOut: true },
-    sessions: [], ownedCommunities: [], blockedUsers: [], appeals: [], accountEvents: [],
-    sessionID: 'session', pushConfigured: false
-  });
-  assert.match(html, /Cro learning and privacy/);
-  assert.match(html, /action="\/settings\/privacy\/cro-learning"/);
-  assert.match(html, /name="optOut" value="off"/);
-  assert.match(html, /Allow Cro to learn from my public posts/);
 });
 
 test('profile editor exposes the 40-word bio limit', async () => {

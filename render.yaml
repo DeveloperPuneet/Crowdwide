@@ -15,5 +15,3 @@ services:
         generateValue: true
       - key: APP_URL
         sync: false
-      - key: CRO_AI_ENABLED
-        value: "on"
