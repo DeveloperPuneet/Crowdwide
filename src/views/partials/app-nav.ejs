@@ -34,7 +34,7 @@
     <a href="/messages"><%- icon('message-circle', { size: 18 }) %> Chats</a>
     <a href="/notifications"><%- icon('bell', { size: 18 }) %> Notifications</a>
     <% if (locals.currentUser) { %>
-    <a href="/u/<%= currentUser.id %>"><%- icon('user', { size: 18 }) %> Profile</a>
+    <div class="drawer-profile-row"><a href="/u/<%= currentUser.id %>"><%- icon('user', { size: 18 }) %> Profile</a><button class="acct-toggle" type="button" data-acct-toggle aria-haspopup="dialog" aria-expanded="false" aria-label="Switch account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14"/><path d="M3 8l4-4 4 4"/><path d="M17 20V6"/><path d="M13 16l4 4 4-4"/></svg></button></div>
     <% } %>
     <details class="nav-drawer-more">
       <summary>More <%- icon('chevron-down', { size: 16 }) %></summary>
@@ -55,7 +55,6 @@
     <button class="nav-drawer-install" type="button" data-pwa-install hidden><%- icon('plus', { size: 18 }) %> Install Crowdwide app</button>
     <hr class="nav-drawer-hr">
     <% if (locals.currentUser) { %>
-    <%- include('account-switcher') %>
     <form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit"><%- icon('log-out', { size: 18 }) %> Sign out</button></form>
     <% } else { %>
     <a href="/auth/login">Sign in</a>

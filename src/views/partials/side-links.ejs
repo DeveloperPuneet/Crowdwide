@@ -30,6 +30,5 @@
 		<% if (currentUser.role === 'admin') { %><%- item('/admin', 'shield', 'Admin console', 'admin') %><%- item('/admin/blocked-ips', 'lock', 'Blocked addresses', 'blocked') %><% } %>
 		<% if (isStaff) { %><%- item('/moderator', 'shield', 'Moderator console', 'moderator') %><% } %>
 	</details>
-	<%- include('account-switcher') %>
-	<div class="side-profile-slot"><a class="<%= here === 'profile' ? 'side-active' : '' %>" href="/u/<%= currentUser.id %>" data-tip="Profile" aria-label="Profile"<%= here === 'profile' ? ' aria-current="page"' : '' %>><%- include('avatar', { person: locals.profileUser || currentUser, size: 'small', link: false }) %><span>Profile</span></a></div>
+	<div class="side-profile-slot"><a class="<%= here === 'profile' ? 'side-active' : '' %>" href="/u/<%= currentUser.id %>" data-tip="Profile" aria-label="Profile"<%= here === 'profile' ? ' aria-current="page"' : '' %>><%- include('avatar', { person: locals.profileUser || currentUser, size: 'small', link: false }) %><span>Profile</span></a><button class="acct-toggle" type="button" data-acct-toggle aria-haspopup="dialog" aria-expanded="false" aria-label="Switch account" data-tip="Switch account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14"/><path d="M3 8l4-4 4 4"/><path d="M17 20V6"/><path d="M13 16l4 4 4-4"/></svg></button></div>
 </nav>

@@ -72,10 +72,10 @@ async function establishSession(req, user, options = {}) {
     { user: user._id, sessionId: req.sessionID, ipAddress: req.ip, userAgent: req.get('user-agent'), lastSeenAt: new Date() },
     { upsert: true, setDefaultsOnInsert: true }
   );
-  logEvent(user._id, 'login', req.ip);
+  if (!options.keepLinked) logEvent(user._id, 'login', req.ip);
   // Remembers when they were last here (and notes a long absence for the welcome-back card).
   await recordActivity(user._id, req.session).catch((error) => logger.warn('Could not record sign-in activity', error));
-  if (existingSession && user.notificationPreferences?.security !== false) {
+  if (!options.keepLinked && existingSession && user.notificationPreferences?.security !== false) {
     // Not awaited: the email is a courtesy and must never slow sign-in down.
     sendNewDeviceAlert(user, { ipAddress: req.ip, userAgent: req.get('user-agent') });
   }
@@ -483,6 +483,7 @@ exports.removeLinkedAccount = (req, res) => {
   const rest = linked.filter((id) => id !== targetId && id !== String(req.session.user?.id));
   // The signed-in account can't be removed here (that is signing out); an empty list means "just this one".
   if (rest.length) req.session.linkedAccounts = [String(req.session.user.id), ...rest]; else delete req.session.linkedAccounts;
+  if (req.get('X-Requested-With') === 'XMLHttpRequest') return res.json({ ok: true });
   setFlash(req, 'success', 'Account removed from this device.');
   res.redirect('/dashboard');
 };

@@ -1,22 +1,24 @@
-<%# Up to 3 accounts on one browser. Lists linked accounts with Switch/Remove, plus Add account and Sign out. %>
-<% const linked = locals.linkedAccounts || []; %>
-<details class="acct-switcher">
-	<summary aria-label="Switch account"><%- icon('users', { size: 16 }) %><span>Accounts<%= linked.length > 1 ? ' (' + linked.length + '/3)' : '' %></span></summary>
-	<div class="acct-menu" role="menu">
-		<% if (linked.length > 1) { linked.forEach((a) => { %>
-			<div class="acct-row<%= a.current ? ' is-current' : '' %>">
-				<span class="avatar small"><%= (a.name || '?').trim().charAt(0).toUpperCase() %></span>
-				<span class="acct-name"><strong><%= a.name %></strong><% if (a.username) { %><small>@<%= a.username %></small><% } %></span>
-				<% if (a.current) { %><em class="acct-badge">Current</em><% } else { %>
-					<form method="post" action="/auth/switch-account"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="id" value="<%= a.id %>"><button class="acct-btn" type="submit">Switch</button></form>
-					<form method="post" action="/auth/linked-accounts/remove"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="id" value="<%= a.id %>"><button class="acct-btn acct-remove" type="submit" aria-label="Remove <%= a.name %> from this device">&times;</button></form>
-				<% } %>
-			</div>
-		<% }); } else { %>
-			<div class="acct-row is-current"><span class="avatar small"><%= (currentUser.name || '?').trim().charAt(0).toUpperCase() %></span><span class="acct-name"><strong><%= currentUser.name %></strong></span><em class="acct-badge">Current</em></div>
-		<% } %>
-		<% if (locals.canAddAccount) { %><a class="acct-add" href="/auth/add-account">+ Add another account</a><% } else { %><p class="acct-limit">3 accounts is the limit.</p><% } %>
-		<form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="acct-out" type="submit">Sign out</button></form>
-		<% if (linked.length > 1) { %><form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="all" value="1"><button class="acct-out" type="submit">Sign out of all</button></form><% } %>
-	</div>
-</details>
+<%# Instagram-style account switcher: one popover (bottom sheet on phones) opened from the button next to Profile.
+    Up to 3 accounts per browser. Rendered once, in foot.ejs. %>
+<% const linked = locals.linkedAccounts || []; const list = linked.length > 1 ? linked : [{ id: String(currentUser.id), name: currentUser.name, username: currentUser.username || '', picture: currentUser.profilePicture || '', current: true }]; %>
+<div class="acct-scrim" data-acct-scrim hidden></div>
+<div class="acct-pop" id="acct-pop" data-acct-pop role="dialog" aria-label="Switch account" hidden>
+	<div class="acct-head"><strong>Accounts</strong><span class="acct-count"><%= list.length %>/3</span></div>
+	<ul class="acct-list">
+		<% list.forEach((a) => { %>
+		<li class="acct-row<%= a.current ? ' is-current' : '' %>" data-acct-id="<%= a.id %>">
+			<% if (a.current) { %><a class="acct-main" href="/u/<%= a.id %>">
+			<% } else { %><button class="acct-main" type="button" data-acct-switch="<%= a.id %>"><% } %>
+				<span class="avatar small<%= a.picture ? ' has-image' : '' %>"><span class="avatar-initial" aria-hidden="true"><%= (a.name || '?').trim().charAt(0).toUpperCase() %></span><% if (a.picture) { %><img class="avatar-image" src="<%= a.picture %>" alt="" aria-hidden="true"><% } %></span>
+				<span class="acct-name"><strong><%= a.name %></strong><small><%= a.username ? '@' + a.username : (a.current ? 'Signed in' : 'Tap to switch') %></small></span>
+			<% if (a.current) { %><span class="acct-tick" aria-label="Current account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></a>
+			<% } else { %></button><button class="acct-x" type="button" data-acct-remove="<%= a.id %>" aria-label="Remove <%= a.name %> from this device" title="Remove from this device">&times;</button><% } %>
+		</li>
+		<% }); %>
+	</ul>
+	<% if (locals.canAddAccount) { %><a class="acct-add" href="/auth/add-account"><span class="acct-plus">+</span> Add account</a><% } else { %><p class="acct-limit">You can have up to 3 accounts on this device.</p><% } %>
+	<form method="post" action="/auth/logout" class="acct-signout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out of <%= currentUser.name %></button></form>
+	<% if (linked.length > 1) { %><form method="post" action="/auth/logout" class="acct-signout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="all" value="1"><button type="submit">Sign out of all accounts</button></form><% } %>
+	<p class="acct-error" data-acct-error role="alert" hidden></p>
+	<input type="hidden" data-acct-csrf value="<%= csrfToken %>">
+</div>

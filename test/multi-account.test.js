@@ -100,17 +100,42 @@ test('add-account page refuses at the limit and otherwise renders the sign-in fo
   assert.match(html, /\/auth\/add-account\/cancel/);
 });
 
-test('the switcher lists accounts, offers Add only below 3, and Sign out of all when linked', async () => {
+test('the switcher popover lists accounts, offers Add only below 3, and Sign out of all when linked', async () => {
   const file = path.join(__dirname, '..', 'src', 'views', 'partials', 'account-switcher.ejs');
-  const base = { icon, csrfToken: 't', currentUser: { name: 'A' } };
-  const two = [{ id: '1', name: 'A', username: 'a', current: true }, { id: '2', name: 'B', username: 'b', current: false }];
+  const base = { icon, csrfToken: 't', currentUser: { id: '1', name: 'A' } };
+  const two = [{ id: '1', name: 'A', username: 'a', picture: '', current: true }, { id: '2', name: 'B', username: 'b', picture: '', current: false }];
   const html = await ejs.renderFile(file, { ...base, linkedAccounts: two, canAddAccount: true });
-  assert.match(html, /action="\/auth\/switch-account"/);
-  assert.match(html, /Add another account/);
-  assert.match(html, /Sign out of all/);
-  const three = [...two, { id: '3', name: 'C', username: '', current: false }];
+  assert.match(html, /data-acct-switch="2"/);
+  assert.match(html, /data-acct-remove="2"/);
+  assert.match(html, /href="\/auth\/add-account"/);
+  assert.match(html, /Sign out of all accounts/);
+  const three = [...two, { id: '3', name: 'C', username: '', picture: '/p.png', current: false }];
   const full = await ejs.renderFile(file, { ...base, linkedAccounts: three, canAddAccount: false });
-  assert.doesNotMatch(full, /Add another account/);
+  assert.doesNotMatch(full, /Add account/);
+  assert.match(full, /3\/3/);
   const solo = await ejs.renderFile(file, { ...base, linkedAccounts: [], canAddAccount: true });
   assert.doesNotMatch(solo, /Sign out of all/);
+});
+
+test('switching quietly: no new-device email and no login event for a switch', async () => {
+  const a = mkUser('a'); const b = mkUser('b');
+  let alerts = 0; mailer.sendNewDeviceAlert = () => { alerts += 1; };
+  LoginSession.exists = async () => ({});
+  User.findById = async (id) => [a, b].find((u) => String(u.id) === String(id)) || null;
+  const req = mkReq({ user: { id: a.id }, linkedAccounts: [a.id, b.id] }, { id: b.id });
+  req.get = (h) => (h === 'X-Requested-With' ? 'XMLHttpRequest' : '');
+  const res = mkRes();
+  await auth.switchAccount(req, res);
+  assert.equal(res.out.json.ok, true);
+  assert.equal(alerts, 0);
+  LoginSession.exists = async () => null;
+});
+
+test('removing an account over XHR answers JSON', () => {
+  const [a, b] = ['a', 'b'].map(mkUser);
+  const req = mkReq({ user: { id: a.id }, linkedAccounts: [a.id, b.id] }, { id: b.id });
+  req.get = (h) => (h === 'X-Requested-With' ? 'XMLHttpRequest' : '');
+  const res = mkRes();
+  auth.removeLinkedAccount(req, res);
+  assert.deepEqual(res.out.json, { ok: true });
 });
