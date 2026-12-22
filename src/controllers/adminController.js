@@ -210,7 +210,18 @@ exports.admin = async (req, res) => {
   res.locals.surveys = await require('../services/surveys').adminSurveys();
   const partnershipData = await require('./partnershipController').adminData();
   const reengagement = await reengagementReport().catch(() => null);
-  res.render('pages/admin', { reengagement, title: 'Admin console', pagePath: '/admin', noIndex: true, autoApplied, ...partnershipData, users, communities, posts, pinnedPostIds, openReports, pendingActions, pendingAppeals, moderators, auditLogs, maintenanceRuns, maintenanceTaskLabels: TASK_LABELS, communityCategories: COMMUNITY_CATEGORIES, siteSettings, mongoStorage, formatStorage, suspiciousRewardPairs, wavesEconomy, heldWavesUsers, suspiciousWavesTransfers, stats: { users: await User.countDocuments(), communities: await Community.countDocuments(), posts: await Post.countDocuments(), reports: await Report.countDocuments() } });
+  const day = 24 * 60 * 60 * 1000;
+  const since = (days) => new Date(Date.now() - days * day);
+  const [verified7, unverified7, verified30, unverified30, unverifiedTotal] = await Promise.all([
+    User.countDocuments({ isVerified: true, createdAt: { $gte: since(7) } }),
+    User.countDocuments({ isVerified: false, createdAt: { $gte: since(7) } }),
+    User.countDocuments({ isVerified: true, createdAt: { $gte: since(30) } }),
+    User.countDocuments({ isVerified: false, createdAt: { $gte: since(30) } }),
+    User.countDocuments({ isVerified: false })
+  ]).catch(() => [0, 0, 0, 0, 0]);
+  const signupFunnel = { verified7, unverified7, verified30, unverified30, unverifiedTotal };
+  const passwordless = await require('../services/passwordAudit').passwordlessSummary().catch(() => ({ total: 0, staff: 0, people: [] }));
+  res.render('pages/admin', { signupFunnel, passwordless, reengagement, title: 'Admin console', pagePath: '/admin', noIndex: true, autoApplied, ...partnershipData, users, communities, posts, pinnedPostIds, openReports, pendingActions, pendingAppeals, moderators, auditLogs, maintenanceRuns, maintenanceTaskLabels: TASK_LABELS, communityCategories: COMMUNITY_CATEGORIES, siteSettings, mongoStorage, formatStorage, suspiciousRewardPairs, wavesEconomy, heldWavesUsers, suspiciousWavesTransfers, stats: { users: await User.countDocuments(), communities: await Community.countDocuments(), posts: await Post.countDocuments(), reports: await Report.countDocuments() } });
 };
 
 exports.userFeedPreview = async (req, res) => {

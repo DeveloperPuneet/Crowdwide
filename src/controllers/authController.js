@@ -6,7 +6,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const LoginSession = require('../models/LoginSession');
 const { sendVerificationCode, sendNewDeviceAlert, sendPasswordResetLink, sendSecurityAlert } = require('../services/mailer');
-const { generateChallenge, verifyChallenge, looksAutomated, verifyTurnstile, turnstileEnabled, turnstileSiteKey } = require('../services/captcha');
+const { generateChallenge, verifyChallenge, looksAutomated, hasFormSession, verifyTurnstile, turnstileEnabled, turnstileSiteKey } = require('../services/captcha');
 const logger = require('../services/logger');
 const { enabledProviders } = require('../services/oauth');
 const { logEvent } = require('../services/accountHistory');
@@ -17,6 +17,8 @@ const { revokeSessions } = require('../services/sessions');
 const { sha256, linkMatches } = require('../services/unverified');
 const { evaluateBadges } = require('../services/badgeSweep');
 const { queueAnalyticsEvent } = require('../services/analytics');
+const { getSiteConfig } = require('../services/siteConfig');
+const { registerStructuredData } = require('../utils/seo');
 
 // Compared against when an email is unknown, so "no such account" takes as long as "wrong password".
 const DUMMY_HASH = bcrypt.hashSync('crowdwide-timing-equaliser', 10);
@@ -92,16 +94,33 @@ function rememberNext(req) {
   const next = safeReturnPath(req.query.next);
   if (next) req.session.returnTo = next;
 }
-exports.loginPage = (req, res) => { rememberNext(req); res.render('pages/login', { title: 'Sign in', socialProviders: enabledProviders(), socialNext: safeReturnPath(req.query.next) }); };
-exports.registerPage = (req, res) => {
+exports.loginPage = (req, res) => { rememberNext(req); res.render('pages/login', { title: 'Sign in', pagePath: '/auth/login', socialProviders: enabledProviders(), socialNext: safeReturnPath(req.query.next) }); };
+exports.registerPage = async (req, res) => {
   rememberNext(req);
   const managed = turnstileEnabled();
   if (managed) req.session.registerFormShownAt = Date.now();
-  res.render('pages/register', { title: 'Create your account', captcha: managed ? null : generateChallenge(req), turnstileSiteKey: managed ? turnstileSiteKey() : '', socialProviders: enabledProviders(), socialNext: safeReturnPath(req.query.next) });
+  // What they typed before a failed attempt comes back, so a mistake never means starting over.
+  const draft = req.session.registerDraft || {};
+  delete req.session.registerDraft;
+  let welcomeBonus = 0;
+  try { welcomeBonus = Number((await getSiteConfig()).wavesWelcomeBonus ?? 0) || 0; } catch (error) { /* the page works without it */ }
+  res.render('pages/register', {
+    title: 'Create your account',
+    pagePath: '/auth/register',
+    noIndex: false,
+    structuredData: registerStructuredData(),
+    description: 'Join Crowdwide for free: publish posts and articles, join communities around your interests and meet people who care about what you share. Sign-up takes under a minute.',
+    captcha: managed ? null : generateChallenge(req),
+    turnstileSiteKey: managed ? turnstileSiteKey() : '',
+    socialProviders: enabledProviders(),
+    socialNext: safeReturnPath(req.query.next),
+    draft: { name: asText(draft.name, 100), email: asText(draft.email, 254) },
+    welcomeBonus
+  });
 };
-exports.verifyPage = (req, res) => res.render('pages/verify', { title: 'Verify your email', email: req.query.email || '' });
+exports.verifyPage = (req, res) => res.render('pages/verify', { title: 'Verify your email', pagePath: '/auth/verify', email: asText(req.query.email, 254) });
 exports.forgotPage = (req, res) => res.render('pages/forgot-password', { title: 'Reset your password' });
-exports.resetPage = (req, res) => res.render('pages/reset-password', { title: 'Choose a new password', token: req.query.token || '' });
+exports.resetPage = (req, res) => res.render('pages/reset-password', { title: 'Choose a new password', pagePath: '/auth/reset', token: req.query.token || '' });
 
 exports.register = async (req, res) => {
   try {
@@ -109,12 +128,19 @@ exports.register = async (req, res) => {
     const email = asText(req.body.email);
     const password = asText(req.body.password, 1000);
     const automated = looksAutomated(req);
+    const hadFormSession = hasFormSession(req) || turnstileEnabled();
     delete req.session.registerFormShownAt;
     const humanVerified = turnstileEnabled()
       ? await verifyTurnstile(req.body['cf-turnstile-response'], req.ip)
       : verifyChallenge(req, req.body.captchaAnswer);
+    // Keep what they typed (never the password) so a failed check does not wipe the form.
+    req.session.registerDraft = { name, email: asText(req.body.email, 254).trim() };
     if (automated || !humanVerified) {
-      setFlash(req, 'error', 'That verification answer was not correct. Try again.');
+      setFlash(req, 'error', !hadFormSession
+        ? 'Your sign-up page timed out, so we made a fresh one. Check your details and try again.'
+        : automated
+          ? 'That went through a little too fast. Check your details and press Create account again.'
+          : 'That answer was not correct. Here is a new question - try again.');
       return res.redirect('/auth/register');
     }
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
@@ -143,12 +169,13 @@ exports.register = async (req, res) => {
     user.verificationExpires = Date.now() + 15 * 60 * 1000;
     user.verificationAttempts = 0;
     await user.save();
+    delete req.session.registerDraft;
     sendVerificationCode(user, verificationCode); // not awaited - see mailer.js
     setFlash(req, 'success', 'Your verification code is on its way.');
     res.redirect(`/auth/verify?email=${encodeURIComponent(user.email)}`);
   } catch (error) {
     logger.error('Auth action failed', error);
-    setFlash(req, 'error', 'We could not create your account right now.');
+    setFlash(req, 'error', 'We could not create your account right now. Please try again in a moment.');
     res.redirect('/auth/register');
   }
 };

@@ -104,37 +104,63 @@ exports.updateProfile = async (req, res) => {
 // can ask for. Until they choose one, a blocking prompt asks them to set it; it then
 // doubles as their panel password (and lets them sign in with email + password too).
 exports.setPanelPassword = async (req, res) => {
-  const back = () => (req.get('X-Requested-With') === 'XMLHttpRequest' ? null : res.redirect(req.get('referer') || '/dashboard'));
+  const wantsJson = req.get('X-Requested-With') === 'XMLHttpRequest';
   const fail = (message) => {
-    if (req.get('X-Requested-With') === 'XMLHttpRequest') return res.status(400).json({ ok: false, error: message });
+    if (wantsJson) return res.status(400).json({ ok: false, error: message });
     flash(req, 'error', message);
-    return back();
+    return res.redirect('/account/set-password');
   };
   try {
     const user = await User.findById(req.session.user.id);
-    if (!user || !['admin', 'moderator'].includes(user.role)) return fail('Only admins and moderators need a panel password.');
+    if (!user) return fail('Could not find your account.');
     if (user.passwordSet !== false) return fail('You already have a password. Change it in Settings → Security.');
-    const password = String(req.body.newPassword || '');
-    if (password.length < 8 || password.length > 200) return fail('Use a password of at least 8 characters.');
+    const password = String(req.body.newPassword || '').slice(0, 1000);
+    const weak = passwordProblem(password, { email: user.email, name: user.name });
+    if (weak) return fail(weak);
     if (password !== String(req.body.confirmPassword || '')) return fail('The two passwords do not match.');
     user.password = await hashPassword(password);
     user.passwordSet = true;
     await user.save();
-    logEvent(user._id, 'password-changed', 'Panel password set after social sign-in');
+    logEvent(user._id, 'password-changed', 'Password added to an account created with Google or GitHub');
     if (user.notificationPreferences?.security !== false) {
       sendSecurityAlert(user, {
         subject: 'A password was set on your Crowdwide account',
-        heading: 'Panel password set',
-        message: 'A password was just set on your Crowdwide account. It is now used to open the admin and moderator panels. If you did not do this, reset your password immediately and review your active sessions.'
+        heading: 'Password set',
+        message: ['admin', 'moderator'].includes(user.role)
+          ? 'A password was just set on your Crowdwide account. It is now used to open the admin and moderator panels, and you can also sign in with your email and it. If you did not do this, reset your password immediately and review your active sessions.'
+          : 'A password was just added to your Crowdwide account, so you can now sign in with your email and it as well as with Google or GitHub. If you did not do this, reset your password immediately and review your active sessions.'
       });
     }
-    if (req.get('X-Requested-With') === 'XMLHttpRequest') return res.json({ ok: true });
-    flash(req, 'success', 'Panel password set. You can now open the panel.');
-    return back();
+    if (wantsJson) return res.json({ ok: true });
+    flash(req, 'success', ['admin', 'moderator'].includes(user.role) ? 'Password set. You can now open the panel.' : 'Password set. You can now sign in with your email too.');
+    const next = typeof req.body.next === 'string' && /^\/(?!\/)[A-Za-z0-9/_?=&.-]{0,200}$/.test(req.body.next) && !req.body.next.startsWith('/account/set-password') ? req.body.next : '/dashboard';
+    return res.redirect(next);
   } catch (error) {
-    logger.error('Setting panel password failed', error);
+    logger.error('Setting password failed', error);
     return fail('Could not set your password right now.');
   }
+};
+exports.setPassword = exports.setPanelPassword;
+
+// Dedicated page for adding a password to an account created with Google or GitHub.
+// Staff are sent here automatically until they do (see middleware/passwordGate.js).
+exports.setPasswordPage = async (req, res) => {
+  const user = await User.findById(req.session.user.id).select('name email role passwordSet socialLogins');
+  if (!user || user.passwordSet !== false) {
+    flash(req, 'success', 'Your account already has a password.');
+    return res.redirect('/settings/security');
+  }
+  const staff = ['admin', 'moderator'].includes(user.role);
+  res.render('pages/set-password', {
+    title: 'Set your password',
+    pagePath: '/account/set-password',
+    noIndex: true,
+    staff,
+    role: user.role,
+    email: user.email,
+    providers: (user.socialLogins || []).map((entry) => ({ google: 'Google', github: 'GitHub' }[entry.provider] || entry.provider)),
+    next: typeof req.query.next === 'string' ? req.query.next.slice(0, 200) : ''
+  });
 };
 
 exports.changePassword = async (req, res) => {

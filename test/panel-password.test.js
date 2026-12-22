@@ -22,9 +22,9 @@ test('social-login moderator can set a panel password', async () => {
   assert.notEqual(u.password, 'longenough1');
   assert.ok(u.saved);
 });
-test('mismatch, short passwords, regular users and users with a password are refused', async () => {
+test('mismatch, short passwords and users who already have a password are refused; regular social-only members may now add one too', async () => {
   assert.equal((await run(mod(), { newPassword: 'longenough1', confirmPassword: 'different11' })).code, 400);
   assert.equal((await run(mod(), { newPassword: 'short', confirmPassword: 'short' })).code, 400);
-  assert.equal((await run({ ...mod(), role: 'user' }, { newPassword: 'longenough1', confirmPassword: 'longenough1' })).code, 400);
+  assert.equal((await run({ ...mod(), role: 'user' }, { newPassword: 'longenough1', confirmPassword: 'longenough1' })).body.ok, true);
   assert.equal((await run({ ...mod(), passwordSet: true }, { newPassword: 'longenough1', confirmPassword: 'longenough1' })).code, 400);
 });

@@ -30,6 +30,30 @@
 
   <!-- OVERVIEW -->
   <section class="admin-panel" id="admin-panel-overview" role="tabpanel" aria-labelledby="admin-tab-overview" data-panel="overview">
+    <% const funnel = locals.signupFunnel || {}; const pwless = locals.passwordless || { total: 0, staff: 0, people: [] };
+       const started30 = (funnel.verified30 || 0) + (funnel.unverified30 || 0); const started7 = (funnel.verified7 || 0) + (funnel.unverified7 || 0);
+       const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0); %>
+    <section class="settings-block admin-wide admin-funnel" aria-labelledby="admin-funnel-heading">
+      <div class="admin-card-head"><div><p class="eyebrow">Growth</p><h2 id="admin-funnel-heading">Sign-up funnel</h2></div><span class="admin-chip"><%= pct(funnel.verified30 || 0, started30) %>% finish · 30 days</span></div>
+      <div class="admin-funnel-grid">
+        <div><span>Started · 7 days</span><strong><%= started7 %></strong></div>
+        <div><span>Verified · 7 days</span><strong><%= funnel.verified7 || 0 %></strong></div>
+        <div><span>Started · 30 days</span><strong><%= started30 %></strong></div>
+        <div><span>Verified · 30 days</span><strong><%= funnel.verified30 || 0 %></strong></div>
+        <div class="<%= (funnel.unverifiedTotal || 0) > 0 ? 'is-warn' : '' %>"><span>Never verified (all time)</span><strong><%= funnel.unverifiedTotal || 0 %></strong></div>
+      </div>
+      <p class="admin-hint">"Started" is someone who filled in the form and was sent a code. If many start but few verify, check that email delivery works (<code>npm run mail:test</code>) and that the code mail is not landing in spam. Unverified members are emailed reminders automatically.</p>
+    </section>
+    <section class="settings-block admin-wide admin-passwordless" aria-labelledby="admin-passwordless-heading">
+      <div class="admin-card-head"><div><p class="eyebrow">Account security</p><h2 id="admin-passwordless-heading">Accounts with no password</h2></div><span class="admin-chip <%= pwless.staff ? 'is-warn' : '' %>"><%= pwless.total %> total · <%= pwless.staff %> staff</span></div>
+      <% if (!pwless.total) { %><p class="admin-hint">Everyone has a password. Accounts created with Google or GitHub are asked to add one right after they join.</p><% } else { %>
+      <p class="admin-hint">Created with Google or GitHub and no password yet. Admins and moderators are sent to a "set your password" page on every visit until they add one; other members get a setup reminder and a prompt in Settings → Security.</p>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Signed up with</th><th>Joined</th></tr></thead><tbody>
+        <% pwless.people.forEach((person) => { %><tr><td><%= person.name %></td><td><%= person.email %></td><td><span class="admin-badge <%= ['admin', 'moderator'].includes(person.role) ? 'status-suspended' : '' %>"><%= person.role %></span></td><td><%= (person.socialLogins || []).map((entry) => entry.provider).join(', ') || '—' %></td><td><%= new Date(person.createdAt).toLocaleDateString('en-GB') %></td></tr><% }) %>
+      </tbody></table></div>
+      <% if (pwless.total > pwless.people.length) { %><p class="admin-hint">Showing the first <%= pwless.people.length %> of <%= pwless.total %>.</p><% } %>
+      <% } %>
+    </section>
     <div class="settings-block admin-wide">
       <h2>What needs attention</h2>
       <p><%= pendingActions.length %> moderator action<%= pendingActions.length === 1 ? '' : 's' %> waiting for your approval, <%= openReports.length %> open report<%= openReports.length === 1 ? '' : 's' %>, <%= pendingAppeals.length %> pending appeal<%= pendingAppeals.length === 1 ? '' : 's' %>.</p>

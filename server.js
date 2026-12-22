@@ -38,6 +38,7 @@ async function initializeDatabaseServices() {
     await connectDatabase();
     await require('./src/services/legacyCleanup').removeWideWaveData();
     await require('./src/services/articleTypeMigration').convertShortPublishedArticles();
+    await require('./src/services/passwordAudit').flagPasswordlessAccounts().catch((error) => logger.warn('Password audit failed', error));
     require('./src/middleware/botGuard').init();
     if (!servicesStarted) {
       startPostSearchIndexing();

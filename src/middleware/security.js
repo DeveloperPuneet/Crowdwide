@@ -13,6 +13,17 @@ const authLimiter = rateLimit({
   message: 'Too many authentication attempts. Try again in a few minutes.'
 });
 
+// Creating an account takes several requests in a row (form, code, maybe a resend), and many
+// visitors share one address (mobile carriers, colleges, offices), so the sign-up steps get a
+// roomier limit of their own instead of sharing the 10-per-15-minutes budget used for passwords.
+const signupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 40,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: 'Too many sign-up attempts from this connection. Try again in a few minutes.'
+});
+
 // Public partnership requests: a handful per hour per address is plenty for a real organization.
 const partnershipLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -97,4 +108,4 @@ function csrfProtection(req, res, next) {
   return csrfSynchronisedProtection(req, res, next);
 }
 
-module.exports = { emailLimiter, csrfSynchronisedProtection, csrfProtection, generateToken, authLimiter, partnershipLimiter, interactionLimiter, apiLimiter, pollLimiter, messageSearchLimiter, gifLimiter, translateLimiter };
+module.exports = { emailLimiter, csrfSynchronisedProtection, csrfProtection, generateToken, authLimiter, signupLimiter, partnershipLimiter, interactionLimiter, apiLimiter, pollLimiter, messageSearchLimiter, gifLimiter, translateLimiter };

@@ -226,7 +226,7 @@ test('login and register remember a safe ?next= link and reject anything else', 
 
 // ---------- onboarding ----------
 function res() {
-  return { redirect(p) { this.path = p; }, render(view, data) { this.view = view; this.data = data; } };
+  return { locals: {}, redirect(p) { this.path = p; }, render(view, data) { this.view = view; this.data = data; } };
 }
 
 test('members who have not seen onboarding are sent to it once; others pass through', async (t) => {

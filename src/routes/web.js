@@ -229,6 +229,8 @@ router.post('/moderator/appeals/:id', requireAuth, requireVerified, requireModer
 router.get('/settings/:section?', requireAuth, requireVerified, settingsController.page);
 router.post('/settings/profile', requireAuth, requireVerified, profileUpload, csrfSynchronisedProtection, handleUploadError, validateProfileUpload, scanUploadsForViruses, settingsController.updateProfile);
 router.post('/settings/timezone', requireAuth, requireVerified, settingsController.setTimezone);
+router.get('/account/set-password', requireAuth, requireVerified, settingsController.setPasswordPage);
+router.post('/account/set-password', requireAuth, requireVerified, interactionLimiter, settingsController.setPanelPassword);
 router.post('/account/panel-password', requireAuth, requireVerified, interactionLimiter, settingsController.setPanelPassword);
 router.post('/settings/security/password', requireAuth, requireVerified, settingsController.changePassword);
 router.get('/settings/security/2fa', requireAuth, requireVerified, twoFactorController.setupPage);

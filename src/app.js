@@ -17,6 +17,7 @@ const { gifsEnabled } = require('./services/gif');
 const logger = require('./services/logger');
 const { presenceMiddleware } = require('./services/keepAlive');
 const botGuard = require('./middleware/botGuard');
+const passwordGate = require('./middleware/passwordGate');
 const { sanitizeInput } = require('./middleware/sanitize');
 const { sessionSecret } = require('./utils/secrets');
 const { badgeMedal } = require('./utils/badges');
@@ -88,6 +89,12 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
     next();
   });
   app.use(stagingMiddleware);
+  // Signed-in areas are never useful in search results, even if a link to one leaks: tell crawlers so in the header too.
+  const PRIVATE_PREFIXES = /^\/(?:dashboard|admin|moderator|settings|messages|notifications|wallet|welcome|account|recap|badges|people|groups|saved|recently-viewed|conversations|topics|auth\/(?:login|verify|reset|forgot-password|2fa|social))(?:\/|$)/;
+  app.use((req, res, next) => {
+    if (PRIVATE_PREFIXES.test(req.path)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
   app.use((req, res, next) => {
     if (req.path === '/community-map' || /^\/communities\/[^/]+\/manage$/.test(req.path)) {
       res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -137,7 +144,7 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       let currentUser = sessionUser;
       if (sessionUser?.id) {
         const wallet = await User.findById(sessionUser.id).select('wavesBalance username adFreeUntil timezone role passwordSet').lean();
-        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false };
+        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false, needsPassword: wallet?.passwordSet === false };
       }
       res.locals.currentUser = currentUser;
       res.locals.flash = req.session.flash || null;
@@ -166,6 +173,7 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
     }
   });
 
+  app.use(passwordGate);
   app.use('/', webRoutes);
   app.use('/auth', authRoutes);
   app.use((req, res) => res.status(404).render('pages/not-found', { title: 'Page not found' }));

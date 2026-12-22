@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/User');
+const { HOME_FAQ, homeStructuredData } = require('../utils/seo');
 const LoginSession = require('../models/LoginSession');
 const { isAdFree } = require('../services/adFree');
 const { getGrowthStats } = require('../services/publicStats');
@@ -98,8 +99,9 @@ exports.home = async (req, res) => {
 		return res.redirect(302, '/dashboard');
 	}
 	const fallbackData = {
-		title: 'A fair chance at discovery',
-		description: 'Crowdwide gives every voice a fair chance at discovery through thoughtful communities and real conversation.',
+		title: 'Find your people, join communities, share what you make',
+		description: 'Crowdwide is a free social network for real discovery. Publish posts and articles, join communities around your interests and meet people who care about what you create.',
+		faq: HOME_FAQ,
 		pagePath: '/',
 		currentUser: req.session?.user || null,
 		stats: { members: 0, posts: 0, communities: 0, communitiesAreLive: false, topCommunities: [] },
@@ -124,18 +126,8 @@ exports.home = async (req, res) => {
 			popularPeople,
 			topWaveEarners,
 			brandAmbassadors,
-			structuredData: {
-				'@context': 'https://schema.org',
-				'@type': 'WebSite',
-				name: 'Crowdwide',
-				url: process.env.APP_URL || 'http://localhost:3000',
-				description: 'A social network for real discovery, thoughtful communities, and meaningful conversations.',
-				potentialAction: {
-					'@type': 'SearchAction',
-					target: `${process.env.APP_URL || 'http://localhost:3000'}/search?q={search_term_string}`,
-					'query-input': 'required name=search_term_string'
-				}
-			}
+			faq: HOME_FAQ,
+			structuredData: homeStructuredData()
 		});
 	} catch (error) {
 		logger.error('Unable to load live homepage stats', error);
@@ -1465,8 +1457,10 @@ exports.robots = (req, res) => {
 	if (isStaging()) return res.type('text/plain').send('User-agent: *\nDisallow: /');
 	res.type('text/plain').send(`User-agent: *
 Allow: /
+Allow: /auth/register
 Disallow: /welcome
 Disallow: /auth/
+Disallow: /account/
 Disallow: /notifications
 Disallow: /messages/
 Disallow: /groups/
@@ -1511,7 +1505,7 @@ exports.sitemap = async (req, res) => {
 			community: { $nin: restrictedCommunityIds },
 			author: { $nin: hiddenAuthorIds }
 		}).limit(1000).select('_id').lean() : [];
-		const pages = ['/', '/top', '/question', '/posts', '/posts?type=post', '/posts?type=article', '/posts?type=poll', '/about', '/about/developer', '/privacy', '/terms', '/partnerships', '/partnerships/terms', '/partnerships/brand-guidelines', '/waves/terms', '/community-guidelines', '/accessibility', '/contact', '/help', '/docs', '/guide'];
+		const pages = ['/', '/auth/register', '/top', '/question', '/posts', '/posts?type=post', '/posts?type=article', '/posts?type=poll', '/about', '/about/developer', '/privacy', '/terms', '/partnerships', '/partnerships/terms', '/partnerships/brand-guidelines', '/waves/terms', '/community-guidelines', '/accessibility', '/contact', '/help', '/docs', '/guide'];
 		const urls = [
 			...pages.map((page) => `<url><loc>${escapeXml(`${baseUrl}${page}`)}</loc></url>`),
 			...posts.map((post) => `<url><loc>${escapeXml(`${baseUrl}/posts/${post._id}`)}</loc>${post.updatedAt ? `<lastmod>${new Date(post.updatedAt).toISOString()}</lastmod>` : ''}</url>`),

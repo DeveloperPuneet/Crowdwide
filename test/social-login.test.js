@@ -529,7 +529,7 @@ test('settings > security explains a missing password for social-only accounts a
   const sections = { section: 'security', sessions: [], ownedCommunities: [], blockedUsers: [], appeals: [], accountEvents: [], sessionID: 's', pushConfigured: false, pushPublicKey: '' };
   const socialOnly = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user: { _id: 'u', name: 'A', email: 'a@b.co', passwordSet: false, socialLogins: [{ provider: 'github', providerId: '1' }], notificationPreferences: {} } });
   assert.ok(!socialOnly.includes('name="currentPassword"'));
-  assert.match(socialOnly, /Forgot password/);
+  assert.match(socialOnly, /href="\/account\/set-password"/);
   assert.match(socialOnly, /sign in with GitHub/);
 
   const normal = await render('pages/settings.ejs', { ...sections, title: 'Settings', currentUser: { id: 'u', name: 'A', role: 'user' }, user: { _id: 'u', name: 'A', email: 'a@b.co', notificationPreferences: {} } });

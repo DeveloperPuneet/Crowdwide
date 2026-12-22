@@ -11,7 +11,7 @@ const crypto = require('crypto');
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 // Instant-submit check; disabled under NODE_ENV=test so automated signup
 // tests (which submit immediately) keep working. Override with CAPTCHA_MIN_FILL_MS.
-const MIN_FILL_MS = process.env.NODE_ENV === 'test' ? 0 : Number(process.env.CAPTCHA_MIN_FILL_MS ?? 2000);
+const MIN_FILL_MS = process.env.NODE_ENV === 'test' ? 0 : Number(process.env.CAPTCHA_MIN_FILL_MS ?? 1200);
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 function turnstileEnabled() {
@@ -44,6 +44,12 @@ function verifyChallenge(req, submittedAnswer) {
 // Call BEFORE verifyChallenge (which clears the stored challenge). `startedAt`
 // is when the form was rendered; a filled honeypot or an instant submit means
 // a script, not a person.
+// True when the sign-up page was shown in this session (there is a challenge or a start time
+// to check). False means the session cookie did not survive - a different problem from a wrong answer.
+function hasFormSession(req) {
+  return Boolean(req.session?.captcha || req.session?.registerFormShownAt);
+}
+
 function looksAutomated(req, now = Date.now()) {
   if (String(req.body?.website ?? '').trim() !== '') return true;
   const startedAt = req.session?.captcha?.createdAt ?? req.session?.registerFormShownAt;
@@ -65,4 +71,4 @@ async function verifyTurnstile(token, remoteIp, fetchImpl = fetch) {
   }
 }
 
-module.exports = { generateChallenge, verifyChallenge, looksAutomated, verifyTurnstile, turnstileEnabled, turnstileSiteKey, MIN_FILL_MS };
+module.exports = { generateChallenge, verifyChallenge, looksAutomated, hasFormSession, verifyTurnstile, turnstileEnabled, turnstileSiteKey, MIN_FILL_MS };

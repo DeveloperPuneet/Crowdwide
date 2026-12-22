@@ -1,19 +1,19 @@
 const router = require('express').Router();
 const controller = require('../controllers/authController');
 const appealController = require('../controllers/appealController');
-const { authLimiter, emailLimiter } = require('../middleware/security');
+const { authLimiter, signupLimiter, emailLimiter } = require('../middleware/security');
 const twoFactorController = require('../controllers/twoFactorController');
 const oauthController = require('../controllers/oauthController');
 
 router.get('/login', controller.loginPage);
 router.post('/login', authLimiter, controller.login);
 router.get('/register', controller.registerPage);
-router.post('/register', authLimiter, controller.register);
+router.post('/register', signupLimiter, controller.register);
 router.get('/verify', controller.verifyPage);
-router.post('/verify', authLimiter, controller.verify);
+router.post('/verify', signupLimiter, controller.verify);
 router.get('/verify-email/:id/:token', controller.verifyLinkPage);
-router.post('/verify-email/:id/:token', authLimiter, controller.verifyLink);
-router.post('/resend', authLimiter, emailLimiter, controller.resendCode);
+router.post('/verify-email/:id/:token', signupLimiter, controller.verifyLink);
+router.post('/resend', signupLimiter, emailLimiter, controller.resendCode);
 router.get('/forgot-password', controller.forgotPage);
 router.post('/forgot-password', authLimiter, emailLimiter, controller.forgot);
 router.get('/reset', controller.resetPage);

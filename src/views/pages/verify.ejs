@@ -1,5 +1,15 @@
-<%- include('../partials/auth-shell-start', { title }) %>
-<div class="auth-badge" aria-hidden="true"><%- icon('mail', { size: 26 }) %></div><p class="eyebrow">One last step</p><h1>Check your<br><em>inbox.</em></h1><p class="form-note">We sent a 6-digit code to <strong><%= email %></strong>. Enter it below to unlock your Crowdwide.</p>
-<form class="auth-form" method="post" action="/auth/verify"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="email" value="<%= email %>"><label>Verification code<input class="code-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label><button class="button button-primary button-full" type="submit">Verify email <span class="btn-arrow"><%- icon('arrow-up-right', { size: 14 }) %></span></button></form>
-<p class="switch-auth">Didn't get it? <a href="/auth/register">Start again</a></p>
+<%- include('../partials/auth-shell-start', { title, pagePath: '/auth/verify' }) %>
+<div class="auth-badge" aria-hidden="true"><%- icon('mail', { size: 26 }) %></div><p class="eyebrow">One last step</p><h1>Check your<br><em>inbox.</em></h1><p class="form-note">We sent a 6-digit code to <strong><%= email %></strong>. Enter it below to unlock your Crowdwide. The code works for 15 minutes.</p>
+<form class="auth-form" method="post" action="/auth/verify" data-busy-label="Checking…"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="email" value="<%= email %>"><label>Verification code<input class="code-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" data-code-input required autofocus></label><button class="button button-primary button-full" type="submit">Verify email <span class="btn-arrow"><%- icon('arrow-up-right', { size: 14 }) %></span></button></form>
+<div class="verify-help">
+  <p class="verify-help-title">Haven’t got it yet?</p>
+  <ul>
+    <li>Look in <strong>Spam</strong>, <strong>Promotions</strong> or <strong>Updates</strong> - first emails often land there.</li>
+    <li>Make sure <strong><%= email || 'your email' %></strong> is spelled correctly.</li>
+  </ul>
+  <% if (email) { %>
+  <form class="verify-resend" method="post" action="/auth/resend" data-busy-label="Sending…"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="email" value="<%= email %>"><button class="button button-ghost button-full" type="submit" data-resend-timer="30">Send me a new code</button></form>
+  <% } %>
+</div>
+<p class="switch-auth">Wrong email address? <a href="/auth/register">Start again with a different one</a></p>
 <%- include('../partials/auth-shell-end') %>

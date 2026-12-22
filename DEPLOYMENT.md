@@ -417,3 +417,10 @@ does not send names, email addresses, passwords, or post text to GA4.
 After deploying, verify the events in GA4 DebugView or Realtime using a test
 account. A `sign_up` event for email registration fires only after the email is
 verified, not when the registration form is merely submitted.
+
+## Sign-ups and passwords
+
+- If sign-ups stall, open Admin > Overview > "Sign-up funnel". Many "started" but few "verified" means the code email is not arriving: run `npm run mail:test` and check spam. The verify page now has a Resend button.
+- Sign-up, code and resend requests have their own rate limit (40 per 15 minutes per address), separate from the 10-per-15-minutes limit on password sign-in.
+- Accounts created with Google or GitHub have no password. Admins and moderators are redirected to `/account/set-password` on every page until they add one; other members get a setup reminder and a button in Settings > Security. At start-up the app flags older social sign-ups that never had a password; the Admin Overview lists everyone still without one.
+- `/auth/register` is the only `/auth/` page open to search engines; it is in the sitemap.

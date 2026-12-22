@@ -1,0 +1,7 @@
+<%# Sticky "join" prompt for signed-out visitors (phones and tablets; hidden on wide screens where the header already has the button). %>
+<% if (!locals.currentUser) { %>
+<aside class="guest-join-bar" aria-label="Join Crowdwide">
+  <div><strong><%= locals.guestBarTitle || 'Join the conversation' %></strong><span><%= locals.guestBarText || 'Free account · takes under a minute' %></span></div>
+  <a class="button button-primary button-small" href="/auth/register" data-cw-event="signup_cta_click">Join free</a>
+</aside>
+<% } %>

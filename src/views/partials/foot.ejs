@@ -3,6 +3,7 @@
 <% if (locals.currentUser && currentUser.needsPanelPassword) { %><%- include('panel-password-modal') %><% } %>
 <%# Reveal the page as soon as the markup is parsed - not after the scripts below have downloaded. %>
 <script nonce="<%= locals.cspNonce || '' %>">document.body.classList.add('page-ready');</script>
+<% if (String(locals.pagePath || '').startsWith('/auth/') || locals.pagePath === '/account/set-password') { %><script src="<%= assetUrl('/js/auth-page.js') %>" defer></script><% } %>
 <script src="<%= assetUrl('/js/pwa.js') %>" defer></script>
 <script src="<%= assetUrl('/js/http.js') %>" defer></script>
 <script src="<%= assetUrl('/js/optimistic.js') %>" defer></script>
