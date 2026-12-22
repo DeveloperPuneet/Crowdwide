@@ -147,6 +147,17 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
         currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false, needsPassword: wallet?.passwordSet === false };
       }
       res.locals.currentUser = currentUser;
+      res.locals.linkedAccounts = [];
+      res.locals.canAddAccount = false;
+      if (sessionUser?.id && Array.isArray(req.session.linkedAccounts) && req.session.linkedAccounts.length > 1) {
+        const ids = req.session.linkedAccounts.map(String);
+        const found = await User.find({ _id: { $in: ids } }).select('name username profilePicture avatar').lean();
+        const byId = new Map(found.map((u) => [String(u._id), u]));
+        const alive = ids.filter((id) => byId.has(id));
+        if (alive.length !== ids.length) req.session.linkedAccounts = alive.length > 1 ? alive : undefined;
+        res.locals.linkedAccounts = alive.map((id) => ({ id, name: byId.get(id).name, username: byId.get(id).username || '', picture: byId.get(id).profilePicture || byId.get(id).avatar || '', current: id === String(sessionUser.id) }));
+      }
+      res.locals.canAddAccount = Boolean(sessionUser?.id) && Math.max(res.locals.linkedAccounts.length, 1) < 3;
       res.locals.flash = req.session.flash || null;
       res.locals.csrfToken = generateToken(req);
       res.locals.appUrl = process.env.APP_URL || `http://localhost:${port}`;

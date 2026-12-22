@@ -55,6 +55,7 @@
     <button class="nav-drawer-install" type="button" data-pwa-install hidden><%- icon('plus', { size: 18 }) %> Install Crowdwide app</button>
     <hr class="nav-drawer-hr">
     <% if (locals.currentUser) { %>
+    <%- include('account-switcher') %>
     <form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit"><%- icon('log-out', { size: 18 }) %> Sign out</button></form>
     <% } else { %>
     <a href="/auth/login">Sign in</a>

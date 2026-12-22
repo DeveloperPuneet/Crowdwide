@@ -45,8 +45,23 @@ async function regenerateSession(req) {
   await LoginSession.deleteOne({ sessionId: previousId }).catch(() => {});
 }
 
-async function establishSession(req, user) {
+// Up to three accounts can be signed in on one browser and switched between without a password.
+// The list holds only account ids, and an id is added only after a full sign-in (password and 2FA,
+// or Google/GitHub) happened in this same browser session.
+const MAX_LINKED_ACCOUNTS = 3;
+exports.MAX_LINKED_ACCOUNTS = MAX_LINKED_ACCOUNTS;
+const uniqueIds = (ids) => [...new Set(ids.filter(Boolean).map(String))];
+
+async function establishSession(req, user, options = {}) {
+  const priorLinked = Array.isArray(req.session?.linkedAccounts) ? req.session.linkedAccounts : [];
+  const adding = Boolean(req.session?.addingAccount);
+  const previousId = req.session?.user?.id;
   await regenerateSession(req);
+  if (adding || options.keepLinked) {
+    const linked = uniqueIds([...(adding ? [previousId] : []), ...priorLinked, user.id]);
+    const trimmed = linked.length > MAX_LINKED_ACCOUNTS ? [...linked.filter((id) => id !== String(user.id)).slice(0, MAX_LINKED_ACCOUNTS - 1), String(user.id)] : linked;
+    if (trimmed.length > 1) req.session.linkedAccounts = trimmed;
+  }
   req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role || 'user', moderatorId: user.moderatorId || '', isVerified: true, profilePicture: user.profilePicture || '', theme: user.theme || 'default' };
   const existingSession = await LoginSession.exists({ user: user._id });
   // Upsert rather than create: signing in again from a browser that already
@@ -94,7 +109,7 @@ function rememberNext(req) {
   const next = safeReturnPath(req.query.next);
   if (next) req.session.returnTo = next;
 }
-exports.loginPage = (req, res) => { rememberNext(req); res.render('pages/login', { title: 'Sign in', pagePath: '/auth/login', socialProviders: enabledProviders(), socialNext: safeReturnPath(req.query.next) }); };
+exports.loginPage = (req, res) => { rememberNext(req); res.render('pages/login', { title: 'Sign in', pagePath: '/auth/login', addingAccount: Boolean(req.session.addingAccount && req.session.user), socialProviders: enabledProviders(), socialNext: safeReturnPath(req.query.next) }); };
 exports.registerPage = async (req, res) => {
   rememberNext(req);
   const managed = turnstileEnabled();
@@ -406,6 +421,69 @@ exports.reset = async (req, res) => {
 };
 
 exports.logout = async (req, res) => {
+  const current = req.session?.user?.id;
+  const others = (Array.isArray(req.session?.linkedAccounts) ? req.session.linkedAccounts : []).filter((id) => id !== String(current));
+  // Signing out of one account while others are linked moves to the next one instead of leaving the browser signed out.
+  if (current && others.length && req.body?.all !== '1') {
+    try {
+      const next = await User.findById(others[0]);
+      if (next && next.isVerified && !(next.suspendedUntil && next.suspendedUntil > Date.now())) {
+        await LoginSession.deleteOne({ sessionId: req.sessionID });
+        req.session.linkedAccounts = others;
+        await establishSession(req, next, { keepLinked: true });
+        return res.redirect('/dashboard');
+      }
+    } catch (error) { logger.warn('Could not move to the next linked account on sign-out', error); }
+  }
   await LoginSession.deleteOne({ sessionId: req.sessionID });
   req.session.destroy(() => res.redirect('/'));
 };
+
+// ----- Several accounts on one browser -----
+exports.addAccountPage = (req, res) => {
+  const linked = Array.isArray(req.session.linkedAccounts) ? req.session.linkedAccounts : [];
+  if (Math.max(linked.length, 1) >= MAX_LINKED_ACCOUNTS) {
+    setFlash(req, 'error', `You can have up to ${MAX_LINKED_ACCOUNTS} accounts on this device. Remove one first.`);
+    return res.redirect('/settings/account');
+  }
+  req.session.addingAccount = true;
+  res.render('pages/login', { title: 'Add an account', pagePath: '/auth/add-account', addingAccount: true, socialProviders: enabledProviders(), socialNext: null });
+};
+
+exports.cancelAddAccount = (req, res) => {
+  delete req.session.addingAccount;
+  res.redirect('/dashboard');
+};
+
+exports.switchAccount = async (req, res) => {
+  const wantsJson = req.get('X-Requested-With') === 'XMLHttpRequest';
+  const fail = (message) => { if (wantsJson) return res.status(400).json({ ok: false, error: message }); setFlash(req, 'error', message); return res.redirect('/dashboard'); };
+  try {
+    const targetId = asText(req.body.id, 40);
+    const linked = Array.isArray(req.session.linkedAccounts) ? req.session.linkedAccounts : [];
+    if (!targetId || targetId === String(req.session.user?.id) || !linked.includes(targetId)) return fail('That account is not signed in on this device.');
+    const target = await User.findById(targetId);
+    if (!target || !target.isVerified || (target.suspendedUntil && target.suspendedUntil > Date.now())) {
+      req.session.linkedAccounts = linked.filter((id) => id !== targetId);
+      return fail('That account is no longer available here, so it was removed from the list.');
+    }
+    await LoginSession.deleteOne({ sessionId: req.sessionID });
+    await establishSession(req, target, { keepLinked: true });
+    if (wantsJson) return res.json({ ok: true, redirect: '/dashboard' });
+    return res.redirect('/dashboard');
+  } catch (error) {
+    logger.error('Switching account failed', error);
+    return fail('Could not switch accounts right now.');
+  }
+};
+
+exports.removeLinkedAccount = (req, res) => {
+  const targetId = asText(req.body.id, 40);
+  const linked = Array.isArray(req.session.linkedAccounts) ? req.session.linkedAccounts : [];
+  const rest = linked.filter((id) => id !== targetId && id !== String(req.session.user?.id));
+  // The signed-in account can't be removed here (that is signing out); an empty list means "just this one".
+  if (rest.length) req.session.linkedAccounts = [String(req.session.user.id), ...rest]; else delete req.session.linkedAccounts;
+  setFlash(req, 'success', 'Account removed from this device.');
+  res.redirect('/dashboard');
+};
+

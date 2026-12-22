@@ -1,0 +1,22 @@
+<%# Up to 3 accounts on one browser. Lists linked accounts with Switch/Remove, plus Add account and Sign out. %>
+<% const linked = locals.linkedAccounts || []; %>
+<details class="acct-switcher">
+	<summary aria-label="Switch account"><%- icon('users', { size: 16 }) %><span>Accounts<%= linked.length > 1 ? ' (' + linked.length + '/3)' : '' %></span></summary>
+	<div class="acct-menu" role="menu">
+		<% if (linked.length > 1) { linked.forEach((a) => { %>
+			<div class="acct-row<%= a.current ? ' is-current' : '' %>">
+				<span class="avatar small"><%= (a.name || '?').trim().charAt(0).toUpperCase() %></span>
+				<span class="acct-name"><strong><%= a.name %></strong><% if (a.username) { %><small>@<%= a.username %></small><% } %></span>
+				<% if (a.current) { %><em class="acct-badge">Current</em><% } else { %>
+					<form method="post" action="/auth/switch-account"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="id" value="<%= a.id %>"><button class="acct-btn" type="submit">Switch</button></form>
+					<form method="post" action="/auth/linked-accounts/remove"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="id" value="<%= a.id %>"><button class="acct-btn acct-remove" type="submit" aria-label="Remove <%= a.name %> from this device">&times;</button></form>
+				<% } %>
+			</div>
+		<% }); } else { %>
+			<div class="acct-row is-current"><span class="avatar small"><%= (currentUser.name || '?').trim().charAt(0).toUpperCase() %></span><span class="acct-name"><strong><%= currentUser.name %></strong></span><em class="acct-badge">Current</em></div>
+		<% } %>
+		<% if (locals.canAddAccount) { %><a class="acct-add" href="/auth/add-account">+ Add another account</a><% } else { %><p class="acct-limit">3 accounts is the limit.</p><% } %>
+		<form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="acct-out" type="submit">Sign out</button></form>
+		<% if (linked.length > 1) { %><form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="all" value="1"><button class="acct-out" type="submit">Sign out of all</button></form><% } %>
+	</div>
+</details>

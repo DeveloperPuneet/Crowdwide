@@ -3,6 +3,7 @@ const controller = require('../controllers/authController');
 const appealController = require('../controllers/appealController');
 const { authLimiter, signupLimiter, emailLimiter } = require('../middleware/security');
 const twoFactorController = require('../controllers/twoFactorController');
+const { requireAuth, requireVerified } = require('../middleware/auth');
 const oauthController = require('../controllers/oauthController');
 
 router.get('/login', controller.loginPage);
@@ -23,6 +24,10 @@ router.post('/2fa', authLimiter, twoFactorController.verifyLogin);
 router.get('/appeal', appealController.publicAppealPage);
 router.post('/appeal', authLimiter, appealController.submitPublicAppeal);
 router.post('/logout', controller.logout);
+router.get('/add-account', requireAuth, requireVerified, controller.addAccountPage);
+router.post('/add-account/cancel', requireAuth, controller.cancelAddAccount);
+router.post('/switch-account', requireAuth, requireVerified, controller.switchAccount);
+router.post('/linked-accounts/remove', requireAuth, controller.removeLinkedAccount);
 
 // Continue with Google / GitHub. The explicit provider list keeps unknown
 // /auth/* paths falling through to the normal 404.

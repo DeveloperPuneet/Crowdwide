@@ -30,5 +30,6 @@
 		<% if (currentUser.role === 'admin') { %><%- item('/admin', 'shield', 'Admin console', 'admin') %><%- item('/admin/blocked-ips', 'lock', 'Blocked addresses', 'blocked') %><% } %>
 		<% if (isStaff) { %><%- item('/moderator', 'shield', 'Moderator console', 'moderator') %><% } %>
 	</details>
+	<%- include('account-switcher') %>
 	<div class="side-profile-slot"><a class="<%= here === 'profile' ? 'side-active' : '' %>" href="/u/<%= currentUser.id %>" data-tip="Profile" aria-label="Profile"<%= here === 'profile' ? ' aria-current="page"' : '' %>><%- include('avatar', { person: locals.profileUser || currentUser, size: 'small', link: false }) %><span>Profile</span></a></div>
 </nav>
