@@ -22,7 +22,7 @@
 	<div class="search-discovery-grid">
 		<% if (recentSearches.length) { %>
 		<section class="search-section">
-			<h2>Your recent searches <form method="post" action="/search/history/clear" style="display:inline;"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-ghost button-small">Clear</button></form></h2>
+			<h2>Your recent searches <form data-soft="remove" data-soft-row=".search-section" method="post" action="/search/history/clear" style="display:inline;"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-ghost button-small">Clear</button></form></h2>
 			<div class="popular-search-list"><% recentSearches.forEach((entry) => { %><a href="/search?q=<%= encodeURIComponent(entry.query) %>"><%- icon('clock', { size: 15 }) %><span class="search-label"><%= entry.query %></span></a><% }) %></div>
 		</section>
 		<% } %>

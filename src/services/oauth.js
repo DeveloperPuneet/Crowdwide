@@ -52,6 +52,8 @@ const providerIds = () => Object.keys(PROVIDERS);
 const isKnownProvider = (id) => Object.prototype.hasOwnProperty.call(PROVIDERS, id);
 const isEnabled = (id) => isKnownProvider(id) && Boolean(PROVIDERS[id].clientId() && PROVIDERS[id].clientSecret());
 const providerLabel = (id) => (isKnownProvider(id) ? PROVIDERS[id].label : id);
+// Can this person prove who they are with a provider this site has switched on?
+const hasUsableSocialLogin = (user) => (user?.socialLogins || []).some((entry) => isEnabled(entry.provider));
 const enabledProviders = () => providerIds().filter(isEnabled).map((id) => ({ id, label: PROVIDERS[id].label }));
 
 const appUrl = () => String(process.env.APP_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/+$/, '');
@@ -170,6 +172,7 @@ async function fetchProfile(id, code, { verifier = '', fetchImpl = globalThis.fe
 }
 
 module.exports = {
+  hasUsableSocialLogin,
   OAuthError,
   PROVIDERS,
   isKnownProvider,

@@ -78,7 +78,7 @@
       <h2>Suspicious Waves transfer activity</h2>
       <p>Repeated outgoing transfers (five or more in ten minutes, or four to the same recipient) are queued for review only. These patterns can have legitimate causes and do not trigger automatic account restrictions.</p>
       <% if (!transferSignals.length) { %><p>No Waves transfer signals are waiting for review.</p><% } %>
-      <% transferSignals.forEach((signal) => { %><div class="device-row"><div><strong><%= signal.sender?.name || 'Account' %> · <%= signal.sender?.email || '' %></strong><span><%= Number(signal.transferCount || 0).toLocaleString() %> transfers · <%= Number(signal.totalWaves || 0).toLocaleString() %> Waves<% if (signal.recipient) { %> · recipient: <%= signal.recipient.name %> (<%= signal.recipient.email %>)<% } %> · last seen <%= new Date(signal.lastSeenAt).toLocaleString() %></span><small><%= signal.reason %></small></div><form method="post" action="/admin/waves-abuse/<%= signal._id %>/review"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Review note<input name="reviewNote" maxlength="500" required></label><button class="button button-small button-primary" type="submit">Mark reviewed</button></form></div><% }) %>
+      <% transferSignals.forEach((signal) => { %><div class="device-row"><div><strong><%= signal.sender?.name || 'Account' %> · <%= signal.sender?.email || '' %></strong><span><%= Number(signal.transferCount || 0).toLocaleString() %> transfers · <%= Number(signal.totalWaves || 0).toLocaleString() %> Waves<% if (signal.recipient) { %> · recipient: <%= signal.recipient.name %> (<%= signal.recipient.email %>)<% } %> · last seen <%= new Date(signal.lastSeenAt).toLocaleString() %></span><small><%= signal.reason %></small></div><form data-soft="remove" method="post" action="/admin/waves-abuse/<%= signal._id %>/review"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Review note<input name="reviewNote" maxlength="500" required></label><button class="button button-small button-primary" type="submit">Mark reviewed</button></form></div><% }) %>
     </section>
     <section class="settings-block admin-wide">
       <h2>Possible coordinated Waves rewards</h2>
@@ -130,7 +130,7 @@
         </tr>
         <tr class="admin-editrow" id="user-edit-<%= user._id %>">
           <td colspan="7">
-            <form class="admin-edit-form" method="post" action="/admin/users/<%= user._id %>/edit">
+            <form data-soft="keep" class="admin-edit-form" method="post" action="/admin/users/<%= user._id %>/edit">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <label>Name<input type="text" name="name" value="<%= user.name %>"></label>
               <label>Email<input type="email" name="email" value="<%= user.email %>"></label>
@@ -181,7 +181,7 @@
               </div>
             </form>
             <% if (String(user._id) !== String(currentUser.id) && user.role !== 'admin') { %>
-            <form method="post" action="/admin/users/<%= user._id %>/delete" data-confirm="Permanently delete this user and their posts?" style="margin-top:8px;">
+            <form data-soft="remove" data-soft-row="tr" method="post" action="/admin/users/<%= user._id %>/delete" data-confirm="Permanently delete this user and their posts?" style="margin-top:8px;">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="button button-small button-danger" type="submit">Delete user</button>
             </form>
@@ -211,7 +211,7 @@
         </tr>
         <tr class="admin-editrow" id="post-edit-<%= post._id %>">
           <td colspan="7">
-            <form class="admin-edit-form" method="post" action="/admin/posts/<%= post._id %>/edit">
+            <form data-soft="keep" class="admin-edit-form" method="post" action="/admin/posts/<%= post._id %>/edit">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <label class="full-width">Body<textarea name="body"><%= post.body %></textarea></label>
               <label>Status<select name="status">
@@ -229,7 +229,7 @@
                 <button class="button button-small button-primary" type="submit">Save</button>
               </div>
             </form>
-            <form method="post" action="/admin/posts/<%= post._id %>/delete" data-confirm="Delete this post?" style="margin-top:8px;">
+            <form data-soft="remove" data-soft-row="tr" method="post" action="/admin/posts/<%= post._id %>/delete" data-confirm="Delete this post?" style="margin-top:8px;">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="button button-small button-danger" type="submit">Delete post</button>
             </form>
@@ -328,7 +328,7 @@
         </tr>
         <tr class="admin-editrow" id="community-edit-<%= community._id %>">
           <td colspan="5">
-            <form class="admin-edit-form" method="post" action="/admin/communities/<%= community._id %>/edit">
+            <form data-soft="keep" class="admin-edit-form" method="post" action="/admin/communities/<%= community._id %>/edit">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <label>Name<input type="text" name="name" value="<%= community.name %>"></label>
               <label>Category<select name="category">
@@ -344,7 +344,7 @@
                 <button class="button button-small button-primary" type="submit">Save</button>
               </div>
             </form>
-            <form method="post" action="/admin/communities/<%= community._id %>/delete" data-confirm="Delete this community and all of its posts?" style="margin-top:8px;">
+            <form data-soft="remove" data-soft-row="tr" method="post" action="/admin/communities/<%= community._id %>/delete" data-confirm="Delete this community and all of its posts?" style="margin-top:8px;">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button class="button button-small button-danger" type="submit">Delete community</button>
             </form>
@@ -367,7 +367,7 @@
         <% if (report.contextText) { %><p class="report-context"><%= report.contextText %></p><% } %>
         <% if (report.evidenceUrl) { %><a href="<%= report.evidenceUrl %>" target="_blank" rel="noopener noreferrer"><img src="<%= report.evidenceUrl %>" alt="Reported evidence screenshot" style="max-width:160px;border-radius:6px;margin-top:6px;display:block;"></a><% } %>
       </div>
-      <form method="post" action="/admin/reports/<%= report._id %>" style="display:flex;gap:6px;flex:1 1 260px;">
+      <form data-soft="remove" method="post" action="/admin/reports/<%= report._id %>" style="display:flex;gap:6px;flex:1 1 260px;">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input name="resolution" placeholder="Resolution note (optional)" style="flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--tx-mid);border-radius:7px;padding:7px 9px;font-size:11px;">
         <button name="status" value="resolved" class="button button-small button-primary">Resolve</button>
@@ -388,7 +388,7 @@
         <span>Filed <%= new Date(appeal.createdAt).toLocaleString() %><% if (appeal.reasonSnapshot) { %> · original reason: <%= appeal.reasonSnapshot %><% } %></span>
         <p><%= appeal.message %></p>
       </div>
-      <form method="post" action="/admin/appeals/<%= appeal._id %>" style="display:flex;gap:6px;flex:1 1 260px;">
+      <form data-soft="remove" method="post" action="/admin/appeals/<%= appeal._id %>" style="display:flex;gap:6px;flex:1 1 260px;">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input name="note" placeholder="Review note (optional)" style="flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--tx-mid);border-radius:7px;padding:7px 9px;font-size:11px;">
         <button name="decision" value="approve" class="button button-small button-primary">Approve &amp; lift</button>
@@ -410,7 +410,7 @@
       <% if (item.targetType === 'user' && item.userContext) { %><div class="admin-diff"><strong>Account</strong> <%= item.userContext.name %> (<%= item.userContext.email %>)</div><% } %>
       <div class="admin-diff"><strong>Reason</strong><%= item.reason %><% if (item.payload && Object.keys(item.payload).length) { %><strong style="margin-top:8px;">Proposed change</strong><% Object.entries(item.payload).forEach(([k, v]) => { %><%= k %>: <%= v %>
 <% }) %><% } %></div>
-      <form method="post" action="/admin/moderation/<%= item._id %>/review" style="display:flex;gap:8px;">
+      <form data-soft="remove" method="post" action="/admin/moderation/<%= item._id %>/review" style="display:flex;gap:8px;">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input name="note" placeholder="Review note (optional)" style="flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--tx-mid);border-radius:7px;padding:7px 9px;font-size:11px;">
         <button class="button button-small button-primary" name="decision" value="approve"><%= item.action === 'flag-spam' ? 'Confirm spam' : 'Approve & apply' %></button>
@@ -426,7 +426,7 @@
       <div><strong><%= item.action %></strong><span> by <%= item.moderator?.name || 'Moderator' %> (<%= item.moderator?.moderatorId %>)</span></div>
       <% if (item.postContext) { %><div class="admin-diff"><strong>Post by <%= item.postContext.author?.name || 'Member' %></strong><%= (item.postContext.body || '').slice(0, 180) %></div><% } %>
       <div class="admin-diff"><strong>Reason</strong><%= item.reason %><% if (item.payload?.previousBody !== undefined) { %><strong style="margin-top:8px;">Before</strong><%= item.payload.previousBody.slice(0, 300) %><% } %></div>
-      <form method="post" action="/admin/moderation/<%= item._id %>/revert"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Revert</button></form>
+      <form data-soft="remove" method="post" action="/admin/moderation/<%= item._id %>/revert"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Revert</button></form>
     </div>
     <% }) %>
     <% } %>
@@ -438,16 +438,16 @@
   </section>
 
   <!-- MODERATORS -->
-  <section class="admin-panel" id="admin-panel-moderators" role="tabpanel" aria-labelledby="admin-tab-moderators" data-panel="moderators">
-    <section class="settings-block"><h2>Create moderator</h2><form class="settings-form compact" method="post" action="/admin/moderators"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Temporary password<input type="password" name="password" minlength="8" required></label><button class="button button-primary button-small">Create moderator</button></form></section>
-    <section class="settings-block"><h2>Current moderators</h2><% moderators.forEach((mod) => { %><div class="device-row"><div><strong><%= mod.name %></strong><span><%= mod.moderatorId %> · <%= mod.email %></span></div><form method="post" action="/admin/moderators/<%= mod._id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-danger">Remove</button></form></div><% }) %><% if (!moderators.length) { %><p>No moderators yet.</p><% } %></section>
+  <section data-soft-region="moderators" class="admin-panel" id="admin-panel-moderators" role="tabpanel" aria-labelledby="admin-tab-moderators" data-panel="moderators">
+    <section class="settings-block"><h2>Create moderator</h2><form data-soft="refresh" data-soft-reset class="settings-form compact" method="post" action="/admin/moderators"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Temporary password<input type="password" name="password" minlength="8" required></label><button class="button button-primary button-small">Create moderator</button></form></section>
+    <section class="settings-block"><h2>Current moderators</h2><% moderators.forEach((mod) => { %><div class="device-row"><div><strong><%= mod.name %></strong><span><%= mod.moderatorId %> · <%= mod.email %></span></div><form data-soft="remove" method="post" action="/admin/moderators/<%= mod._id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-danger">Remove</button></form></div><% }) %><% if (!moderators.length) { %><p>No moderators yet.</p><% } %></section>
   </section>
 
   <!-- SITE SETTINGS -->
   <section class="admin-panel" id="admin-panel-settings" role="tabpanel" aria-labelledby="admin-tab-settings" data-panel="settings">
     <section class="settings-block admin-wide">
       <h2>Site settings</h2>
-      <form class="admin-edit-form" method="post" action="/admin/settings">
+      <form data-soft="keep" class="admin-edit-form" method="post" action="/admin/settings">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <label>Site name<input type="text" name="siteName" value="<%= siteSettings.siteName %>"></label>
         <label class="full-width">Tagline<input type="text" name="tagline" value="<%= siteSettings.tagline %>"></label>

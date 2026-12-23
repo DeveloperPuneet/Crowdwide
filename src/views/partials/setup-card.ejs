@@ -10,7 +10,7 @@
 	<header class="setup-head">
 		<div><p class="eyebrow"><%= hasRequired ? 'Action needed' : 'Finish setting up' %></p><strong><%= setup.done %> of <%= setup.total %> steps done</strong></div>
 		<div class="setup-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= pct %>" aria-label="Setup progress"><span style="width:<%= pct %>%"></span></div>
-		<form method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="card"><button type="submit" aria-label="Dismiss <%= hasRequired ? 'Action needed' : 'setup checklist' %>" title="Dismiss"><%- icon('x', { size: 14 }) %></button></form>
+		<form data-soft="remove" data-soft-row=".setup-card" method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="card"><button type="submit" aria-label="Dismiss <%= hasRequired ? 'Action needed' : 'setup checklist' %>" title="Dismiss"><%- icon('x', { size: 14 }) %></button></form>
 	</header>
 	<ul class="setup-list">
 		<% shown.forEach((item) => { %>
@@ -18,7 +18,7 @@
 			<span class="setup-icon" aria-hidden="true"><%- icon(item.icon, { size: 18 }) %></span>
 			<div class="setup-text"><strong><%= item.title %><% if (item.required) { %> <em>Required</em><% } %></strong><small><%= item.text %></small></div>
 			<a class="button button-small <%= item.required ? 'button-primary' : 'button-ghost' %>" href="<%= item.url %>"><%= item.cta %></a>
-			<% if (!item.required) { %><form method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="<%= item.key %>"><button type="submit" aria-label="Hide “<%= item.title %>”" title="Not now"><%- icon('x', { size: 14 }) %></button></form><% } %>
+			<% if (!item.required) { %><form data-soft="remove" data-soft-row=".setup-item" method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="<%= item.key %>"><button type="submit" aria-label="Hide “<%= item.title %>”" title="Not now"><%- icon('x', { size: 14 }) %></button></form><% } %>
 		</li>
 		<% }) %>
 	</ul>
@@ -30,7 +30,7 @@
 				<span class="setup-icon" aria-hidden="true"><%- icon(item.icon, { size: 18 }) %></span>
 				<div class="setup-text"><strong><%= item.title %><% if (item.required) { %> <em>Required</em><% } %></strong><small><%= item.text %></small></div>
 				<a class="button button-small <%= item.required ? 'button-primary' : 'button-ghost' %>" href="<%= item.url %>"><%= item.cta %></a>
-				<% if (!item.required) { %><form method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="<%= item.key %>"><button type="submit" aria-label="Hide “<%= item.title %>”" title="Not now"><%- icon('x', { size: 14 }) %></button></form><% } %>
+				<% if (!item.required) { %><form data-soft="remove" data-soft-row=".setup-item" method="post" action="/setup/dismiss" class="setup-dismiss"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="key" value="<%= item.key %>"><button type="submit" aria-label="Hide “<%= item.title %>”" title="Not now"><%- icon('x', { size: 14 }) %></button></form><% } %>
 			</li>
 			<% }) %>
 		</ul>

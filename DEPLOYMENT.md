@@ -213,6 +213,11 @@ How it behaves:
 - Only the provider's account id, the verified email and the display name are
   stored. No access tokens are kept and no profile picture is copied.
 
+The same keys and callback URLs also add **Google / GitHub** buttons to the admin and moderator
+panel screens (`/admin/access`, `/moderator/access`). No new variables are needed. Only an account
+that already has the role can pass, using the provider account with the same verified email (or one
+already connected). It never creates accounts or grants roles.
+
 To test locally, register `http://localhost:3000/auth/google/callback` and
 `http://localhost:3000/auth/github/callback` (a second OAuth App for GitHub,
 since each one has a single callback URL) and set `APP_URL=http://localhost:3000`.

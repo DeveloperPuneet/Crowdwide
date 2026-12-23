@@ -77,10 +77,10 @@
 				<% if (String(member._id) !== String(currentUser.id) && !memberOwner) { %>
 				<div class="member-actions">
 					<% if (isOwner) { %>
-					<form method="post" action="/groups/<%= group._id %>/members/<%= member._id %>/admin"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="member-action" type="submit"><%= memberAdmin ? 'Remove admin' : 'Make admin' %></button></form>
+					<form data-soft="refresh" method="post" action="/groups/<%= group._id %>/members/<%= member._id %>/admin"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="member-action" type="submit"><%= memberAdmin ? 'Remove admin' : 'Make admin' %></button></form>
 					<% } %>
 					<% if (isAdmin && (isOwner || !memberAdmin)) { %>
-					<form method="post" action="/groups/<%= group._id %>/members/<%= member._id %>/remove" data-confirm="Remove <%= member.name %> from this group?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="member-action is-danger" type="submit"><%- icon('user-minus', { size: 14 }) %> Remove</button></form>
+					<form data-soft="remove" data-soft-row="li" method="post" action="/groups/<%= group._id %>/members/<%= member._id %>/remove" data-confirm="Remove <%= member.name %> from this group?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="member-action is-danger" type="submit"><%- icon('user-minus', { size: 14 }) %> Remove</button></form>
 					<% } %>
 				</div>
 				<% } %>

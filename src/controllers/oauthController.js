@@ -38,29 +38,79 @@ exports.start = (req, res) => {
   return res.redirect(oauth.buildAuthorizeUrl(id, attempt));
 };
 
+// Admin / moderator panels: the same providers, used as the "prove it is you" step.
+// It never creates accounts or grants a role - only the signed-in staff member can pass.
+const PANEL_ROLES = { admin: ['admin'], moderator: ['admin', 'moderator'] };
+const PANEL_ACCESS_MS = 15 * 60 * 1000;
+
+exports.startPanel = async (req, res) => {
+  const { panel, provider: id } = req.params;
+  const back = `/${panel}/access`;
+  const user = await User.findById(req.session.user.id).select('role');
+  if (!user || !PANEL_ROLES[panel]?.includes(user.role)) return res.status(403).render('pages/not-found', { title: 'Access denied' });
+  if (!oauth.isKnownProvider(id) || !oauth.isEnabled(id)) return fail(req, res, 'That sign-in option is not available.', back);
+  const attempt = oauth.newAttempt();
+  req.session.oauthAttempt = { provider: id, state: attempt.state, verifier: attempt.verifier, startedAt: Date.now(), panel };
+  return res.redirect(oauth.buildAuthorizeUrl(id, attempt));
+};
+
+async function finishPanelSignIn(req, res, profile, panel) {
+  const back = `/${panel}/access`;
+  const label = oauth.providerLabel(profile.provider);
+  if (!req.session.user) return fail(req, res, 'Sign in to Crowdwide first, then open the panel.');
+  const user = await User.findById(req.session.user.id);
+  if (!user || !PANEL_ROLES[panel].includes(user.role)) return res.status(403).render('pages/not-found', { title: 'Access denied' });
+  if (user.suspendedUntil && user.suspendedUntil > Date.now()) return fail(req, res, suspensionMessage(user), back);
+
+  const linked = (user.socialLogins || []).find((entry) => entry.provider === profile.provider);
+  if (linked) {
+    if (linked.providerId !== profile.providerId) return fail(req, res, `That is not the ${label} account connected to your Crowdwide account.`, back);
+  } else {
+    // First use: the provider's verified email must be this account's own email.
+    const owner = await User.findOne({ socialLogins: { $elemMatch: { provider: profile.provider, providerId: profile.providerId } } }).select('_id');
+    if (owner || profile.email !== String(user.email).toLowerCase()) return fail(req, res, `Use the ${label} account that has the same email as your Crowdwide account (${user.email}).`, back);
+    user.socialLogins.push({ provider: profile.provider, providerId: profile.providerId, email: profile.email });
+    await user.save();
+    logEvent(user._id, 'social-login-linked', `${label} (${profile.email})`);
+    if (user.notificationPreferences?.security !== false) {
+      sendSecurityAlert(user, { // not awaited - see mailer.js
+        subject: `${label} sign-in connected to Crowdwide`,
+        heading: 'New way to sign in',
+        message: `You can now sign in to Crowdwide with your ${label} account (${profile.email}).`,
+        note: 'If this was not you, reset your password right away and review your active sessions in Settings.'
+      });
+    }
+  }
+  req.session.panelAccess = { ...(req.session.panelAccess || {}), [panel]: Date.now() + PANEL_ACCESS_MS };
+  return res.redirect(`/${panel}`);
+}
+
 // Step 2: the provider sends the visitor back with ?code&state.
 exports.callback = async (req, res) => {
   const id = req.params.provider;
   const attempt = req.session.oauthAttempt;
   delete req.session.oauthAttempt; // single use, whatever happens next
+  const panel = attempt?.panel;
+  const back = panel ? `/${panel}/access` : '/auth/login';
   try {
-    if (!oauth.isKnownProvider(id) || !oauth.isEnabled(id)) return fail(req, res, 'That sign-in option is not available.');
-    if (req.query.error) return fail(req, res, `${oauth.providerLabel(id)} sign-in was cancelled. You can try again or use your email and password.`);
+    if (!oauth.isKnownProvider(id) || !oauth.isEnabled(id)) return fail(req, res, 'That sign-in option is not available.', back);
+    if (req.query.error) return fail(req, res, `${oauth.providerLabel(id)} sign-in was cancelled. You can try again or use your email and password.`, back);
     const valid = attempt && attempt.provider === id && Date.now() - attempt.startedAt < ATTEMPT_TTL_MS && oauth.statesMatch(attempt.state, req.query.state);
-    if (!valid || typeof req.query.code !== 'string' || !req.query.code) return fail(req, res, 'That sign-in link expired or was not valid. Please try again.');
+    if (!valid || typeof req.query.code !== 'string' || !req.query.code) return fail(req, res, 'That sign-in link expired or was not valid. Please try again.', back);
 
     const profile = await oauth.fetchProfile(id, req.query.code, { verifier: attempt.verifier });
     if (!profile.email || !profile.emailVerified) {
-      return fail(req, res, `${oauth.providerLabel(id)} did not give us a verified email address, so we cannot sign you in with it. Verify an email on your ${oauth.providerLabel(id)} account, or sign up with email instead.`);
+      return fail(req, res, `${oauth.providerLabel(id)} did not give us a verified email address, so we cannot sign you in with it. Verify an email on your ${oauth.providerLabel(id)} account, or sign up with email instead.`, back);
     }
+    if (panel) return await finishPanelSignIn(req, res, profile, panel);
     return await signInOrStartSignup(req, res, profile);
   } catch (error) {
     if (error instanceof oauth.OAuthError) {
       logger.warn('Social sign-in failed', { provider: id, error: error.cause || error });
-      return fail(req, res, error.message);
+      return fail(req, res, error.message, back);
     }
     logger.error('Social sign-in failed', error);
-    return fail(req, res, 'Sign in is temporarily unavailable.');
+    return fail(req, res, 'Sign in is temporarily unavailable.', back);
   }
 };
 

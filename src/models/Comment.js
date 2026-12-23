@@ -22,5 +22,6 @@ commentSchema.pre('validate', function requireContent(next) {
 });
 
 commentSchema.index({ author: 1, createdAt: -1 });
+commentSchema.index({ createdAt: -1 }); // "last 24 hours" activity (trending)
 
 module.exports = mongoose.model('Comment', commentSchema);

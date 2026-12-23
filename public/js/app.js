@@ -1040,7 +1040,7 @@ const csrfHeaders = () => ({ 'X-CSRF-Token': document.querySelector('meta[name="
 
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('form');
-  if (!form || !form.matches(asyncInteractionSelector)) return;
+  if (!form || !form.matches(asyncInteractionSelector) || form.matches('[data-soft]')) return;
   event.preventDefault();
   if (!window.axios || !window.cwOptimistic) {
     showInteractionMessage(form, "Couldn't save that right now. Please try again.", true);

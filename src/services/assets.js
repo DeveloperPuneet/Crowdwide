@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 
@@ -15,19 +16,31 @@ const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
 // community-workspace.css is only loaded on community pages, between the two bundles.
 const BUNDLES = {
   base: ['style', 'responsive-media', 'media-player', 'admin-panel', 'responsive-layout', 'chat-ui', 'code-blocks', 'modern-ui', 'surveys', 'partnerships'],
-  polish: ['spacing', 'minimal', 'polish', 'reading', 'badges', 'refresh']
+  polish: ['spacing', 'minimal', 'polish', 'reading', 'badges', 'refresh', 'bold']
 };
 
 const enabled = () => process.env.ASSET_BUNDLE === 'on' || (process.env.ASSET_BUNDLE !== 'off' && process.env.NODE_ENV === 'production');
+
+// Drops comments and the whitespace around braces, semicolons and line breaks. Quoted strings are kept
+// byte for byte, and spaces that can matter (selectors, calc()) are only collapsed, never removed.
+function minifyCss(source) {
+  return source.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\*[\s\S]*?\*\/|(\s*[{};]\s*)|(\s+)/g,
+    (match, quoted, punctuation, space) => {
+      if (quoted) return quoted;
+      if (punctuation) return punctuation.trim();
+      return space ? ' ' : '';
+    });
+}
 
 const bundleCache = new Map();
 function buildBundle(name) {
   if (bundleCache.has(name)) return bundleCache.get(name);
   const files = BUNDLES[name];
   if (!files) return null;
-  const text = files.map((file) => `/* ${file}.css */\n${fs.readFileSync(path.join(PUBLIC_DIR, 'css', `${file}.css`), 'utf8')}`).join('\n');
+  const text = files.map((file) => minifyCss(fs.readFileSync(path.join(PUBLIC_DIR, 'css', `${file}.css`), 'utf8'))).join('\n');
   const version = crypto.createHash('sha1').update(text).digest('hex').slice(0, 10);
-  const entry = { text, version };
+  // Compressed once, then reused for every visitor (instead of on every request).
+  const entry = { text, version, br: zlib.brotliCompressSync(text), gzip: zlib.gzipSync(text, { level: 9 }) };
   bundleCache.set(name, entry);
   return entry;
 }
@@ -67,6 +80,12 @@ function serveBundle(req, res, next) {
   res.setHeader('Cache-Control', req.query.v === bundle.version ? 'public, max-age=31536000, immutable' : 'no-cache');
   res.setHeader('ETag', `"${bundle.version}"`);
   if (req.headers['if-none-match'] === `"${bundle.version}"`) return res.status(304).end();
+  res.vary('Accept-Encoding');
+  const encoding = req.acceptsEncodings('br', 'gzip');
+  if (encoding === 'br' || encoding === 'gzip') {
+    res.setHeader('Content-Encoding', encoding);
+    return res.end(bundle[encoding]);
+  }
   return res.send(bundle.text);
 }
 

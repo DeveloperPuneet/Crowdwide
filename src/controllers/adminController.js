@@ -26,6 +26,7 @@ const { COMMUNITY_CATEGORIES, normalizeCommunityCategory } = require('../utils/c
 const { removeUserFromCommunities } = require('../services/communityMembership');
 const { uploadBuffer, mediaUrl, deleteFile } = require('../services/storageCluster');
 const logger = require('../services/logger');
+const { enabledProviders } = require('../services/oauth');
 
 const flash = (req, type, message) => { req.session.flash = { type, message }; };
 const audit = (req, action, targetType, target, details = {}) => AuditLog.create({ actor: req.roleUser._id, action, targetType, target, details, ipAddress: req.ip, userAgent: req.get('user-agent') });
@@ -107,9 +108,9 @@ exports.panelAccessPage = async (req, res) => {
   // be blocked when they try to submit it - a regular user landing on this
   // page (by guessing the URL, an old bookmark, etc.) should get the same
   // "not found" any other disallowed page gives them.
-  const user = await User.findById(req.session.user.id).select('role');
+  const user = await User.findById(req.session.user.id).select('role passwordSet');
   if (!user || !panelRoles[panel].includes(user.role)) return res.status(403).render('pages/not-found', { title: 'Access denied' });
-  res.render('pages/panel-access', { title: `${panel === 'admin' ? 'Admin' : 'Moderator'} panel access`, panel, panelLabel: panel === 'admin' ? 'admin' : 'moderator' });
+  res.render('pages/panel-access', { title: `${panel === 'admin' ? 'Admin' : 'Moderator'} panel access`, panel, panelLabel: panel === 'admin' ? 'admin' : 'moderator', socialProviders: enabledProviders(), hasPassword: user.passwordSet !== false });
 };
 
 exports.panelAccess = async (req, res) => {
@@ -118,8 +119,8 @@ exports.panelAccess = async (req, res) => {
   const user = await User.findById(req.session.user.id).select('password role passwordSet');
   if (!user || !panelRoles[panel].includes(user.role)) return res.status(403).render('pages/not-found', { title: 'Access denied' });
   if (user.passwordSet === false) {
-    flash(req, 'error', 'Set your panel password first - use the prompt on any page.');
-    return res.redirect('/dashboard');
+    flash(req, 'error', 'This account has no password. Continue with Google or GitHub, or add a password first.');
+    return res.redirect(`/${panel}/access`);
   }
   if (!(await bcrypt.compare(req.body.password || '', user.password))) {
     flash(req, 'error', 'That password is not correct.');

@@ -8,7 +8,7 @@
 // must always come from the network. Only the offline fallback page is
 // stored for navigations.
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `crowdwide-static-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE_URLS = [
@@ -33,6 +33,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys
         .filter((key) => key.startsWith('crowdwide-') && key !== STATIC_CACHE)
         .map((key) => caches.delete(key))))
+      .then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable())
       .then(() => self.clients.claim())
   );
 });
@@ -50,7 +51,9 @@ self.addEventListener('fetch', (event) => {
   // Page navigations: always the network; offline page only if it fails.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match(OFFLINE_URL).then((cached) => cached || Response.error()))
+      Promise.resolve(event.preloadResponse)
+        .then((preloaded) => preloaded || fetch(request))
+        .catch(() => caches.match(OFFLINE_URL).then((cached) => cached || Response.error()))
     );
     return;
   }

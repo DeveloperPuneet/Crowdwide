@@ -169,15 +169,14 @@
 	</section>
 	<aside class="discover-column" id="explore">
 		<section class="discover-panel trending-discussions" id="trending-discussions">
-			<div class="panel-heading"><h2>Trending Discussions</h2><a href="/top">Last 24 hours <%- icon('arrow-up-right', { size: 13, className: 'inline-arrow' }) %></a></div>
-			<% const visibleTrendingDiscussions = locals.trendingDiscussions || []; %>
+			<div class="panel-heading"><h2>Trending Discussions</h2><% const visibleTrendingDiscussions = locals.trendingDiscussions || []; %><a href="/top"><%= visibleTrendingDiscussions.some((item) => item.isLatest) ? 'Trending and latest' : 'Last 24 hours' %> <%- icon('arrow-up-right', { size: 13, className: 'inline-arrow' }) %></a></div>
 			<% if (!visibleTrendingDiscussions.length) { %>
-			<p style="color:var(--tx-faint);font-size:12px;padding:10px 0;">New conversations will trend here as they gather replies and reactions.</p>
+			<p style="color:var(--tx-faint);font-size:12px;padding:10px 0;">No posts yet. Share the first one.</p>
 			<% } %>
 			<% visibleTrendingDiscussions.forEach((discussion) => { %>
 			<a class="trending-discussion-row" href="/posts/<%= discussion._id %>">
-				<div><strong><%= preview(discussion.body, 72) || 'Join this discussion' %></strong><span><%= discussion.community?.name || 'Open Crowdwide' %></span></div>
-				<span class="trending-discussion-count"><%- icon('message-circle', { size: 13 }) %> <%= discussion.recentCommentsCount || 0 %> <span class="visually-hidden">recent comments</span></span>
+				<div><strong><%= preview(discussion.body || discussion.poll?.question, 72) || 'Join this discussion' %></strong><span><%= discussion.community?.name || 'Open Crowdwide' %></span></div>
+				<span class="trending-discussion-count"><%- icon('message-circle', { size: 13 }) %> <%= (discussion.isLatest ? discussion.commentsCount : discussion.recentCommentsCount) || 0 %> <span class="visually-hidden"><%= discussion.isLatest ? 'comments' : 'recent comments' %></span></span>
 			</a>
 			<% }) %>
 		</section>
@@ -191,7 +190,7 @@
 				<a href="/communities/<%= community.slug %>" class="community-glyph" style="color:inherit;"><% if (community.avatarImage) { %><img src="<%= community.avatarImage %>" alt="" class="community-card-avatar-image"><% } else { %><%= (community.name || '?').trim().charAt(0).toUpperCase() || '?' %><% } %></a>
 				<div><strong><a class="name-link" href="/communities/<%= community.slug %>"><%= community.name %></a></strong><span><%= (community.membersCount || 0).toLocaleString() %> members</span></div>
 				<% if (String(community.owner) === String(currentUser.id)) { %><a class="joined-mark" href="/communities/<%= community._id %>/manage">Manage</a>
-				<% } else if (!joinedCommunities.includes(String(community._id))) { %><form method="post" action="/communities/<%= community._id %>/join"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="round-action" aria-label="Join <%= community.name %>"><%- icon('plus', { size: 14 }) %></button></form>
+				<% } else if (!joinedCommunities.includes(String(community._id))) { %><form data-soft="toggle" data-soft-xhr data-soft-done="✓" method="post" action="/communities/<%= community._id %>/join"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="round-action" aria-label="Join <%= community.name %>"><%- icon('plus', { size: 14 }) %></button></form>
 				<% } else { %><span class="joined-mark">Joined</span><% } %>
 			</div>
 			<% }) %>

@@ -19,6 +19,7 @@ const surveyController = require('../controllers/surveyController');
 const translateController = require('../controllers/translateController');
 const wavesController = require('../controllers/wavesController');
 const partnershipController = require('../controllers/partnershipController');
+const oauthController = require('../controllers/oauthController');
 const { requireAdmin, requireModerator, requirePanelPassword } = require('../middleware/roles');
 
 const growthController = require('../controllers/growthController');
@@ -186,6 +187,7 @@ router.post('/communities/:id/requests/:userId', requireAuth, requireVerified, c
 router.post('/communities/:id/members/:userId/role', requireAuth, requireVerified, communityController.ownerOnly, communityController.setModerator);
 router.get('/:panel(admin|moderator)/access', requireAuth, requireVerified, adminController.panelAccessPage);
 router.post('/:panel(admin|moderator)/access', requireAuth, requireVerified, adminController.panelAccess);
+router.get('/:panel(admin|moderator)/access/:provider(google|github)', requireAuth, requireVerified, oauthController.startPanel);
 router.get('/admin', requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin'), adminController.admin);
 router.get('/admin/users/:id/preview', requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin'), adminController.userFeedPreview);
 router.get('/admin/blocked-ips', requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin'), adminController.blockedIpsPage);

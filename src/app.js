@@ -15,6 +15,8 @@ const { plainText, preview } = require('./utils/textPreview');
 const { icon } = require('./utils/icons');
 const { gifsEnabled } = require('./services/gif');
 const logger = require('./services/logger');
+const { hasUsableSocialLogin } = require('./services/oauth');
+const softSubmit = require('./middleware/softSubmit');
 const { presenceMiddleware } = require('./services/keepAlive');
 const botGuard = require('./middleware/botGuard');
 const passwordGate = require('./middleware/passwordGate');
@@ -143,8 +145,8 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       const sessionUser = req.session.user || null;
       let currentUser = sessionUser;
       if (sessionUser?.id) {
-        const wallet = await User.findById(sessionUser.id).select('wavesBalance username adFreeUntil timezone role passwordSet').lean();
-        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false, needsPassword: wallet?.passwordSet === false };
+        const wallet = await User.findById(sessionUser.id).select('wavesBalance username adFreeUntil timezone role passwordSet socialLogins').lean();
+        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false && !hasUsableSocialLogin(wallet), needsPassword: wallet?.passwordSet === false };
       }
       res.locals.currentUser = currentUser;
       res.locals.linkedAccounts = [];
@@ -185,6 +187,7 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
   });
 
   app.use(passwordGate);
+  app.use(softSubmit);
   app.use('/', webRoutes);
   app.use('/auth', authRoutes);
   app.use((req, res) => res.status(404).render('pages/not-found', { title: 'Page not found' }));

@@ -27,7 +27,7 @@
         <form method="post" action="/admin/surveys/<%= survey._id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="published"><button class="button button-primary button-small" type="submit">Reopen</button></form>
         <form method="post" action="/admin/surveys/<%= survey._id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="draft"><button class="button button-ghost button-small" type="submit">Unpublish</button></form>
       <% } %>
-      <form method="post" action="/admin/surveys/<%= survey._id %>/delete" data-confirm="Delete this survey and all of its responses? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-danger button-small" type="submit">Delete</button></form>
+      <form data-soft="remove" data-soft-row=".survey-card" method="post" action="/admin/surveys/<%= survey._id %>/delete" data-confirm="Delete this survey and all of its responses? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-danger button-small" type="submit">Delete</button></form>
     </div>
   </div>
 

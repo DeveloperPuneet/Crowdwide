@@ -9,15 +9,15 @@
 	<% if (!requesters.length) { %>
 	<div class="empty-feed"><h2>No pending requests.</h2><p>When someone asks to follow your private profile, you can approve or decline here.</p></div>
 	<% } %>
-	<% requesters.forEach((person) => { %>
+	<div data-soft-region="requests"><% requesters.forEach((person) => { %>
 	<div class="search-user-row follow-request-row">
 		<a class="search-user-link" href="/u/<%= person._id %>"><%- include('../partials/avatar', { person, size: 'small', link: false }) %><strong><%= person.name %></strong></a>
 		<span class="person-bio"><%= person.bio || 'Crowdwide member' %></span>
 		<span class="follow-request-actions">
-			<form method="post" action="/follow-requests/<%= person._id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-primary" type="submit">Approve</button></form>
-			<form method="post" action="/follow-requests/<%= person._id %>/decline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Decline</button></form>
+			<form data-soft="remove" data-soft-row=".follow-request-row" method="post" action="/follow-requests/<%= person._id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-primary" type="submit">Approve</button></form>
+			<form data-soft="remove" data-soft-row=".follow-request-row" method="post" action="/follow-requests/<%= person._id %>/decline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-ghost" type="submit">Decline</button></form>
 		</span>
 	</div>
-	<% }) %>
+	<% }) %></div>
 </main>
 <%- include('../partials/foot') %>

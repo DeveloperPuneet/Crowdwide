@@ -275,3 +275,21 @@
   openHash();
   window.addEventListener('hashchange', openHash);
 })();
+
+// A thin bar as soon as a link is tapped, so moving between pages never feels stuck.
+(function () {
+  const bar = document.querySelector('.nav-progress');
+  if (!bar) return;
+  let failsafe;
+  const stop = () => { window.clearTimeout(failsafe); bar.classList.remove('is-loading'); };
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.search === window.location.search)) return;
+    bar.classList.add('is-loading');
+    failsafe = window.setTimeout(stop, 8000);
+  });
+  window.addEventListener('pageshow', stop);
+})();

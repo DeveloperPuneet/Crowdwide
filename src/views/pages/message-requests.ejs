@@ -21,12 +21,12 @@
 				<small><%= new Date(r.latest.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %></small>
 			</div>
 			<div class="request-actions">
-				<form method="post" action="/messages/requests/<%= r.person._id %>/respond">
+				<form data-soft="remove" data-soft-row=".request-row" method="post" action="/messages/requests/<%= r.person._id %>/respond">
 					<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 					<input type="hidden" name="decision" value="accept">
 					<button type="submit" class="button button-small button-primary">Accept</button>
 				</form>
-				<form method="post" action="/messages/requests/<%= r.person._id %>/respond">
+				<form data-soft="remove" data-soft-row=".request-row" method="post" action="/messages/requests/<%= r.person._id %>/respond">
 					<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 					<input type="hidden" name="decision" value="decline">
 					<button type="submit" class="button button-small button-ghost">Decline</button>

@@ -1109,9 +1109,9 @@ test('saved posts render as filterable folders and post saving offers collection
 });
 
 test('trending discussions require a comment made in the recent window', () => {
-  const controller = fs.readFileSync(path.join(__dirname, '..', 'src', 'controllers', 'webController.js'), 'utf8');
-  assert.match(controller, /Comment\.aggregate\(\[\s*\{\s*\$match:\s*\{\s*createdAt:\s*\{\s*\$gte:\s*trendingSince/);
+  const controller = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'trending.js'), 'utf8');
+  assert.match(controller, /Comment\.aggregate\(\[\s*\{\s*\$match:\s*\{\s*createdAt:\s*\{\s*\$gte:\s*new Date\(now - DAY_MS\)/);
   assert.match(controller, /\$group:\s*\{\s*_id:\s*'\$post',\s*recentCommentsCount:\s*\{\s*\$sum:\s*1\s*\}/);
   assert.match(controller, /'post\.commentsCount':\s*\{\s*\$gt:\s*0\s*\}/);
-  assert.doesNotMatch(controller, /updatedAt:\s*\{\s*\$gte:\s*trendingSince\s*\}/);
+  assert.doesNotMatch(controller, /updatedAt:\s*\{\s*\$gte/);
 });

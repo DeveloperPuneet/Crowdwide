@@ -97,6 +97,8 @@ postSchema.index({ author: 1, status: 1, createdAt: -1 });
 // Feed ranking: interest lookups by hashtag and "posts this person liked".
 postSchema.index({ hashtags: 1, status: 1, createdAt: -1 });
 postSchema.index({ likes: 1, createdAt: -1 });
+// Interest profile: "posts this person reacted to" (every branch of the $or needs its own index).
+['celebrate', 'insightful', 'support', 'funny'].forEach((kind) => postSchema.index({ [`reactions.${kind}`]: 1, createdAt: -1 }));
 // One post per (author, composer attempt). Posts without a request id are not part of the index.
 postSchema.index({ author: 1, clientRequestId: 1 }, { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } });
 
