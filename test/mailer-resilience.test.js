@@ -8,7 +8,7 @@ process.env.MAIL_PASS = 'test-pass';
 delete process.env.MAIL_PROVIDER; // use the generic SMTP branch, not gmail
 
 const nodemailer = require('nodemailer');
-const { sendVerificationCode, sendSecurityAlert, sendNewDeviceAlert, sendPasswordResetLink, sendWeeklyNewsletter } = require('../src/services/mailer');
+const { buildEventEmail, sendVerificationCode, sendSecurityAlert, sendNewDeviceAlert, sendPasswordResetLink, sendWeeklyNewsletter } = require('../src/services/mailer');
 
 function mockFailingTransport(t) {
   t.mock.method(nodemailer, 'createTransport', () => ({
@@ -113,4 +113,48 @@ test('weekly newsletter uses three responsive sections and links to all selected
   assert.match(mail.html, /Explore more posts/);
   assert.equal((mail.html.match(/href="https:\/\/www\.crowdwide\.run\.place\/posts\/(?:personal|trending|community)-\d"/g) || []).length, 20);
   assert.match(mail.text, /10 picks for you, 5 trending conversations, and 5 community posts/);
+});
+
+
+test('event email builds successfully with a timezone name and explicit date fields', () => {
+  const mail = buildEventEmail({ _id: 'user-1' }, {
+    _id: 'event-1',
+    title: 'Test event',
+    endAt: '2027-01-15T12:30:00.000Z',
+    mail: { subject: 'Test subject', body: 'Event details' },
+    buttonText: 'Join event'
+  });
+  assert.equal(mail.subject, 'Test subject');
+  assert.match(mail.html, /Open until/);
+  assert.match(mail.html, /Jan/);
+  assert.match(mail.text, /Event details/);
+});
+
+test('event email falls back safely for an invalid configured timezone', (t) => {
+  const previous = process.env.NEWSLETTER_TIMEZONE;
+  process.env.NEWSLETTER_TIMEZONE = 'Not/A_Real_Timezone';
+  t.after(() => {
+    if (previous === undefined) delete process.env.NEWSLETTER_TIMEZONE;
+    else process.env.NEWSLETTER_TIMEZONE = previous;
+  });
+  const mail = buildEventEmail({}, {
+    _id: 'event-2',
+    title: 'Timezone fallback',
+    endAt: '2027-01-15T12:30:00.000Z',
+    mail: { body: 'Details' }
+  });
+  assert.match(mail.html, /Open until/);
+  assert.match(mail.html, /Jan/);
+});
+
+test('event email handles a missing or invalid end date without throwing', () => {
+  for (const endAt of [undefined, 'not-a-date']) {
+    const mail = buildEventEmail({}, {
+      _id: 'event-3',
+      title: 'Date fallback',
+      endAt,
+      mail: { body: 'Details' }
+    });
+    assert.match(mail.html, /scheduled event end time/);
+  }
 });
