@@ -503,7 +503,25 @@ function buildEventEmail(user, event, { previewRelative = false } = {}) {
   const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
   const base = previewRelative ? '' : appUrl;
   const banner = (item) => item?.url ? `<img src="${escapeHtml(/^https?:/.test(item.url) ? item.url : base + item.url)}" alt="${escapeHtml(event.title)}" width="530" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:12px;margin:0 0 20px;">` : '';
-  const when = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: env('NEWSLETTER_TIMEZONE') || 'Asia/Kolkata', timeZoneName: 'short' }).format(new Date(event.endAt));
+  const eventEnd = new Date(event.endAt);
+  const requestedTimeZone = env('NEWSLETTER_TIMEZONE') || 'Asia/Kolkata';
+  let when = 'the scheduled event end time';
+  if (Number.isFinite(eventEnd.getTime())) {
+    const formatOptions = {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    };
+    try {
+      when = new Intl.DateTimeFormat('en-IN', { ...formatOptions, timeZone: requestedTimeZone }).format(eventEnd);
+    } catch (error) {
+      // A misconfigured timezone must not prevent event previews or test emails.
+      when = new Intl.DateTimeFormat('en-IN', { ...formatOptions, timeZone: 'Asia/Kolkata' }).format(eventEnd);
+    }
+  }
   const eventUrl = `${appUrl}/dashboard?event=${event._id}`;
   const link = safeEmailUrl(event.linkUrl);
   const linkButton = link ? `<p style="margin:0 0 6px;"><a class="em-link" href="${escapeHtml(link)}" style="color:#4d56d8;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;">${escapeHtml(event.linkText || 'Visit the event page')} &rarr;</a></p>` : '';
