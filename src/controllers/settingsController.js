@@ -245,7 +245,8 @@ exports.setNotifications = async (req, res) => {
       emailNewsletter: req.body.emailNewsletter === 'on',
       emailUnreadSummary: req.body.emailUnreadSummary === 'on',
       emailReminders: req.body.emailReminders === 'on',
-      emailWelcome: req.body.emailWelcome === 'on'
+      emailWelcome: req.body.emailWelcome === 'on',
+      emailEvents: req.body.emailEvents === 'on'
     }
   });
   flash(req, 'success', 'Notification preferences saved.');

@@ -1,0 +1,51 @@
+<% const ev = locals.spotlight; if (ev) {
+  const images = ev.images || {};
+  const pick = (...slots) => { for (const slot of slots) if (images[slot]?.url) return images[slot].url; return ''; };
+  const desktop = placement === 'feed' ? pick('feed', 'wide', 'tablet', 'mobile') : pick('wide', 'tablet', 'feed', 'mobile');
+  const tablet = placement === 'feed' ? desktop : pick('tablet', 'wide', 'feed', 'mobile');
+  const phone = pick('mobile', 'tablet', 'feed', 'wide');
+  const live = ev.phase === 'live';
+  const joinPath = `/dashboard?event=${ev._id}`;
+  const stops = ev.milestones || [];
+  const span = new Date(ev.endAt) - new Date(ev.startAt);
+  const progress = live && span > 0 ? Math.min(100, Math.max(0, Math.round((Date.now() - new Date(ev.startAt)) / span * 100))) : 0;
+  const utc = (value) => new Date(value).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+%>
+<section class="event-spotlight event-spotlight--<%= placement %> <%= placement === 'landing' ? 'container' : '' %>" aria-labelledby="event-title-<%= placement %>">
+  <% if (desktop) { %>
+  <picture class="event-banner">
+    <source media="(max-width: 767px)" srcset="<%= phone %>">
+    <source media="(max-width: 1180px)" srcset="<%= tablet %>">
+    <img src="<%= desktop %>" alt="<%= ev.title %>" <%- placement === 'landing' ? 'fetchpriority="high"' : 'loading="lazy"' %>>
+  </picture>
+  <% } %>
+  <div class="event-content <%= ev.video?.url && placement === 'landing' ? 'has-video' : '' %>">
+    <div class="event-copy">
+      <p class="event-status"><span class="event-dot <%= live ? 'is-live' : '' %>"></span><%= live ? 'Live now' : 'Coming soon' %> · <span data-countdown="<%= new Date(live ? ev.endAt : ev.startAt).toISOString() %>" data-countdown-label="<%= live ? 'ends in' : 'starts in' %>"><%= live ? 'ends' : 'starts' %> <%= utc(live ? ev.endAt : ev.startAt) %></span></p>
+      <h2 id="event-title-<%= placement %>"><%= ev.title %></h2>
+      <% if (ev.description) { %><p class="event-description"><%= ev.description %></p><% } %>
+      <div class="event-actions">
+        <% if (live) { %>
+          <% if (!locals.currentUser) { %><a class="button button-primary" href="/auth/register?next=<%= encodeURIComponent(joinPath) %>"><%= ev.buttonText %></a>
+          <% } else if (placement === 'feed') { %><a class="button button-primary" href="<%= joinPath %>" data-composer-prefill="<%= ev.prefill %>"><%= ev.buttonText %></a>
+          <% } else { %><a class="button button-primary" href="<%= joinPath %>"><%= ev.buttonText %></a><% } %>
+        <% } %>
+        <% if (ev.linkUrl) { %><a class="button button-ghost event-link" href="<%= ev.linkUrl %>" target="_blank" rel="noopener noreferrer"><%= ev.linkText || 'Visit event page' %> <%- icon('arrow-up-right', { size: 14 }) %></a><% } %>
+      </div>
+    </div>
+    <% if (ev.video?.url) { %>
+      <% if (placement === 'landing') { %>
+      <video class="event-video" controls preload="metadata" playsinline><source src="<%= ev.video.url %>" type="<%= ev.video.contentType %>"></video>
+      <% } else { %>
+      <details class="event-video-toggle"><summary>Watch the event video</summary><video class="event-video" controls preload="none" playsinline<% if (desktop) { %> poster="<%= desktop %>"<% } %>><source src="<%= ev.video.url %>" type="<%= ev.video.contentType %>"></video></details>
+      <% } %>
+    <% } %>
+  </div>
+  <% if (live) { %><div class="event-progress" role="img" aria-label="<%= progress %>% of the event time has passed"><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="<%= progress %>" height="4"></rect></svg></div><% } %>
+  <% if (stops.length) { %>
+  <ol class="event-timeline">
+    <% stops.forEach((stop) => { %><li class="<%= new Date(stop.at) <= new Date() ? 'is-done' : '' %>"><time datetime="<%= new Date(stop.at).toISOString() %>" data-local-time><%= utc(stop.at) %></time><span><%= stop.label %></span></li><% }) %>
+  </ol>
+  <% } %>
+</section>
+<% } %>

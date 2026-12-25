@@ -6,7 +6,8 @@ const crypto = require('crypto');
 
 const KINDS = {
   reminders: 'emailReminders',
-  welcome: 'emailWelcome'
+  welcome: 'emailWelcome',
+  events: 'emailEvents'
 };
 
 function secret() {

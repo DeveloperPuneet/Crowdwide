@@ -1,3 +1,4 @@
+const { unsubscribeUrl } = require('../utils/unsubscribeToken');
 const nodemailer = require('nodemailer');
 const { mailAllowed } = require('./environment');
 const MailComposer = require('nodemailer/lib/mail-composer');
@@ -496,6 +497,46 @@ async function sendWeeklyNewsletter(user, { personalizedPosts = [], trendingPost
   }, `Weekly newsletter for ${user.email}`);
 }
 
+// An event announcement written in the admin panel: banner(s), formatted message and buttons.
+function buildEventEmail(user, event, { previewRelative = false } = {}) {
+  const { renderEventMail, plainText } = require('../utils/eventMarkup');
+  const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
+  const base = previewRelative ? '' : appUrl;
+  const banner = (item) => item?.url ? `<img src="${escapeHtml(/^https?:/.test(item.url) ? item.url : base + item.url)}" alt="${escapeHtml(event.title)}" width="530" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:12px;margin:0 0 20px;">` : '';
+  const when = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: env('NEWSLETTER_TIMEZONE') || 'Asia/Kolkata', timeZoneName: 'short' }).format(new Date(event.endAt));
+  const eventUrl = `${appUrl}/dashboard?event=${event._id}`;
+  const link = safeEmailUrl(event.linkUrl);
+  const linkButton = link ? `<p style="margin:0 0 6px;"><a class="em-link" href="${escapeHtml(link)}" style="color:#4d56d8;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;">${escapeHtml(event.linkText || 'Visit the event page')} &rarr;</a></p>` : '';
+  const unsubscribe = user._id ? unsubscribeUrl(appUrl, 'events', user._id) : '';
+  const html = brandedEmail({
+    heading: event.title,
+    message: '',
+    preheader: plainText(event.mail?.body).slice(0, 120),
+    eyebrow: 'CROWDWIDE EVENT',
+    contentHtml: `${banner(event.images?.mailTop || event.images?.wide)}${renderEventMail(event.mail?.body)}${banner(event.images?.mailBottom)}${linkButton}<p class="em-muted" style="margin:14px 0 0;color:#68708a;font-family:Arial,sans-serif;font-size:12px;">Open until ${escapeHtml(when)}.</p>`,
+    actionUrl: eventUrl,
+    actionLabel: event.buttonText || 'Join the event',
+    manageUrl: unsubscribe || `${appUrl}/settings/notifications`,
+    note: 'You can stop event announcements with the Email preferences link below.'
+  });
+  return {
+    subject: event.mail?.subject || event.title,
+    html,
+    text: `${plainText(event.mail?.body)}\n\n${event.buttonText || 'Join the event'}: ${eventUrl}${link ? `\n${event.linkText || 'Event page'}: ${link}` : ''}${unsubscribe ? `\n\nStop event emails: ${unsubscribe}` : ''}`,
+    unsubscribe
+  };
+}
+
+async function sendEventEmail(user, event) {
+  const { unsubscribe, ...mail } = buildEventEmail(user, event);
+  return deliver({
+    from: fromAddress(),
+    to: user.email,
+    ...mail,
+    ...(unsubscribe ? { headers: { 'List-Unsubscribe': `<${unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {})
+  }, `Event email for ${user.email}`);
+}
+
 async function sendUnreadNotificationSummary(user, notifications = []) {
   const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
   const entries = notifications.map((notification) => {
@@ -619,18 +660,4 @@ async function sendLifecycleEmail(user, content) {
   }, `${content.label || 'Lifecycle email'} for ${user.email}`);
 }
 
-module.exports = {
-  sendVerificationCode,
-  sendReengagementEmail,
-  sendLifecycleEmail,
-  sendNewDeviceAlert,
-  sendSecurityAlert,
-  sendPasswordResetLink,
-  sendWeeklyNewsletter,
-  sendUnreadNotificationSummary,
-  sendPartnershipReceipt,
-  sendPartnershipDecision,
-  verifyMailConfig,
-  sendTestEmail,
-  explainMailError
-};
+module.exports = { buildEventEmail, sendEventEmail, mailConfigured, sendVerificationCode, sendReengagementEmail, sendLifecycleEmail, sendNewDeviceAlert, sendSecurityAlert, sendPasswordResetLink, sendWeeklyNewsletter, sendUnreadNotificationSummary, sendPartnershipReceipt, sendPartnershipDecision, verifyMailConfig, sendTestEmail, explainMailError };

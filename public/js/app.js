@@ -162,14 +162,24 @@ if (composer) {
   // composer with the question and #qotd already in place.
   const fillComposer = (text) => {
     if (!textarea || !text) return;
-    if (!textarea.value.trim()) textarea.value = text;
+    // Hashtags only: write above them. A starter such as "gaming context: ": write after it.
+    const tagsOnly = text.trimStart().startsWith('#');
+    const current = textarea.value;
+    if (!current.trim()) textarea.value = tagsOnly && !text.startsWith('\n') ? `\n${text}` : text;
+    else if (!current.includes(text.trim())) textarea.value = `${current.trimEnd()}\n${text}`;
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     setComposerOpen(true);
-    textarea.setSelectionRange(0, 0);
+    const caret = tagsOnly && !current.trim() ? 0 : textarea.value.length;
+    textarea.setSelectionRange(caret, caret);
   };
   document.querySelectorAll('[data-qotd-answer]').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
     fillComposer(link.dataset.prefill);
+  }));
+  document.querySelectorAll('[data-composer-prefill]').forEach((link) => link.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (link.dataset.composerPrefill) fillComposer(link.dataset.composerPrefill);
+    else setComposerOpen(true);
   }));
   if (composer.dataset.prefill) fillComposer(composer.dataset.prefill);
   const typeSelect = composer.querySelector('select[name="type"]');
@@ -1032,6 +1042,17 @@ const optimisticSpecs = [
         const span = button.querySelector('span');
         if (span && state.counts[index] !== undefined) span.textContent = state.counts[index];
       });
+      // Result bars, percentages and the total follow the counts.
+      const total = state.counts.reduce((sum, count) => sum + count, 0);
+      poll.classList.toggle('is-voted', state.voted);
+      poll.querySelectorAll('form button').forEach((button, index) => {
+        const share = total ? Math.round(((state.counts[index] || 0) / total) * 100) : 0;
+        button.style.setProperty('--share', `${share}%`);
+        const label = button.querySelector('.poll-share');
+        if (label) label.textContent = `${share}%`;
+      });
+      const summary = poll.querySelector('[data-poll-total]');
+      if (summary) summary.textContent = `${total} ${total === 1 ? 'vote' : 'votes'}${state.voted ? '' : ' · tap a choice to see the results'}`;
     }
   }
 ];

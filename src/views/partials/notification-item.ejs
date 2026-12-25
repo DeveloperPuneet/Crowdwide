@@ -14,6 +14,8 @@
 	<a class="notification-link" href="<%= target || '#' %>"<%- target ? '' : ' tabindex="-1" aria-disabled="true"' %>>
 		<% if (n.type === 'badge' && n.badgeKey && badgeMedal(n.badgeKey)) { %>
 		<span class="notification-avatars notification-medal"><%- badgeMedal(n.badgeKey, { size: 44, label: false }) %></span>
+		<% } else if (n.type === 'event_ended') { %>
+		<span class="notification-avatars notification-event-icon"><%- icon('calendar', { size: 18 }) %></span>
 		<% } else if (n.type === 'setup') { %>
 		<span class="notification-avatars notification-setup" aria-hidden="true"><%- icon('clipboard', { size: 20 }) %></span>
 		<% } else { %>

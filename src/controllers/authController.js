@@ -90,7 +90,8 @@ const RETURN_PATHS = [
   /^\/groups\/join\/[A-Za-z0-9_-]+$/,
   /^\/communities\/invite\/[A-Za-z0-9_-]+$/,
   /^\/communities\/[a-z0-9-]+$/,
-  /^\/u\/[a-f0-9]{24}$/
+  /^\/u\/[a-f0-9]{24}$/,
+  /^\/dashboard\?event=[a-f0-9]{24}$/
 ];
 function safeReturnPath(value) {
   return typeof value === 'string' && value.length <= 200 && RETURN_PATHS.some((pattern) => pattern.test(value)) ? value : null;

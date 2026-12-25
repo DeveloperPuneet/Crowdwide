@@ -7,6 +7,7 @@
 <% if (locals.flash) { %><div class="container" style="padding-top:18px;"><%- include('../partials/flash') %></div><% } %>
 <main class="app-layout dashboard-modern">
 	<section class="feed-column">
+		<%- include('../partials/event-spotlight', { spotlight: locals.eventSpotlight, placement: 'feed' }) %>
 		<button class="composer-prompt" type="button" data-composer-open aria-expanded="false" aria-controls="composer">
 			<%- include('../partials/avatar', { person: locals.profileUser || currentUser, size: 'small', link: false }) %>
 			<span class="composer-prompt-text">Share something…</span><span class="composer-prompt-plus"><%- icon('plus', { size: 16 }) %></span>

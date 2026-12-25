@@ -56,7 +56,9 @@ const userSchema = new mongoose.Schema({
     // discussion after three, and one win-back note later. Covers email and push.
     emailReminders: { type: Boolean, default: true },
     // Welcome emails in the first week and the "your post got its first reply" email.
-    emailWelcome: { type: Boolean, default: true }
+    emailWelcome: { type: Boolean, default: true },
+    // Announcements of Crowdwide events, written by the admins.
+    emailEvents: { type: Boolean, default: true }
   },
   // First reply ever received on one of their posts (any age), and whether we emailed about it.
   firstReplyAt: Date,

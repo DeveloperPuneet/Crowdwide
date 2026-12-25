@@ -12,6 +12,7 @@
 
   <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
     <button type="button" class="admin-tab" id="admin-tab-overview" role="tab" aria-controls="admin-panel-overview" data-tab="overview">Overview</button>
+    <button type="button" class="admin-tab" id="admin-tab-events" role="tab" aria-controls="admin-panel-events" data-tab="events">Events</button>
     <button type="button" class="admin-tab" id="admin-tab-users" role="tab" aria-controls="admin-panel-users" data-tab="users">Users</button>
     <button type="button" class="admin-tab" id="admin-tab-posts" role="tab" aria-controls="admin-panel-posts" data-tab="posts">Posts</button>
     <button type="button" class="admin-tab" id="admin-tab-communities" role="tab" aria-controls="admin-panel-communities" data-tab="communities">Communities</button>
@@ -112,6 +113,10 @@
   </section>
 
   <!-- USERS -->
+  <section class="admin-panel" id="admin-panel-events" role="tabpanel" aria-labelledby="admin-tab-events" data-panel="events">
+    <%- include('../partials/admin-events') %>
+  </section>
+
   <section class="admin-panel" id="admin-panel-users" role="tabpanel" aria-labelledby="admin-tab-users" data-panel="users">
     <div class="admin-section-head"><h2>Users</h2><input class="admin-search" type="search" placeholder="Filter by name or email" data-filter-table="users-table"></div>
     <table class="admin-table" id="users-table">

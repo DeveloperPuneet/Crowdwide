@@ -112,6 +112,8 @@ exports.home = async (req, res) => {
 		brandAmbassadors: []
 	};
 	if (User.db.readyState !== 1) return res.render('pages/home', fallbackData);
+	const eventSpotlight = await require('../services/events').getSpotlightEvent();
+	fallbackData.eventSpotlight = eventSpotlight;
 	try {
 		const stats = await getLiveStats();
 		const [viralPosts, popularPeople, brandAmbassadors, topWaveEarners] = await Promise.all([
@@ -168,6 +170,9 @@ exports.publicPosts = async (req, res) => {
 				post.liked = (post.likes || []).some((id) => String(id) === String(viewerId));
 			});
 		}
+		const eventSpotlight = await require('../services/events').getSpotlightEvent();
+		// The event button: open the post writer with the admin's hashtags or starter text.
+		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = posts.length >= 14 && !isAdFree(res.locals.currentUser) ? crypto.randomInt(14, 20) : 0;
 		const pagePath = `/posts${type ? `?type=${type}` : ''}`;
 		const title = type === 'article' ? 'Articles on Crowdwide'
@@ -297,7 +302,8 @@ exports.dashboard = async (req, res) => {
 			setup: setupSummary(user, { facts: { posts: user.streak?.lastDay ? 1 : 0, comments: 0 } }),
 			qotd,
 			qotdAnswers,
-			composerPrefill: req.query.ask === 'qotd' ? answerPrefill(qotd) : '',
+			composerPrefill: joinedEvent ? joinedEvent.prefill : req.query.ask === 'qotd' ? answerPrefill(qotd) : '',
+			eventSpotlight,
 			communities,
 			composerCommunities,
 			availableQuests,

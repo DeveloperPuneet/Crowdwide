@@ -13,43 +13,47 @@
   body .app-layout.dashboard-modern { max-width: 1440px; grid-template-columns: minmax(0, 940px) minmax(300px, 370px); }
 }
 
-/* ---- Cards ---- */
+/* ---- Cards: roomy and clear, with one slim accent per kind instead of washes and hard shadows ---- */
 body .post-card, body[data-theme] .post-card {
   --kind: var(--blue, #586aff);
-  padding: 26px 28px 18px;
-  margin-bottom: 22px;
-  border: 2px solid color-mix(in srgb, var(--kind) 30%, var(--bd-1));
-  border-top: 6px solid var(--kind);
-  border-radius: 22px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 9%, var(--sf-1)), var(--sf-1) 130px);
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--kind) 14%, transparent);
+  position: relative;
+  padding: 24px 28px 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--bd-1);
+  border-left: 4px solid var(--kind);
+  border-radius: 20px;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-body .post-card.post-kind-article { --kind: #ff7a59; }
-body .post-card.post-kind-poll { --kind: #10b981; }
+@media (hover: hover) {
+  body .post-card:hover, body[data-theme] .post-card:hover { border-color: color-mix(in srgb, var(--kind) 50%, var(--bd-1)); border-left-color: var(--kind); box-shadow: 0 10px 28px rgba(10, 12, 30, .14); transform: translateY(-2px); }
+}
+body .post-card.post-kind-article { --kind: #e8795a; }
+body .post-card.post-kind-poll { --kind: #14a87a; }
 body .post-card .post-meta { gap: 14px; align-items: center; }
-body .post-card .post-meta .avatar { width: 52px; height: 52px; font-size: 19px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--kind) 55%, transparent); }
+body .post-card .post-meta .avatar { width: 52px; height: 52px; font-size: 19px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--kind) 45%, transparent); }
 body .post-card .post-meta strong { font: 700 18px/1.3 'Space Grotesk', 'DM Sans', sans-serif; }
 body .post-card .post-meta > div > span { font-size: 13px; }
 body .post-card .post-meta .avatar { display: grid; place-items: center; }
 body .post-card .post-meta .avatar .avatar-initial { display: flex; margin: 0; font-size: inherit; line-height: 1; }
-body .post-card .post-kind-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--kind); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+body .post-card .post-kind-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--kind) 16%, transparent); color: var(--kind); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 body .post-card .post-body { margin: 18px 0 8px; font-size: 18.5px; line-height: 1.65; }
 body .post-card.post-kind-article .post-body { font-size: 18px; }
 body .post-card .post-poll > strong { font-size: 19px; }
-body .post-card .post-poll button, body .post-card .post-poll p { min-height: 50px; font-size: 16px; font-weight: 600; border-width: 2px; }
+body .post-card .post-poll button, body .post-card .post-poll p { min-height: 50px; font-size: 16px; font-weight: 600; }
 body .post-card .hashtag-chip { font-size: 13.5px; font-weight: 700; padding: 6px 13px; }
 body .post-card .post-media, body .post-card .post-media-frame { border-radius: 18px; }
-body .post-card .post-actions { margin-top: 18px; padding-top: 14px; gap: 8px; border-top: 2px solid color-mix(in srgb, var(--kind) 22%, var(--bd-1)); }
+body .post-card .post-actions { margin-top: 18px; padding-top: 14px; gap: 8px; border-top: 1px solid var(--bd-1); }
 body .post-card .post-actions :is(button, a.post-stat, span.post-stat) { min-height: 46px; font-size: 15px; font-weight: 700; border-radius: 14px; }
-body .post-card .post-actions :is(button, a.post-stat) { background: var(--ov-1); }
-body .post-card .post-actions :is(button, a.post-stat):hover { background: color-mix(in srgb, var(--kind) 22%, transparent); }
+body .post-card .post-actions :is(button, a.post-stat) { background: transparent; transition: background-color .15s ease, transform .1s ease; }
+body .post-card .post-actions :is(button, a.post-stat):active { transform: scale(.94); }
+body .post-card .post-actions :is(button, a.post-stat):hover { background: color-mix(in srgb, var(--kind) 14%, transparent); }
 body .post-card .post-actions svg { width: 21px; height: 21px; }
 
 /* ---- Feed tabs and side panels ---- */
 body .dashboard-modern .feed-tabs a { font-size: 15px; font-weight: 800; }
-body .dashboard-modern .discover-panel { border-width: 2px; border-radius: 20px; padding: 20px; }
+body .dashboard-modern .discover-panel { border-radius: 20px; padding: 20px; }
 body .dashboard-modern .discover-panel .panel-heading h2 { font-size: 19px; }
-body .trending-discussions { border-top: 6px solid #ff7a59; }
+body .trending-discussions { border-top: 3px solid #e8795a; }
 body .trending-discussion-row strong { font-size: 14.5px; }
 
 @media (max-width: 640px) {
@@ -60,4 +64,27 @@ body .trending-discussion-row strong { font-size: 14.5px; }
   body .post-card .post-body { font-size: 17px; }
   body .post-card .post-actions { gap: 4px; }
   body .post-card .post-actions :is(button, a.post-stat, span.post-stat) { min-height: 42px; font-size: 13.5px; padding-inline: 6px; }
+}
+
+/* ---- Polls: tappable rows that fill into result bars once you have voted ---- */
+.post-poll button, body .post-card .post-poll button { position: relative; overflow: hidden; isolation: isolate; gap: 10px; transition: border-color .15s ease, transform .1s ease; }
+.post-poll button:not(:disabled):active { transform: scale(.985); }
+.post-poll button::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 0; z-index: -1; background: color-mix(in srgb, #14a87a 18%, transparent); transition: width .55s cubic-bezier(.2, .8, .2, 1); }
+.post-poll.is-voted button::before { width: var(--share, 0%); }
+.post-poll.is-voted button.is-selected::before { background: color-mix(in srgb, #14a87a 34%, transparent); }
+.post-poll button:disabled { cursor: default; opacity: 1; }
+.post-poll .poll-label { flex: 1; min-width: 0; font-style: normal; overflow-wrap: anywhere; }
+.post-poll button.is-selected .poll-label::before { content: '✓ '; }
+.post-poll .poll-share { display: none; font-weight: 800; }
+.post-poll.is-voted .poll-share { display: inline; }
+.post-poll .poll-total { font-size: 12.5px; opacity: .75; }
+
+/* A small pop when something is liked. */
+body .post-card .action-like.is-liked svg { animation: like-pop .35s ease; fill: currentColor; }
+@keyframes like-pop { 40% { transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body .post-card, .post-poll button::before { transition: none; }
+  body .post-card:hover { transform: none; }
+  body .post-card .action-like.is-liked svg { animation: none; }
 }

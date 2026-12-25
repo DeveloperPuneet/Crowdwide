@@ -222,6 +222,7 @@ exports.admin = async (req, res) => {
   ]).catch(() => [0, 0, 0, 0, 0]);
   const signupFunnel = { verified7, unverified7, verified30, unverified30, unverifiedTotal };
   const passwordless = await require('../services/passwordAudit').passwordlessSummary().catch(() => ({ total: 0, staff: 0, people: [] }));
+  res.locals.siteEvents = await require('./eventController').adminList().catch((error) => { logger.warn('Events could not be listed', error); return []; });
   res.render('pages/admin', { signupFunnel, passwordless, reengagement, title: 'Admin console', pagePath: '/admin', noIndex: true, autoApplied, ...partnershipData, users, communities, posts, pinnedPostIds, openReports, pendingActions, pendingAppeals, moderators, auditLogs, maintenanceRuns, maintenanceTaskLabels: TASK_LABELS, communityCategories: COMMUNITY_CATEGORIES, siteSettings, mongoStorage, formatStorage, suspiciousRewardPairs, wavesEconomy, heldWavesUsers, suspiciousWavesTransfers, stats: { users: await User.countDocuments(), communities: await Community.countDocuments(), posts: await Post.countDocuments(), reports: await Report.countDocuments() } });
 };
 

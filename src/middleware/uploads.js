@@ -205,6 +205,38 @@ function validateReportUpload(req, res, next) {
   next();
 }
 
+// Event banners, mail banners and the event video (admin only).
+const EVENT_IMAGE_LIMIT = 2 * 1024 * 1024;
+const EVENT_VIDEO_LIMIT = (Number(process.env.EVENT_VIDEO_MAX_MB) || 20) * 1024 * 1024;
+const EVENT_IMAGE_SLOTS = ['wide', 'tablet', 'mobile', 'feed', 'mailTop', 'mailBottom'];
+const eventUpload = multer({
+  storage,
+  limits: { fileSize: Math.max(EVENT_VIDEO_LIMIT, EVENT_IMAGE_LIMIT) + 1, files: 7, fields: 60 }
+}).fields([...EVENT_IMAGE_SLOTS, 'video'].map((name) => ({ name, maxCount: 1 })));
+
+// The real file contents decide the type, not the name or what the browser claims.
+function detectEventFile(buffer, slot) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+  if (slot === 'video') {
+    if (buffer.subarray(4, 8).toString('ascii') === 'ftyp') return 'video/mp4';
+    return buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) ? 'video/webm' : null;
+  }
+  return ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].find((type) => detectChatAttachmentType(buffer, type)) || null;
+}
+
+function validateEventUpload(req, res, next) {
+  for (const [slot, [file]] of Object.entries(req.files || {})) {
+    const limit = slot === 'video' ? EVENT_VIDEO_LIMIT : EVENT_IMAGE_LIMIT;
+    const type = detectEventFile(file.buffer, slot);
+    if (file.size > limit || !type) {
+      req.session.flash = { type: 'error', message: slot === 'video' ? `The video must be MP4 or WebM, up to ${Math.round(EVENT_VIDEO_LIMIT / 1048576)}MB.` : 'Banners must be JPEG, PNG, WebP or GIF, up to 2MB each.' };
+      return res.redirect('/admin#events');
+    }
+    file.safeContentType = type;
+  }
+  next();
+}
+
 async function scanUploadsForViruses(req, res, next) {
   try {
     const infectedFilename = await scanRequestFiles(req);
@@ -227,10 +259,11 @@ function handleUploadError(error, req, res, next) {
   if (req.path.startsWith('/groups')) return res.redirect(req.get('referer') || '/groups');
   if (req.path.startsWith('/messages')) return res.redirect(req.get('referer') || '/messages');
   if (req.path.startsWith('/settings')) return res.redirect('/settings/profile');
+  if (req.path.startsWith('/admin/events')) return res.redirect('/admin#events');
   if (req.path.startsWith('/admin/partners')) return res.redirect('/admin#partners');
   if (req.path.startsWith('/admin/brand-ambassadors')) return res.redirect('/admin#brand-ambassadors');
   if (req.path.includes('/manage') || req.path.includes('/report')) return res.redirect(req.get('referer') || '/dashboard');
   res.redirect('/dashboard');
 }
 
-module.exports = { partnerLogoUpload, validatePartnerLogo, brandAmbassadorPhotoUpload, validateBrandAmbassadorPhoto, postUpload, profileUpload, communityUpload, reportUpload, groupUpload, chatAttachmentUpload, validateChatAttachment, detectChatAttachmentType, validateGroupUpload, validatePostUpload, validateProfileUpload, validateCommunityUpload, validateReportUpload, scanUploadsForViruses, handleUploadError };
+module.exports = { eventUpload, validateEventUpload, detectEventFile, partnerLogoUpload, validatePartnerLogo, brandAmbassadorPhotoUpload, validateBrandAmbassadorPhoto, postUpload, profileUpload, communityUpload, reportUpload, groupUpload, chatAttachmentUpload, validateChatAttachment, detectChatAttachmentType, validateGroupUpload, validatePostUpload, validateProfileUpload, validateCommunityUpload, validateReportUpload, scanUploadsForViruses, handleUploadError };

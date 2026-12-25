@@ -1,0 +1,10 @@
+<%
+  const pollOptions = post.poll.options;
+  const counts = pollOptions.map((option) => option.votes?.length || 0);
+  const totalVotes = counts.reduce((sum, count) => sum + count, 0);
+  const viewerId = locals.currentUser ? String(locals.currentUser.id || locals.currentUser._id) : '';
+  const myChoice = viewerId ? pollOptions.findIndex((option) => (option.votes || []).some((id) => String(id?._id || id) === viewerId)) : -1;
+  const voted = myChoice >= 0;
+  const share = (count) => totalVotes ? Math.round((count / totalVotes) * 100) : 0;
+%>
+<section class="post-poll <%= voted ? 'is-voted' : '' %>"><strong><%= post.poll.question %></strong><% pollOptions.forEach((option, index) => { %><% if (locals.currentUser) { %><form data-async-interaction method="post" action="/posts/<%= post._id %>/poll/vote"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="optionIndex" value="<%= index %>"><button type="submit" style="--share:<%= share(counts[index]) %>%" <%= voted ? 'disabled' : '' %> class="<%= index === myChoice ? 'is-selected' : '' %>"><em class="poll-label"><%= option.label %></em><b class="poll-share"><%= share(counts[index]) %>%</b><span><%= counts[index] %></span></button></form><% } else { %><p><%= option.label %> <span><%= counts[index] %></span></p><% } %><% }) %><small class="poll-total" data-poll-total><%= totalVotes %> <%= totalVotes === 1 ? 'vote' : 'votes' %><%= locals.currentUser && !voted ? ' · tap a choice to see the results' : '' %></small><% if (!locals.currentUser && locals.guestPrompt) { %><a class="public-interaction-prompt" href="/auth/register">Create an account to vote in this poll</a><% } %><%- include('poll-voters', { poll: post.poll }) %></section>

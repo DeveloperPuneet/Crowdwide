@@ -20,7 +20,7 @@ startKeepAlive();
 process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason instanceof Error ? reason : { reason: String(reason) }));
 
 const shutdown = () => {
-  stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker();
+  stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker(); require('./src/services/events').stopEventWorker();
   setTimeout(() => process.exit(0), 9000).unref();
   server.close(() => process.exit(0));
 };
@@ -47,6 +47,7 @@ async function initializeDatabaseServices() {
       startMaintenanceWorker();
       startReengagementWorker();
       startLifecycleWorker();
+      require('./src/services/events').startEventWorker();
       servicesStarted = true;
     }
   } catch (error) {

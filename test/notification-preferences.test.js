@@ -32,7 +32,9 @@ test('saving notification settings stores the selected comments mode and other i
       emailNewsletter: '',
       emailUnreadSummary: 'on',
       emailReminders: 'on',
-      emailWelcome: 'on'
+      emailEvents: false,
+    emailWelcome: 'on',
+      emailEvents: 'on'
     }
   };
   const res = { redirect: (url) => { res.redirectedTo = url; } };
@@ -49,7 +51,8 @@ test('saving notification settings stores the selected comments mode and other i
     emailNewsletter: false,
     emailUnreadSummary: true,
     emailReminders: true,
-    emailWelcome: true
+    emailWelcome: true,
+    emailEvents: true
   });
   assert.equal(res.redirectedTo, '/settings/notifications');
 });

@@ -3,6 +3,7 @@
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <%- include('../partials/nav') %>
 <main>
+  <%- include('../partials/event-spotlight', { spotlight: locals.eventSpotlight, placement: 'landing' }) %>
   <section class="hero container">
     <div class="hero-copy reveal">
       <p class="eyebrow"><span class="eyebrow-dot"></span> Crowdwide · A social network for real discovery</p>

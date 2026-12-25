@@ -429,3 +429,13 @@ verified, not when the registration form is merely submitted.
 - Sign-up, code and resend requests have their own rate limit (40 per 15 minutes per address), separate from the 10-per-15-minutes limit on password sign-in.
 - Accounts created with Google or GitHub have no password. Admins and moderators are redirected to `/account/set-password` on every page until they add one; other members get a setup reminder and a button in Settings > Security. At start-up the app flags older social sign-ups that never had a password; the Admin Overview lists everyone still without one.
 - `/auth/register` is the only `/auth/` page open to search engines; it is in the sitemap.
+
+## Events
+
+Admin panel -> Events: banners (four screen sizes), video, description, buttons, timeline and an announcement email.
+
+- Set `APP_URL` to your public address, or images and links in event emails will not work.
+- Emails are queued and sent in batches (`EVENT_MAIL_BATCH` per minute, `EVENT_MAIL_DAILY_LIMIT` per day; a large list takes several days). Five failures in a row pause the queue; press Resume.
+- Members can turn these emails off in Settings -> Notifications or from the link in each email.
+- When an event ends it is hidden and admins get a notification. "Clear event and files" deletes it with its images and video.
+- The server must stay awake for the once-a-minute worker (end notices and email batches).
