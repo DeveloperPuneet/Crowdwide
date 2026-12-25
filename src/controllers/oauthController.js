@@ -41,8 +41,6 @@ exports.start = (req, res) => {
 // Admin / moderator panels: the same providers, used as the "prove it is you" step.
 // It never creates accounts or grants a role - only the signed-in staff member can pass.
 const PANEL_ROLES = { admin: ['admin'], moderator: ['admin', 'moderator'] };
-const PANEL_ACCESS_MS = 15 * 60 * 1000;
-
 exports.startPanel = async (req, res) => {
   const { panel, provider: id } = req.params;
   const back = `/${panel}/access`;
@@ -81,7 +79,7 @@ async function finishPanelSignIn(req, res, profile, panel) {
       });
     }
   }
-  req.session.panelAccess = { ...(req.session.panelAccess || {}), [panel]: Date.now() + PANEL_ACCESS_MS };
+  req.session.panelAccess = { ...(req.session.panelAccess || {}), [panel]: true };
   return res.redirect(`/${panel}`);
 }
 
