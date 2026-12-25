@@ -126,7 +126,7 @@ exports.panelAccess = async (req, res) => {
     flash(req, 'error', 'That password is not correct.');
     return res.redirect(`/${panel}/access`);
   }
-  req.session.panelAccess = { ...(req.session.panelAccess || {}), [panel]: Date.now() + 15 * 60 * 1000 };
+  req.session.panelAccess = { ...(req.session.panelAccess || {}), [panel]: true };
   const returnTo = req.body.returnTo?.startsWith(`/${panel}`) ? req.body.returnTo : `/${panel}`;
   res.redirect(returnTo);
 };
