@@ -37,7 +37,7 @@ async function getMongoStorage() {
       cachedResult = combineStorageStats(await databaseStorageStats());
       cachedAt = Date.now();
     } catch (error) {
-      logger.warn('MongoDB filesystem storage summary is unavailable.', error);
+      logger.info('MongoDB filesystem storage metrics are not exposed by every connected cluster; the admin dashboard will show storage usage as unavailable.', { error: error.message });
       cachedResult = { available: false };
       cachedAt = Date.now();
     }
