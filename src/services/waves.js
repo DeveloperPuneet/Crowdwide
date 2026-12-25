@@ -318,6 +318,7 @@ async function rewardWavesForAction({ userId, actorId = null, action, referenceT
     throw error;
   }
 
+  let user;
   try {
     user = await User.findById(userId);
     if (!user) throw new Error('User not found for Waves reward.');

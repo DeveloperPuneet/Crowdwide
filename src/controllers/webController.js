@@ -170,9 +170,6 @@ exports.publicPosts = async (req, res) => {
 				post.liked = (post.likes || []).some((id) => String(id) === String(viewerId));
 			});
 		}
-		const eventSpotlight = await require('../services/events').getSpotlightEvent();
-		// The event button: open the post writer with the admin's hashtags or starter text.
-		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = posts.length >= 14 && !isAdFree(res.locals.currentUser) ? crypto.randomInt(14, 20) : 0;
 		const pagePath = `/posts${type ? `?type=${type}` : ''}`;
 		const title = type === 'article' ? 'Articles on Crowdwide'
@@ -283,6 +280,9 @@ exports.dashboard = async (req, res) => {
 				? Quest.find({ participants: user._id, community: { $in: joinedCommunityDocIds }, status: { $nin: ['ended', 'archived'] } }).select('title community status').populate('community', 'name').sort({ createdAt: -1 }).lean()
 				: []
 		]);
+		const eventSpotlight = await require('../services/events').getSpotlightEvent();
+		// The event button: open the post writer with the admin's hashtags or starter text.
+		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = isAdFree(user) ? 0 : crypto.randomInt(18, 25);
 		const composerCommunities = joinedCommunityDocs;
 		const selectedQuest = availableQuests.find((quest) => String(quest._id) === String(req.query.quest || ''));
