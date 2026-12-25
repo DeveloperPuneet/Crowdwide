@@ -24,7 +24,10 @@ function requireModerator(req, res, next) {
 
 function requirePanelPassword(panel) {
   return (req, res, next) => {
-    if (req.session.panelAccess?.[panel] > Date.now()) return next();
+    const access = req.session.panelAccess?.[panel];
+    // Panel re-authentication is remembered for the lifetime of the signed-in session.
+    // Accept an unexpired timestamp as well so sessions issued before this change keep working.
+    if (access === true || (typeof access === 'number' && access > Date.now())) return next();
     res.redirect(`/${panel}/access?returnTo=/${panel}`);
   };
 }
