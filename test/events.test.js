@@ -72,7 +72,7 @@ test('daily event digest includes the day, event title and safely escaped partic
   assert.equal(mail.subject, 'Day 1 of NinjaDuel');
   assert.match(mail.html, /Day 1 of NinjaDuel/);
   assert.match(mail.html, /Asha participated/);
-  assert.doesNotMatch(mail.html, /<script>/);
+  assert.doesNotMatch(mail.html, /<script\b/i);
   assert.match(mail.text, /\/posts\/p1/);
 });
 
