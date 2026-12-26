@@ -198,10 +198,12 @@ async function processEventDailyDigest(now = new Date(), send = require('./maile
     return 0;
   }
   let sent = 0;
+  let failed = false;
   for (const person of people) {
     if (!(await Event.exists({ _id: event._id, 'digest.status': 'sending' }))) break;
     const ok = await send(person, event, publicPosts, dayNumber);
     if (!ok) {
+      failed = true;
       await Event.updateOne({ _id: event._id }, {
         $inc: { 'digest.failed': 1, 'digest.consecutiveFailures': 1 },
         $set: { 'digest.lockedUntil': new Date(now.getTime() + 5 * 60 * 1000) }
@@ -214,6 +216,7 @@ async function processEventDailyDigest(now = new Date(), send = require('./maile
       $inc: { 'digest.sent': 1 }
     });
   }
+  if (failed) return sent;
   if (people.length < DIGEST_BATCH()) await finishDay();
   else await Event.updateOne({ _id: event._id }, { $set: { 'digest.lockedUntil': null } });
   return sent;
