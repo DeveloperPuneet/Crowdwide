@@ -513,7 +513,9 @@ exports.createPost = async (req, res) => {
 	let eventForPost = null;
 	if (req.body.eventId) {
 		if (!/^[a-f0-9]{24}$/i.test(String(req.body.eventId))) return fail('That event is no longer available.');
-		eventForPost = await Event.findOne({ _id: req.body.eventId, published: true, startAt: { $lte: new Date() }, endAt: { $gt: new Date() } }).select('_id').lean();
+		const eventId = String(req.body.eventId);
+		if (!/^[a-f0-9]{24}$/i.test(eventId)) return fail('That event is no longer available.');
+		eventForPost = await Event.findOne({ _id: { $eq: eventId }, published: true, startAt: { $lte: new Date() }, endAt: { $gt: new Date() } }).select('_id').lean();
 		if (!eventForPost) return fail('That event has ended or is no longer accepting posts.');
 	}
 	const requestedType = ['article', 'poll'].includes(req.body.type) ? req.body.type : 'post';
