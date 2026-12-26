@@ -9,6 +9,7 @@ const events = require('../src/services/events');
 const { renderEventMail, plainText } = require('../src/utils/eventMarkup');
 const { detectEventFile } = require('../src/middleware/uploads');
 const { safeReturnPath } = require('../src/controllers/authController');
+const { buildEventDailyDigest } = require('../src/services/mailer');
 const { icon } = require('../src/utils/icons');
 
 const view = (name, data) => ejs.renderFile(path.join(__dirname, '..', 'src', 'views', 'partials', `${name}.ejs`), { icon, csrfToken: 't', ...data });
@@ -49,6 +50,30 @@ test('the banner offers both buttons while live and only the link before the sta
   assert.match(guest, /\/auth\/register\?next=%2Fdashboard%3Fevent%3D/);
   const soon = await view('event-spotlight', { spotlight: { ...spotlight, phase: 'upcoming' }, placement: 'landing' });
   assert.doesNotMatch(soon, />Enter</);
+});
+
+test('event-day windows count completed 24-hour periods and cap the final partial day', () => {
+  const event = { startAt: new Date('2026-12-26T09:00:00.000Z'), endAt: new Date('2026-12-28T15:00:00.000Z') };
+  assert.equal(events.completedEventDays(event, new Date('2026-12-27T08:59:59.000Z')), 0);
+  assert.equal(events.completedEventDays(event, new Date('2026-12-27T09:00:00.000Z')), 1);
+  assert.equal(events.completedEventDays(event, new Date('2026-12-28T15:00:00.000Z')), 3);
+  const finalDay = events.eventDayWindow(event, 3);
+  assert.equal(finalDay.start.toISOString(), '2026-12-28T09:00:00.000Z');
+  assert.equal(finalDay.end.toISOString(), '2026-12-28T15:00:00.000Z');
+});
+
+test('daily event digest includes the day, event title and safely escaped participant posts', () => {
+  const mail = buildEventDailyDigest(
+    { _id: 'u1' },
+    { _id: 'e1', title: 'NinjaDuel' },
+    [{ _id: 'p1', author: { name: 'Asha' }, body: '<script>alert(1)</script> hello' }],
+    1
+  );
+  assert.equal(mail.subject, 'Day 1 of NinjaDuel');
+  assert.match(mail.html, /Day 1 of NinjaDuel/);
+  assert.match(mail.html, /Asha participated/);
+  assert.doesNotMatch(mail.html, /<script>/);
+  assert.match(mail.text, /\/posts\/p1/);
 });
 
 test('admins are told exactly once when an event ends', async (t) => {
