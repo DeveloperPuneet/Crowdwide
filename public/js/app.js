@@ -178,6 +178,8 @@ if (composer) {
   }));
   document.querySelectorAll('[data-composer-prefill]').forEach((link) => link.addEventListener('click', (event) => {
     event.preventDefault();
+    const eventField = composer.querySelector('input[name="eventId"]');
+    if (eventField) eventField.value = link.dataset.eventId || '';
     if (link.dataset.composerPrefill) fillComposer(link.dataset.composerPrefill);
     else setComposerOpen(true);
   }));

@@ -16,6 +16,8 @@ const postSchema = new mongoose.Schema({
   community: { type: mongoose.Schema.Types.ObjectId, ref: 'Community' },
   quest: { type: mongoose.Schema.Types.ObjectId, ref: 'Quest' },
   questTitle: { type: String, trim: true, maxlength: 80, default: '' },
+  // Set only when a member publishes from a live Crowdwide event composer.
+  event: { type: mongoose.Schema.Types.ObjectId, ref: 'Event', index: true },
   body: {
     type: String,
     trim: true,

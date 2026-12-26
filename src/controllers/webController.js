@@ -7,6 +7,7 @@ const { getGrowthStats } = require('../services/publicStats');
 const { isStaging } = require('../services/environment');
 const { mediaDetailsFor } = require('../utils/mediaDetails');
 const Post = require('../models/Post');
+const Event = require('../models/Event');
 const Quest = require('../models/Quest');
 const Community = require('../models/Community');
 const { createSignedUpload, createImageThumbnail, getImageSize } = require('../services/storage');
@@ -303,6 +304,7 @@ exports.dashboard = async (req, res) => {
 			qotd,
 			qotdAnswers,
 			composerPrefill: joinedEvent ? joinedEvent.prefill : req.query.ask === 'qotd' ? answerPrefill(qotd) : '',
+			composerEventId: joinedEvent ? String(joinedEvent._id) : '',
 			eventSpotlight,
 			communities,
 			composerCommunities,
@@ -508,6 +510,14 @@ exports.createPost = async (req, res) => {
 		return fail(restriction);
 	}
 	const body = req.body.body?.trim();
+	let eventForPost = null;
+	if (req.body.eventId) {
+		if (!/^[a-f0-9]{24}$/i.test(String(req.body.eventId))) return fail('That event is no longer available.');
+		const eventId = String(req.body.eventId);
+		if (!/^[a-f0-9]{24}$/i.test(eventId)) return fail('That event is no longer available.');
+		eventForPost = await Event.findOne({ _id: { $eq: eventId }, published: true, startAt: { $lte: new Date() }, endAt: { $gt: new Date() } }).select('_id').lean();
+		if (!eventForPost) return fail('That event has ended or is no longer accepting posts.');
+	}
 	const requestedType = ['article', 'poll'].includes(req.body.type) ? req.body.type : 'post';
 	const wordLimits = await getWordLimits();
 	const wordCount = countWords(body);
@@ -584,7 +594,7 @@ exports.createPost = async (req, res) => {
 	const isDraft = req.body.saveAsDraft === 'on';
 	let createdPost;
 	try {
-		createdPost = await Post.create({ clientRequestId: clientRequestId || undefined, author: req.session.user.id, coAuthors: coAuthorList, body, contentWarning: req.body.contentWarning?.trim().slice(0, 120) || '', type, community: communityId || undefined, quest: quest?._id, questTitle: quest?.title || '', media, hashtags: extractHashtags(body), poll: type === 'poll' ? { question: pollQuestion, options: pollOptions.map((label) => ({ label, votes: [] })) } : undefined, status: isDraft ? 'draft' : status, scheduledAt: isDraft ? undefined : scheduledAt });
+		createdPost = await Post.create({ clientRequestId: clientRequestId || undefined, author: req.session.user.id, coAuthors: coAuthorList, body, contentWarning: req.body.contentWarning?.trim().slice(0, 120) || '', type, community: communityId || undefined, quest: quest?._id, questTitle: quest?.title || '', event: eventForPost?._id, media, hashtags: extractHashtags(body), poll: type === 'poll' ? { question: pollQuestion, options: pollOptions.map((label) => ({ label, votes: [] })) } : undefined, status: isDraft ? 'draft' : status, scheduledAt: isDraft ? undefined : scheduledAt });
 	} catch (error) {
 		// Two copies of the same attempt reached the database at once (another server, a very fast double tap):
 		// the unique (author, clientRequestId) index let only one through, so hand back that one.

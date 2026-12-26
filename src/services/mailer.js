@@ -555,6 +555,52 @@ async function sendEventEmail(user, event) {
   }, `Event email for ${user.email}`);
 }
 
+function buildEventDailyDigest(user, event, posts = [], dayNumber = 1) {
+  const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
+  const unsubscribe = user._id ? unsubscribeUrl(appUrl, 'events', user._id) : '';
+  const cards = posts.slice(0, 12).map((post) => {
+    const author = post.author?.name || 'Crowdwide member';
+    const body = preview(post.body || post.poll?.question || 'Shared an event update', 260);
+    const url = safeEmailUrl(`${appUrl}/posts/${post._id}`);
+    return `<tr><td style="padding:0 0 12px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="em-card" style="border:1px solid #e2e5f0;border-radius:12px;background-color:#ffffff;"><tr><td style="padding:15px 17px;"><div class="em-h" style="color:#252b45;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;">${escapeHtml(author)} participated</div><p class="em-p" style="margin:8px 0;color:#4b5268;font-family:Arial,sans-serif;font-size:13px;line-height:1.7;white-space:pre-line;">${escapeHtml(body)}</p>${url ? `<a class="em-link" href="${escapeHtml(url)}" style="color:#4d56d8;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;">View post &rsaquo;</a>` : ''}</td></tr></table></td></tr>`;
+  }).join('');
+  const contentHtml = `<div style="margin:8px 0 14px;color:#68708a;font-family:Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1px;">COMMUNITY HIGHLIGHTS</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${cards}</table>${unsubscribe ? `<p class="em-muted" style="margin:16px 0 0;font-family:Arial,sans-serif;font-size:12px;"><a class="em-link" href="${escapeHtml(unsubscribe)}" style="color:#4d56d8;">Stop event emails</a></p>` : ''}`;
+  const eventUrl = `${appUrl}/dashboard?event=${event._id}`;
+  const text = [
+    `Day ${dayNumber} of ${event.title}`,
+    `Here are the posts shared by Crowdwide members during day ${dayNumber}.`,
+    ...posts.slice(0, 12).map((post) => `\n${post.author?.name || 'Crowdwide member'}: ${preview(post.body || post.poll?.question || '', 260)}\n${appUrl}/posts/${post._id}`),
+    `\nView event: ${eventUrl}`,
+    unsubscribe ? `\nStop event emails: ${unsubscribe}` : ''
+  ].join('\n');
+  return {
+    subject: `Day ${dayNumber} of ${event.title}`,
+    text,
+    html: brandedEmail({
+      heading: `Day ${dayNumber} of ${event.title}`,
+      message: 'Here are the public posts shared by Crowdwide members during this part of the event.',
+      preheader: `See what the community shared on day ${dayNumber}.`,
+      eyebrow: 'CROWDWIDE EVENT UPDATE',
+      contentHtml,
+      actionUrl: eventUrl,
+      actionLabel: 'View the event',
+      manageUrl: unsubscribe || `${appUrl}/settings/notifications`,
+      note: 'You receive these updates because event emails are enabled in your Crowdwide notification settings.'
+    }),
+    unsubscribe
+  };
+}
+
+async function sendEventDailyDigest(user, event, posts, dayNumber) {
+  const { unsubscribe, ...mail } = buildEventDailyDigest(user, event, posts, dayNumber);
+  return deliver({
+    from: fromAddress(),
+    to: user.email,
+    ...mail,
+    ...(unsubscribe ? { headers: { 'List-Unsubscribe': `<${unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {})
+  }, `Event day ${dayNumber} digest for ${user.email}`);
+}
+
 async function sendUnreadNotificationSummary(user, notifications = []) {
   const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
   const entries = notifications.map((notification) => {
@@ -678,4 +724,4 @@ async function sendLifecycleEmail(user, content) {
   }, `${content.label || 'Lifecycle email'} for ${user.email}`);
 }
 
-module.exports = { buildEventEmail, sendEventEmail, mailConfigured, sendVerificationCode, sendReengagementEmail, sendLifecycleEmail, sendNewDeviceAlert, sendSecurityAlert, sendPasswordResetLink, sendWeeklyNewsletter, sendUnreadNotificationSummary, sendPartnershipReceipt, sendPartnershipDecision, verifyMailConfig, sendTestEmail, explainMailError };
+module.exports = { buildEventEmail, sendEventEmail, buildEventDailyDigest, sendEventDailyDigest, mailConfigured, sendVerificationCode, sendReengagementEmail, sendLifecycleEmail, sendNewDeviceAlert, sendSecurityAlert, sendPasswordResetLink, sendWeeklyNewsletter, sendUnreadNotificationSummary, sendPartnershipReceipt, sendPartnershipDecision, verifyMailConfig, sendTestEmail, explainMailError };

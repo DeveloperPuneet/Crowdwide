@@ -32,6 +32,18 @@ const eventSchema = new mongoose.Schema({
     day: { type: String, default: '' },
     daySent: { type: Number, default: 0 }
   },
+  // Daily community highlights: one digest per completed 24-hour event day.
+  digest: {
+    lastDay: { type: Number, default: 0 },
+    activeDay: { type: Number, default: 0 },
+    status: { type: String, enum: ['idle', 'sending'], default: 'idle' },
+    queuedAt: Date,
+    cursor: { type: mongoose.Schema.Types.ObjectId },
+    lockedUntil: Date,
+    sent: { type: Number, default: 0 },
+    failed: { type: Number, default: 0 },
+    consecutiveFailures: { type: Number, default: 0 }
+  },
   // Set once, when the admins have been told the event is over.
   endNotifiedAt: { type: Date, default: null }
 }, { timestamps: true });
