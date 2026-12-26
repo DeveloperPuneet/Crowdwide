@@ -27,7 +27,7 @@
       <div class="event-actions">
         <% if (live) { %>
           <% if (!locals.currentUser) { %><a class="button button-primary" href="/auth/register?next=<%= encodeURIComponent(joinPath) %>"><%= ev.buttonText %></a>
-          <% } else if (placement === 'feed') { %><a class="button button-primary" href="<%= joinPath %>" data-composer-prefill="<%= ev.prefill %>"><%= ev.buttonText %></a>
+          <% } else if (placement === 'feed') { %><a class="button button-primary" href="<%= joinPath %>" data-composer-prefill="<%= ev.prefill %>" data-event-id="<%= ev._id %>"><%= ev.buttonText %></a>
           <% } else { %><a class="button button-primary" href="<%= joinPath %>"><%= ev.buttonText %></a><% } %>
         <% } %>
         <% if (ev.linkUrl) { %><a class="button button-ghost event-link" href="<%= ev.linkUrl %>" target="_blank" rel="noopener noreferrer"><%= ev.linkText || 'Visit event page' %> <%- icon('arrow-up-right', { size: 14 }) %></a><% } %>
