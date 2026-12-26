@@ -58,7 +58,6 @@
 				<a class="button button-small button-primary" href="/settings/security/2fa">Set up 2FA <%- icon('arrow-right', { size: 15 }) %></a>
 				<form method="post" action="/settings/security/2fa/dismiss-device-prompt" data-optimistic-dismiss>
 					<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-			<input type="hidden" name="eventId" value="<%= locals.composerEventId || '' %>">
 					<input type="hidden" name="returnTo" value="/dashboard">
 					<button class="dashboard-security-dismiss" type="submit" aria-label="Dismiss 2FA reminder" title="Dismiss"><%- icon('x', { size: 16 }) %></button>
 				</form>
@@ -87,6 +86,7 @@
 		<% } %>
 		<form class="composer composer-hidden" id="composer" method="post" action="/posts" enctype="multipart/form-data" data-prefill="<%= locals.composerPrefill || '' %>" data-word-limits='{"post":<%= wordLimits.post %>,"article":<%= wordLimits.article %>,"poll":<%= wordLimits.poll %>}'>
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+			<input type="hidden" name="eventId" value="<%= locals.composerEventId || '' %>">
 			<%- include('../partials/avatar', { person: locals.profileUser || currentUser, size: 'small', link: false }) %>
 			<div class="composer-body">
 				<textarea data-mention-input name="body" placeholder="What are you curious about today?" maxlength="4000" required></textarea>
