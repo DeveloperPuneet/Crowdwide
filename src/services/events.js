@@ -4,6 +4,7 @@
 const cron = require('node-cron');
 const Event = require('../models/Event');
 const User = require('../models/User');
+const Post = require('../models/Post');
 const Notification = require('../models/Notification');
 const { deleteFile } = require('./storageCluster');
 const logger = require('./logger');
@@ -13,6 +14,7 @@ const CACHE_MS = 60 * 1000;
 const EXTEND = { '1h': 60 * 60 * 1000, '1d': DAY_MS, '3d': 3 * DAY_MS, '1w': 7 * DAY_MS };
 const BATCH = () => Math.max(1, Number(process.env.EVENT_MAIL_BATCH) || 25);
 const DAILY_LIMIT = () => Math.max(1, Number(process.env.EVENT_MAIL_DAILY_LIMIT) || 400);
+const DIGEST_BATCH = () => Math.max(1, Number(process.env.EVENT_DIGEST_BATCH) || 25);
 const IMAGE_SLOTS = ['wide', 'tablet', 'mobile', 'feed', 'mailTop', 'mailBottom'];
 
 let cache = null;
@@ -117,6 +119,106 @@ async function processEventMail(now = new Date(), send = require('./mailer').sen
   return sent;
 }
 
+// Event days are consecutive 24-hour periods measured from the scheduled start.
+function completedEventDays(event, now = new Date()) {
+  const start = new Date(event.startAt).getTime();
+  const end = new Date(event.endAt).getTime();
+  const current = new Date(now).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || current < start) return 0;
+  const total = Math.ceil((end - start) / DAY_MS);
+  return Math.min(total, current >= end ? total : Math.floor((current - start) / DAY_MS));
+}
+
+function eventDayWindow(event, dayNumber) {
+  const start = new Date(new Date(event.startAt).getTime() + (dayNumber - 1) * DAY_MS);
+  const end = new Date(Math.min(new Date(event.startAt).getTime() + dayNumber * DAY_MS, new Date(event.endAt).getTime()));
+  return { start, end };
+}
+
+// Queue one completed event day at a time. The persisted status prevents duplicate
+// digests when more than one app instance is running.
+async function queueDueEventDigests(now = new Date()) {
+  const dueEvents = await Event.find({
+    published: true,
+    startAt: { $lte: now },
+    $or: [{ endAt: { $lte: now } }, { startAt: { $lte: new Date(now.getTime() - DAY_MS) } }]
+  }).select('_id startAt endAt digest').lean();
+  let queued = 0;
+  for (const event of dueEvents) {
+    const lastDay = Number(event.digest?.lastDay || 0);
+    if (completedEventDays(event, now) <= lastDay || event.digest?.status === 'sending') continue;
+    const dayFilter = lastDay ? { 'digest.lastDay': lastDay } : { $or: [{ 'digest.lastDay': 0 }, { 'digest.lastDay': null }] };
+    const result = await Event.updateOne(
+      { _id: event._id, 'digest.status': { $ne: 'sending' }, ...dayFilter },
+      { $set: { 'digest.status': 'sending', 'digest.activeDay': lastDay + 1, 'digest.queuedAt': now, 'digest.cursor': null, 'digest.lockedUntil': null, 'digest.sent': 0, 'digest.failed': 0, 'digest.consecutiveFailures': 0 } }
+    );
+    if (result.modifiedCount === 1) queued += 1;
+  }
+  return queued;
+}
+
+// Send one bounded batch. A failed address is retried later rather than silently
+// skipped; a successful send advances the cursor so restarts continue safely.
+async function processEventDailyDigest(now = new Date(), send = require('./mailer').sendEventDailyDigest) {
+  const event = await Event.findOneAndUpdate(
+    { 'digest.status': 'sending', $or: [{ 'digest.lockedUntil': null }, { 'digest.lockedUntil': { $lte: now } }] },
+    { $set: { 'digest.lockedUntil': new Date(now.getTime() + 10 * 60 * 1000) } },
+    { new: true }
+  ).lean();
+  if (!event) return 0;
+  const dayNumber = Number(event.digest.activeDay || 1);
+  const { start, end } = eventDayWindow(event, dayNumber);
+  const posts = await Post.find({
+    event: event._id,
+    status: 'published',
+    moderationStatus: { $ne: 'reported' },
+    createdAt: { $gte: start, $lt: end }
+  }).sort({ createdAt: 1 }).limit(12)
+    .populate('author', 'name username privacy')
+    .populate('community', 'name slug isPrivate')
+    .lean();
+  const publicPosts = posts.filter((post) => post.author && post.author.privacy !== 'followers' && !post.community?.isPrivate);
+  const finishDay = () => Event.updateOne({ _id: event._id, 'digest.activeDay': dayNumber }, {
+    $set: { 'digest.lastDay': dayNumber, 'digest.activeDay': 0, 'digest.status': 'idle', 'digest.cursor': null, 'digest.lockedUntil': null, 'digest.consecutiveFailures': 0 }
+  });
+  if (!publicPosts.length) {
+    await finishDay();
+    return 0;
+  }
+  const filter = {
+    isVerified: true,
+    isBot: { $ne: true },
+    'notificationPreferences.emailEvents': { $ne: false },
+    createdAt: { $lte: event.digest.queuedAt || now }
+  };
+  if (event.digest.cursor) filter._id = { $gt: event.digest.cursor };
+  const people = await User.find(filter).sort({ _id: 1 }).limit(DIGEST_BATCH()).select('_id name email').lean();
+  if (!people.length) {
+    await finishDay();
+    return 0;
+  }
+  let sent = 0;
+  for (const person of people) {
+    if (!(await Event.exists({ _id: event._id, 'digest.status': 'sending' }))) break;
+    const ok = await send(person, event, publicPosts, dayNumber);
+    if (!ok) {
+      await Event.updateOne({ _id: event._id }, {
+        $inc: { 'digest.failed': 1, 'digest.consecutiveFailures': 1 },
+        $set: { 'digest.lockedUntil': new Date(now.getTime() + 5 * 60 * 1000) }
+      });
+      break;
+    }
+    sent += 1;
+    await Event.updateOne({ _id: event._id }, {
+      $set: { 'digest.cursor': person._id, 'digest.lockedUntil': null, 'digest.consecutiveFailures': 0 },
+      $inc: { 'digest.sent': 1 }
+    });
+  }
+  if (people.length < DIGEST_BATCH()) await finishDay();
+  else await Event.updateOne({ _id: event._id }, { $set: { 'digest.lockedUntil': null } });
+  return sent;
+}
+
 // Events set to announce themselves are queued when they start.
 async function queueStartedEvents(now = new Date()) {
   const due = await Event.find({ published: true, 'mail.autoOnStart': true, 'mail.status': 'idle', startAt: { $lte: now }, endAt: { $gt: now } }).select('_id').lean();
@@ -145,6 +247,8 @@ async function tick() {
     await notifyEndedEvents();
     await queueStartedEvents();
     await processEventMail();
+    await queueDueEventDigests();
+    await processEventDailyDigest();
   } catch (error) {
     logger.error('Event worker failed', error);
   } finally {
@@ -162,4 +266,4 @@ function stopEventWorker() {
   task = null;
 }
 
-module.exports = { EXTEND, IMAGE_SLOTS, phaseOf, getSpotlightEvent, clearEventCache, notifyEndedEvents, queueEventMail, processEventMail, queueStartedEvents, deleteMedia, clearEvent, startEventWorker, stopEventWorker };
+module.exports = { EXTEND, IMAGE_SLOTS, phaseOf, getSpotlightEvent, clearEventCache, notifyEndedEvents, queueEventMail, processEventMail, queueStartedEvents, completedEventDays, eventDayWindow, queueDueEventDigests, processEventDailyDigest, deleteMedia, clearEvent, startEventWorker, stopEventWorker };
