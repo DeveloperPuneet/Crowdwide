@@ -58,6 +58,7 @@
 				<a class="button button-small button-primary" href="/settings/security/2fa">Set up 2FA <%- icon('arrow-right', { size: 15 }) %></a>
 				<form method="post" action="/settings/security/2fa/dismiss-device-prompt" data-optimistic-dismiss>
 					<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+			<input type="hidden" name="eventId" value="<%= locals.composerEventId || '' %>">
 					<input type="hidden" name="returnTo" value="/dashboard">
 					<button class="dashboard-security-dismiss" type="submit" aria-label="Dismiss 2FA reminder" title="Dismiss"><%- icon('x', { size: 16 }) %></button>
 				</form>
