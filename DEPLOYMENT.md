@@ -437,5 +437,7 @@ Admin panel -> Events: banners (four screen sizes), video, description, buttons,
 - Set `APP_URL` to your public address, or images and links in event emails will not work.
 - Emails are queued and sent in batches (`EVENT_MAIL_BATCH` per minute, `EVENT_MAIL_DAILY_LIMIT` per day; a large list takes several days). Five failures in a row pause the queue; press Resume.
 - Members can turn these emails off in Settings -> Notifications or from the link in each email.
+- Each completed 24-hour event day gets one digest, sent in batches to verified members who have event emails enabled. It includes up to 12 public, approved participant posts from that event day. Posts are linked to the event when members publish through its Join button.
+- `EVENT_DIGEST_BATCH` controls the number of recipients processed per minute (default 25). The existing event worker handles digest scheduling and resumes from its saved cursor after restarts.
 - When an event ends it is hidden and admins get a notification. "Clear event and files" deletes it with its images and video.
 - The server must stay awake for the once-a-minute worker (end notices and email batches).
