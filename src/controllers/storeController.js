@@ -26,12 +26,14 @@ exports.store = async (req, res) => {
     return item ? { key: String(index), item, months: Number(line.months), price: itemPrice(item, Number(line.months), settings.cosmeticPricing) } : null;
   }).filter(Boolean);
   const cartTotal = cart.reduce((sum, line) => sum + line.price, 0);
-  const acquired = req.query.acquired ? itemById(req.query.acquired) : null;
+  const activeCosmetics = (user.ownedCosmetics || []).filter(isActive);
+  const candidate = req.query.acquired ? itemById(req.query.acquired) : null;
+  const acquired = candidate && activeCosmetics.some((entry) => entry.cosmeticId === candidate.id) ? candidate : null;
   res.render('pages/store', {
     title: 'Crowdwide Store', pagePath: '/store', noIndex: true,
     catalog, storeUser: user, pricing: settings.cosmeticPricing,
     terms: TERMS, cart, cartTotal, acquired,
-    activeCosmetics: (user.ownedCosmetics || []).filter(isActive)
+    activeCosmetics
   });
 };
 
