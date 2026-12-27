@@ -108,6 +108,8 @@ exports.home = async (req, res) => {
 		currentUser: req.session?.user || null,
 		stats: { members: 0, posts: 0, communities: 0, communitiesAreLive: false, topCommunities: [] },
 		popularPeople: [],
+		trendingPosts: [],
+		latestPosts: [],
 		topWaveEarners: [],
 		brandAmbassadors: []
 	};
