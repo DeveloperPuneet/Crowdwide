@@ -61,3 +61,6 @@
 @media(prefers-reduced-motion:reduce){.avatar-cosmetic::after,.fox-decor .fox-ear{animation:none!important}}
 
 .side-links>a[href="/store"] svg{color:#c9bcff;filter:drop-shadow(0 0 7px #9a87ff77)}
+
+.store-gift .mention-wrap{grid-column:1/-1;min-width:0}
+.store-gift .mention-wrap input{width:100%}
