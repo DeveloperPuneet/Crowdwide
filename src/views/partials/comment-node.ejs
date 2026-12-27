@@ -93,7 +93,7 @@
 	<% if (replyTotal > 0) { %>
 		<div class="comment-replies-control">
 			<button class="comment-replies-toggle" type="button" data-comment-replies-toggle
-				data-url="/comments/<%= node._id %>/replies" data-skip="0"
+				data-url="/comments/<%= node._id %>/replies" data-depth="<%= Math.min(depth, 3) %>" data-skip="0"
 				aria-expanded="false" aria-controls="comment-replies-<%= node._id %>">
 				Show <%= replyTotal %> <%= replyTotal === 1 ? 'reply' : 'replies' %>
 			</button>
@@ -104,6 +104,6 @@
 				<%- include('comment-node', { node: child, depth: depth + 1, postId, postAuthorId, amaEnabled, csrfToken: csrf, canReply, canPinComments, adState }) %>
 			<% }) %>
 		</div>
-		<button class="comment-replies-more" type="button" data-comment-replies-more data-url="/comments/<%= node._id %>/replies" data-skip="0" hidden>Show more replies</button>
+		<button class="comment-replies-more" type="button" data-comment-replies-more data-url="/comments/<%= node._id %>/replies" data-depth="<%= Math.min(depth, 3) %>" data-skip="0" hidden>Show more replies</button>
 	<% } %>
 </article>
