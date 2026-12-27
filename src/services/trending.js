@@ -2,6 +2,7 @@
 // with the latest published posts so the panel is never empty while there is something to read.
 const Post = require('../models/Post');
 const Comment = require('../models/Comment');
+const User = require('../models/User');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FIELDS = { body: 1, poll: 1, commentsCount: 1, community: 1, author: 1, createdAt: 1 };
@@ -22,6 +23,15 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
     { $lookup: { from: Post.collection.name, localField: '_id', foreignField: '_id', as: 'post' } },
     { $unwind: '$post' },
     { $match: { ...visible('post.'), 'post.commentsCount': { $gt: 0 } } },
+    { $lookup: { from: User.collection.name, localField: 'post.author', foreignField: '_id', as: 'authorDoc' } },
+    { $unwind: '$authorDoc' },
+    { $match: { 'authorDoc.isVerified': true, $or: [
+      { 'authorDoc.suspendedUntil': { $exists: false } },
+      { 'authorDoc.suspendedUntil': null },
+      { 'authorDoc.suspendedUntil': { $lte: new Date(now) } }
+    ] } },
+    { $lookup: { from: 'communities', localField: 'post.community', foreignField: '_id', as: 'communityDoc' } },
+    { $match: { $or: [ { 'post.community': null }, { 'communityDoc.isPrivate': false } ] } },
     { $addFields: { engagementScore: { $add: [
       { $multiply: ['$recentCommentsCount', 4] },
       { $multiply: [{ $ifNull: ['$post.replyPostsCount', 0] }, 3] },
@@ -39,13 +49,18 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
   let latest = [];
   if (trending.length < limit) {
     const taken = [...hiddenPosts, ...trending.map((post) => post._id)];
-    const rows = await Post.find({ ...visible(), _id: { $nin: taken } }).sort({ createdAt: -1 }).limit(limit - trending.length).select(FIELDS).lean();
-    latest = rows.map((post) => ({ ...post, isLatest: true }));
+    const rows = await Post.find({ ...visible(), _id: { $nin: taken } }).sort({ createdAt: -1 }).limit((limit - trending.length) * 3)
+      .select(FIELDS).populate('author', 'name profilePicture isVerified suspendedUntil')
+      .populate('community', 'name slug isPrivate').lean();
+    latest = rows.filter((post) => post.author?.isVerified
+      && (!post.author.suspendedUntil || new Date(post.author.suspendedUntil) <= new Date(now))
+      && (!post.community || post.community.isPrivate !== true))
+      .slice(0, limit - trending.length).map((post) => ({ ...post, isLatest: true }));
   }
   const all = [...trending, ...latest];
   if (all.length) await Post.populate(all, [
-    { path: 'author', select: 'name profilePicture' },
-    { path: 'community', select: 'name slug' }
+    { path: 'author', select: 'name profilePicture isVerified suspendedUntil' },
+    { path: 'community', select: 'name slug isPrivate' }
   ]);
   return all;
 }
