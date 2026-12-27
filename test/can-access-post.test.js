@@ -77,7 +77,7 @@ test('commentThread returns an empty 404 response for an invalid post ID without
   );
 
   assert.equal(response.statusCode, 404);
-  assert.deepEqual(response.body, { comments: [] });
+  assert.deepEqual(response.body, { html: '', hasMore: false });
   assert.equal(findById.mock.callCount(), 0);
 });
 

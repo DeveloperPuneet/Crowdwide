@@ -21,6 +21,7 @@ commentSchema.pre('validate', function requireContent(next) {
   next();
 });
 
+commentSchema.index({ post: 1, parent: 1, createdAt: -1, _id: -1 }); // bounded root/reply pagination
 commentSchema.index({ author: 1, createdAt: -1 });
 commentSchema.index({ createdAt: -1 }); // "last 24 hours" activity (trending)
 

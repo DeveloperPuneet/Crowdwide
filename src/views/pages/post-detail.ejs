@@ -158,19 +158,22 @@
 	</article>
 	<% if (locals.showPostAd) { %><div class="post-detail-ad" ta-ad-container></div><% } %>
 	<section class="replies-section" id="replies">
-		<div class="panel-heading"><h2>Comments</h2><span data-comment-total><%= comments.length %></span></div>
+		<div class="panel-heading"><h2>Comments</h2><span data-comment-total><%= locals.totalComments ?? comments.length %></span></div>
 		<% if (currentUser) { %>
 		<%- include('../partials/comment-form', { action: '/posts/' + post._id + '/comments', placeholder: 'Add a comment...', showAvatar: true, fieldId: 'comment-body', csrfToken }) %>
 		<% } else { %>
 		<div class="public-comments-join"><p>Reading the conversation is open to everyone. Create an account to add your voice.</p><a class="button button-primary button-small" href="/auth/register">Join the conversation</a></div>
 		<% } %>
-		<p class="no-comments" data-no-comments<%- comments.length ? ' hidden' : '' %>>No comments yet. Start the conversation.</p>
+		<p class="no-comments" data-no-comments<%- (locals.totalComments ?? comments.length) ? ' hidden' : '' %>>No comments yet. Start the conversation.</p>
 		<% const commentAdState = locals.showThirdPartyAds ? { count: 0, nextAdAt: 30 } : null; %>
-		<div class="post-detail-thread">
+		<div class="post-detail-thread" data-comments-list data-post-id="<%= post._id %>">
 			<% commentTree.forEach((node) => { %>
 				<%- include('../partials/comment-node', { node, depth: 0, postId: post._id, postAuthorId: post.author?._id, amaEnabled: !!post.ama?.enabled, csrfToken, canReply: !!currentUser, canPinComments: locals.canPinComments, adState: commentAdState }) %>
 			<% }) %>
 		</div>
+		<% if (locals.hasMoreComments) { %>
+			<div class="comment-load-more-wrap"><button class="button button-ghost button-small" type="button" data-comments-load-more data-url="/posts/<%= post._id %>/comments" data-skip="<%= locals.commentPageSize || 15 %>">Show more comments</button><span class="comment-load-status" data-comments-load-status role="status" aria-live="polite"></span></div>
+		<% } %>
 	</section>
 	<% if (locals.relatedPosts?.length) { %><section class="related-reading" aria-labelledby="related-reading-title"><p class="eyebrow">Keep exploring</p><h2 id="related-reading-title">Related posts and articles</h2><div class="related-reading-list"><% relatedPosts.forEach((relatedPost) => { %><%- include('../partials/post-card', { post: relatedPost, csrfToken }) %><% }) %></div></section><% } %>
 </main>
