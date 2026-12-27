@@ -134,15 +134,19 @@ exports.home = async (req, res) => {
 					getRestrictedCommunityIds(null),
 					getHiddenAuthorIds(null)
 				]);
-				return Post.find({
+				const candidates = await Post.find({
 					status: 'published',
 					moderationStatus: { $ne: 'reported' },
 					community: { $nin: restrictedCommunityIds },
-					author: { $nin: hiddenAuthorIds }
-				}).sort({ createdAt: -1, _id: -1 }).limit(4)
-					.populate('author', 'name profilePicture')
-					.populate('community', 'name slug')
+					author: { $nin: hiddenAuthorIds },
+					$or: [{ body: { $nin: [null, ''] } }, { 'poll.question': { $nin: [null, ''] } }, { 'media.0': { $exists: true } }]
+				}).sort({ createdAt: -1, _id: -1 }).limit(16)
+					.populate('author', 'name profilePicture isVerified suspendedUntil')
+					.populate('community', 'name slug isPrivate')
 					.lean();
+				return candidates.filter((post) => post.author?.isVerified
+					&& (!post.author.suspendedUntil || new Date(post.author.suspendedUntil) <= new Date())
+					&& (!post.community || post.community.isPrivate !== true)).slice(0, 4);
 			})()
 		]);
 		res.render('pages/home', {
