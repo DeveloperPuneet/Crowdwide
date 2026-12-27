@@ -158,13 +158,13 @@
 	</article>
 	<% if (locals.showPostAd) { %><div class="post-detail-ad" ta-ad-container></div><% } %>
 	<section class="replies-section" id="replies">
-		<div class="panel-heading"><h2>Comments</h2><span data-comment-total><%= comments.length %></span></div>
+		<div class="panel-heading"><h2>Comments</h2><span data-comment-total><%= locals.totalComments ?? comments.length %></span></div>
 		<% if (currentUser) { %>
 		<%- include('../partials/comment-form', { action: '/posts/' + post._id + '/comments', placeholder: 'Add a comment...', showAvatar: true, fieldId: 'comment-body', csrfToken }) %>
 		<% } else { %>
 		<div class="public-comments-join"><p>Reading the conversation is open to everyone. Create an account to add your voice.</p><a class="button button-primary button-small" href="/auth/register">Join the conversation</a></div>
 		<% } %>
-		<p class="no-comments" data-no-comments<%- comments.length ? ' hidden' : '' %>>No comments yet. Start the conversation.</p>
+		<p class="no-comments" data-no-comments<%- (locals.totalComments ?? comments.length) ? ' hidden' : '' %>>No comments yet. Start the conversation.</p>
 		<% const commentAdState = locals.showThirdPartyAds ? { count: 0, nextAdAt: 30 } : null; %>
 		<div class="post-detail-thread" data-comments-list data-post-id="<%= post._id %>">
 			<% commentTree.forEach((node) => { %>
