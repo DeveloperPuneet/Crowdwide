@@ -1032,6 +1032,7 @@ exports.commentReplies = async (req, res) => {
   if (!parent?.post || !(await canAccessPost(parent.post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
+  if (blockedIds.includes(String(parent.author))) return res.status(404).json({ html: '', hasMore: false });
   const filter = { post: parent.post._id, parent: parent._id, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
   const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
   const rows = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
