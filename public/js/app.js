@@ -1795,6 +1795,13 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     return payload;
   };
   const make = (tag, cls, value) => { const node = document.createElement(tag); if (cls) node.className = cls; if (value !== undefined) node.textContent = value; return node; };
+  const readCart = () => {
+    const lines = [...(cart?.querySelectorAll('[data-cart-line]') || [])].map((row, index) => ({
+      key: String(index), id: row.dataset.cartId, name: row.dataset.cartName,
+      months: Number(row.dataset.cartMonths), price: Number(row.dataset.cartPrice)
+    })).filter((line) => line.id);
+    return { lines, count: lines.length, total: lines.reduce((sum, line) => sum + line.price, 0) };
+  };
   const updateCart = (snapshot) => {
     if (!cart || !snapshot) return;
     const count = cart.querySelector('[data-store-cart-count]');
@@ -1811,7 +1818,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     }
     const lines = make('div', 'store-cart-lines'); lines.dataset.storeCartLines = '';
     snapshot.lines.forEach((line) => {
-      const row = make('div', 'store-cart-line'); row.dataset.cartLine = '';
+      const row = make('div', 'store-cart-line'); row.dataset.cartLine = ''; row.dataset.cartId = line.id; row.dataset.cartName = line.name; row.dataset.cartMonths = String(line.months); row.dataset.cartPrice = String(line.price);
       const meta = make('div'); meta.append(make('strong', '', line.name), make('small', '', line.months + ' month' + (line.months === 1 ? '' : 's')));
       row.append(meta, make('b', '', money(line.price) + ' Waves'));
       const remove = make('form'); remove.method = 'post'; remove.action = '/store/cart/remove'; remove.dataset.storeAsync = '';
@@ -1820,7 +1827,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       const button = make('button', '', '×'); button.type = 'submit'; button.setAttribute('aria-label', 'Remove ' + line.name);
       remove.append(token, index, button); row.append(remove); lines.append(row);
     });
-    const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = '';
+    const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.dataset.total = String(snapshot.total);
     total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
@@ -1858,6 +1865,19 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     if (button?.disabled) return;
     const original = button?.textContent;
     if (button) { button.disabled = true; button.textContent = 'Please wait…'; }
+    const isAddToCart = form.action.endsWith('/cart/add');
+    const previousCart = isAddToCart ? readCart() : null;
+    if (isAddToCart) {
+      const card = form.closest('[data-store-product]');
+      const selected = form.querySelector('select[name="months"] option:checked');
+      const id = form.querySelector('input[name="cosmeticId"]')?.value;
+      const name = card?.querySelector('h3')?.textContent?.trim() || 'Decoration';
+      const months = Number(selected?.value || 1);
+      const price = Number(selected?.dataset.price || 0);
+      if (id && price > 0 && previousCart.count < 20) {
+        updateCart({ lines: [...previousCart.lines, { key: String(previousCart.count), id, name, months, price }], count: previousCart.count + 1, total: previousCart.total + price });
+      }
+    }
     try {
       const result = await post(form);
       notice(result.message || 'Done.', 'success');
@@ -1893,6 +1913,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
         root.querySelectorAll('.store-product form[action="/store/equip"] button').forEach((node) => { if (node !== button) node.textContent = 'Apply on my profile'; });
       }
     } catch (error) {
+      if (isAddToCart && previousCart) updateCart(previousCart);
       notice(error.message, 'error');
       if (button) button.textContent = original || 'Try again';
     } finally {
