@@ -999,8 +999,9 @@ const REPLY_PAGE_SIZE = 5;
 async function attachReplyCounts(rows, blockedIds = [], excludedCommentId = null) {
   const ids = rows.map((row) => row._id);
   if (!ids.length) return rows;
+  const blockedObjectIds = blockedIds.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(id));
   const counts = await Comment.aggregate([
-    { $match: { parent: { $in: ids }, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}), ...(excludedCommentId ? { _id: { $ne: excludedCommentId } } : {}) } },
+    { $match: { parent: { $in: ids }, ...(blockedObjectIds.length ? { author: { $nin: blockedObjectIds } } : {}), ...(excludedCommentId ? { _id: { $ne: excludedCommentId } } : {}) } },
     { $group: { _id: '$parent', count: { $sum: 1 } } }
   ]);
   const byParent = new Map(counts.map((row) => [String(row._id), row.count]));
