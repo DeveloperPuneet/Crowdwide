@@ -1,6 +1,8 @@
 const Post = require('../models/Post');
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const { getHiddenAuthorIds } = require('../utils/profilePrivacy');
+const { getRestrictedCommunityIds } = require('../utils/communityPrivacy');
 
 // Aggregation pipelines do not cast ids the way find() does: a string id never
 // equals an ObjectId, so exclusions built from session ids silently matched nothing.
@@ -8,7 +10,11 @@ function toObjectIds(ids = []) {
   return ids.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(String(id)));
 }
 
-async function getViralPosts(limit = 4, { excludeCommunities = [], excludeAuthors = [] } = {}) {
+async function getViralPosts(limit = 4, options = {}) {
+  const [excludeCommunities, excludeAuthors] = await Promise.all([
+    options.excludeCommunities || getRestrictedCommunityIds(null),
+    options.excludeAuthors || getHiddenAuthorIds(null)
+  ]);
   const now = new Date();
   return Post.aggregate([
     { $match: {
