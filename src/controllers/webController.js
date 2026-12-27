@@ -757,7 +757,7 @@ exports.createCommunity = async (req, res) => {
 const PROFILE_PAGE_SIZE = 20;
 
 exports.profile = async (req, res) => {
-	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedBannerCosmetic ownedCosmetics bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
+	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt ownedCosmetics bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
 	const cosmeticActive = (id) => (profileUser.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && (!entry.expiresAt || new Date(entry.expiresAt) > new Date()));
 	if (!cosmeticActive(profileUser.equippedAvatarCosmetic)) profileUser.equippedAvatarCosmetic = '';
