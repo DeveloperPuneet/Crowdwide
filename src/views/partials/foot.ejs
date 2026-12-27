@@ -9,6 +9,7 @@
 <script src="<%= assetUrl('/js/optimistic.js') %>" defer></script>
 <% if (locals.pagePath === '/welcome') { %><script src="<%= assetUrl('/js/onboarding.js') %>" defer></script><% } %>
 <% if (locals.pagePath === '/notifications') { %><script src="<%= assetUrl('/js/notifications.js') %>" defer></script><% } %>
+<% if (String(locals.pagePath || '').startsWith('/posts/')) { %><script src="<%= assetUrl('/js/comment-pagination.js') %>" defer></script><% } %>
 <script src="<%= assetUrl('/js/app.js') %>" defer></script>
 <script src="<%= assetUrl('/js/soft-forms.js') %>" defer></script>
 <script src="<%= assetUrl('/js/post-submit.js') %>" defer></script>
