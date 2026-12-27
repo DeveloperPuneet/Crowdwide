@@ -14,7 +14,7 @@
     <input type="search" name="q" placeholder="Search Crowdwide" aria-label="Search Crowdwide" value="<%= locals.searchQuery || '' %>">
   </form>
   <div class="app-nav-actions">
-    <a class="icon-button nav-search-link" href="/search" aria-label="Search"><%- icon('search', { size: 19 }) %></a>
+    <a class="nav-store-link" href="/store" aria-label="Crowdwide Store"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18l-1.5 17h-15L7 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m11.5 19 4.5-3 4.5 3-4.5 3-4.5-3Z" fill="currentColor"/></svg><span>Store</span></a><a class="icon-button nav-search-link" href="/search" aria-label="Search"><%- icon('search', { size: 19 }) %></a>
     <a class="notification-button" href="/notifications" aria-label="Notifications"><%- icon('bell', { size: 18 }) %><b class="notification-badge" hidden aria-hidden="true">0</b></a>
     <button class="nav-menu-toggle" type="button" data-drawer-open aria-label="Open menu" aria-expanded="false"><%- icon('menu', { size: 20 }) %></button>
   </div>
@@ -32,6 +32,7 @@
     <a href="/explore"><%- icon('compass', { size: 18 }) %> Explore</a>
     <a href="/communities"><%- icon('users', { size: 18 }) %> Communities</a>
     <a href="/messages"><%- icon('message-circle', { size: 18 }) %> Chats</a>
+    <a href="/store"><%- icon("shopping-bag", { size: 18 }) %> Crowdwide Store</a>
     <a href="/notifications"><%- icon('bell', { size: 18 }) %> Notifications</a>
     <% if (locals.currentUser) { %>
     <div class="drawer-profile-row"><a href="/u/<%= currentUser.id %>"><%- icon('user', { size: 18 }) %> Profile</a><button class="acct-toggle" type="button" data-acct-toggle aria-haspopup="dialog" aria-expanded="false" aria-label="Switch account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14"/><path d="M3 8l4-4 4 4"/><path d="M17 20V6"/><path d="M13 16l4 4 4-4"/></svg></button></div>
