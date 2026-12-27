@@ -117,16 +117,40 @@ exports.home = async (req, res) => {
 	fallbackData.eventSpotlight = eventSpotlight;
 	try {
 		const stats = await getLiveStats();
-		const [viralPosts, popularPeople, brandAmbassadors, topWaveEarners] = await Promise.all([
+		const [viralPosts, popularPeople, brandAmbassadors, topWaveEarners, trendingPosts, latestPosts] = await Promise.all([
 			getViralPosts(4),
 			getPopularPeople(4),
 			getVisibleBrandAmbassadors(),
-			getTopWaveEarners()
+			getTopWaveEarners(),
+			(async () => {
+				const [excludeCommunities, excludeAuthors] = await Promise.all([
+					getRestrictedCommunityIds(null),
+					getHiddenAuthorIds(null)
+				]);
+				return getTrendingDiscussions({ excludeCommunities, excludeAuthors, limit: 4 });
+			})(),
+			(async () => {
+				const [restrictedCommunityIds, hiddenAuthorIds] = await Promise.all([
+					getRestrictedCommunityIds(null),
+					getHiddenAuthorIds(null)
+				]);
+				return Post.find({
+					status: 'published',
+					moderationStatus: { $ne: 'reported' },
+					community: { $nin: restrictedCommunityIds },
+					author: { $nin: hiddenAuthorIds }
+				}).sort({ createdAt: -1, _id: -1 }).limit(4)
+					.populate('author', 'name profilePicture')
+					.populate('community', 'name slug')
+					.lean();
+			})()
 		]);
 		res.render('pages/home', {
 			...fallbackData,
 			stats,
 			viralPosts,
+			trendingPosts,
+			latestPosts,
 			popularPeople,
 			topWaveEarners,
 			brandAmbassadors,
