@@ -3530,3 +3530,95 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
 .app-sidebar #dashboard-sidebar { max-height: 100%; overflow-y: auto; overflow-x: hidden; padding-bottom: 24px; scrollbar-width: thin; overscroll-behavior: contain; }
 .app-sidebar .sidebar-toggle { top: 74px; }
 .app-sidebar .side-links a.side-survey-link { padding: 11px 14px; }
+
+
+/* Homepage discovery: two live, scannable feeds rather than a likes-only leaderboard. */
+.landing-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 30px);
+  align-items: start;
+  margin-top: 28px;
+}
+.landing-discovery-column {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.landing-discovery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 6px;
+}
+.landing-discovery-heading h3 {
+  font-size: 19px;
+  letter-spacing: -.02em;
+}
+.landing-discovery-heading > a {
+  color: var(--ac-blue);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.landing-discovery-card {
+  display: block;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.landing-discovery-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ac-blue) 48%, var(--line));
+  background: var(--sf-2);
+}
+.landing-discovery-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.landing-discovery-meta strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx-hi);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.landing-discovery-meta > span:last-child {
+  margin-left: auto;
+  color: var(--tx-lo);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.landing-discovery-card > p {
+  margin: 12px 0 10px;
+  color: var(--tx-mid);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.landing-discovery-context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tx-lo);
+  font-size: 11px;
+}
+.landing-discovery-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--bd-2);
+  border-radius: 14px;
+  color: var(--tx-lo);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .landing-discovery-grid { grid-template-columns: minmax(0, 1fr); }
+  .landing-discovery-card { padding: 14px; }
+}
