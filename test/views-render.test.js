@@ -1126,6 +1126,35 @@ test('saved posts render as filterable folders and post saving offers collection
   assert.doesNotMatch(profile, /Add to collection:/);
 });
 
+test('comment threads render in root batches and replies stay collapsed until requested', async () => {
+  const html = await render('pages/post-detail.ejs', {
+    title: 'Threaded post', pagePath: '/posts/p1', post: post(1),
+    comments: [{ _id: 'c1' }], totalComments: 43, hasMoreComments: true,
+    commentPageSize: 15,
+    commentTree: [{
+      _id: 'c1', author: { _id: 'a2', name: 'Asha' }, body: 'A top-level comment',
+      createdAt: new Date(), likes: [], reactions: [], children: [], childrenCount: 8
+    }]
+  });
+  assert.match(html, /data-comments-list/);
+  assert.match(html, /data-comment-total>43</);
+  assert.match(html, /data-comments-load-more[^>]+data-skip="15"/);
+  assert.match(html, /Show 8 replies/);
+  assert.match(html, /data-comment-replies hidden/);
+  assert.match(html, /data-comment-replies-more[^>]+hidden/);
+  const controller = fs.readFileSync(path.join(__dirname, '..', 'src', 'controllers', 'interactionController.js'), 'utf8');
+  assert.match(controller, /const COMMENT_PAGE_SIZE = 15/);
+  assert.match(controller, /const REPLY_PAGE_SIZE = 5/);
+  assert.match(controller, /Comment\.find\(filter\)[\s\S]*?\.skip\(skip\)\.limit\(COMMENT_PAGE_SIZE\)/);
+  assert.match(controller, /\.skip\(skip\)\.limit\(REPLY_PAGE_SIZE\)/);
+  const script = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'comment-pagination.js'), 'utf8');
+  assert.match(script, /data-comment-replies-toggle/);
+  assert.match(script, /data-comments-load-more/);
+  assert.match(script, /credentials: 'same-origin'/);
+  const model = fs.readFileSync(path.join(__dirname, '..', 'src', 'models', 'Comment.js'), 'utf8');
+  assert.match(model, /post: 1, parent: 1, createdAt: -1, _id: -1/);
+});
+
 test('related reading appears after the comments section and thread CSS stays bounded and shallow', async () => {
   const detail = await render('pages/post-detail.ejs', {
     title: 'Post by Author', pagePath: '/posts/p1', post: post(1),
