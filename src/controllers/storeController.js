@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const SiteSetting = require('../models/SiteSetting');
 const { debitWaves } = require('../services/waves');
@@ -99,7 +100,7 @@ exports.checkout = async (req, res) => {
         description: `Crowdwide Store: ${lines.length} cosmetic item(s)`,
         reason: 'Cosmetic cart checkout',
         referenceType: 'cosmetic-cart',
-        referenceId: `cart-${Date.now()}`
+        referenceId: new mongoose.Types.ObjectId()
       });
     } catch (error) {
       await User.updateOne({ _id: user._id }, { $pull: { ownedCosmetics: { purchaseRef: { $in: inventory.map((entry) => entry.purchaseRef) } } } }).catch(() => {});
@@ -143,7 +144,7 @@ exports.gift = async (req, res) => {
         userId: req.session.user.id, amount: price,
         description: `Gift: ${item.name} (${months} months)`,
         reason: `Cosmetic gift to @${username}`, relatedUserId: recipient._id,
-        referenceType: 'cosmetic-gift', referenceId: item.id
+        referenceType: 'cosmetic-gift', referenceId: new mongoose.Types.ObjectId()
       });
     } catch (error) {
       await User.updateOne({ _id: recipient._id }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});
