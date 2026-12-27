@@ -52,7 +52,7 @@ router.get('/dashboard', requireAuth, requireVerified, onboardingController.onbo
 router.get('/badges', requireAuth, requireVerified, badgeController.badgesPage);
 router.post('/setup/dismiss', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, badgeController.dismissSetup);
 router.get('/wallet', requireAuth, requireVerified, wavesController.wallet);
-router.get('/store', requireAuth, requireVerified, storeController.store);
+router.get('/store', requireAuth, requireVerified, interactionLimiter, storeController.store);
 router.post('/store/cart/add', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.addToCart);
 router.post('/store/cart/remove', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.removeFromCart);
 router.post('/store/checkout', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.checkout);
