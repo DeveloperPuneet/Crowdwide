@@ -498,6 +498,26 @@ exports.deleteCommunity = async (req, res) => {
   res.redirect('/admin#communities');
 };
 
+
+exports.updateCosmeticPricing = async (req, res) => {
+  const settings = await SiteSetting.getSingleton();
+  for (const category of ['pfp', 'banner', 'bundle']) {
+    for (const months of [1, 3, 6, 8, 12]) {
+      const value = Number(req.body[`cosmeticPrice_${category}_${months}`]);
+      if (!Number.isFinite(value) || value < 1 || value > 1000000) {
+        flash(req, 'error', 'Every cosmetic price must be between 1 and 1,000,000 Waves.');
+        return res.redirect('/admin#store');
+      }
+      settings.cosmeticPricing[category][`m${months}`] = Math.round(value);
+    }
+  }
+  settings.updatedBy = req.roleUser._id;
+  await settings.save();
+  await audit(req, 'edit-cosmetic-pricing', 'site', settings._id, { pricing: settings.cosmeticPricing.toObject ? settings.cosmeticPricing.toObject() : settings.cosmeticPricing });
+  flash(req, 'success', 'Crowdwide Store prices updated.');
+  return res.redirect('/admin#store');
+};
+
 exports.updateSiteSettings = async (req, res) => {
   const settings = await SiteSetting.getSingleton();
   settings.siteName = req.body.siteName?.trim().slice(0, 60) || settings.siteName;
@@ -551,6 +571,13 @@ exports.updateSiteSettings = async (req, res) => {
   if (Number.isFinite(communityPromotionWavesCost) && communityPromotionWavesCost >= 1) settings.communityPromotionWavesCost = Math.min(10000, Math.round(communityPromotionWavesCost));
   const communityPromotionDurationHours = Number(req.body.communityPromotionDurationHours);
   if (Number.isFinite(communityPromotionDurationHours) && communityPromotionDurationHours >= 1) settings.communityPromotionDurationHours = Math.min(168, Math.round(communityPromotionDurationHours));
+  for (const category of ['pfp', 'banner', 'bundle']) {
+    for (const months of [1, 3, 6, 8, 12]) {
+      const key = `m${months}`;
+      const value = Number(req.body[`cosmeticPrice_${category}_${months}`]);
+      if (Number.isFinite(value) && value >= 1) settings.cosmeticPricing[category][key] = Math.min(1000000, Math.round(value));
+    }
+  }
   settings.updatedBy = req.roleUser._id;
   await settings.save();
   clearSiteConfigCache();
