@@ -205,6 +205,10 @@
 
     const resetComposer = () => {
       composer.reset();
+      // An event belongs to the post just published, not the next post.
+      const eventField = composer.querySelector('input[name="eventId"]');
+      if (eventField) eventField.value = '';
+      composer.dataset.prefill = '';
       clearComposerDraft();
       composer.dispatchEvent(new CustomEvent('gif:clear', { bubbles: true }));
       composer.querySelectorAll('[data-hashtag-suggestions]').forEach((node) => node.replaceChildren());
