@@ -599,7 +599,7 @@ async function loadPagePosts(entries, user) {
   const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
   const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
   const populated = await Post.populate(ordered, [
-    { path: 'author', select: 'name createdAt profilePicture' },
+    { path: 'author', select: 'name createdAt profilePicture equippedAvatarCosmetic' },
     { path: 'coAuthors', select: 'name profilePicture equippedAvatarCosmetic' },
     { path: 'community', select: 'name slug membersCount' },
     { path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } },
