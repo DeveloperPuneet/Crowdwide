@@ -145,8 +145,8 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       const sessionUser = req.session.user || null;
       let currentUser = sessionUser;
       if (sessionUser?.id) {
-        const wallet = await User.findById(sessionUser.id).select('wavesBalance username adFreeUntil timezone role passwordSet socialLogins equippedAvatarCosmetic').lean();
-        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', equippedAvatarCosmetic: wallet?.equippedAvatarCosmetic || '', role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false && !hasUsableSocialLogin(wallet), needsPassword: wallet?.passwordSet === false };
+        const wallet = await User.findById(sessionUser.id).select('wavesBalance username adFreeUntil timezone role passwordSet socialLogins equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
+        currentUser = { ...sessionUser, wavesBalance: Number(wallet?.wavesBalance || 0), username: wallet?.username || '', adFreeUntil: wallet?.adFreeUntil || null, timezone: wallet?.timezone || '', equippedAvatarCosmetic: wallet?.equippedAvatarCosmetic || '', equippedAvatarCosmeticExpiresAt: wallet?.equippedAvatarCosmeticExpiresAt || null, role: wallet?.role || sessionUser.role, needsPanelPassword: ['admin', 'moderator'].includes(wallet?.role) && wallet?.passwordSet === false && !hasUsableSocialLogin(wallet), needsPassword: wallet?.passwordSet === false };
       }
       res.locals.currentUser = currentUser;
       res.locals.linkedAccounts = [];
