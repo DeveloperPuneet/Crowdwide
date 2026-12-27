@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const { HOME_FAQ, homeStructuredData } = require('../utils/seo');
 const LoginSession = require('../models/LoginSession');
@@ -704,13 +705,13 @@ exports.apiPosts = async (req, res) => {
 		const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 20 : parsedLimit, 1), 50);
 		const filter = { status: 'published' };
 		if (req.query.type && ['post', 'article', 'poll'].includes(req.query.type)) filter.type = req.query.type;
-		if (/^[a-f\d]{24}$/i.test(req.query.community || '')) filter.community = req.query.community;
+		if (/^[a-f\d]{24}$/i.test(req.query.community || '')) filter.community = new mongoose.Types.ObjectId(req.query.community);
 		if (req.query.before && !Number.isNaN(new Date(req.query.before).getTime())) filter.createdAt = { $lt: new Date(req.query.before) };
 		// This endpoint has no auth (it's a public, CORS-open API), so every
 		// private community is off-limits here regardless of who's asking -
 		// there is no "viewer" to check membership for.
 		const restrictedCommunityIds = await getRestrictedCommunityIds(null);
-		if (filter.community && restrictedCommunityIds.some((id) => String(id) === filter.community)) {
+		if (filter.community && restrictedCommunityIds.some((id) => String(id) === String(filter.community))) {
 			return res.json({ data: [], nextCursor: null });
 		}
 		filter.community = filter.community ? filter.community : { $nin: restrictedCommunityIds };
@@ -1111,7 +1112,7 @@ exports.publicSearch = async (req, res) => {
 	if (filters.type) postMatch.type = filters.type;
 	if (filters.community) {
 		if (restrictedCommunityIds.some((id) => String(id) === filters.community)) postMatch._id = { $in: [] };
-		else postMatch.community = filters.community;
+		else postMatch.community = new mongoose.Types.ObjectId(filters.community);
 	}
 	if (filters.media) postMatch.media = { $exists: true, $ne: [] };
 	if (filters.unanswered) postMatch.commentsCount = 0;
