@@ -923,7 +923,7 @@ exports.postDetail = async (req, res) => {
     visibleRoots.unshift(pinnedComment);
   }
   const comments = visibleRoots;
-  const hasMoreComments = await Comment.countDocuments({ post: post._id, parent: null }) > commentPageSize;
+  const hasMoreComments = await Comment.countDocuments(commentFilter) > commentPageSize;
   let relatedPosts = [];
   try {
     relatedPosts = await relatedPostsFor(post, viewerId, blockedIds);
