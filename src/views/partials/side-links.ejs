@@ -4,7 +4,7 @@
 <%
   const here = locals.active || '';
   const surveyCount = (locals.openSurveys || []).length;
-  const item = (href, glyph, label, key, extra = '') => `<a class="${here === key ? 'side-active' : ''}" href="${href}" data-tip="${label}" aria-label="${label}"${here === key ? ' aria-current="page"' : ''}>${icon(glyph, { size: 19 })}<span>${label}</span>${extra}</a>`;
+  const item = (href, glyph, label, key, extra = '') => `<a class="${here === key ? 'side-active' : ''}" href="${href}" data-nav-key="${key}" data-tip="${label}" aria-label="${label}"${here === key ? ' aria-current="page"' : ''}>${icon(glyph, { size: 19 })}<span>${label}</span>${extra}</a>`;
 	const moreKeys = ['people', 'topics', 'conversations', 'recent', 'surveys', 'wallet', 'badges', 'recap', 'welcome', 'settings', 'admin', 'blocked', 'moderator'];
   const moreOpen = moreKeys.includes(here);
   const isStaff = ['admin', 'moderator'].includes(currentUser.role);
@@ -15,7 +15,7 @@
 	<%- item('/communities', 'users', 'Communities', 'communities') %>
 	<%- item('/messages', 'message-circle', 'Chats', 'messages') %>
 	<%- item('/notifications', 'bell', 'Notifications', 'notifications') %>
-	<%- item('/store', 'shopping-bag', 'Store', 'store') %>
+	<a class="<%= here === 'store' ? 'side-active' : '' %>" href="/store" data-nav-key="store" data-tip="Store" aria-label="Store"<%= here === 'store' ? ' aria-current="page"' : '' %>><svg class="store-rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/><path d="m9 14 3-2 3 2-3 2-3-2Z"/><path d="M4 5 3 3m17 2 1-2"/></svg><span>Store</span></a>
 	<details class="side-more"<%= moreOpen ? ' open' : '' %>>
 		<summary data-tip="More" aria-label="More"><%- icon('more-horizontal', { size: 19 }) %><span>More</span></summary>
 		<%- item('/people', 'user-plus', 'People to follow', 'people') %>
