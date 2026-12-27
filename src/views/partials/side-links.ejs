@@ -15,7 +15,7 @@
 	<%- item('/communities', 'users', 'Communities', 'communities') %>
 	<%- item('/messages', 'message-circle', 'Chats', 'messages') %>
 	<%- item('/notifications', 'bell', 'Notifications', 'notifications') %>
-	<%- item('/store', 'shopping-bag', 'Crowdwide Store', 'store') %>
+	<%- item('/store', 'shopping-bag', 'Store', 'store', '<span class="side-store-spark" aria-hidden="true">✦</span>') %>
 	<details class="side-more"<%= moreOpen ? ' open' : '' %>>
 		<summary data-tip="More" aria-label="More"><%- icon('more-horizontal', { size: 19 }) %><span>More</span></summary>
 		<%- item('/people', 'user-plus', 'People to follow', 'people') %>
