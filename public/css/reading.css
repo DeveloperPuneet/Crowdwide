@@ -192,13 +192,62 @@
 }
 
 
-/* Final post-thread overrides: this file loads after modern-ui.css and the base responsive rules. */
+/* Comment batches keep the document on the natural page scroll, so related reading remains reachable. */
+.post-detail-thread {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow: visible;
+  max-height: none;
+}
+.thread-comment {
+  min-width: 0;
+  max-width: 100%;
+  margin-left: 0;
+  overflow-wrap: anywhere;
+}
+.thread-comment[data-depth="1"] { margin-left: 12px; }
+.thread-comment[data-depth="2"] { margin-left: 24px; }
+.thread-comment[data-depth="3"] { margin-left: 36px; }
+.post-detail-thread > .thread-comment { margin-left: 0; }
+.comment-replies[hidden] { display: none !important; }
+.comment-replies-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 8px 44px;
+}
+.comment-replies-toggle,
+.comment-replies-hide,
+.comment-replies-more {
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--ac-blue);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.comment-replies-more { margin: 4px 0 12px 44px; }
+.comment-replies { min-width: 0; }
+.comment-load-more-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 0 12px;
+}
+.comment-load-status { color: var(--tx-lo); font-size: 12px; }
+.comment-replies-toggle:focus-visible,
+.comment-replies-hide:focus-visible,
+.comment-replies-more:focus-visible {
+  outline: 2px solid var(--ac-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
 @media (max-width: 640px) {
-  .post-detail-thread {
-    max-height: min(54dvh, 400px);
-    padding-right: 2px;
-    scrollbar-gutter: auto;
-  }
   .thread-comment { padding: 12px 0 10px 9px; }
   .thread-comment[data-depth="1"] { margin-left: 8px; }
   .thread-comment[data-depth="2"] { margin-left: 16px; }
@@ -206,5 +255,6 @@
   .post-detail-thread > .thread-comment { margin-left: 0; }
   .thread-comment-head { flex-wrap: wrap; gap: 6px 8px; }
   .thread-comment .thread-comment-head time { margin-left: auto; }
-  .thread-comment .thread-comment-text { overflow-wrap: anywhere; }
+  .comment-replies-control,
+  .comment-replies-more { margin-left: 34px; }
 }
