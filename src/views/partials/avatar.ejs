@@ -6,7 +6,7 @@ const targetId = locals.link === false ? null : (person._id || person.id || null
 const standalone = locals.standalone === true;
 const expired = person.equippedAvatarCosmeticExpiresAt && new Date(person.equippedAvatarCosmeticExpiresAt) <= new Date();
 const cosmetic = (expired ? '' : String(person.equippedAvatarCosmetic || '')).replace(/^avatar-/, '').replace(/-pfp$/, '');
-const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale'];
+const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale','neon-circuit','orbit-pulse','chrome-wings','holo-shards','signal-bloom'];
 const hasCosmetic = allowed.includes(cosmetic);
 %><% if (targetId) { %><a class="avatar-link" href="/u/<%= targetId %>"<% if (standalone) { %> aria-label="<%= person.name || 'View profile' %>"<% } else { %> tabindex="-1" aria-hidden="true"<% } %>><% } %><span class="avatar<%= sizeClass %><%= person.profilePicture ? ' has-image' : '' %><%= hasCosmetic ? ' avatar-cosmetic avatar-cosmetic-' + cosmetic : '' %>"><span class="avatar-initial" aria-hidden="true"><%= initial %></span><% if (person.profilePicture) { %><img class="avatar-image" src="<%= person.profilePicture %>" alt="" aria-hidden="true"><% } %><% if (hasCosmetic) { %><span class="pet-decor pet-decor-<%= cosmetic %>" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false">
 <% if (cosmetic === 'cloud-nine') { %>
@@ -17,4 +17,14 @@ const hasCosmetic = allowed.includes(cosmetic);
 <ellipse class="star-orbit" cx="60" cy="60" rx="56" ry="30" transform="rotate(-32 60 60)"/><ellipse class="star-orbit star-orbit-two" cx="60" cy="60" rx="56" ry="30" transform="rotate(32 60 60)"/><path class="star-spark" d="m60 2 4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/><circle class="star-dot" cx="16" cy="65" r="3"/><circle class="star-dot" cx="103" cy="49" r="3"/>
 <% } else if (cosmetic === 'aurora-glass') { %>
 <circle class="aurora-halo" cx="60" cy="60" r="52"/><circle class="aurora-halo aurora-halo-two" cx="60" cy="60" r="45"/><path class="aurora-spark" d="m60 3 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path class="aurora-spark" d="m101 73 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+<% } else if (cosmetic === 'neon-circuit') { %>
+<path class="nc-corner" d="M8 34V12Q8 8 12 8H34M86 8H108Q112 8 112 12V34M112 86V108Q112 112 108 112H86M34 112H12Q8 112 8 108V86"/><path class="nc-trace" d="M8 46H17L23 40H32M112 74H103L97 80H88M46 8V17L40 23V32M74 112V103L80 97V88"/><circle class="nc-node" cx="34" cy="8" r="2.5"/><circle class="nc-node" cx="86" cy="112" r="2.5"/><circle class="nc-node" cx="8" cy="74" r="2.5"/><circle class="nc-node" cx="112" cy="46" r="2.5"/>
+<% } else if (cosmetic === 'orbit-pulse') { %>
+<path class="op-orbit" d="M14 39A53 53 0 0 1 105 32M106 81A53 53 0 0 1 15 88"/><circle class="op-dot op-dot-one" cx="14" cy="39" r="4"/><circle class="op-dot op-dot-two" cx="105" cy="32" r="3"/><circle class="op-dot op-dot-three" cx="15" cy="88" r="2.5"/><path class="op-tick" d="M60 5v9M60 106v9"/>
+<% } else if (cosmetic === 'chrome-wings') { %>
+<path class="cw-wing" d="M10 47Q18 26 39 23Q31 34 28 48Q21 43 10 47ZM110 47Q102 26 81 23Q89 34 92 48Q99 43 110 47Z"/><path class="cw-feather" d="M17 43 34 29M22 49 36 37M103 43 86 29M98 49 84 37"/><path class="cw-tip" d="m39 23 5-8 2 12m35-4-5-8-2 12"/>
+<% } else if (cosmetic === 'holo-shards') { %>
+<path class="hs-shard hs-one" d="m14 18 12-9 1 23-9 7Z"/><path class="hs-shard hs-two" d="m106 18-12-9-1 23 9 7Z"/><path class="hs-shard hs-three" d="m14 102 12 9 1-23-9-7Z"/><path class="hs-shard hs-four" d="m106 102-12 9-1-23 9-7Z"/><path class="hs-glint" d="m60 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+<% } else if (cosmetic === 'signal-bloom') { %>
+<circle class="sb-ring" cx="60" cy="60" r="54"/><path class="sb-star" d="m60 5 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM15 60l2.5 6.5L24 69l-6.5 2.5L15 78l-2.5-6.5L6 69l6.5-2.5Z"/><circle class="sb-point" cx="104" cy="60" r="3"/><circle class="sb-point" cx="60" cy="105" r="2.5"/><path class="sb-dash" d="M31 12l4 5m54 86 4 5"/>
 <% } %></svg></span><% } %></span><% if (targetId) { %></a><% } %>
