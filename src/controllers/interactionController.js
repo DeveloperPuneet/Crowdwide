@@ -975,7 +975,7 @@ exports.postDetail = async (req, res) => {
     followedTopics,
     showPostAd: !viewerAdFree,
     showThirdPartyAds: totalComments >= 30 && !viewerAdFree,
-    comments: { length: totalComments },
+    comments,
     totalComments,
     commentTree,
     hasMoreComments,
