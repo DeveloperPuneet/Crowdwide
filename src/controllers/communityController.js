@@ -224,7 +224,7 @@ exports.directory = async (req, res) => {
   const [communities, viralPosts, newPosts, promotedCommunities] = await Promise.all([
     Community.find().sort({ membersCount: -1, createdAt: -1 }).limit(60).lean(),
     getViralPosts(8),
-    Post.find({ status: 'published', community: { $exists: true } }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture').populate('community', 'name slug').lean(),
+    Post.find({ status: 'published', community: { $exists: true } }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic').populate('community', 'name slug').lean(),
     getActiveCommunityPromotions()
   ]);
   const promotedIds = new Set(promotedCommunities.map((community) => String(community._id)));
@@ -259,7 +259,7 @@ exports.mine = async (req, res) => {
 };
 
 exports.memberDirectory = async (req, res) => {
-  const community = await Community.findOne({ slug: req.params.slug }).populate('owner', 'name profilePicture').lean();
+  const community = await Community.findOne({ slug: req.params.slug }).populate('owner', 'name profilePicture equippedAvatarCosmetic').lean();
   if (!community) return res.status(404).render('pages/not-found', { title: 'Community not found' });
   if (community.isPrivate) {
     const joined = (community.members || []).some((id) => String(id) === String(req.session.user.id));
@@ -267,7 +267,7 @@ exports.memberDirectory = async (req, res) => {
   }
   const activeSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const [members, postCounts, commentCounts] = await Promise.all([
-    User.find({ _id: { $in: community.members || [] } }).select('name profilePicture bio followedTopics createdAt isVerified').sort({ name: 1 }).lean(),
+    User.find({ _id: { $in: community.members || [] } }).select('name profilePicture equippedAvatarCosmetic bio followedTopics createdAt isVerified').sort({ name: 1 }).lean(),
     Post.aggregate([
       { $match: { community: community._id, status: 'published' } },
       { $group: {
@@ -320,7 +320,7 @@ exports.memberDirectory = async (req, res) => {
 };
 
 exports.detail = async (req, res) => {
-  const community = await Community.findOne({ slug: req.params.slug }).populate('owner', 'name profilePicture').lean();
+  const community = await Community.findOne({ slug: req.params.slug }).populate('owner', 'name profilePicture equippedAvatarCosmetic').lean();
   if (!community) return res.status(404).render('pages/not-found', { title: 'Community not found' });
   const members = await reconcileCommunityMembers(community);
   const joined = community.members.some((id) => String(id) === String(req.session.user.id));
@@ -334,9 +334,9 @@ exports.detail = async (req, res) => {
   }
   const pinnedIds = Array.from(new Set((community.pinnedPosts || []).map(String)));
   const [pinnedPosts, totalPostCount, quests] = await Promise.all([
-    pinnedIds.length ? Post.find({ _id: { $in: pinnedIds }, community: community._id, status: 'published' }).populate('author', 'name profilePicture').populate('coAuthors', 'name profilePicture').populate({ path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name' } }).populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name' } }).lean() : Promise.resolve([]),
+    pinnedIds.length ? Post.find({ _id: { $in: pinnedIds }, community: community._id, status: 'published' }).populate('author', 'name profilePicture equippedAvatarCosmetic').populate('coAuthors', 'name profilePicture equippedAvatarCosmetic').populate({ path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name' } }).populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name' } }).lean() : Promise.resolve([]),
     Post.countDocuments({ community: community._id, status: 'published' }),
-    Quest.find({ community: community._id }).sort({ createdAt: -1 }).populate('creator', 'name profilePicture').populate('participants', 'name profilePicture').populate('completedBy', 'name profilePicture').populate('winner', 'name profilePicture').lean()
+    Quest.find({ community: community._id }).sort({ createdAt: -1 }).populate('creator', 'name profilePicture equippedAvatarCosmetic').populate('participants', 'name profilePicture equippedAvatarCosmetic').populate('completedBy', 'name profilePicture equippedAvatarCosmetic').populate('winner', 'name profilePicture equippedAvatarCosmetic').lean()
   ]);
   const pinnedById = new Map(pinnedPosts.map((post) => [String(post._id), post]));
   const orderedPinnedPosts = pinnedIds.map((id) => pinnedById.get(id)).filter(Boolean);
@@ -354,8 +354,8 @@ exports.detail = async (req, res) => {
     .sort({ createdAt: -1, _id: -1 })
     .skip(page === 1 ? 0 : firstPageUnpinnedLimit + (page - 2) * COMMUNITY_POSTS_PER_PAGE)
     .limit(pageSize)
-    .populate('author', 'name profilePicture')
-    .populate('coAuthors', 'name profilePicture')
+    .populate('author', 'name profilePicture equippedAvatarCosmetic')
+    .populate('coAuthors', 'name profilePicture equippedAvatarCosmetic')
     .populate({ path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name' } })
     .populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name' } })
     .lean() : [];
@@ -398,8 +398,8 @@ exports.detail = async (req, res) => {
 exports.manage = async (req, res) => {
   const [members, posts, pendingPosts, requests, moderators, quests, communityPromotionOffer] = await Promise.all([
     User.find({ _id: { $in: req.community.members } }).select('name email profilePicture').lean(),
-    Post.find({ community: req.community._id, status: 'published' }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture').lean(),
-    Post.find({ community: req.community._id, status: 'pending' }).sort({ createdAt: -1 }).limit(30).populate('author', 'name profilePicture').lean(),
+    Post.find({ community: req.community._id, status: 'published' }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic').lean(),
+    Post.find({ community: req.community._id, status: 'pending' }).sort({ createdAt: -1 }).limit(30).populate('author', 'name profilePicture equippedAvatarCosmetic').lean(),
     User.find({ _id: { $in: req.community.joinRequests.map((request) => request.user) } }).select('name email').lean(),
     User.find({ _id: { $in: req.community.moderators } }).select('name email').lean(),
     Quest.find({ community: req.community._id }).sort({ createdAt: -1 }).populate('creator', 'name').populate('participants', 'name').populate('completedBy', 'name').populate('winner', 'name').lean(),

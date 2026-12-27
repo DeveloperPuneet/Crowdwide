@@ -193,6 +193,10 @@ const userSchema = new mongoose.Schema({
   // People who asked to follow this (private) profile and are waiting for approval.
   followRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   joinedCommunities: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Community' }],
+  // Cosmetics are account-owned inventory; only catalogue IDs are stored, never client-provided effect markup.
+  ownedCosmetics: [{ cosmeticId: { type: String, required: true }, acquiredAt: { type: Date, default: Date.now }, source: { type: String, enum: ['purchase', 'gift'], default: 'purchase' } }],
+  equippedAvatarCosmetic: { type: String, default: '' },
+  equippedBannerCosmetic: { type: String, default: '' },
   wavesBalance: { type: Number, default: 0, min: 0 },
   adFreeUntil: { type: Date, default: null },
   wavesTotalEarned: { type: Number, default: 0, min: 0 },

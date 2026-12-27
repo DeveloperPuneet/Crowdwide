@@ -41,7 +41,7 @@ exports.questionPage = async (req, res) => {
     const filter = { hashtags: QUESTION_TAG, status: 'published', moderationStatus: { $ne: 'reported' }, community: { $nin: restricted }, createdAt: { $gte: startOfDay(now) } };
     const [answers, total] = await Promise.all([
       Post.find(filter).sort({ createdAt: -1 }).limit(20)
-        .populate('author', 'name profilePicture')
+        .populate('author', 'name profilePicture equippedAvatarCosmetic')
         .populate('community', 'name slug isPrivate')
         .lean(),
       Post.countDocuments(filter)

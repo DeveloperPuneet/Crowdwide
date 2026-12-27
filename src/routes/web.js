@@ -24,6 +24,7 @@ const oauthController = require('../controllers/oauthController');
 const { requireAdmin, requireModerator, requirePanelPassword } = require('../middleware/roles');
 
 const growthController = require('../controllers/growthController');
+const storeController = require('../controllers/storeController');
 const badgeController = require('../controllers/badgeController');
 const optionalVerifiedMember = (req, res, next) => {
 	if (!req.session?.user) return next();
@@ -51,6 +52,11 @@ router.get('/dashboard', requireAuth, requireVerified, onboardingController.onbo
 router.get('/badges', requireAuth, requireVerified, badgeController.badgesPage);
 router.post('/setup/dismiss', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, badgeController.dismissSetup);
 router.get('/wallet', requireAuth, requireVerified, wavesController.wallet);
+router.get('/store', requireAuth, requireVerified, storeController.store);
+router.post('/store/purchase', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.purchase);
+router.post('/store/gift', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.gift);
+router.post('/store/equip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.equip);
+router.post('/store/unequip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.unequip);
 router.post('/wallet/ad-free', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, wavesController.buyAdFree);
 router.post('/wallet/ad-free/cancel', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, wavesController.cancelAdFree);
 router.post('/wallet/transfer', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, wavesController.transfer);
