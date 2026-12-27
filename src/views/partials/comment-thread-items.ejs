@@ -1,6 +1,6 @@
 <% (comments || []).forEach((node) => { %>
   <%- include('comment-node', {
-    node, depth: 0, postId, postAuthorId, amaEnabled,
+    node, depth: (locals.depth || 0), postId, postAuthorId, amaEnabled,
     csrfToken, canReply, canPinComments
   }) %>
 <% }) %>
