@@ -209,7 +209,7 @@ exports.editPost = async (req, res) => {
 exports.editPostPage = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const post = await Post.findOne({ _id: req.params.id, author: req.session.user.id })
-    .populate('author', 'name profilePicture equippedAvatarCosmetic')
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
     .populate('community', 'name slug isPrivate')
     .lean();
   if (!post) {
@@ -288,7 +288,7 @@ exports.comment = async (req, res) => {
   if (req.get('X-Requested-With') === 'XMLHttpRequest') {
     // Send the finished comment back as HTML so the page can drop it into the
     // thread without reloading.
-    await comment.populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } });
+    await comment.populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } });
     const node = { ...comment.toObject(), author: { _id: req.session.user.id, name: req.session.user.name, profilePicture: req.session.user.profilePicture, equippedAvatarCosmetic: res.locals.currentUser?.equippedAvatarCosmetic || '' }, children: [] };
     const canPinComments = [post.author, ...(post.coAuthors || [])].some((id) => String(id) === String(req.session.user.id));
     const html = await renderPartial(res, 'partials/comment-node', { node, depth: parent ? 1 : 0, postId: post._id, postAuthorId: post.author, amaEnabled: !!post.ama?.enabled, csrfToken: res.locals.csrfToken, canReply: true, canPinComments });
@@ -679,7 +679,7 @@ exports.replyPostsPage = async (req, res) => {
   const viewerId = req.session.user?.id;
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const source = await Post.findOne({ _id: req.params.id, $or: [{ status: 'published' }, { author: viewerId || null }] })
-    .select('body author status community type').populate('author', 'name profilePicture equippedAvatarCosmetic').lean();
+    .select('body author status community type').populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
   const accessSource = source && { ...source, author: source.author?._id || source.author };
   if (!(await canAccessPost(accessSource, viewerId))) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const page = Math.max(1, Math.min(200, Number.parseInt(req.query.page, 10) || 1));
@@ -701,8 +701,8 @@ exports.replyPostsPage = async (req, res) => {
   };
   const [rows, total, allReplyPostsTotal] = await Promise.all([
     Post.find(filter).sort({ createdAt: -1 }).skip((page - 1) * perPage).limit(perPage + 1)
-      .populate('author', 'name profilePicture equippedAvatarCosmetic').populate('community', 'name slug')
-      .populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }).lean(),
+      .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug')
+      .populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean(),
     Post.countDocuments(filter),
     Post.countDocuments({ replyTo: source._id, status: 'published' })
   ]);
@@ -752,7 +752,7 @@ exports.replyPostsPage = async (req, res) => {
 exports.replyPostPage = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const sourcePost = await Post.findById(req.params.id)
-    .populate('author', 'name profilePicture equippedAvatarCosmetic')
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
     .populate('community', 'name slug')
     .lean();
   const accessPost = sourcePost && { ...sourcePost, community: sourcePost.community?._id || sourcePost.community };
@@ -853,11 +853,11 @@ exports.postDetail = async (req, res) => {
   if (!(await canAccessPost(existing, viewerId))) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   const countView = shouldCountView('post', String(req.params.id), req) && String(existing.author) !== String(viewerId || '');
   let post = await Post.findByIdAndUpdate(req.params.id, countView ? { $inc: { viewsCount: 1 } } : {}, { new: true })
-    .populate('author', 'name profilePicture equippedAvatarCosmetic')
-    .populate('coAuthors', 'name profilePicture equippedAvatarCosmetic')
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate('coAuthors', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
     .populate('community', 'name slug')
-    .populate({ path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } })
-    .populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } })
+    .populate({ path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } })
+    .populate({ path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } })
     .lean();
   if (!post) return res.status(404).render('pages/not-found', { title: 'Post not found' });
   [post] = await attachPollVoters([post], viewerId);
@@ -906,8 +906,8 @@ exports.postDetail = async (req, res) => {
     ...(blockedIds.length ? { author: { $nin: blockedIds } } : {})
   };
   const rootCandidates = await Comment.find(commentFilter).sort({ createdAt: -1, _id: -1 }).limit(commentPageSize + 1)
-    .populate('author', 'name profilePicture equippedAvatarCosmetic')
-    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }).lean();
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean();
   const hasMoreComments = rootCandidates.length > commentPageSize;
   const rootRows = rootCandidates.slice(0, commentPageSize);
   const visibleRoots = rootRows;
@@ -919,8 +919,8 @@ exports.postDetail = async (req, res) => {
   const replyCountByParent = new Map(replyCounts.map((row) => [String(row._id), row.count]));
   visibleRoots.forEach((comment) => { comment.childrenCount = replyCountByParent.get(String(comment._id)) || 0; comment.children = []; if (String(comment._id) === String(post.pinnedComment || '')) comment.isPinned = true; });
   const pinnedComment = post.pinnedComment ? await Comment.findOne({ _id: post.pinnedComment, post: post._id })
-    .populate('author', 'name profilePicture equippedAvatarCosmetic')
-    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }).lean() : null;
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean() : null;
   if (pinnedComment && !visibleRoots.some((comment) => String(comment._id) === String(pinnedComment._id))
     && !blockedIds.includes(String(pinnedComment.author?._id))) {
     pinnedComment.isPinned = true;
@@ -1039,8 +1039,8 @@ exports.commentThread = async (req, res) => {
     ] } : {})
   };
   const candidates = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
-    .limit(COMMENT_PAGE_SIZE + 1).populate('author', 'name profilePicture equippedAvatarCosmetic')
-    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }).lean();
+    .limit(COMMENT_PAGE_SIZE + 1).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean();
   const hasMore = candidates.length > COMMENT_PAGE_SIZE;
   const rows = candidates.slice(0, COMMENT_PAGE_SIZE);
   const visible = await attachReplyCounts(rows, blockedIds, post.pinnedComment);
@@ -1072,8 +1072,8 @@ exports.commentReplies = async (req, res) => {
     ] } : {})
   };
   const candidates = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
-    .limit(REPLY_PAGE_SIZE + 1).populate('author', 'name profilePicture equippedAvatarCosmetic')
-    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }).lean();
+    .limit(REPLY_PAGE_SIZE + 1).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean();
   const hasMore = candidates.length > REPLY_PAGE_SIZE;
   const rows = candidates.slice(0, REPLY_PAGE_SIZE);
   const visible = await attachReplyCounts(rows, blockedIds, parent.post.pinnedComment);
@@ -1141,7 +1141,7 @@ async function loadNotificationPage(req, { before, unreadOnly }) {
   const recipient = req.session.user.id;
   const viewer = await User.findById(recipient).select('blockedUsers mutedUsers timezone').lean();
   const filter = { recipient, ...(unreadOnly ? { readAt: null } : {}), ...(before ? { createdAt: { $lt: before } } : {}) };
-  const raw = await Notification.find(filter).sort({ createdAt: -1 }).limit(NOTIFICATION_PAGE_SIZE + 1).populate('actor', 'name profilePicture equippedAvatarCosmetic').lean();
+  const raw = await Notification.find(filter).sort({ createdAt: -1 }).limit(NOTIFICATION_PAGE_SIZE + 1).populate('actor', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
   const hasMore = raw.length > NOTIFICATION_PAGE_SIZE;
   const rows = raw.slice(0, NOTIFICATION_PAGE_SIZE);
   const hiddenIds = [...(viewer?.blockedUsers || []), ...(viewer?.mutedUsers || [])].map(String);
@@ -1211,10 +1211,10 @@ exports.messages = async (req, res) => {
     const [messages, viewer, groups] = await Promise.all([
       Message.find({ $or: [{ sender: userId }, { recipient: userId }] })
         .sort({ createdAt: -1 }).limit(300)
-        .populate('sender', 'name profilePicture equippedAvatarCosmetic').populate('recipient', 'name profilePicture equippedAvatarCosmetic').lean(),
+        .populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('recipient', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean(),
       User.findById(userId).select('acceptedDmFrom declinedDmFrom blockedUsers dmContacts').lean(),
       mongoose.isValidObjectId(userId)
-        ? GroupConversation.find({ members: userId }).sort({ updatedAt: -1 }).populate('members', 'name profilePicture equippedAvatarCosmetic').lean()
+        ? GroupConversation.find({ members: userId }).sort({ updatedAt: -1 }).populate('members', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean()
         : []
     ]);
     const accepted = new Set((viewer?.acceptedDmFrom || []).map(String));
@@ -1248,7 +1248,7 @@ exports.messages = async (req, res) => {
     const conversationIds = new Set(all.map((conversation) => String(conversation.person._id)));
     const contactIds = Array.from(storedContacts.keys()).filter((id) => !conversationIds.has(id) && !requestIds.has(id) && !declined.has(id) && !blocked.has(id));
     const contacts = contactIds.length
-      ? await User.find({ _id: { $in: contactIds }, isVerified: true, blockedUsers: { $ne: userId } }).select('_id name profilePicture equippedAvatarCosmetic').lean()
+      ? await User.find({ _id: { $in: contactIds }, isVerified: true, blockedUsers: { $ne: userId } }).select('_id name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean()
       : [];
     const directThreads = [
       ...conversationList.map((conversation) => ({
@@ -1293,7 +1293,7 @@ exports.messageRequests = async (req, res) => {
     const [messages, viewer] = await Promise.all([
       Message.find({ $or: [{ sender: userId }, { recipient: userId }] })
         .sort({ createdAt: -1 }).limit(300)
-        .populate('sender', 'name profilePicture equippedAvatarCosmetic').populate('recipient', 'name profilePicture equippedAvatarCosmetic').lean(),
+        .populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('recipient', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean(),
       User.findById(userId).select('acceptedDmFrom declinedDmFrom blockedUsers').lean()
     ]);
     const accepted = new Set((viewer?.acceptedDmFrom || []).map(String));
