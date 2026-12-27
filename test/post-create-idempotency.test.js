@@ -99,29 +99,28 @@ test('a published post comes back with its rendered feed card so the temporary c
   assert.equal(res.payload.url, '/posts/new-post');
 });
 
-test('a rejected post answers the in-page composer with a JSON error (and creates nothing)', async (t) => {
+test('an article above the configured maximum is rejected by the in-page composer', async (t) => {
   const calls = setup(t);
-  const { req, res } = request({ body: Array.from({ length: 80 }, (_, i) => `w${i}`).join(' '), clientRequestId: 'attempt-0005-abcd' });
+  const { req, res } = request({ body: Array.from({ length: 301 }, (_, i) => `w${i}`).join(' '), clientRequestId: 'attempt-0005-abcd' });
   await createPost(req, res);
   assert.equal(res.statusCode, 422);
   assert.equal(res.payload.ok, false);
-  assert.match(res.payload.error, /60 words/);
+  assert.match(res.payload.error, /300 words/);
   assert.equal(calls.create, 0);
 });
 
-test('articles shorter than the post limit are saved as posts, while the boundary remains an article', async (t) => {
+test('post and article types are selected automatically at the 60-word boundary', async (t) => {
   const calls = setup(t);
-  const short = request({ body: Array.from({ length: 59 }, (_, i) => `w${i}`).join(' '), type: 'article', saveAsDraft: 'on' });
-  await createPost(short.req, short.res);
-  assert.equal(calls.create, 1);
-  assert.equal(short.res.payload.ok, true);
-  assert.equal(calls.createdDocs[0].type, 'post');
-
-  const boundary = request({ body: Array.from({ length: 60 }, (_, i) => `w${i}`).join(' '), type: 'article', saveAsDraft: 'on' });
-  await createPost(boundary.req, boundary.res);
-  assert.equal(calls.create, 2);
-  assert.equal(boundary.res.payload.ok, true);
-  assert.equal(calls.createdDocs[1].type, 'article');
+  for (const [wordCount, expectedType] of [[59, 'post'], [60, 'post'], [61, 'article'], [300, 'article']]) {
+    const entry = request({ body: Array.from({ length: wordCount }, (_, i) => `w${i}`).join(' '), saveAsDraft: 'on' });
+    await createPost(entry.req, entry.res);
+    assert.equal(entry.res.payload.ok, true);
+    assert.equal(calls.createdDocs[calls.createdDocs.length - 1].type, expectedType);
+  }
+  const tooLong = request({ body: Array.from({ length: 301 }, (_, i) => `w${i}`).join(' '), saveAsDraft: 'on' });
+  await createPost(tooLong.req, tooLong.res);
+  assert.equal(tooLong.res.statusCode, 422);
+  assert.equal(calls.create, 4);
 });
 
 test('a plain form post still gets the flash message and redirect', async (t) => {
