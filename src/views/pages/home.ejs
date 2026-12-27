@@ -54,20 +54,43 @@
     </div>
   </section>
 
-  <% if (viralPosts.length) { %>
-  <section class="container landing-highlight">
-    <div class="section-intro"><p class="eyebrow">What's resonating</p><h2 style="margin-bottom: 30px;">Viral right now.</h2></div>
-    <div class="explore-viral-grid">
-      <% viralPosts.forEach((post) => { %>
-      <div class="viral-card" style="cursor:default;">
-        <div class="post-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><div><strong><%= post.author?.name || 'Member' %></strong></div></div>
-        <p><%= preview(post.body, 140) %></p>
-        <span class="viral-likes"><%- icon('heart', { size: 13 }) %> <%= post.likesTotal %> likes</span>
-      </div>
-      <% }) %>
+  <section class="container landing-highlight landing-discovery" aria-labelledby="landing-discovery-title">
+    <div class="section-intro">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Fresh from the community</p>
+      <h2 id="landing-discovery-title">See what's happening.</h2>
+      <p class="section-copy">Catch up on new posts and conversations people are actively taking part in.</p>
+    </div>
+    <div class="landing-discovery-grid">
+      <section class="landing-discovery-column" aria-labelledby="landing-latest-title">
+        <div class="landing-discovery-heading"><h3 id="landing-latest-title">Latest posts</h3><a href="/posts">Explore all <span aria-hidden="true">→</span></a></div>
+        <% if (latestPosts?.length) { %>
+          <% latestPosts.forEach((post) => { %>
+          <a class="landing-discovery-card" href="/posts/<%= post._id %>">
+            <div class="landing-discovery-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><strong><%= post.author?.name || 'Crowdwide member' %></strong><span><%= post.type === 'article' ? 'Article' : post.type === 'poll' ? 'Poll' : 'Post' %></span></div>
+            <p><%= preview(post.body, 150) %></p>
+            <span class="landing-discovery-context"><%= post.community?.name || 'Open Crowdwide' %> · <time datetime="<%= new Date(post.createdAt).toISOString() %>"><%= new Date(post.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) %></time></span>
+          </a>
+          <% }) %>
+        <% } else { %>
+          <p class="landing-discovery-empty">No public posts yet. Be among the first to share something.</p>
+        <% } %>
+      </section>
+      <section class="landing-discovery-column" aria-labelledby="landing-trending-title">
+        <div class="landing-discovery-heading"><h3 id="landing-trending-title">Trending discussions</h3><a href="/posts">Join in <span aria-hidden="true">→</span></a></div>
+        <% if (trendingPosts?.length) { %>
+          <% trendingPosts.forEach((post) => { %>
+          <a class="landing-discovery-card" href="/posts/<%= post._id %>">
+            <div class="landing-discovery-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><strong><%= post.author?.name || 'Crowdwide member' %></strong><span><%= post.isLatest ? 'Just posted' : 'Active discussion' %></span></div>
+            <p><%= preview(post.body, 150) %></p>
+            <span class="landing-discovery-context"><%- icon('message-circle', { size: 13 }) %> <%= post.recentCommentsCount || 0 %> recent replies · <%= post.community?.name || 'Open Crowdwide' %></span>
+          </a>
+          <% }) %>
+        <% } else { %>
+          <p class="landing-discovery-empty">New conversations will appear here as the community gets talking.</p>
+        <% } %>
+      </section>
     </div>
   </section>
-  <% } %>
 
   <% if (popularPeople.length) { %>
   <section class="container landing-highlight">
