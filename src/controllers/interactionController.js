@@ -1000,10 +1000,10 @@ async function attachReplyCounts(rows) {
   return rows;
 }
 
-async function renderCommentRows(res, rows, post, viewerId) {
+async function renderCommentRows(res, rows, post, viewerId, depth = 0) {
   const canPinComments = String(post.author) === String(viewerId || '');
   return renderPartial(res, 'partials/comment-thread-items', {
-    comments: rows, postId: post._id, postAuthorId: post.author,
+    comments: rows, depth, postId: post._id, postAuthorId: post.author,
     amaEnabled: !!post.ama?.enabled, csrfToken: res.locals.csrfToken,
     canReply: Boolean(viewerId), canPinComments
   });
@@ -1038,7 +1038,8 @@ exports.commentReplies = async (req, res) => {
     .skip(skip).limit(REPLY_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
   const visible = await attachReplyCounts(rows);
-  const html = await renderCommentRows(res, visible, parent.post, req.session.user?.id);
+  const parentDepth = Math.max(0, Math.min(3, Number.parseInt(req.query.depth, 10) || 0));
+  const html = await renderCommentRows(res, visible, parent.post, req.session.user?.id, parentDepth + 1);
   const total = await Comment.countDocuments(filter);
   res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length, total });
 };
