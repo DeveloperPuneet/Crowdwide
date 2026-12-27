@@ -2,7 +2,9 @@
 <%- include('../partials/app-nav', { active: 'store', currentUser }) %>
 <main class="store-v2">
   <header class="store-v2-hero">
-    <div><span class="store-kicker">CROWDWIDE STORE</span><h1>Your profile.<br><em>Your little world.</em></h1><p>Collect animated companions and atmospheric profile effects. Every item is shown on your own profile before you buy.</p></div>
+    <div><span class="store-kicker">CROWDWIDE STORE</span><h1>Your profile.<br><em>Your little world.</em></h1><p>Collect animated companions and atmospheric profile effects. Every item is shown on your own profile before you buy.</p>
+      <div class="store-reward-note"><span>✦</span><div><strong>Earn 1.2× Waves</strong><small>Get 20% extra Waves for publishing posts and receiving likes while an active PFP or banner decoration is equipped. Bundles count too.</small></div></div>
+    </div>
     <div class="store-balance"><span>Waves balance</span><strong>〰 <%= Number(storeUser.wavesBalance || 0).toLocaleString() %></strong><a href="/wallet">Top up Waves ↗</a></div>
   </header>
   <% if (locals.flash) { %><%- include('../partials/flash') %><% } %>
@@ -10,9 +12,16 @@
   <div class="store-layout">
     <section class="store-catalogue">
       <div class="store-heading"><div><span class="store-kicker">THE COLLECTION</span><h2>Pick your look</h2></div><p>Choose a decoration, preview it on your profile, then select a duration.</p></div>
-      <div class="store-products">
+      <div class="store-filters" data-store-filters>
+        <label>Category<select data-store-category><option value="all">All decorations</option><option value="pfp">Profile pictures</option><option value="banner">Banners</option><option value="bundle">Bundles</option></select></label>
+        <label>Minimum Waves<input type="number" min="0" step="1" placeholder="0" data-store-min></label>
+        <label>Maximum Waves<input type="number" min="0" step="1" placeholder="No limit" data-store-max></label>
+        <button type="button" class="store-filter-reset" data-store-reset>Reset filters</button>
+      </div>
+      <p class="store-filter-count" data-store-count aria-live="polite"></p>
+      <div class="store-products" data-store-products>
       <% catalog.forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = pricing?.[item.type]?.m1 || 0; %>
-        <article class="store-product <%= owned ? 'is-owned' : '' %>">
+        <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
           <div class="store-product-preview">
             <% if (item.type === 'pfp' || item.type === 'bundle') { %>
               <div class="store-avatar-stage"><%- include('../partials/avatar', { person: { ...storeUser, equippedAvatarCosmetic: item.id, equippedAvatarCosmeticExpiresAt: null }, size: 'large', link: false }) %><span class="store-preview-name"><%= storeUser.name %></span></div>
@@ -23,10 +32,10 @@
             <span class="store-type"><%= item.type === 'pfp' ? 'PFP DECORATION' : item.type === 'banner' ? 'BANNER DECORATION' : 'PROFILE BUNDLE' %></span>
           </div>
           <div class="store-product-info"><div class="store-product-meta"><span><%= item.rarity %></span><% if (owned) { %><b>OWNED</b><% } %></div><h3><%= item.name %></h3><p><%= item.description %></p>
-            <% if (owned) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-primary">Apply on my profile</button></form><details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Crowdwide username" maxlength="25" required><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
+            <% if (owned) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-primary">Apply on my profile</button></form><details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" data-mention-input placeholder="@username — start typing for suggestions" maxlength="25" required autocomplete="off" autocapitalize="none" spellcheck="false"><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
             <% } else { %>
             <form class="store-buy-form" method="post" action="/store/cart/add"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><label>Duration<select name="months"><% terms.forEach(months => { const price = pricing?.[item.type]?.['m' + months] || 0; %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %> · <%= price %> Waves</option><% }) %></select></label><button class="store-primary">Add to cart</button></form>
-            <details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Crowdwide username" maxlength="25" required><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
+            <details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" data-mention-input placeholder="@username — start typing for suggestions" maxlength="25" required autocomplete="off" autocapitalize="none" spellcheck="false"><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
             <% } %>
           </div>
         </article>

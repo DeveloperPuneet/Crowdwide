@@ -219,6 +219,41 @@ test('rewardWavesForAction credits within the configured range and daily cap', a
   assert.equal(createdClaim.status, 'posted');
 });
 
+test('active profile decorations boost post and received-like rewards by 1.2x', async (t) => {
+  const user = {
+    equippedAvatarCosmetic: 'cat-pfp',
+    equippedAvatarCosmeticExpiresAt: null,
+    equippedBannerCosmetic: '',
+    equippedBannerCosmeticExpiresAt: null,
+    wavesBalance: 0,
+    wavesTotalEarned: 0,
+    wavesTotalSpent: 0,
+    async save() { return this; }
+  };
+  t.mock.method(SiteSetting, 'getSingleton', async () => ({
+    wavesPostReward: { minimum: 2, maximum: 2 },
+    wavesLikeReward: { minimum: 2, maximum: 2 },
+    wavesDailyEarningLimit: 20
+  }));
+  t.mock.method(WavesLedgerEntry, 'aggregate', async () => []);
+  t.mock.method(User, 'findById', async () => user);
+  t.mock.method(WavesLedgerEntry, 'create', async (entry) => ({
+    ...entry,
+    async save() { return this; }
+  }));
+
+  const post = await rewardWavesForAction({
+    userId: 'decorated-user', action: 'post', referenceType: 'post', referenceId: 'post-1'
+  });
+  assert.equal(post.amount, 2.4);
+
+  const receivedLike = await rewardWavesForAction({
+    userId: 'decorated-user', actorId: 'another-user', action: 'receivedLike',
+    referenceType: 'post', referenceId: 'post-2'
+  });
+  assert.equal(receivedLike.amount, 2.4);
+});
+
 test('rewardWavesForAction does not credit beyond the daily limit', async (t) => {
   t.mock.method(SiteSetting, 'getSingleton', async () => ({
     wavesCommentReward: { minimum: 1, maximum: 3 },
@@ -278,7 +313,7 @@ test('received engagement rewards reject self-interactions and duplicate claims'
   assert.equal(earned.amount, 1);
   assert.equal(createdClaim.status, 'posted');
   assert.equal(createClaim.mock.callCount(), 1);
-  assert.equal(findUser.mock.callCount(), 1);
+  assert.equal(findUser.mock.callCount(), 2, 'one lookup checks the equipped decoration and one loads the wallet');
 
   const duplicateClaim = new Error('duplicate key');
   duplicateClaim.code = 11000;
@@ -293,7 +328,7 @@ test('received engagement rewards reject self-interactions and duplicate claims'
     referenceId: 'p-4'
   });
   assert.deepEqual(duplicate, { amount: 0, balance: null });
-  assert.equal(findUser.mock.callCount(), 1);
+  assert.equal(findUser.mock.callCount(), 3, 'the duplicate claim checks decoration state but does not load the wallet');
 });
 
 test('reciprocal Waves reward signals require repeated two-way activity on multiple targets and days', async (t) => {

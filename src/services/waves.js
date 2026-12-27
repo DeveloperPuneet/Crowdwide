@@ -295,7 +295,14 @@ async function rewardWavesForAction({ userId, actorId = null, action, referenceT
   if (!remainingLimit) return { amount: 0, balance: null };
 
   const randomValue = minimum + (Math.random() * (maximum - minimum));
-  const amount = Number(Math.min(remainingLimit, randomValue).toFixed(6));
+  let rewardMultiplier = 1;
+  if (['post', 'receivedLike'].includes(action)) {
+    const equipped = await User.findById(userId);
+    const activeAt = (cosmetic, expiry) => Boolean(cosmetic && (!expiry || new Date(expiry) > now));
+    if (activeAt(equipped?.equippedAvatarCosmetic, equipped?.equippedAvatarCosmeticExpiresAt)
+      || activeAt(equipped?.equippedBannerCosmetic, equipped?.equippedBannerCosmeticExpiresAt)) rewardMultiplier = 1.2;
+  }
+  const amount = Number(Math.min(remainingLimit, randomValue * rewardMultiplier).toFixed(6));
   if (amount <= 0) return { amount: 0, balance: null };
 
   const rewardKey = `reward:${userId}:${action}:${referenceType || ''}:${referenceId || ''}:${actorId || ''}`;

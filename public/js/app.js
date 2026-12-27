@@ -195,7 +195,9 @@ if (composer) {
     }
   }
   if (composer.dataset.prefill) fillComposer(composer.dataset.prefill);
-  const typeSelect = composer.querySelector('select[name="type"]');
+  const typeField = composer.querySelector('[data-composer-type-field]');
+  const typeSwitch = composer.querySelector('[data-composer-type-switch]');
+  const typeButtons = typeSwitch ? [...typeSwitch.querySelectorAll('[data-composer-type]')] : [];
   const communitySelect = composer.querySelector('[data-community-select]');
   const questSelect = composer.querySelector('[data-quest-picker]');
   const questHint = composer.querySelector('[data-quest-hint]');
@@ -207,19 +209,27 @@ if (composer) {
   const limits = JSON.parse(composer.dataset.wordLimits || '{"post":60,"article":300,"poll":60}');
   const words = () => textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
   const updateCount = () => {
-    const limit = limits[typeSelect.value] || limits.post;
     const total = words();
-    count.textContent = `${total} / ${limit} words`;
+    const pollMode = typeField?.dataset.mode === 'poll';
+    const detectedType = pollMode ? 'poll' : (total > limits.post ? 'article' : 'post');
+    if (typeField) typeField.value = detectedType;
+    const limit = detectedType === 'article' ? limits.article : limits.post;
+    const label = detectedType === 'article' ? 'Article' : detectedType === 'poll' ? 'Poll' : 'Post';
+    count.textContent = total + ' / ' + limit + ' words · ' + label;
     count.classList.toggle('word-limit-warning', total > limit);
     if (progress && progressFill) {
       progress.setAttribute('aria-valuemax', String(limit));
       progress.setAttribute('aria-valuenow', String(total));
-      progressFill.style.width = `${Math.min(100, (total / limit) * 100)}%`;
+      progressFill.style.width = (Math.min(100, (total / limit) * 100)) + '%';
       progress.classList.toggle('is-warning', total >= limit * 0.8 && total <= limit);
       progress.classList.toggle('is-over', total > limit);
     }
-
-    if (pollFields) pollFields.hidden = typeSelect.value !== 'poll';
+    if (pollFields) pollFields.hidden = !pollMode;
+    typeButtons.forEach((button) => {
+      const active = (button.dataset.composerType === 'poll') === pollMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
   };
   const updateQuestOptions = (source) => {
     if (!communitySelect || !questSelect) return;
@@ -292,11 +302,16 @@ if (composer) {
       }
     }, 180);
   });
-  typeSelect.addEventListener('change', updateCount);
+  typeButtons.forEach((button) => button.addEventListener('click', () => {
+    if (typeField) typeField.dataset.mode = button.dataset.composerType === 'poll' ? 'poll' : 'auto';
+    updateCount();
+  }));
   communitySelect?.addEventListener('change', () => updateQuestOptions('community'));
   questSelect?.addEventListener('change', () => updateQuestOptions('quest'));
   composer.addEventListener('submit', (event) => {
-    if (words() > (limits[typeSelect.value] || limits.post)) { event.preventDefault(); updateCount(); return; }
+    const finalType = typeField?.value || 'post';
+    const finalLimit = finalType === 'article' ? limits.article : limits.post;
+    if (words() > finalLimit) { event.preventDefault(); updateCount(); return; }
     composer.classList.add('composer-hidden');
   });
   updateCount();
@@ -1728,3 +1743,35 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => button.addEven
     window.prompt('Copy this link', url);
   }
 }));
+
+// Store category and Waves price filters. Products are rendered PFP, banner, bundle.
+document.querySelectorAll('[data-store-filters]').forEach((filters) => {
+  const grid = document.querySelector('[data-store-products]');
+  if (!grid) return;
+  const category = filters.querySelector('[data-store-category]');
+  const min = filters.querySelector('[data-store-min]');
+  const max = filters.querySelector('[data-store-max]');
+  const count = document.querySelector('[data-store-count]');
+  const products = [...grid.querySelectorAll('[data-store-product]')];
+  const apply = () => {
+    const kind = category?.value || 'all';
+    const low = min?.value === '' ? 0 : Math.max(0, Number(min.value));
+    const high = max?.value === '' ? Infinity : Math.max(0, Number(max.value));
+    let visible = 0;
+    products.forEach((product) => {
+      const price = Number(product.dataset.storePrice || 0);
+      const show = (kind === 'all' || product.dataset.storeType === kind) && price >= low && price <= high;
+      product.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (count) count.textContent = visible + ' of ' + products.length + ' decorations shown · price range uses the 1-month Waves price';
+  };
+  [category, min, max].forEach((control) => control?.addEventListener('input', apply));
+  filters.querySelector('[data-store-reset]')?.addEventListener('click', () => {
+    if (category) category.value = 'all';
+    if (min) min.value = '';
+    if (max) max.value = '';
+    apply();
+  });
+  apply();
+});
