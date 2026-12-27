@@ -1001,7 +1001,7 @@ async function attachReplyCounts(rows, blockedIds = []) {
 }
 
 async function renderCommentRows(res, rows, post, viewerId, depth = 0) {
-  const canPinComments = String(post.author) === String(viewerId || '');
+  const canPinComments = [post.author, ...(post.coAuthors || [])].some((id) => String(id) === String(viewerId || ''));
   return renderPartial(res, 'partials/comment-thread-items', {
     comments: rows, depth, postId: post._id, postAuthorId: post.author,
     amaEnabled: !!post.ama?.enabled, csrfToken: res.locals.csrfToken,
@@ -1011,7 +1011,7 @@ async function renderCommentRows(res, rows, post, viewerId, depth = 0) {
 
 exports.commentThread = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ html: '', hasMore: false });
-  const post = await Post.findById(req.params.id).select('author status community ama').lean();
+  const post = await Post.findById(req.params.id).select('author coAuthors status community ama').lean();
   if (!(await canAccessPost(post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
@@ -1028,7 +1028,7 @@ exports.commentThread = async (req, res) => {
 
 exports.commentReplies = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ html: '', hasMore: false });
-  const parent = await Comment.findById(req.params.id).populate('post', 'author status community ama').lean();
+  const parent = await Comment.findById(req.params.id).populate('post', 'author coAuthors status community ama').lean();
   if (!parent?.post || !(await canAccessPost(parent.post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
