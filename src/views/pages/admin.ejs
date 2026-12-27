@@ -478,7 +478,7 @@
         <label class="full-width">Maintenance message<input type="text" name="maintenanceMessage" value="<%= siteSettings.maintenanceMessage %>"></label>
         <label class="full-width">Site-wide announcement banner<input type="text" name="announcement" value="<%= siteSettings.announcement %>"></label>
         <label>Post word limit<input type="number" name="postWordLimit" min="10" max="2000" value="<%= siteSettings.postWordLimit %>"></label>
-        <label>Article word limit<input type="number" name="articleWordLimit" min="50" max="20000" value="<%= siteSettings.articleWordLimit %>"></label>
+        <label>Maximum article word limit<input type="number" name="articleWordLimit" min="<%= Number(siteSettings.postWordLimit || 60) + 1 %>" max="20000" value="<%= siteSettings.articleWordLimit %>"><small>Articles start above the post limit; this value is the inclusive maximum.</small></label>
         <label>Default suspension length (days)<input type="number" name="suspensionDefaultDays" min="1" max="3650" value="<%= siteSettings.suspensionDefaultDays %>"></label>
         <label>Moderators needed to clear a post<input type="number" name="postReviewThreshold" min="1" max="50" value="<%= siteSettings.postReviewThreshold %>"></label>
         <label>Post reward minimum Waves<input type="number" name="wavesPostRewardMinimum" min="0" max="10000" step="0.01" value="<%= siteSettings.wavesPostReward?.minimum ?? 1 %>"></label>
@@ -579,3 +579,36 @@ document.addEventListener('input', function (e) {
 });
 </script>
 <%- include('../partials/app-footer') %><%- include('../partials/foot') %>
+
+
+// Store category and Waves price filters. Products are rendered PFP, banner, bundle.
+document.querySelectorAll('[data-store-filters]').forEach((filters) => {
+  const grid = document.querySelector('[data-store-products]');
+  if (!grid) return;
+  const category = filters.querySelector('[data-store-category]');
+  const min = filters.querySelector('[data-store-min]');
+  const max = filters.querySelector('[data-store-max]');
+  const count = document.querySelector('[data-store-count]');
+  const products = [...grid.querySelectorAll('[data-store-product]')];
+  const apply = () => {
+    const kind = category?.value || 'all';
+    const low = min?.value === '' ? 0 : Math.max(0, Number(min.value));
+    const high = max?.value === '' ? Infinity : Math.max(0, Number(max.value));
+    let visible = 0;
+    products.forEach((product) => {
+      const price = Number(product.dataset.storePrice || 0);
+      const show = (kind === 'all' || product.dataset.storeType === kind) && price >= low && price <= high;
+      product.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (count) count.textContent = visible + ' of ' + products.length + ' decorations shown · price range uses the 1-month Waves price';
+  };
+  [category, min, max].forEach((control) => control?.addEventListener('input', apply));
+  filters.querySelector('[data-store-reset]')?.addEventListener('click', () => {
+    if (category) category.value = 'all';
+    if (min) min.value = '';
+    if (max) max.value = '';
+    apply();
+  });
+  apply();
+});
