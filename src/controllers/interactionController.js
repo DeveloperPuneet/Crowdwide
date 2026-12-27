@@ -918,7 +918,7 @@ exports.postDetail = async (req, res) => {
   if (pinnedComment && !visibleRoots.some((comment) => String(comment._id) === String(pinnedComment._id))
     && !blockedIds.includes(String(pinnedComment.author?._id))) {
     pinnedComment.isPinned = true;
-    pinnedComment.childrenCount = await Comment.countDocuments({ parent: pinnedComment._id });
+    pinnedComment.childrenCount = await Comment.countDocuments({ parent: pinnedComment._id, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) });
     pinnedComment.children = [];
     visibleRoots.unshift(pinnedComment);
   }
@@ -988,11 +988,11 @@ exports.postDetail = async (req, res) => {
 const COMMENT_PAGE_SIZE = 15;
 const REPLY_PAGE_SIZE = 5;
 
-async function attachReplyCounts(rows) {
+async function attachReplyCounts(rows, blockedIds = []) {
   const ids = rows.map((row) => row._id);
   if (!ids.length) return rows;
   const counts = await Comment.aggregate([
-    { $match: { parent: { $in: ids } } },
+    { $match: { parent: { $in: ids }, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) } },
     { $group: { _id: '$parent', count: { $sum: 1 } } }
   ]);
   const byParent = new Map(counts.map((row) => [String(row._id), row.count]));
@@ -1020,7 +1020,7 @@ exports.commentThread = async (req, res) => {
   const rows = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
     .skip(skip).limit(COMMENT_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
-  const visible = await attachReplyCounts(rows);
+  const visible = await attachReplyCounts(rows, blockedIds);
   const html = await renderCommentRows(res, visible, post, req.session.user?.id);
   const total = await Comment.countDocuments(filter);
   res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length });
