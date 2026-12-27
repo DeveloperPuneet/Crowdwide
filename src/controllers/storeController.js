@@ -13,6 +13,15 @@ const isActive = (entry) => !entry.expiresAt || new Date(entry.expiresAt) > new 
 const hasActive = (user, id) => (user.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && isActive(entry));
 const expiryFrom = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date; };
 const redirectStore = (req, res) => res.redirect('/store');
+const wantsJson = (req) => String(req.get('accept') || '').includes('application/json');
+const sendStoreJson = (req, res, status, payload) => wantsJson(req) ? res.status(status).json(payload) : null;
+const cartSnapshot = (req) => {
+  const lines = (req.session.cosmeticCart || []).map((line, index) => {
+    const item = itemById(line.cosmeticId);
+    return item ? { key: String(index), id: item.id, name: item.name, months: Number(line.months), price: Number(line.price || 0) } : null;
+  }).filter(Boolean);
+  return { lines, count: lines.length, total: lines.reduce((sum, line) => sum + line.price, 0) };
+};
 const safeReturnTo = (value) => { const path = String(value || ''); const id = path.slice(3).split(/[?#]/)[0]; return path.startsWith('/u/') && /^[a-f0-9]{12,32}$/i.test(id) ? path : '/store'; };
 
 exports.store = async (req, res) => {
@@ -43,21 +52,21 @@ exports.addToCart = async (req, res) => {
   const months = Number(req.body.months);
   if (!item || !TERMS.includes(months)) {
     req.session.flash = { type: 'error', message: 'Choose a valid cosmetic and subscription period.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const settings = await SiteSetting.getSingleton();
   if (!itemPrice(item, months, settings.cosmeticPricing)) {
     req.session.flash = { type: 'error', message: 'This cosmetic is not currently available for that term.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   req.session.cosmeticCart = req.session.cosmeticCart || [];
   if (req.session.cosmeticCart.length >= 20) {
     req.session.flash = { type: 'error', message: 'Your cart can contain up to 20 items.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
-  req.session.cosmeticCart.push({ cosmeticId: item.id, months });
+  req.session.cosmeticCart.push({ cosmeticId: item.id, months, price: itemPrice(item, months, settings.cosmeticPricing) });
   req.session.flash = { type: 'success', message: `${item.name} added to your cart.` };
-  return redirectStore(req, res);
+  return sendStoreJson(req, res, 200, { ok: true, message: req.session.flash.message, cart: cartSnapshot(req) }) || redirectStore(req, res);
 };
 
 exports.removeFromCart = (req, res) => {
@@ -65,14 +74,14 @@ exports.removeFromCart = (req, res) => {
   if (Number.isInteger(index) && index >= 0 && index < (req.session.cosmeticCart || []).length) {
     req.session.cosmeticCart.splice(index, 1);
   }
-  return redirectStore(req, res);
+  return sendStoreJson(req, res, 200, { ok: true, message: 'Cart updated.', cart: cartSnapshot(req) }) || redirectStore(req, res);
 };
 
 exports.checkout = async (req, res) => {
   const cart = req.session.cosmeticCart || [];
   if (!cart.length) {
     req.session.flash = { type: 'error', message: 'Your cart is empty.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const [settings, user] = await Promise.all([
     SiteSetting.getSingleton(),
@@ -87,7 +96,7 @@ exports.checkout = async (req, res) => {
   if (lines.some((line) => !line || !line.price)) {
     req.session.cosmeticCart = [];
     req.session.flash = { type: 'error', message: 'A cart item is no longer available. Please add it again.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const total = lines.reduce((sum, line) => sum + line.price, 0);
   try {
@@ -98,7 +107,7 @@ exports.checkout = async (req, res) => {
     }));
     await User.updateOne({ _id: user._id }, { $push: { ownedCosmetics: { $each: inventory } } });
     try {
-      await debitWaves({
+      const debitedUser = await debitWaves({
         userId: user._id, amount: total,
         description: `Crowdwide Store: ${lines.length} cosmetic item(s)`,
         reason: 'Cosmetic cart checkout',
@@ -111,10 +120,11 @@ exports.checkout = async (req, res) => {
     }
     req.session.cosmeticCart = [];
     req.session.flash = { type: 'success', message: 'Purchase complete! Choose a cosmetic below and apply it to your profile.' };
-    return res.redirect(`/store?acquired=${encodeURIComponent(lines[0].item.id)}`);
+    const purchased = lines.map(({ item, months }, index) => ({ id: item.id, name: item.name, type: item.type, months, expiresAt: inventory[index].expiresAt }));
+    return sendStoreJson(req, res, 200, { ok: true, message: req.session.flash.message, balance: debitedUser.wavesBalance, purchased, cart: cartSnapshot(req) }) || res.redirect(`/store?acquired=${encodeURIComponent(lines[0].item.id)}`);
   } catch (error) {
     req.session.flash = { type: 'error', message: /insufficient|temporarily|not found/i.test(error.message) ? error.message : 'Checkout could not be completed. Please try again.' };
-    return redirectStore(req, res);
+    return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
 };
 
@@ -188,7 +198,8 @@ exports.equip = async (req, res) => {
   req.session.flash = user
     ? { type: 'success', message: `${item.name} applied to your profile.` }
     : { type: 'error', message: 'This cosmetic is not in your active collection.' };
-  return res.redirect(safeReturnTo(req.body.returnTo));
+  if (!user) return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || res.redirect(safeReturnTo(req.body.returnTo));
+  return sendStoreJson(req, res, 200, { ok: true, message: req.session.flash.message, id: item.id, type: item.type }) || res.redirect(safeReturnTo(req.body.returnTo));
 };
 
 exports.unequip = async (req, res) => {
