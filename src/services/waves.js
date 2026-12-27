@@ -297,9 +297,7 @@ async function rewardWavesForAction({ userId, actorId = null, action, referenceT
   const randomValue = minimum + (Math.random() * (maximum - minimum));
   let rewardMultiplier = 1;
   if (['post', 'receivedLike'].includes(action)) {
-    const equipped = await User.findById(userId)
-      .select('equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt')
-      .lean();
+    const equipped = await User.findById(userId);
     const activeAt = (cosmetic, expiry) => Boolean(cosmetic && (!expiry || new Date(expiry) > now));
     if (activeAt(equipped?.equippedAvatarCosmetic, equipped?.equippedAvatarCosmeticExpiresAt)
       || activeAt(equipped?.equippedBannerCosmetic, equipped?.equippedBannerCosmeticExpiresAt)) rewardMultiplier = 1.2;
