@@ -183,6 +183,17 @@ if (composer) {
     if (link.dataset.composerPrefill) fillComposer(link.dataset.composerPrefill);
     else setComposerOpen(true);
   }));
+  // The server has already consumed the event query to populate this composer.
+  // Remove it from the address bar so a refresh/back-forward navigation cannot
+  // silently seed the same event text again. Keep the hidden eventId for this post.
+  const initialEventId = composer.querySelector('input[name="eventId"]')?.value;
+  if (initialEventId && window.location.search) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('event') === initialEventId) {
+      url.searchParams.delete('event');
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }
   if (composer.dataset.prefill) fillComposer(composer.dataset.prefill);
   const typeSelect = composer.querySelector('select[name="type"]');
   const communitySelect = composer.querySelector('[data-community-select]');
