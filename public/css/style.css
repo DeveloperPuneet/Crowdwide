@@ -3622,3 +3622,12 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   .landing-discovery-grid { grid-template-columns: minmax(0, 1fr); }
   .landing-discovery-card { padding: 14px; }
 }
+
+
+/* Low-friction composer mode switch: Post automatically becomes Article after the post limit. */
+.composer-type-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--bd-1);border-radius:12px;background:var(--sf-2)}
+.composer-type-switch button{display:grid;gap:2px;padding:7px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tx-mid);font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:left}
+.composer-type-switch button small{font-size:9px;font-weight:600;color:var(--tx-faint)}
+.composer-type-switch button.is-active{border-color:#8d80e955;background:linear-gradient(120deg,#7568cf2b,#3e4b762b);color:var(--tx-hi)}
+.composer-type-switch button.is-active small{color:#c4b9ff}
+@media(max-width:520px){.composer-type-switch{width:100%}.composer-type-switch button{flex:1}}
