@@ -1795,41 +1795,45 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     return payload;
   };
   const make = (tag, cls, value) => { const node = document.createElement(tag); if (cls) node.className = cls; if (value !== undefined) node.textContent = value; return node; };
+  const readCart = () => {
+    const lines = [...(cart?.querySelectorAll('[data-cart-line]') || [])].map((row, index) => ({
+      key: String(index), id: row.dataset.cartId, name: row.dataset.cartName,
+      months: Number(row.dataset.cartMonths), price: Number(row.dataset.cartPrice)
+    })).filter((line) => line.id);
+    return { lines, count: lines.length, total: lines.reduce((sum, line) => sum + line.price, 0) };
+  };
   const updateCart = (snapshot) => {
     if (!cart || !snapshot) return;
     const count = cart.querySelector('[data-store-cart-count]');
     if (count) count.textContent = String(snapshot.count);
-    let lines = cart.querySelector('[data-store-cart-lines]');
-    if (lines) lines.remove();
-    let empty = cart.querySelector('[data-store-cart-empty]');
-    if (empty) empty.remove();
-    let total = cart.querySelector('[data-store-cart-total]');
-    if (total) total.remove();
-    let checkout = cart.querySelector('[data-store-checkout-form]');
-    if (checkout) checkout.remove();
+    const content = cart.querySelector('[data-store-cart-content]');
+    if (!content) return;
+    content.replaceChildren();
     if (!snapshot.count) {
-      empty = make('div', 'store-cart-empty'); empty.dataset.storeCartEmpty = '';
+      const empty = make('div', 'store-cart-empty');
+      empty.dataset.storeCartEmpty = '';
       empty.append(make('span', '', '🛍️'), make('strong', '', 'Your cart is waiting'), make('p', '', 'Add a companion or a banner effect to get started.'));
-      cart.querySelector('.store-cart-head')?.after(empty);
+      content.append(empty);
       return;
     }
-    lines = make('div', 'store-cart-lines'); lines.dataset.storeCartLines = '';
+    const lines = make('div', 'store-cart-lines'); lines.dataset.storeCartLines = '';
     snapshot.lines.forEach((line) => {
-      const row = make('div', 'store-cart-line'); row.dataset.cartLine = '';
+      const row = make('div', 'store-cart-line'); row.dataset.cartLine = ''; row.dataset.cartId = line.id; row.dataset.cartName = line.name; row.dataset.cartMonths = String(line.months); row.dataset.cartPrice = String(line.price);
       const meta = make('div'); meta.append(make('strong', '', line.name), make('small', '', line.months + ' month' + (line.months === 1 ? '' : 's')));
       row.append(meta, make('b', '', money(line.price) + ' Waves'));
       const remove = make('form'); remove.method = 'post'; remove.action = '/store/cart/remove'; remove.dataset.storeAsync = '';
       const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
       const index = make('input'); index.type = 'hidden'; index.name = 'index'; index.value = line.key;
-      const button = make('button', '', '×'); button.type = 'submit'; button.setAttribute('aria-label', 'Remove ' + line.name);
+      const button = make('button', '', '×'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending); button.setAttribute('aria-label', 'Remove ' + line.name);
       remove.append(token, index, button); row.append(remove); lines.append(row);
     });
-    cart.querySelector('.store-cart-head')?.after(lines);
-    total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
+    const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.dataset.total = String(snapshot.total);
+    total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
-    const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit';
-    form.append(token, button); cart.querySelector('.store-cart-terms')?.before(total, form);
+    const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending);
+    form.append(token, button);
+    content.append(lines, total, form);
   };
   const makeEquipForm = (id) => {
     const form = make('form'); form.method = 'post'; form.action = '/store/equip'; form.dataset.storeAsync = '';
@@ -1861,6 +1865,19 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     if (button?.disabled) return;
     const original = button?.textContent;
     if (button) { button.disabled = true; button.textContent = 'Please wait…'; }
+    const isAddToCart = form.action.endsWith('/cart/add');
+    const previousCart = isAddToCart ? readCart() : null;
+    if (isAddToCart) {
+      const card = form.closest('[data-store-product]');
+      const selected = form.querySelector('select[name="months"] option:checked');
+      const id = form.querySelector('input[name="cosmeticId"]')?.value;
+      const name = card?.querySelector('h3')?.textContent?.trim() || 'Decoration';
+      const months = Number(selected?.value || 1);
+      const price = Number(selected?.dataset.price || 0);
+      if (id && price > 0 && previousCart.count < 20) {
+        updateCart({ lines: [...previousCart.lines, { key: String(previousCart.count), id, name, months, price }], count: previousCart.count + 1, total: previousCart.total + price, pending: true });
+      }
+    }
     try {
       const result = await post(form);
       notice(result.message || 'Done.', 'success');
@@ -1877,6 +1894,13 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
           const copy = make('div'); copy.append(make('span', 'store-kicker', 'JUST ADDED TO YOUR COLLECTION'), make('h2', '', 'Your new decorations are ready!'), make('p', '', 'Choose Apply on any card to equip it instantly.'));
           prompt.append(copy); root.querySelector('.store-layout')?.before(prompt);
         }
+      } else if (form.action.endsWith('/gift')) {
+        const balance = root.querySelector('[data-store-balance]');
+        if (balance && Number.isFinite(Number(result.balance))) balance.textContent = '〰 ' + money(result.balance);
+        form.reset();
+        const sendButton = button;
+        if (sendButton) sendButton.textContent = 'Gift sent ✓';
+        notice(result.message, 'success');
       } else if (form.action.endsWith('/equip-all')) {
         root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));
         const avatarCard = result.avatarId ? root.querySelector('[data-store-product][data-store-id="' + CSS.escape(result.avatarId) + '"]') : null;
@@ -1891,6 +1915,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
         root.querySelectorAll('.store-product form[action="/store/equip"] button').forEach((node) => { if (node !== button) node.textContent = 'Apply on my profile'; });
       }
     } catch (error) {
+      if (isAddToCart && previousCart) updateCart(previousCart);
       notice(error.message, 'error');
       if (button) button.textContent = original || 'Try again';
     } finally {
