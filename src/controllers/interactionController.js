@@ -900,11 +900,17 @@ exports.postDetail = async (req, res) => {
   }
   const totalComments = await Comment.countDocuments({ post: post._id });
   const commentPageSize = 15;
-  const commentFilter = { post: post._id, parent: null, ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}) };
-  const rootRows = await Comment.find(commentFilter).sort({ createdAt: -1, _id: -1 }).limit(commentPageSize)
+  const commentFilter = {
+    post: post._id, parent: null,
+    ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}),
+    ...(blockedIds.length ? { author: { $nin: blockedIds } } : {})
+  };
+  const rootCandidates = await Comment.find(commentFilter).sort({ createdAt: -1, _id: -1 }).limit(commentPageSize + 1)
     .populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
-  const visibleRoots = rootRows.filter((comment) => !blockedIds.includes(String(comment.author?._id)));
+  const hasMoreComments = rootCandidates.length > commentPageSize;
+  const rootRows = rootCandidates.slice(0, commentPageSize);
+  const visibleRoots = rootRows;
   const rootIds = visibleRoots.map((comment) => comment._id);
   const replyCounts = rootIds.length ? await Comment.aggregate([
     { $match: { parent: { $in: rootIds } } },
@@ -923,7 +929,8 @@ exports.postDetail = async (req, res) => {
     visibleRoots.unshift(pinnedComment);
   }
   const comments = visibleRoots;
-  const hasMoreComments = await Comment.countDocuments(commentFilter) > commentPageSize;
+  const lastRoot = rootRows[rootRows.length - 1];
+  const nextCommentCursor = lastRoot ? { date: new Date(lastRoot.createdAt).toISOString(), id: String(lastRoot._id) } : null;
   let relatedPosts = [];
   try {
     relatedPosts = await relatedPostsFor(post, viewerId, blockedIds);
@@ -980,6 +987,7 @@ exports.postDetail = async (req, res) => {
     commentTree,
     hasMoreComments,
     commentPageSize,
+    nextCommentCursor,
     canPinComments,
     postModerationRole
   });
@@ -991,8 +999,9 @@ const REPLY_PAGE_SIZE = 5;
 async function attachReplyCounts(rows, blockedIds = [], excludedCommentId = null) {
   const ids = rows.map((row) => row._id);
   if (!ids.length) return rows;
+  const blockedObjectIds = blockedIds.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(id));
   const counts = await Comment.aggregate([
-    { $match: { parent: { $in: ids }, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}), ...(excludedCommentId ? { _id: { $ne: excludedCommentId } } : {}) } },
+    { $match: { parent: { $in: ids }, ...(blockedObjectIds.length ? { author: { $nin: blockedObjectIds } } : {}), ...(excludedCommentId ? { _id: { $ne: excludedCommentId } } : {}) } },
     { $group: { _id: '$parent', count: { $sum: 1 } } }
   ]);
   const byParent = new Map(counts.map((row) => [String(row._id), row.count]));
@@ -1015,15 +1024,30 @@ exports.commentThread = async (req, res) => {
   if (!(await canAccessPost(post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
-  const filter = { post: req.params.id, parent: null, ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}), ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
-  const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
-  const rows = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
-    .skip(skip).limit(COMMENT_PAGE_SIZE).populate('author', 'name profilePicture')
+  const before = req.query.before ? new Date(req.query.before) : null;
+  const beforeId = req.query.beforeId;
+  if (req.query.before && (!before || Number.isNaN(before.getTime()) || !mongoose.isValidObjectId(beforeId))) {
+    return res.status(400).json({ html: '', hasMore: false, error: 'Invalid comment cursor.' });
+  }
+  const filter = {
+    post: req.params.id, parent: null,
+    ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}),
+    ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}),
+    ...(before ? { $or: [
+      { createdAt: { $lt: before } },
+      { createdAt: before, _id: { $lt: beforeId } }
+    ] } : {})
+  };
+  const candidates = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
+    .limit(COMMENT_PAGE_SIZE + 1).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
+  const hasMore = candidates.length > COMMENT_PAGE_SIZE;
+  const rows = candidates.slice(0, COMMENT_PAGE_SIZE);
   const visible = await attachReplyCounts(rows, blockedIds, post.pinnedComment);
   const html = await renderCommentRows(res, visible, post, req.session.user?.id);
-  const total = await Comment.countDocuments(filter);
-  res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length });
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? { date: new Date(last.createdAt).toISOString(), id: String(last._id) } : null;
+  res.json({ html, hasMore, nextCursor });
 };
 
 exports.commentReplies = async (req, res) => {
@@ -1033,16 +1057,31 @@ exports.commentReplies = async (req, res) => {
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
   if (blockedIds.includes(String(parent.author))) return res.status(404).json({ html: '', hasMore: false });
-  const filter = { post: parent.post._id, parent: parent._id, ...(parent.post.pinnedComment ? { _id: { $ne: parent.post.pinnedComment } } : {}), ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
-  const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
-  const rows = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
-    .skip(skip).limit(REPLY_PAGE_SIZE).populate('author', 'name profilePicture')
+  const after = req.query.after ? new Date(req.query.after) : null;
+  const afterId = req.query.afterId;
+  if (req.query.after && (!after || Number.isNaN(after.getTime()) || !mongoose.isValidObjectId(afterId))) {
+    return res.status(400).json({ html: '', hasMore: false, error: 'Invalid reply cursor.' });
+  }
+  const filter = {
+    post: parent.post._id, parent: parent._id,
+    ...(parent.post.pinnedComment ? { _id: { $ne: parent.post.pinnedComment } } : {}),
+    ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}),
+    ...(after ? { $or: [
+      { createdAt: { $gt: after } },
+      { createdAt: after, _id: { $gt: afterId } }
+    ] } : {})
+  };
+  const candidates = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
+    .limit(REPLY_PAGE_SIZE + 1).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
+  const hasMore = candidates.length > REPLY_PAGE_SIZE;
+  const rows = candidates.slice(0, REPLY_PAGE_SIZE);
   const visible = await attachReplyCounts(rows, blockedIds, parent.post.pinnedComment);
   const parentDepth = Math.max(0, Math.min(3, Number.parseInt(req.query.depth, 10) || 0));
   const html = await renderCommentRows(res, visible, parent.post, req.session.user?.id, parentDepth + 1);
-  const total = await Comment.countDocuments(filter);
-  res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length, total });
+  const last = rows[rows.length - 1];
+  const nextCursor = last ? { date: new Date(last.createdAt).toISOString(), id: String(last._id) } : null;
+  res.json({ html, hasMore, nextCursor });
 };
 
 const NOTIFICATION_PAGE_SIZE = 40;
