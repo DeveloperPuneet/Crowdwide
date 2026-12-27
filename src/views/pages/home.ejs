@@ -63,8 +63,8 @@
     <div class="landing-discovery-grid">
       <section class="landing-discovery-column" aria-labelledby="landing-latest-title">
         <div class="landing-discovery-heading"><h3 id="landing-latest-title">Latest posts</h3><a href="/posts">Explore all <span aria-hidden="true">→</span></a></div>
-        <% if (latestPosts?.length) { %>
-          <% latestPosts.forEach((post) => { %>
+        <% if ((locals.latestPosts || []).length) { %>
+          <% (locals.latestPosts || []).forEach((post) => { %>
           <a class="landing-discovery-card" href="/posts/<%= post._id %>">
             <div class="landing-discovery-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><strong><%= post.author?.name || 'Crowdwide member' %></strong><span><%= post.type === 'article' ? 'Article' : post.type === 'poll' ? 'Poll' : 'Post' %></span></div>
             <p><%= preview(post.body, 150) %></p>
@@ -77,8 +77,8 @@
       </section>
       <section class="landing-discovery-column" aria-labelledby="landing-trending-title">
         <div class="landing-discovery-heading"><h3 id="landing-trending-title">Trending discussions</h3><a href="/posts">Join in <span aria-hidden="true">→</span></a></div>
-        <% if (trendingPosts?.length) { %>
-          <% trendingPosts.forEach((post) => { %>
+        <% if ((locals.trendingPosts || []).length) { %>
+          <% (locals.trendingPosts || []).forEach((post) => { %>
           <a class="landing-discovery-card" href="/posts/<%= post._id %>">
             <div class="landing-discovery-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><strong><%= post.author?.name || 'Crowdwide member' %></strong><span><%= post.isLatest ? 'Just posted' : 'Active discussion' %></span></div>
             <p><%= preview(post.body, 150) %></p>
