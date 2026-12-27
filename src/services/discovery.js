@@ -8,17 +8,33 @@ function toObjectIds(ids = []) {
   return ids.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(String(id)));
 }
 
-async function getViralPosts(limit = 4) {
+async function getViralPosts(limit = 4, { excludeCommunities = [], excludeAuthors = [] } = {}) {
+  const now = new Date();
   return Post.aggregate([
-    { $match: { status: 'published' } },
+    { $match: {
+      status: 'published',
+      moderationStatus: { $ne: 'reported' },
+      community: { $nin: excludeCommunities },
+      author: { $nin: excludeAuthors },
+      $or: [
+        { body: { $nin: [null, ''] } },
+        { 'poll.question': { $nin: [null, ''] } },
+        { 'media.0': { $exists: true } }
+      ]
+    } },
     { $addFields: { likesTotal: { $size: { $ifNull: ['$likes', []] } } } },
     { $lookup: { from: 'communities', localField: 'community', foreignField: '_id', as: 'communityDoc' } },
     { $match: { $or: [{ community: null }, { 'communityDoc.isPrivate': false }] } },
-    { $sort: { likesTotal: -1, createdAt: -1 } },
-    { $limit: limit },
     { $lookup: { from: 'users', localField: 'author', foreignField: '_id', as: 'authorDoc' } },
     { $unwind: '$authorDoc' },
-    { $project: { body: 1, type: 1, likesTotal: 1, createdAt: 1, hashtags: 1, author: { _id: '$authorDoc._id', name: '$authorDoc.name', profilePicture: '$authorDoc.profilePicture' } } }
+    { $match: { 'authorDoc.isVerified': true, $or: [
+      { 'authorDoc.suspendedUntil': { $exists: false } },
+      { 'authorDoc.suspendedUntil': null },
+      { 'authorDoc.suspendedUntil': { $lte: now } }
+    ] } },
+    { $sort: { likesTotal: -1, createdAt: -1 } },
+    { $limit: limit },
+    { $project: { body: 1, poll: 1, media: 1, type: 1, likesTotal: 1, createdAt: 1, hashtags: 1, author: { _id: '$authorDoc._id', name: '$authorDoc.name', profilePicture: '$authorDoc.profilePicture' } } }
   ]);
 }
 
