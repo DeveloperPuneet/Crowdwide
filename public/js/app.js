@@ -1883,7 +1883,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
         const bannerCard = result.bannerId ? root.querySelector('[data-store-product][data-store-id="' + CSS.escape(result.bannerId) + '"]') : null;
         avatarCard?.classList.add('is-equipped'); bannerCard?.classList.add('is-equipped');
         if (button) button.textContent = 'Applied ✓';
-      } } else if (form.action.endsWith('/equip')) {
+      } else if (form.action.endsWith('/equip')) {
         const card = form.closest('[data-store-product]');
         root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));
         card?.classList.add('is-equipped');
