@@ -12,7 +12,7 @@ const isActive = (entry) => !entry.expiresAt || new Date(entry.expiresAt) > new 
 const hasActive = (user, id) => (user.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && isActive(entry));
 const expiryFrom = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date; };
 const redirectStore = (req, res) => res.redirect('/store');
-const safeReturnTo = (value) => /^\\/u\\/[a-f0-9]{12,32}(?:\\?.*)?$/i.test(String(value || '')) ? String(value) : '/store';
+const safeReturnTo = (value) => { const path = String(value || ''); const id = path.slice(3).split(/[?#]/)[0]; return path.startsWith('/u/') && /^[a-f0-9]{12,32}$/i.test(id) ? path : '/store'; };
 
 exports.store = async (req, res) => {
   const [user, settings] = await Promise.all([
@@ -53,7 +53,7 @@ exports.addToCart = async (req, res) => {
   }
   req.session.cosmeticCart.push({ cosmeticId: item.id, months });
   req.session.flash = { type: 'success', message: `${item.name} added to your cart.` };
-  return redirectStore(req, res);
+  return res.redirect(safeReturnTo(req.body.returnTo));
 };
 
 exports.removeFromCart = (req, res) => {
