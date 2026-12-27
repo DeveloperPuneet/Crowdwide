@@ -53,7 +53,9 @@ router.get('/badges', requireAuth, requireVerified, badgeController.badgesPage);
 router.post('/setup/dismiss', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, badgeController.dismissSetup);
 router.get('/wallet', requireAuth, requireVerified, wavesController.wallet);
 router.get('/store', requireAuth, requireVerified, storeController.store);
-router.post('/store/purchase', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.purchase);
+router.post('/store/cart/add', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.addToCart);
+router.post('/store/cart/remove', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.removeFromCart);
+router.post('/store/checkout', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.checkout);
 router.post('/store/gift', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.gift);
 router.post('/store/equip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.equip);
 router.post('/store/unequip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.unequip);
@@ -202,6 +204,7 @@ router.get('/admin/blocked-ips', requireAuth, requireVerified, requireAdmin, req
 router.post('/admin/blocked-ips/unblock', requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin'), csrfSynchronisedProtection, adminController.unblockIp);
 const adminOnly = [requireAuth, requireVerified, requireAdmin, requirePanelPassword('admin')];
 const eventForm = [eventUpload, csrfSynchronisedProtection, handleUploadError, validateEventUpload, scanUploadsForViruses];
+router.post('/admin/store/pricing', adminOnly, csrfSynchronisedProtection, interactionLimiter, adminController.updateCosmeticPricing);
 router.post('/admin/events', adminOnly, eventForm, eventController.save);
 router.get('/admin/events/:id/mail-preview', adminOnly, eventController.mailPreview);
 router.post('/admin/events/:id', adminOnly, eventForm, eventController.save);
