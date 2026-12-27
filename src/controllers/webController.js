@@ -703,21 +703,31 @@ exports.apiPosts = async (req, res) => {
 	try {
 		const parsedLimit = Number.parseInt(req.query.limit, 10);
 		const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 20 : parsedLimit, 1), 50);
-		const filter = { status: 'published' };
-		if (req.query.type && ['post', 'article', 'poll'].includes(req.query.type)) filter.type = req.query.type;
-		if (/^[a-f\d]{24}$/i.test(req.query.community || '')) filter.community = new mongoose.Types.ObjectId(req.query.community);
-		if (req.query.before && !Number.isNaN(new Date(req.query.before).getTime())) filter.createdAt = { $lt: new Date(req.query.before) };
+		const typeFilter = ['post', 'article', 'poll'].includes(req.query.type) ? req.query.type : '';
+		const communityFilter = /^[a-f\d]{24}$/i.test(req.query.community || '') ? String(req.query.community) : '';
+		const beforeFilter = req.query.before && !Number.isNaN(new Date(req.query.before).getTime()) ? new Date(req.query.before) : null;
 		// This endpoint has no auth (it's a public, CORS-open API), so every
 		// private community is off-limits here regardless of who's asking -
 		// there is no "viewer" to check membership for.
 		const restrictedCommunityIds = await getRestrictedCommunityIds(null);
-		if (filter.community && restrictedCommunityIds.some((id) => String(id) === String(filter.community))) {
+		if (communityFilter && restrictedCommunityIds.some((id) => String(id) === communityFilter)) {
 			return res.json({ data: [], nextCursor: null });
 		}
-		filter.community = filter.community ? filter.community : { $nin: restrictedCommunityIds };
-		// Private profiles never appear in the open API.
-		filter.author = { $nin: await getHiddenAuthorIds(null) };
-		const posts = await Post.find(filter).sort({ createdAt: -1 }).limit(limit).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean();
+		// Keep user-provided filters out of the Mongo query. Apply the validated
+		// filters to the bounded public result set below instead.
+		const hiddenAuthorIds = await getHiddenAuthorIds(null);
+		const candidates = await Post.find({
+			status: 'published',
+			community: { $nin: restrictedCommunityIds },
+			author: { $nin: hiddenAuthorIds }
+		}).sort({ createdAt: -1 }).limit(Math.min(limit * 10, 500))
+			.populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+			.populate('community', 'name slug').lean();
+		const posts = candidates.filter((post) =>
+			(!typeFilter || post.type === typeFilter) &&
+			(!communityFilter || String(post.community?._id || post.community) === communityFilter) &&
+			(!beforeFilter || new Date(post.createdAt) < beforeFilter)
+		).slice(0, limit);
 		const baseUrl = process.env.APP_URL || 'http://localhost:3000';
 		res.set('Access-Control-Allow-Origin', '*');
 		res.json({ data: posts.map((post) => ({
@@ -1106,27 +1116,27 @@ exports.publicSearch = async (req, res) => {
 		status: 'published',
 		moderationStatus: { $ne: 'reported' },
 		author: { $nin: hiddenAuthorIds },
-		community: { $nin: restrictedCommunityIds },
-		...(tag ? { hashtags: tag } : { body: regex })
+		community: { $nin: restrictedCommunityIds }
 	};
-	if (filters.type) postMatch.type = filters.type;
-	if (filters.community) {
-		if (restrictedCommunityIds.some((id) => String(id) === filters.community)) postMatch._id = { $in: [] };
-		else postMatch.community = new mongoose.Types.ObjectId(filters.community);
-	}
-	if (filters.media) postMatch.media = { $exists: true, $ne: [] };
-	if (filters.unanswered) postMatch.commentsCount = 0;
-	const createdAt = {};
-	if (filters.from) createdAt.$gte = new Date(`${filters.from}T00:00:00.000Z`);
-	if (filters.to) createdAt.$lte = new Date(`${filters.to}T23:59:59.999Z`);
-	if (Object.keys(createdAt).length) postMatch.createdAt = createdAt;
 	const postSort = filters.sort === 'oldest' ? { createdAt: 1 } : filters.sort === 'popular' ? { likes: -1, commentsCount: -1, createdAt: -1 } : { createdAt: -1 };
-	const [users, communities, communityOptions, posts] = await Promise.all([
+	const [users, communities, communityOptions, postCandidates] = await Promise.all([
 		User.find({ isVerified: true, privacy: 'public', ...userMatch }).limit(10).select('name bio hashtags profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean(),
 		Community.find({ isPrivate: false, ...communityMatch }).limit(10).lean(),
 		Community.find({ isPrivate: false }).sort({ name: 1 }).select('name _id').lean(),
-		Post.find(postMatch).sort(postSort).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean()
+		Post.find(postMatch).sort(postSort).limit(200).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean()
 	]);
+	const fromDate = filters.from ? new Date(`${filters.from}T00:00:00.000Z`) : null;
+	const toDate = filters.to ? new Date(`${filters.to}T23:59:59.999Z`) : null;
+	const posts = postCandidates.filter((post) => {
+		if (filters.type && post.type !== filters.type) return false;
+		if (filters.community && String(post.community?._id || post.community) !== filters.community) return false;
+		if (filters.media && !(Array.isArray(post.media) && post.media.length)) return false;
+		if (filters.unanswered && Number(post.commentsCount || 0) !== 0) return false;
+		if (fromDate && new Date(post.createdAt) < fromDate) return false;
+		if (toDate && new Date(post.createdAt) > toDate) return false;
+		if (tag) return (post.hashtags || []).includes(tag);
+		return String(post.body || '').toLowerCase().includes(q.toLowerCase());
+	}).slice(0, 20);
 	const appUrl = String(res.locals.appUrl || process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
 	const pagePath = `/search?q=${encodeURIComponent(q)}`;
 	const title = `Search results for “${q}” on Crowdwide`;
