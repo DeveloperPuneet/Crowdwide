@@ -67,10 +67,10 @@ async function notifyMessage({ recipient, actor, text, actorName, url }) {
 
 async function pageOfMessages(Model, filter, { after, before }) {
   if (after) {
-    return { rows: await Model.find({ ...filter, _id: { $gt: after } }).sort({ _id: 1 }).limit(50).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean(), hasMore: false };
+    return { rows: await Model.find({ ...filter, _id: { $gt: after } }).sort({ _id: 1 }).limit(50).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean(), hasMore: false };
   }
   const query = before ? { ...filter, _id: { $lt: before } } : filter;
-  const rows = await Model.find(query).sort({ _id: -1 }).limit(PAGE_SIZE + 1).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean();
+  const rows = await Model.find(query).sort({ _id: -1 }).limit(PAGE_SIZE + 1).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean();
   return { rows: rows.slice(0, PAGE_SIZE).reverse(), hasMore: rows.length > PAGE_SIZE };
 }
 
@@ -79,8 +79,8 @@ async function pageAroundMessage(Model, filter, focusId) {
   if (!target) return pageOfMessages(Model, filter, {});
   const halfPage = Math.ceil(PAGE_SIZE / 2);
   const [before, fromTarget] = await Promise.all([
-    Model.find({ ...filter, _id: { $lt: target._id } }).sort({ _id: -1 }).limit(halfPage + 1).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean(),
-    Model.find({ ...filter, _id: { $gte: target._id } }).sort({ _id: 1 }).limit(halfPage).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean()
+    Model.find({ ...filter, _id: { $lt: target._id } }).sort({ _id: -1 }).limit(halfPage + 1).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean(),
+    Model.find({ ...filter, _id: { $gte: target._id } }).sort({ _id: 1 }).limit(halfPage).select('-attachment.data').populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate({ path: 'replyTo', select: 'body sender', populate: { path: 'sender', select: 'name' } }).lean()
   ]);
   return { rows: [...before.slice(0, halfPage).reverse(), ...fromTarget], hasMore: before.length > halfPage };
 }
@@ -194,7 +194,7 @@ const dmFilter = (a, b) => ({ $or: [{ sender: a, recipient: b }, { sender: b, re
 
 async function loadDmPerson(req) {
   const userId = req.session.user.id;
-  const person = await User.findById(req.params.id).select('name profilePicture equippedAvatarCosmetic blockedUsers isVerified').lean();
+  const person = await User.findById(req.params.id).select('name profilePicture equippedAvatarCosmetic blockedUsers isVerified equippedAvatarCosmeticExpiresAt').lean();
   if (!person || String(person._id) === String(userId)) return { person: null };
   const viewer = await User.findById(userId).select('blockedUsers acceptedDmFrom declinedDmFrom').lean();
   const blocked = (viewer?.blockedUsers || []).some((id) => String(id) === String(person._id)) || (person.blockedUsers || []).some((id) => String(id) === String(userId));
@@ -431,7 +431,7 @@ exports.dmRequestRespond = async (req, res) => {
 // ---- group chats ----------------------------------------------------------
 
 async function loadGroup(req) {
-  const group = await GroupConversation.findById(req.params.id).populate('members', 'name profilePicture equippedAvatarCosmetic').lean();
+  const group = await GroupConversation.findById(req.params.id).populate('members', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
   if (!group || !memberOf(group, req.session.user.id)) return null;
   return group;
 }
