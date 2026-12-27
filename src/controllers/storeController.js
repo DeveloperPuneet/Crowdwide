@@ -16,7 +16,7 @@ const safeReturnTo = (value) => { const path = String(value || ''); const id = p
 
 exports.store = async (req, res) => {
   const [user, settings] = await Promise.all([
-    User.findById(req.session.user.id).select('name profilePicture wavesBalance ownedCosmetics equippedAvatarCosmetic equippedBannerCosmetic').lean(),
+    User.findById(req.session.user.id).select('name profilePicture bannerImage wavesBalance ownedCosmetics equippedAvatarCosmetic equippedBannerCosmetic').lean(),
     SiteSetting.getSingleton()
   ]);
   if (!user) return res.redirect('/dashboard');
