@@ -10,13 +10,14 @@
     target.appendChild(template.content);
   }
 
-  async function loadBatch(button, target) {
+  async function loadBatch(button, target, extra = {}) {
     const skip = Number(button.dataset.skip) || 0;
     button.disabled = true;
     const oldLabel = button.textContent;
     button.textContent = 'Loading…';
     try {
-      const url = button.dataset.url + '?skip=' + encodeURIComponent(skip);
+      const params = new URLSearchParams({ skip: String(skip), ...extra });
+      const url = button.dataset.url + '?' + params.toString();
       const response = await fetch(url, { credentials: 'same-origin', headers });
       if (!response.ok) throw new Error('Could not load this conversation.');
       const data = await response.json();
@@ -48,7 +49,7 @@
       toggle.setAttribute('aria-expanded', 'true');
       if (hide) hide.hidden = false;
       if (toggle.dataset.loaded !== '1') {
-        const data = await loadBatch(toggle, replies);
+        const data = await loadBatch(toggle, replies, { depth: toggle.dataset.depth || '0' });
         if (!data) {
           replies.hidden = true;
           toggle.hidden = false;
@@ -84,7 +85,7 @@
       const comment = more.closest('[data-comment-id]');
       const replies = comment?.querySelector('[data-comment-replies]');
       if (!comment || !replies) return;
-      const data = await loadBatch(more, replies);
+      const data = await loadBatch(more, replies, { depth: more.dataset.depth || '0' });
       if (data && !data.hasMore) more.hidden = true;
       return;
     }
