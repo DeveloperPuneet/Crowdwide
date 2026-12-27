@@ -12,6 +12,7 @@ const isActive = (entry) => !entry.expiresAt || new Date(entry.expiresAt) > new 
 const hasActive = (user, id) => (user.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && isActive(entry));
 const expiryFrom = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date; };
 const redirectStore = (req, res) => res.redirect('/store');
+const safeReturnTo = (value) => /^\\/u\\/[a-f0-9]{12,32}(?:\\?.*)?$/i.test(String(value || '')) ? String(value) : '/store';
 
 exports.store = async (req, res) => {
   const [user, settings] = await Promise.all([
@@ -172,7 +173,7 @@ exports.equip = async (req, res) => {
   req.session.flash = user
     ? { type: 'success', message: `${item.name} applied to your profile.` }
     : { type: 'error', message: 'This cosmetic is not in your active collection.' };
-  return redirectStore(req, res);
+  return res.redirect(safeReturnTo(req.body.returnTo));
 };
 
 exports.unequip = async (req, res) => {
