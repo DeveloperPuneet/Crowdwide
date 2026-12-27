@@ -757,8 +757,11 @@ exports.createCommunity = async (req, res) => {
 const PROFILE_PAGE_SIZE = 20;
 
 exports.profile = async (req, res) => {
-	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
+	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedBannerCosmetic ownedCosmetics bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
+	const cosmeticActive = (id) => (profileUser.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && (!entry.expiresAt || new Date(entry.expiresAt) > new Date()));
+	if (!cosmeticActive(profileUser.equippedAvatarCosmetic)) profileUser.equippedAvatarCosmetic = '';
+	if (!cosmeticActive(profileUser.equippedBannerCosmetic)) profileUser.equippedBannerCosmetic = '';
 	const viewerId = req.session.user.id;
 	const isSelf = String(profileUser._id) === String(viewerId);
 	const viewerAccess = isSelf ? null : await User.findById(viewerId).select('following role').lean();
@@ -884,6 +887,8 @@ exports.profile = async (req, res) => {
 			...(profileUser.profilePicture ? { image: profileUser.profilePicture.startsWith('http') ? profileUser.profilePicture : `${appUrl}${profileUser.profilePicture}` } : {})
 		} : undefined,
 		profileUser: { ...profileUser, followRequests: undefined },
+		cosmeticCatalog: require('../services/cosmeticsCatalog'),
+		activeCosmetics: (profileUser.ownedCosmetics || []).filter((entry) => !entry.expiresAt || new Date(entry.expiresAt) > new Date()),
 		streakInfo: effectiveStreak(profileUser.streak, new Date(), zoneOf(profileUser)),
 		// Everyone sees the badges earned; the owner also sees what is still to earn.
 		badgeList: (() => {
