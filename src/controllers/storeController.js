@@ -31,7 +31,8 @@ exports.store = async (req, res) => {
   const acquired = candidate && activeCosmetics.some((entry) => entry.cosmeticId === candidate.id) ? candidate : null;
   res.render('pages/store', {
     title: 'Crowdwide Store', pagePath: '/store', noIndex: true,
-    catalog, storeUser: user, pricing: settings.cosmeticPricing,
+    catalog: [...catalog].sort((a, b) => ({ pfp: 0, banner: 1, bundle: 2 }[a.type] - { pfp: 0, banner: 1, bundle: 2 }[b.type])),
+    storeUser: user, pricing: settings.cosmeticPricing,
     terms: TERMS, cart, cartTotal, acquired,
     activeCosmetics
   });
