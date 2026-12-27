@@ -16,7 +16,7 @@ function withoutUser(arrayPath, userId, userField = null) {
 async function reconcileCommunityMembers(community) {
   const originalMembers = community.members || [];
   const members = originalMembers.length
-    ? await User.find({ _id: { $in: originalMembers } }).select('name profilePicture').lean()
+    ? await User.find({ _id: { $in: originalMembers } }).select('name profilePicture equippedAvatarCosmetic').lean()
     : [];
   const existingIds = new Map(members.map((member) => [String(member._id), member._id]));
   const validIds = [];
