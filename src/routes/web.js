@@ -113,6 +113,7 @@ router.post('/posts/:id/edit', requireAuth, requireVerified, interactionLimiter,
 router.post('/posts/:id/delete', requireAuth, requireVerified, interactionLimiter, interactionController.deletePost);
 router.post('/posts/:id/moderate', requireAuth, requireVerified, requireModerator, adminController.moderatePost);
 router.get('/posts/:id/comments', interactionController.commentThread);
+router.get('/comments/:id/replies', interactionController.commentReplies);
 router.post('/notifications/read', requireAuth, requireVerified, interactionController.readNotifications);
 router.post('/notifications/mark', requireAuth, requireVerified, interactionLimiter, interactionController.markNotifications);
 router.post('/posts/:id/like', requireAuth, requireVerified, interactionLimiter, interactionController.toggleLike);
