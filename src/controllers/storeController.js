@@ -109,8 +109,9 @@ exports.checkout = async (req, res) => {
       durationMonths: months, purchaseRef: crypto.randomUUID(), source: 'purchase'
     }));
     await User.updateOne({ _id: user._id }, { $push: { ownedCosmetics: { $each: inventory } } });
+    let debitedUser;
     try {
-      const debitedUser = await debitWaves({
+      debitedUser = await debitWaves({
         userId: user._id, amount: total,
         description: `Crowdwide Store: ${lines.length} cosmetic item(s)`,
         reason: 'Cosmetic cart checkout',
