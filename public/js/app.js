@@ -1789,7 +1789,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     node.dataset.kind = kind; node.textContent = message;
   };
   const post = async (form) => {
-    const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+    const response = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || !payload.ok) throw new Error(payload.message || 'That action could not be completed.');
     return payload;
@@ -1877,6 +1877,12 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
           const copy = make('div'); copy.append(make('span', 'store-kicker', 'JUST ADDED TO YOUR COLLECTION'), make('h2', '', 'Your new decorations are ready!'), make('p', '', 'Choose Apply on any card to equip it instantly.'));
           prompt.append(copy); root.querySelector('.store-layout')?.before(prompt);
         }
+      } else if (form.action.endsWith('/equip-all')) {
+        root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));
+        const avatarCard = result.avatarId ? root.querySelector('[data-store-product][data-store-id="' + CSS.escape(result.avatarId) + '"]') : null;
+        const bannerCard = result.bannerId ? root.querySelector('[data-store-product][data-store-id="' + CSS.escape(result.bannerId) + '"]') : null;
+        avatarCard?.classList.add('is-equipped'); bannerCard?.classList.add('is-equipped');
+        if (button) button.textContent = 'Applied ✓';
       } else if (form.action.endsWith('/equip')) {
         const card = form.closest('[data-store-product]');
         root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));

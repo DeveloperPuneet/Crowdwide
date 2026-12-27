@@ -4,6 +4,7 @@ const User = require('../models/User');
 const SiteSetting = require('../models/SiteSetting');
 const { debitWaves } = require('../services/waves');
 const catalog = require('../services/cosmeticsCatalog');
+const Notification = require('../models/Notification');
 
 const TERMS = [1, 3, 6, 8, 12];
 const termKey = (months) => `m${months}`;
@@ -26,7 +27,7 @@ const safeReturnTo = (value) => { const path = String(value || ''); const id = p
 
 exports.store = async (req, res) => {
   const [user, settings] = await Promise.all([
-    User.findById(req.session.user.id).select('name profilePicture bannerImage wavesBalance ownedCosmetics equippedAvatarCosmetic equippedBannerCosmetic').lean(),
+    User.findById(req.session.user.id).select('name profilePicture bannerImage wavesBalance ownedCosmetics equippedAvatarCosmetic equippedBannerCosmetic').populate('ownedCosmetics.giftedBy', 'name username').lean(),
     SiteSetting.getSingleton()
   ]);
   if (!user) return res.redirect('/dashboard');
@@ -38,12 +39,15 @@ exports.store = async (req, res) => {
   const activeCosmetics = (user.ownedCosmetics || []).filter(isActive);
   const candidate = req.query.acquired ? itemById(req.query.acquired) : null;
   const acquired = candidate && activeCosmetics.some((entry) => entry.cosmeticId === candidate.id) ? candidate : null;
+  const giftCandidate = req.query.gift ? itemById(req.query.gift) : null;
+  const giftEntry = giftCandidate && activeCosmetics.find((entry) => entry.cosmeticId === giftCandidate.id && entry.source === 'gift');
+  const giftReceived = giftEntry ? { item: giftCandidate, sender: giftEntry.giftedBy || null } : null;
   res.render('pages/store', {
     title: 'Crowdwide Store', pagePath: '/store', noIndex: true,
     catalog: [...catalog].sort((a, b) => ({ pfp: 0, banner: 1, bundle: 2 }[a.type] - { pfp: 0, banner: 1, bundle: 2 }[b.type])),
     storeUser: user, pricing: settings.cosmeticPricing,
     terms: TERMS, cart, cartTotal, acquired,
-    activeCosmetics
+    activeCosmetics, giftReceived
   });
 };
 
@@ -133,45 +137,23 @@ exports.checkout = async (req, res) => {
 };
 
 exports.gift = async (req, res) => {
-  const item = itemById(req.body.cosmeticId);
-  const months = Number(req.body.months);
+  const item = itemById(req.body.cosmeticId), months = Number(req.body.months);
   const username = String(req.body.recipientUsername || '').trim().toLowerCase().replace(/^@/, '');
-  if (!item || !TERMS.includes(months) || !/^[a-z0-9_]{3,24}$/.test(username)) {
-    req.session.flash = { type: 'error', message: 'Choose a valid cosmetic, term and recipient username.' };
-    return redirectStore(req, res);
-  }
+  if (!item || !TERMS.includes(months) || !/^[a-z0-9_]{3,24}$/.test(username)) { req.session.flash = { type:'error', message:'Choose a valid cosmetic, term and recipient username.' }; return redirectStore(req,res); }
   try {
-    const [recipient, settings] = await Promise.all([
-      User.findOne({ username }).select('_id ownedCosmetics'),
-      SiteSetting.getSingleton()
-    ]);
+    const [recipient,settings,sender] = await Promise.all([User.findOne({username}).select('_id ownedCosmetics'),SiteSetting.getSingleton(),User.findById(req.session.user.id).select('name username')]);
     if (!recipient) throw new Error('No account was found with that username.');
-    if (String(recipient._id) === String(req.session.user.id)) throw new Error('You cannot gift a cosmetic to yourself.');
-    const price = itemPrice(item, months, settings.cosmeticPricing);
-    if (!price) throw new Error('This cosmetic is not currently available.');
-    const expiresAt = expiryFrom(months);
-    const purchaseRef = crypto.randomUUID();
-    const result = await User.updateOne(
-      { _id: recipient._id, ownedCosmetics: { $not: { $elemMatch: { cosmeticId: item.id, $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] } } } },
-      { $push: { ownedCosmetics: { cosmeticId: item.id, acquiredAt: new Date(), expiresAt, durationMonths: months, purchaseRef, source: 'gift' } } }
-    );
-    if (!result.modifiedCount) throw new Error('That person already owns this cosmetic.');
-    try {
-      await debitWaves({
-        userId: req.session.user.id, amount: price,
-        description: `Gift: ${item.name} (${months} months)`,
-        reason: `Cosmetic gift to @${username}`, relatedUserId: recipient._id,
-        referenceType: 'cosmetic-gift', referenceId: new mongoose.Types.ObjectId()
-      });
-    } catch (error) {
-      await User.updateOne({ _id: recipient._id }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});
-      throw error;
-    }
-    req.session.flash = { type: 'success', message: `${item.name} gifted to @${username} for ${months} month(s)!` };
-  } catch (error) {
-    req.session.flash = { type: 'error', message: /insufficient|temporarily|already owns|yourself|username|account|available/i.test(error.message) ? error.message : 'The gift could not be completed. Please try again.' };
-  }
-  return redirectStore(req, res);
+    if (String(recipient._id)===String(req.session.user.id)) throw new Error('You cannot gift a cosmetic to yourself.');
+    const price=itemPrice(item,months,settings.cosmeticPricing); if(!price) throw new Error('This cosmetic is not currently available.');
+    const now=new Date(),expiresAt=expiryFrom(months),purchaseRef=crypto.randomUUID();
+    const added=await User.updateOne({_id:recipient._id,ownedCosmetics:{$not:{$elemMatch:{cosmeticId:item.id,$or:[{expiresAt:null},{expiresAt:{$gt:now}}]}}}},{ $push:{ownedCosmetics:{cosmeticId:item.id,acquiredAt:now,expiresAt,durationMonths:months,purchaseRef,source:'gift',giftedBy:sender._id}}});
+    if(!added.modifiedCount) throw new Error('That person already owns this cosmetic.');
+    try { await debitWaves({userId:req.session.user.id,amount:price,description:`Gift: ${item.name} (${months} months)`,reason:`Cosmetic gift to @${username}`,relatedUserId:recipient._id,referenceType:'cosmetic-gift',referenceId:new mongoose.Types.ObjectId()}); }
+    catch(error){await User.updateOne({_id:recipient._id},{$pull:{ownedCosmetics:{purchaseRef}}}).catch(()=>{});throw error;}
+    await Notification.create({recipient:recipient._id,actor:sender._id,type:'cosmetic_gift',message:`sent you ${item.name} for ${months} month${months===1?'':'s'}. It is now in your Store inventory.`,url:`/store?gift=${encodeURIComponent(item.id)}`}).catch(()=>{});
+    req.session.flash={type:'success',message:`${item.name} gifted to @${username}. They will receive a notification showing it came from you.`};
+  } catch(error){req.session.flash={type:'error',message:/insufficient|temporarily|already owns|yourself|username|account|available/i.test(error.message)?error.message:'The gift could not be completed. Please try again.'};}
+  return redirectStore(req,res);
 };
 
 exports.equip = async (req, res) => {
@@ -204,6 +186,21 @@ exports.equip = async (req, res) => {
     : { type: 'error', message: 'This cosmetic is not in your active collection.' };
   if (!user) return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || res.redirect(safeReturnTo(req.body.returnTo));
   return sendStoreJson(req, res, 200, { ok: true, message: req.session.flash.message, id: item.id, type: item.type }) || res.redirect(safeReturnTo(req.body.returnTo));
+};
+
+
+exports.equipAll = async (req,res) => {
+  const user=await User.findById(req.session.user.id).select('ownedCosmetics').lean();
+  const active=(user?.ownedCosmetics||[]).filter(isActive).map(entry=>({entry,item:itemById(entry.cosmeticId)})).filter(x=>x.item).sort((a,b)=>new Date(b.entry.acquiredAt||0)-new Date(a.entry.acquiredAt||0));
+  const avatar=active.find(x=>x.item.type==='pfp'||x.item.type==='bundle'),banner=active.find(x=>x.item.type==='banner'||x.item.type==='bundle');
+  if(!avatar&&!banner){const message='You do not have any active decorations to apply.';return sendStoreJson(req,res,400,{ok:false,message})||res.redirect('/store');}
+  const updates={};
+  if(avatar){updates.equippedAvatarCosmetic=avatar.item.id;updates.equippedAvatarCosmeticExpiresAt=avatar.entry.expiresAt||null;}
+  if(banner){updates.equippedBannerCosmetic=banner.item.id;updates.equippedBannerCosmeticExpiresAt=banner.entry.expiresAt||null;}
+  await User.updateOne({_id:req.session.user.id},{$set:updates});
+  const message='Your latest avatar decoration and banner have been applied together.';
+  req.session.flash={type:'success',message};
+  return sendStoreJson(req,res,200,{ok:true,message,avatarId:avatar?.item.id||null,bannerId:banner?.item.id||null})||res.redirect('/store');
 };
 
 exports.unequip = async (req, res) => {

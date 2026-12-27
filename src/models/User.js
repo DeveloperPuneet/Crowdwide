@@ -194,7 +194,7 @@ const userSchema = new mongoose.Schema({
   followRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   joinedCommunities: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Community' }],
   // Cosmetics are account-owned inventory; only catalogue IDs are stored, never client-provided effect markup.
-  ownedCosmetics: [{ cosmeticId: { type: String, required: true }, acquiredAt: { type: Date, default: Date.now }, expiresAt: { type: Date, default: null }, durationMonths: { type: Number, default: 0 }, purchaseRef: { type: String, default: '' }, source: { type: String, enum: ['purchase', 'gift'], default: 'purchase' } }],
+  ownedCosmetics: [{ cosmeticId: { type: String, required: true }, acquiredAt: { type: Date, default: Date.now }, expiresAt: { type: Date, default: null }, durationMonths: { type: Number, default: 0 }, purchaseRef: { type: String, default: '' }, source: { type: String, enum: ['purchase', 'gift'], default: 'purchase' }, giftedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null } }],
   equippedAvatarCosmetic: { type: String, default: '' },
   equippedAvatarCosmeticExpiresAt: { type: Date, default: null },
   equippedBannerCosmetic: { type: String, default: '' },

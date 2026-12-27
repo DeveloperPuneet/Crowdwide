@@ -58,6 +58,7 @@ router.post('/store/cart/remove', requireAuth, requireVerified, interactionLimit
 router.post('/store/checkout', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.checkout);
 router.post('/store/gift', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.gift);
 router.post('/store/equip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.equip);
+router.post('/store/equip-all', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.equipAll);
 router.post('/store/unequip', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, storeController.unequip);
 router.post('/wallet/ad-free', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, wavesController.buyAdFree);
 router.post('/wallet/ad-free/cancel', requireAuth, requireVerified, interactionLimiter, csrfSynchronisedProtection, wavesController.cancelAdFree);

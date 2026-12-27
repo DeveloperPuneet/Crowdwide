@@ -1,22 +1,12 @@
-// Crowdwide original 2D cosmetic collection. Pricing and terms remain admin-managed.
+// A focused collection: four atmospheric favourites and five original animal bundles.
 module.exports = [
-{ id:'black-panther-set',name:'Obsidian Panther',type:'bundle',effect:'black-panther',description:'Midnight ears, swept crown tuft, silver whiskers and a slow animated tail, paired with a shadow-silk banner.',rarity:'Mythic' },
-{ id:'lion-set',name:'Solar Crown Lion',type:'bundle',effect:'lion',description:'Layered golden mane, warm ear flicks and a swaying tassel tail with a sunlit savannah banner.',rarity:'Legendary' },
-{ id:'serpent-set',name:'Viper Silk',type:'bundle',effect:'serpent',description:'Sharp eyes, jade scale accents and a curling animated tail, with a deep emerald scale banner.',rarity:'Mythic' },
-{ id:'bat-set',name:'Nocturne Bat',type:'bundle',effect:'bat',description:'Velvet bat ears, delicate wing silhouettes and a moonlit violet banner with drifting stars.',rarity:'Epic' },
-{ id:'owl-set',name:'Moonwatch Owl',type:'bundle',effect:'owl',description:'Feather tufts, luminous amber eyes and soft wing details above a quiet midnight forest banner.',rarity:'Epic' },
-{ id:'mochi-cat',name:'Mochi — The Daydreamer',type:'pfp',effect:'mochi-cat',description:'Cream-and-rose kitten with satin bows, tiny paws and a sleepy, gentle personality.',rarity:'Rare' },
-{ id:'onyx-cat',name:'Onyx — The Night Scout',type:'pfp',effect:'onyx-cat',description:'Ink-black cat with cool teal eyes, silver whiskers and a little moon charm.',rarity:'Epic' },
-{ id:'marmalade-cat',name:'Marmalade — The Spark',type:'pfp',effect:'marmalade-cat',description:'Bright ginger stripes, a playful ear flick and warm amber details full of mischief.',rarity:'Rare' },
-{ id:'luna-cat',name:'Luna — The Stargazer',type:'pfp',effect:'luna-cat',description:'Lavender dusk fur, star pins and a soft orbit of tiny celestial glints.',rarity:'Epic' },
-{ id:'matcha-cat',name:'Matcha — The Calm One',type:'pfp',effect:'matcha-cat',description:'Sage and mint tones, leaf-shaped accents and a peaceful botanical mood.',rarity:'Rare' },
-{ id:'koi-cat',name:'Koi — The Little Artist',type:'pfp',effect:'koi-cat',description:'Porcelain-white fur, coral patches and a flowing koi-ribbon accent.',rarity:'Epic' },
-{ id:'ribbon-kitten',name:'Ribbon Kitten',type:'pfp',effect:'ribbon-kitten',description:'Refined kitten frame with layered satin bows, rosy paws and a tiny gold charm.',rarity:'Epic' },
-{ id:'cloud-nine',name:'Cloud Nine',type:'pfp',effect:'cloud-nine',description:'Pearlescent cloud flourishes and a softly drifting star frame your portrait.',rarity:'Rare' },
-{ id:'sakura-bloom',name:'Sakura Bloom',type:'pfp',effect:'sakura-bloom',description:'Delicate layered cherry blossoms, fine petals and spring-green leaves.',rarity:'Epic' },
-{ id:'cyber-halo',name:'Neon Circuit',type:'pfp',effect:'cyber-halo',description:'Precision-cut cyan and violet circuit halo with animated luminous traces.',rarity:'Mythic' },
-{ id:'velvet-noir',name:'Velvet Nocturne',type:'pfp',effect:'velvet-noir',description:'Midnight lace, a silver crescent and restrained pearl-like glints.',rarity:'Mythic' },
-{ id:'starlight',name:'Starlight Orbit',type:'pfp',effect:'starlight',description:'Fine celestial paths cross behind your portrait with a handful of moving stars.',rarity:'Epic' },
-{ id:'aurora-ring',name:'Aurora Glass',type:'pfp',effect:'aurora-ring',description:'Iridescent mint and lilac halo lines inspired by northern skies.',rarity:'Legendary' },
-{ id:'ember-fox',name:'Ember Fox',type:'pfp',effect:'ember-fox',description:'Copper fox accents, a bright ember tail and warm hand-inked details.',rarity:'Legendary' }
+{id:'cloud-nine',name:'Cloud Nine',type:'pfp',effect:'cloud-nine',description:'Soft pearl clouds, a drifting star and a calm, airy frame around your portrait.',rarity:'Rare'},
+{id:'velvet-nocturne',name:'Velvet Nocturne',type:'pfp',effect:'velvet-nocturne',description:'Midnight lacework, a silver crescent and quiet starlit details.',rarity:'Mythic'},
+{id:'starlight-orbit',name:'Starlight Orbit',type:'pfp',effect:'starlight-orbit',description:'Fine celestial paths, tiny stars and a slow orbital shimmer.',rarity:'Epic'},
+{id:'aurora-glass',name:'Aurora Glass',type:'pfp',effect:'aurora-glass',description:'Iridescent mint and lilac glass rings with a subtle northern-light glow.',rarity:'Legendary'},
+{id:'black-panther',name:'Obsidian Panther',type:'bundle',effect:'black-panther',description:'A sculpted panther mane-frame, alert ears, silver whiskers and a long animated tail, with a shadow-silk banner.',rarity:'Mythic'},
+{id:'lion',name:'Solar Crown Lion',type:'bundle',effect:'lion',description:'A dimensional golden mane, proud crown tufts, warm eyes and a swaying tassel tail, with a sunlit banner.',rarity:'Legendary'},
+{id:'serpent',name:'Viper Silk',type:'bundle',effect:'serpent',description:'Jade scale crest, razor-sharp eyes and a curling serpent tail, with an emerald scale banner.',rarity:'Mythic'},
+{id:'bat',name:'Nocturne Bat',type:'bundle',effect:'bat',description:'Velvet bat ears, dramatic wing-framing and a moonlit violet banner.',rarity:'Epic'},
+{id:'owl',name:'Moonwatch Owl',type:'bundle',effect:'owl',description:'Feathered ear tufts, luminous owl eyes and layered wing details, with a quiet midnight-forest banner.',rarity:'Epic'}
 ];
