@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const SiteSetting = require('../models/SiteSetting');
 const { debitWaves } = require('../services/waves');
@@ -85,19 +86,24 @@ exports.checkout = async (req, res) => {
   }
   const total = lines.reduce((sum, line) => sum + line.price, 0);
   try {
-    await debitWaves({
-      userId: user._id, amount: total,
-      description: `Crowdwide Store: ${lines.length} cosmetic item(s)`,
-      reason: 'Cosmetic cart checkout',
-      referenceType: 'cosmetic-cart',
-      referenceId: `cart-${Date.now()}`
-    });
     const now = new Date();
     const inventory = lines.map(({ item, months }) => ({
       cosmeticId: item.id, acquiredAt: now, expiresAt: expiryFrom(months),
-      durationMonths: months, source: 'purchase'
+      durationMonths: months, purchaseRef: crypto.randomUUID(), source: 'purchase'
     }));
     await User.updateOne({ _id: user._id }, { $push: { ownedCosmetics: { $each: inventory } } });
+    try {
+      await debitWaves({
+        userId: user._id, amount: total,
+        description: `Crowdwide Store: ${lines.length} cosmetic item(s)`,
+        reason: 'Cosmetic cart checkout',
+        referenceType: 'cosmetic-cart',
+        referenceId: `cart-${Date.now()}`
+      });
+    } catch (error) {
+      await User.updateOne({ _id: user._id }, { $pull: { ownedCosmetics: { purchaseRef: { $in: inventory.map((entry) => entry.purchaseRef) } } } }).catch(() => {});
+      throw error;
+    }
     req.session.cosmeticCart = [];
     req.session.flash = { type: 'success', message: 'Purchase complete! Choose a cosmetic below and apply it to your profile.' };
     return res.redirect(`/store?acquired=${encodeURIComponent(lines[0].item.id)}`);
@@ -124,10 +130,10 @@ exports.gift = async (req, res) => {
     if (String(recipient._id) === String(req.session.user.id)) throw new Error('You cannot gift a cosmetic to yourself.');
     const price = itemPrice(item, months, settings.cosmeticPricing);
     if (!price) throw new Error('This cosmetic is not currently available.');
-    const expiresAt = expiryFrom(months);
+    const expiresAt = expiryFrom(months);\n    const purchaseRef = crypto.randomUUID();
     const result = await User.updateOne(
       { _id: recipient._id, ownedCosmetics: { $not: { $elemMatch: { cosmeticId: item.id, $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] } } } },
-      { $push: { ownedCosmetics: { cosmeticId: item.id, acquiredAt: new Date(), expiresAt, durationMonths: months, source: 'gift' } } }
+      { $push: { ownedCosmetics: { cosmeticId: item.id, acquiredAt: new Date(), expiresAt, durationMonths: months, purchaseRef, source: 'gift' } } }
     );
     if (!result.modifiedCount) throw new Error('That person already owns this cosmetic.');
     try {
@@ -138,7 +144,7 @@ exports.gift = async (req, res) => {
         referenceType: 'cosmetic-gift', referenceId: item.id
       });
     } catch (error) {
-      await User.updateOne({ _id: recipient._id }, { $pull: { ownedCosmetics: { cosmeticId: item.id, source: 'gift', expiresAt } } }).catch(() => {});
+      await User.updateOne({ _id: recipient._id }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});
       throw error;
     }
     req.session.flash = { type: 'success', message: `${item.name} gifted to @${username} for ${months} month(s)!` };
