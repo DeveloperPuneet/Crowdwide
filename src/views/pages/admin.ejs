@@ -455,7 +455,7 @@
       <form class="admin-edit-form" method="post" action="/admin/store/pricing">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <% const termMonths = [1,3,6,8,12]; const cosmeticGroups = [{key:'pfp',title:'PFP decorations'},{key:'banner',title:'Banner decorations'},{key:'bundle',title:'PFP + banner bundles'}]; %>
-        <% cosmeticGroups.forEach(group => { %><fieldset class="store-pricing-group"><legend><%= group.title %></legend><div class="store-pricing-grid"><% termMonths.forEach(months => { const key = 'm' + months; %><label><%= months %> month<%= months > 1 ? 's' : '' %><input type="number" name="cosmeticPrice_<%= group.key %>_<%= months %>" min="1" max="1000000" step="1" required value="<%= siteSettings.cosmeticPricing?.[group.key]?.[key] || 100 %>"> <small>Waves</small></label><% }) %></div></fieldset><% }) %>
+        <% cosmeticGroups.forEach(group => { %><fieldset class="store-pricing-group"><legend><%= group.title %></legend><div class="store-pricing-grid"><% termMonths.forEach(months => { const key = 'm' + months; %><label><%= months %> month<%= months > 1 ? 's' : '' %><input type="number" name="cosmeticPrice_<%= group.key %>_<%= months %>" min="1" max="1000000" step="1" required value="<%= siteSettings.cosmeticPricing?.[group.key]?.[key] ?? 100 %>"> <small>Waves</small></label><% }) %></div></fieldset><% }) %>
         <button class="button button-primary" type="submit">Save Store prices</button>
       </form>
     </section>
