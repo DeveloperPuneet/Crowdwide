@@ -39,8 +39,8 @@ exports.targets = async (req, res) => {
     (viewer?.following || []).slice().reverse().slice(0, 60).forEach(remember);
 
     const [known, searched, groups] = await Promise.all([
-      orderedIds.length ? User.find({ _id: { $in: orderedIds, $nin: blocked }, isVerified: true, ...nameFilter }).select('name profilePicture equippedAvatarCosmetic blockedUsers').lean() : [],
-      q ? User.find({ _id: { $ne: userId, $nin: blocked }, isVerified: true, ...nameFilter }).limit(10).select('name profilePicture equippedAvatarCosmetic blockedUsers').lean() : [],
+      orderedIds.length ? User.find({ _id: { $in: orderedIds, $nin: blocked }, isVerified: true, ...nameFilter }).select('name profilePicture equippedAvatarCosmetic blockedUsers equippedAvatarCosmeticExpiresAt').lean() : [],
+      q ? User.find({ _id: { $ne: userId, $nin: blocked }, isVerified: true, ...nameFilter }).limit(10).select('name profilePicture equippedAvatarCosmetic blockedUsers equippedAvatarCosmeticExpiresAt').lean() : [],
       GroupConversation.find({ members: userId, ...nameFilter }).sort({ updatedAt: -1 }).limit(20).select('name avatar members').lean()
     ]);
     const byId = new Map([...searched, ...known].map((user) => [String(user._id), user]));
