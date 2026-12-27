@@ -58,7 +58,7 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
       { 'poll.question': { $nin: [null, ''] } },
       { 'media.0': { $exists: true } }
     ] }).sort({ createdAt: -1 }).limit((limit - trending.length) * 3)
-      .select(FIELDS).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmetic isVerified suspendedUntil')
+      .select(FIELDS).populate('author', 'name profilePicture equippedAvatarCosmetic isVerified suspendedUntil')
       .populate('community', 'name slug isPrivate').lean();
     latest = rows.filter((post) => post.author?.isVerified
       && (!post.author.suspendedUntil || new Date(post.author.suspendedUntil) <= new Date(now))
@@ -67,7 +67,7 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
   }
   const all = [...trending, ...latest];
   if (all.length) await Post.populate(all, [
-    { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmetic isVerified suspendedUntil' },
+    { path: 'author', select: 'name profilePicture equippedAvatarCosmetic isVerified suspendedUntil' },
     { path: 'community', select: 'name slug isPrivate' }
   ]);
   return all;
