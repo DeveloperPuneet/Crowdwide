@@ -817,7 +817,7 @@ exports.moderator = async (req, res) => {
       $expr: { $lt: [{ $size: { $ifNull: ['$moderatorReviews', []] } }, reviewThreshold] },
       ...(reportedOnly ? { moderationStatus: 'reported' } : {}),
       ...(contentType ? { type: contentType } : {})
-    }).sort({ moderationStatus: -1, moderationScore: -1, createdAt: -1 }).limit(50).select('body type poll.question poll.options.label author community createdAt moderationScore moderationStatus moderatorReviews').populate('author', 'name profilePicture equippedAvatarCosmetic').populate('community', 'name slug').lean(),
+    }).sort({ moderationStatus: -1, moderationScore: -1, createdAt: -1 }).limit(50).select('body type poll.question poll.options.label author community createdAt moderationScore moderationStatus moderatorReviews').populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean(),
     Appeal.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(80).populate('user', 'name email').lean()
   ]);
   const queueBase = { status: 'published', author: { $ne: req.roleUser._id }, moderatorReviews: { $ne: req.roleUser._id }, $expr: { $lt: [{ $size: { $ifNull: ['$moderatorReviews', []] } }, reviewThreshold] } };
