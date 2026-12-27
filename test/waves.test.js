@@ -313,7 +313,7 @@ test('received engagement rewards reject self-interactions and duplicate claims'
   assert.equal(earned.amount, 1);
   assert.equal(createdClaim.status, 'posted');
   assert.equal(createClaim.mock.callCount(), 1);
-  assert.equal(findUser.mock.callCount(), 1);
+  assert.equal(findUser.mock.callCount(), 2, 'one lookup checks the equipped decoration and one loads the wallet');
 
   const duplicateClaim = new Error('duplicate key');
   duplicateClaim.code = 11000;
@@ -328,7 +328,7 @@ test('received engagement rewards reject self-interactions and duplicate claims'
     referenceId: 'p-4'
   });
   assert.deepEqual(duplicate, { amount: 0, balance: null });
-  assert.equal(findUser.mock.callCount(), 1);
+  assert.equal(findUser.mock.callCount(), 3, 'the duplicate claim checks decoration state but does not load the wallet');
 });
 
 test('reciprocal Waves reward signals require repeated two-way activity on multiple targets and days', async (t) => {
