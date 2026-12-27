@@ -59,6 +59,15 @@ exports.addToCart = async (req, res) => {
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const settings = await SiteSetting.getSingleton();
+  const owner = await User.findById(req.session.user.id).select('ownedCosmetics').lean();
+  if (hasActive(owner || {}, item.id)) {
+    req.session.flash = { type: 'error', message: 'You already own this decoration. Apply it from your collection instead.' };
+    return sendStoreJson(req, res, 409, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
+  }
+  if ((req.session.cosmeticCart || []).some((line) => line.cosmeticId === item.id)) {
+    req.session.flash = { type: 'error', message: 'That decoration is already in your cart.' };
+    return sendStoreJson(req, res, 409, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
+  }
   if (!itemPrice(item, months, settings.cosmeticPricing)) {
     req.session.flash = { type: 'error', message: 'This cosmetic is not currently available for that term.' };
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
@@ -182,7 +191,7 @@ exports.gift = async (req, res) => {
     notificationId = notification._id;
 
     try {
-      await debitWaves({
+      const debitedUser = await debitWaves({
         userId: sender._id,
         amount: price,
         description: `Gift: ${item.name} (${months} months)`,
@@ -201,7 +210,7 @@ exports.gift = async (req, res) => {
 
     const message = `${item.name} sent to @${username}. They have received it in their inventory and a notification naming you.`;
     req.session.flash = { type: 'success', message };
-    return sendStoreJson(req, res, 200, { ok: true, message, recipient: username, item: { id: item.id, name: item.name }, months }) || redirectStore(req, res);
+    return sendStoreJson(req, res, 200, { ok: true, message, recipient: username, item: { id: item.id, name: item.name }, months, balance: debitedUser.wavesBalance }) || redirectStore(req, res);
   } catch (error) {
     if (notificationId) await Notification.deleteOne({ _id: notificationId }).catch(() => {});
     if (inventoryAdded && purchaseRef) await User.updateOne({ username }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});

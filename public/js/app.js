@@ -1895,6 +1895,8 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
           prompt.append(copy); root.querySelector('.store-layout')?.before(prompt);
         }
       } else if (form.action.endsWith('/gift')) {
+        const balance = root.querySelector('[data-store-balance]');
+        if (balance && Number.isFinite(Number(result.balance))) balance.textContent = '〰 ' + money(result.balance);
         form.reset();
         const sendButton = button;
         if (sendButton) sendButton.textContent = 'Gift sent ✓';
