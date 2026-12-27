@@ -120,7 +120,7 @@ async function getTrendingCreators(excludeIds = [], limit = 6) {
 }
 
 async function getNewJoiners(excludeIds = [], limit = 6) {
-  return User.find({ _id: { $nin: excludeIds }, isVerified: true }).sort({ createdAt: -1 }).limit(limit).select('name bio profilePicture equippedAvatarCosmetic createdAt').lean();
+  return User.find({ _id: { $nin: excludeIds }, isVerified: true }).sort({ createdAt: -1 }).limit(limit).select('name bio profilePicture equippedAvatarCosmetic createdAt equippedAvatarCosmeticExpiresAt').lean();
 }
 
 async function getTrendingHashtags(limit = 10) {
