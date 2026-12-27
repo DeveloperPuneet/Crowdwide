@@ -11,7 +11,6 @@
   }
 
   async function loadBatch(button, target, extra = {}) {
-    const skip = Number(button.dataset.skip) || 0;
     button.disabled = true;
     const oldLabel = button.textContent;
     button.textContent = 'Loading…';
