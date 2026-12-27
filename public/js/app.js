@@ -1799,21 +1799,17 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     if (!cart || !snapshot) return;
     const count = cart.querySelector('[data-store-cart-count]');
     if (count) count.textContent = String(snapshot.count);
-    let lines = cart.querySelector('[data-store-cart-lines]');
-    if (lines) lines.remove();
-    let empty = cart.querySelector('[data-store-cart-empty]');
-    if (empty) empty.remove();
-    let total = cart.querySelector('[data-store-cart-total]');
-    if (total) total.remove();
-    let checkout = cart.querySelector('[data-store-checkout-form]');
-    if (checkout) checkout.remove();
+    const content = cart.querySelector('[data-store-cart-content]');
+    if (!content) return;
+    content.replaceChildren();
     if (!snapshot.count) {
-      empty = make('div', 'store-cart-empty'); empty.dataset.storeCartEmpty = '';
+      const empty = make('div', 'store-cart-empty');
+      empty.dataset.storeCartEmpty = '';
       empty.append(make('span', '', '🛍️'), make('strong', '', 'Your cart is waiting'), make('p', '', 'Add a companion or a banner effect to get started.'));
-      cart.querySelector('.store-cart-head')?.after(empty);
+      content.append(empty);
       return;
     }
-    lines = make('div', 'store-cart-lines'); lines.dataset.storeCartLines = '';
+    const lines = make('div', 'store-cart-lines'); lines.dataset.storeCartLines = '';
     snapshot.lines.forEach((line) => {
       const row = make('div', 'store-cart-line'); row.dataset.cartLine = '';
       const meta = make('div'); meta.append(make('strong', '', line.name), make('small', '', line.months + ' month' + (line.months === 1 ? '' : 's')));
@@ -1824,12 +1820,13 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       const button = make('button', '', '×'); button.type = 'submit'; button.setAttribute('aria-label', 'Remove ' + line.name);
       remove.append(token, index, button); row.append(remove); lines.append(row);
     });
-    cart.querySelector('.store-cart-head')?.after(lines);
-    total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
+    const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = '';
+    total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
     const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit';
-    form.append(token, button); cart.querySelector('.store-cart-terms')?.before(total, form);
+    form.append(token, button);
+    content.append(lines, total, form);
   };
   const makeEquipForm = (id) => {
     const form = make('form'); form.method = 'post'; form.action = '/store/equip'; form.dataset.storeAsync = '';
@@ -1877,6 +1874,11 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
           const copy = make('div'); copy.append(make('span', 'store-kicker', 'JUST ADDED TO YOUR COLLECTION'), make('h2', '', 'Your new decorations are ready!'), make('p', '', 'Choose Apply on any card to equip it instantly.'));
           prompt.append(copy); root.querySelector('.store-layout')?.before(prompt);
         }
+      } else if (form.action.endsWith('/gift')) {
+        form.reset();
+        const sendButton = button;
+        if (sendButton) sendButton.textContent = 'Gift sent ✓';
+        notice(result.message, 'success');
       } else if (form.action.endsWith('/equip-all')) {
         root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));
         const avatarCard = result.avatarId ? root.querySelector('[data-store-product][data-store-id="' + CSS.escape(result.avatarId) + '"]') : null;

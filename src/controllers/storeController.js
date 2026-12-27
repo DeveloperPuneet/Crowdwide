@@ -137,23 +137,79 @@ exports.checkout = async (req, res) => {
 };
 
 exports.gift = async (req, res) => {
-  const item = itemById(req.body.cosmeticId), months = Number(req.body.months);
+  const item = itemById(req.body.cosmeticId);
+  const months = Number(req.body.months);
   const username = String(req.body.recipientUsername || '').trim().toLowerCase().replace(/^@/, '');
-  if (!item || !TERMS.includes(months) || !/^[a-z0-9_]{3,24}$/.test(username)) { req.session.flash = { type:'error', message:'Choose a valid cosmetic, term and recipient username.' }; return redirectStore(req,res); }
+  const fail = (message, status = 400) => {
+    req.session.flash = { type: 'error', message };
+    return sendStoreJson(req, res, status, { ok: false, message }) || redirectStore(req, res);
+  };
+  if (!item || !TERMS.includes(months) || !/^[a-z0-9_]{3,24}$/.test(username)) {
+    return fail('Choose a valid decoration, duration and recipient username.');
+  }
+  let purchaseRef = '';
+  let notificationId = null;
+  let inventoryAdded = false;
   try {
-    const [recipient,settings,sender] = await Promise.all([User.findOne({username}).select('_id ownedCosmetics'),SiteSetting.getSingleton(),User.findById(req.session.user.id).select('name username')]);
-    if (!recipient) throw new Error('No account was found with that username.');
-    if (String(recipient._id)===String(req.session.user.id)) throw new Error('You cannot gift a cosmetic to yourself.');
-    const price=itemPrice(item,months,settings.cosmeticPricing); if(!price) throw new Error('This cosmetic is not currently available.');
-    const now=new Date(),expiresAt=expiryFrom(months),purchaseRef=crypto.randomUUID();
-    const added=await User.updateOne({_id:recipient._id,ownedCosmetics:{$not:{$elemMatch:{cosmeticId:item.id,$or:[{expiresAt:null},{expiresAt:{$gt:now}}]}}}},{ $push:{ownedCosmetics:{cosmeticId:item.id,acquiredAt:now,expiresAt,durationMonths:months,purchaseRef,source:'gift',giftedBy:sender._id}}});
-    if(!added.modifiedCount) throw new Error('That person already owns this cosmetic.');
-    try { await debitWaves({userId:req.session.user.id,amount:price,description:`Gift: ${item.name} (${months} months)`,reason:`Cosmetic gift to @${username}`,relatedUserId:recipient._id,referenceType:'cosmetic-gift',referenceId:new mongoose.Types.ObjectId()}); }
-    catch(error){await User.updateOne({_id:recipient._id},{$pull:{ownedCosmetics:{purchaseRef}}}).catch(()=>{});throw error;}
-    await Notification.create({recipient:recipient._id,actor:sender._id,type:'cosmetic_gift',message:`sent you ${item.name} for ${months} month${months===1?'':'s'}. It is now in your Store inventory.`,url:`/store?gift=${encodeURIComponent(item.id)}`}).catch(()=>{});
-    req.session.flash={type:'success',message:`${item.name} gifted to @${username}. They will receive a notification showing it came from you.`};
-  } catch(error){req.session.flash={type:'error',message:/insufficient|temporarily|already owns|yourself|username|account|available/i.test(error.message)?error.message:'The gift could not be completed. Please try again.'};}
-  return redirectStore(req,res);
+    const [recipient, settings, sender] = await Promise.all([
+      User.findOne({ username }).select('_id'),
+      SiteSetting.getSingleton(),
+      User.findById(req.session.user.id).select('_id name username')
+    ]);
+    if (!recipient) return fail('We could not find an account with that username.', 404);
+    if (String(recipient._id) === String(req.session.user.id)) return fail('You cannot send a gift to yourself.');
+    const price = itemPrice(item, months, settings.cosmeticPricing);
+    if (!price) return fail('This decoration is not available for that duration.');
+    const now = new Date();
+    const expiresAt = expiryFrom(months);
+    purchaseRef = crypto.randomUUID();
+    const added = await User.updateOne(
+      { _id: recipient._id, ownedCosmetics: { $not: { $elemMatch: { cosmeticId: item.id, $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] } } } },
+      { $push: { ownedCosmetics: { cosmeticId: item.id, acquiredAt: now, expiresAt, durationMonths: months, purchaseRef, source: 'gift', giftedBy: sender._id } } }
+    );
+    if (!added.modifiedCount) return fail('That person already owns this decoration.');
+    inventoryAdded = true;
+
+    // Create the receiver's notification before charging. If either step fails,
+    // remove both the pending notification and inventory entry.
+    const notification = await Notification.create({
+      recipient: recipient._id,
+      actor: sender._id,
+      type: 'cosmetic_gift',
+      message: `sent you ${item.name} for ${months} month${months === 1 ? '' : 's'}. It is now in your Store inventory.`,
+      url: `/store?gift=${encodeURIComponent(item.id)}`
+    });
+    notificationId = notification._id;
+
+    try {
+      await debitWaves({
+        userId: sender._id,
+        amount: price,
+        description: `Gift: ${item.name} (${months} months)`,
+        reason: `Cosmetic gift to @${username}`,
+        relatedUserId: recipient._id,
+        referenceType: 'cosmetic-gift',
+        referenceId: new mongoose.Types.ObjectId()
+      });
+    } catch (error) {
+      await Notification.deleteOne({ _id: notificationId }).catch(() => {});
+      notificationId = null;
+      await User.updateOne({ _id: recipient._id }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});
+      inventoryAdded = false;
+      throw error;
+    }
+
+    const message = `${item.name} sent to @${username}. They have received it in their inventory and a notification naming you.`;
+    req.session.flash = { type: 'success', message };
+    return sendStoreJson(req, res, 200, { ok: true, message, recipient: username, item: { id: item.id, name: item.name }, months }) || redirectStore(req, res);
+  } catch (error) {
+    if (notificationId) await Notification.deleteOne({ _id: notificationId }).catch(() => {});
+    if (inventoryAdded && purchaseRef) await User.updateOne({ username }, { $pull: { ownedCosmetics: { purchaseRef } } }).catch(() => {});
+    const message = /insufficient|temporarily|suspended|balance/i.test(error.message)
+      ? error.message
+      : 'The gift could not be completed. No gift was delivered; please try again.';
+    return fail(message);
+  }
 };
 
 exports.equip = async (req, res) => {
