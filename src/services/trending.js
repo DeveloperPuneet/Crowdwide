@@ -43,7 +43,10 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
     latest = rows.map((post) => ({ ...post, isLatest: true }));
   }
   const all = [...trending, ...latest];
-  if (all.length) await Post.populate(all, [{ path: 'community', select: 'name slug' }]);
+  if (all.length) await Post.populate(all, [
+    { path: 'author', select: 'name profilePicture' },
+    { path: 'community', select: 'name slug' }
+  ]);
   return all;
 }
 

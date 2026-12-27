@@ -16,7 +16,7 @@ const Comment = require('../models/Comment');
 const PostShare = require('../models/PostShare');
 const { extractHashtags, parseHashtagList } = require('../utils/hashtags');
 const { getTrendingDiscussions } = require('../services/trending');
-const { getViralPosts, getPopularPeople, getTrendingHashtags, getHashtagSuggestions } = require('../services/discovery');
+const { getPopularPeople, getTrendingHashtags, getHashtagSuggestions } = require('../services/discovery');
 const { getFeedPage, refreshPersonalization, getInterestProfile, loadPagePosts } = require('../services/feedService');
 const { getRecommendedCommunities } = require('../services/communityRecommendations');
 const { isFeedTab } = require('../utils/feedRanker');
@@ -107,7 +107,6 @@ exports.home = async (req, res) => {
 		pagePath: '/',
 		currentUser: req.session?.user || null,
 		stats: { members: 0, posts: 0, communities: 0, communitiesAreLive: false, topCommunities: [] },
-		viralPosts: [],
 		popularPeople: [],
 		topWaveEarners: [],
 		brandAmbassadors: []
@@ -117,16 +116,38 @@ exports.home = async (req, res) => {
 	fallbackData.eventSpotlight = eventSpotlight;
 	try {
 		const stats = await getLiveStats();
-		const [viralPosts, popularPeople, brandAmbassadors, topWaveEarners] = await Promise.all([
-			getViralPosts(4),
+		const [popularPeople, brandAmbassadors, topWaveEarners, trendingPosts, latestPosts] = await Promise.all([
 			getPopularPeople(4),
 			getVisibleBrandAmbassadors(),
-			getTopWaveEarners()
+			getTopWaveEarners(),
+			(async () => {
+				const [excludeCommunities, excludeAuthors] = await Promise.all([
+					getRestrictedCommunityIds(null),
+					getHiddenAuthorIds(null)
+				]);
+				return getTrendingDiscussions({ excludeCommunities, excludeAuthors, limit: 4 });
+			})(),
+			(async () => {
+				const [restrictedCommunityIds, hiddenAuthorIds] = await Promise.all([
+					getRestrictedCommunityIds(null),
+					getHiddenAuthorIds(null)
+				]);
+				return Post.find({
+					status: 'published',
+					moderationStatus: { $ne: 'reported' },
+					community: { $nin: restrictedCommunityIds },
+					author: { $nin: hiddenAuthorIds }
+				}).sort({ createdAt: -1, _id: -1 }).limit(4)
+					.populate('author', 'name profilePicture')
+					.populate('community', 'name slug')
+					.lean();
+			})()
 		]);
 		res.render('pages/home', {
 			...fallbackData,
 			stats,
-			viralPosts,
+			trendingPosts,
+			latestPosts,
 			popularPeople,
 			topWaveEarners,
 			brandAmbassadors,

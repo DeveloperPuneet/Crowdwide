@@ -577,7 +577,9 @@ test('landing page applies the member theme and renders real profile avatars', a
     title: 'Home', pagePath: '/',
     currentUser: { ...currentUser, theme: 'pink' },
     stats: { members: 2, posts: 1, communities: 0, communitiesAreLive: true, topCommunities: [] },
-    viralPosts: [{ author: { _id: 'u2', name: 'Nia', profilePicture: '/media/nia.webp' }, body: 'A bright idea', likesTotal: 3 }],
+    viralPosts: [],
+    latestPosts: [{ _id: 'latest-1', author: { _id: 'u2', name: 'Nia', profilePicture: '/media/nia.webp' }, body: 'A new community update', type: 'post', createdAt: new Date('2026-12-27T10:00:00Z') }],
+    trendingPosts: [{ _id: 'trending-1', author: { _id: 'u3', name: 'Ari', profilePicture: '' }, body: 'A lively discussion', recentCommentsCount: 8, community: { name: 'Builders' } }],
     popularPeople: [{ _id: 'u2', name: 'Nia', profilePicture: '/media/nia.webp', followers: 3 }],
     topWaveEarners,
     brandAmbassadors: [{ name: 'Asha Rao', role: 'Community builder', photoUrl: '/media/asha.webp', bio: '**Building** better communities.' }]
@@ -587,6 +589,13 @@ test('landing page applies the member theme and renders real profile avatars', a
   assert.match(html, /avatar-stack/);
   assert.match(html, /src="\/media\/nia\.webp"/);
   assert.match(html, /landing-ambassadors-title/);
+  assert.match(html, /See what's happening\./);
+  assert.match(html, /Latest posts/);
+  assert.match(html, /A new community update/);
+  assert.match(html, /Trending discussions/);
+  assert.match(html, /A lively discussion/);
+  assert.match(html, /8 recent replies/);
+  assert.doesNotMatch(html, /Viral right now\.|What's resonating/);
   assert.match(html, /Portrait of Asha Rao/);
   assert.match(html, /landing-ambassadors-art/);
   assert.match(html, /landing-ambassador-card/);
@@ -596,6 +605,15 @@ test('landing page applies the member theme and renders real profile avatars', a
   assert.match(html, /Wave User 1/);
   assert.match(html, /Snapshot at page load/);
   assert.doesNotMatch(html, /style="color:#f6f6fa;/);
+});
+
+test('comment threads have bounded scrolling and responsive nested layout rules', () => {
+  const style = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'style.css'), 'utf8');
+  const responsive = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'responsive-layout.css'), 'utf8');
+  assert.match(style, /\.post-detail-thread[^}]*max-height:\s*min\(480px,\s*58dvh\)/);
+  assert.match(style, /\.post-detail-thread[^}]*overflow-y:\s*auto/);
+  assert.match(responsive, /@media\s*\(max-width:\s*600px\)/);
+  assert.match(responsive, /\.post-detail-thread \.thread-comment-head\s*\{[^}]*flex-wrap:\s*wrap/);
 });
 
 test('landing page omits the brand ambassador section when there are no published profiles', async () => {
