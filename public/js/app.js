@@ -1743,3 +1743,35 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => button.addEven
     window.prompt('Copy this link', url);
   }
 }));
+
+// Store category and Waves price filters. Products are rendered PFP, banner, bundle.
+document.querySelectorAll('[data-store-filters]').forEach((filters) => {
+  const grid = document.querySelector('[data-store-products]');
+  if (!grid) return;
+  const category = filters.querySelector('[data-store-category]');
+  const min = filters.querySelector('[data-store-min]');
+  const max = filters.querySelector('[data-store-max]');
+  const count = document.querySelector('[data-store-count]');
+  const products = [...grid.querySelectorAll('[data-store-product]')];
+  const apply = () => {
+    const kind = category?.value || 'all';
+    const low = min?.value === '' ? 0 : Math.max(0, Number(min.value));
+    const high = max?.value === '' ? Infinity : Math.max(0, Number(max.value));
+    let visible = 0;
+    products.forEach((product) => {
+      const price = Number(product.dataset.storePrice || 0);
+      const show = (kind === 'all' || product.dataset.storeType === kind) && price >= low && price <= high;
+      product.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (count) count.textContent = visible + ' of ' + products.length + ' decorations shown · price range uses the 1-month Waves price';
+  };
+  [category, min, max].forEach((control) => control?.addEventListener('input', apply));
+  filters.querySelector('[data-store-reset]')?.addEventListener('click', () => {
+    if (category) category.value = 'all';
+    if (min) min.value = '';
+    if (max) max.value = '';
+    apply();
+  });
+  apply();
+});
