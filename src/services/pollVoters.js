@@ -19,7 +19,7 @@ async function attachPollVoters(posts, viewerId) {
   const viewerObjectId = new mongoose.Types.ObjectId(viewerId);
   const [viewer, voters, voterFollowers] = await Promise.all([
     User.findById(viewerObjectId).select('following').lean(),
-    User.find({ _id: { $in: voterIds } }).select('name profilePicture privacy').lean(),
+    User.find({ _id: { $in: voterIds } }).select('name profilePicture equippedAvatarCosmetic privacy').lean(),
     User.find({ _id: { $in: voterIds }, following: viewerObjectId }).select('_id').lean()
   ]);
   const usersById = new Map(voters.map((user) => [String(user._id), user]));
