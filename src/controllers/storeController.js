@@ -53,7 +53,7 @@ exports.addToCart = async (req, res) => {
   }
   req.session.cosmeticCart.push({ cosmeticId: item.id, months });
   req.session.flash = { type: 'success', message: `${item.name} added to your cart.` };
-  return res.redirect(safeReturnTo(req.body.returnTo));
+  return redirectStore(req, res);
 };
 
 exports.removeFromCart = (req, res) => {
@@ -181,5 +181,5 @@ exports.unequip = async (req, res) => {
   const field = type === 'avatar' ? 'equippedAvatarCosmetic' : 'equippedBannerCosmetic';
   await User.updateOne({ _id: req.session.user.id }, { $set: { [field]: '' } });
   req.session.flash = { type: 'success', message: 'Profile decoration removed.' };
-  return redirectStore(req, res);
+  return res.redirect(safeReturnTo(req.body.returnTo));
 };
