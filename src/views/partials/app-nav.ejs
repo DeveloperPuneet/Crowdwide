@@ -14,7 +14,7 @@
     <input type="search" name="q" placeholder="Search Crowdwide" aria-label="Search Crowdwide" value="<%= locals.searchQuery || '' %>">
   </form>
   <div class="app-nav-actions">
-    <a class="nav-store-link" href="/store" aria-label="Crowdwide Store"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 11h18l-1.5 17h-15L7 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 12V9a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m11.5 19 4.5-3 4.5 3-4.5 3-4.5-3Z" fill="currentColor"/></svg><span>Store</span></a><a class="icon-button nav-search-link" href="/search" aria-label="Search"><%- icon('search', { size: 19 }) %></a>
+<a class="icon-button nav-search-link" href="/search" aria-label="Search"><%- icon('search', { size: 19 }) %></a>
     <a class="notification-button" href="/notifications" aria-label="Notifications"><%- icon('bell', { size: 18 }) %><b class="notification-badge" hidden aria-hidden="true">0</b></a>
     <button class="nav-menu-toggle" type="button" data-drawer-open aria-label="Open menu" aria-expanded="false"><%- icon('menu', { size: 20 }) %></button>
   </div>
