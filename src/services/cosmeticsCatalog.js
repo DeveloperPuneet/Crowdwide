@@ -1,10 +1,10 @@
-// Focused premium collection: four atmospheric classics plus five Discord-inspired 2D accessory sets.
+// Premium PFP decorations with distinct animated edge treatments.
 module.exports = [
   { id: 'cloud-nine', name: 'Cloud Nine', type: 'pfp', effect: 'cloud-nine', description: 'Pearl-soft clouds, floating charms and a gentle drifting halo.', rarity: 'Rare' },
   { id: 'velvet-nocturne', name: 'Velvet Nocturne', type: 'pfp', effect: 'velvet-nocturne', description: 'Midnight lace, a silver crescent and delicate starlit details.', rarity: 'Mythic' },
   { id: 'starlight-orbit', name: 'Starlight Orbit', type: 'pfp', effect: 'starlight-orbit', description: 'Fine celestial rings, orbiting sparks and a slow cosmic shimmer.', rarity: 'Epic' },
   { id: 'aurora-glass', name: 'Aurora Glass', type: 'pfp', effect: 'aurora-glass', description: 'Iridescent glass rings with a calm mint-and-lilac glow.', rarity: 'Legendary' },
-  { id: 'prism-royale', name: 'Prism Royale', type: 'pfp', effect: 'prism-royale', description: 'Animated amethyst crystal shards, glossy facets and a refracted neon halo.', rarity: 'Legendary' }
+  { id: 'prism-royale', name: 'Prism Royale', type: 'pfp', effect: 'prism-royale', description: 'Animated amethyst crystal shards, glossy facets and a refracted neon halo.', rarity: 'Legendary' },
   { id: 'neon-circuit', name: 'Neon Circuit', type: 'pfp', effect: 'neon-circuit', description: 'Precision-lit circuit corners, micro nodes and a clean electric edge.', rarity: 'Epic' },
   { id: 'orbit-pulse', name: 'Orbit Pulse', type: 'pfp', effect: 'orbit-pulse', description: 'A split titanium orbit with floating signal dots and a soft pulse.', rarity: 'Rare' },
   { id: 'chrome-wings', name: 'Chrome Wings', type: 'pfp', effect: 'chrome-wings', description: 'Sculpted chrome wing accents with a sleek aerodynamic finish.', rarity: 'Legendary' },
