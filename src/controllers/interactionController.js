@@ -1011,7 +1011,7 @@ async function renderCommentRows(res, rows, post, viewerId, depth = 0) {
 
 exports.commentThread = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ html: '', hasMore: false });
-  const post = await Post.findById(req.params.id).select('author coAuthors status community ama').lean();
+  const post = await Post.findById(req.params.id).select('author coAuthors status community ama pinnedComment').lean();
   if (!(await canAccessPost(post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
@@ -1020,7 +1020,7 @@ exports.commentThread = async (req, res) => {
   const rows = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
     .skip(skip).limit(COMMENT_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
-  const visible = await attachReplyCounts(rows, blockedIds);
+  const visible = await attachReplyCounts(rows, blockedIds, post.pinnedComment);
   const html = await renderCommentRows(res, visible, post, req.session.user?.id);
   const total = await Comment.countDocuments(filter);
   res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length });
@@ -1038,7 +1038,7 @@ exports.commentReplies = async (req, res) => {
   const rows = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
     .skip(skip).limit(REPLY_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
-  const visible = await attachReplyCounts(rows, blockedIds, post.pinnedComment);
+  const visible = await attachReplyCounts(rows, blockedIds, parent.post.pinnedComment);
   const parentDepth = Math.max(0, Math.min(3, Number.parseInt(req.query.depth, 10) || 0));
   const html = await renderCommentRows(res, visible, parent.post, req.session.user?.id, parentDepth + 1);
   const total = await Comment.countDocuments(filter);
