@@ -610,7 +610,7 @@ test('landing page applies the member theme and renders real profile avatars', a
 test('comment threads have bounded scrolling and responsive nested layout rules', () => {
   const style = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'style.css'), 'utf8');
   const responsive = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'responsive-layout.css'), 'utf8');
-  assert.match(style, /\.post-detail-thread[^}]*max-height:\s*min\(620px,\s*70dvh\)/);
+  assert.match(style, /\.post-detail-thread[^}]*max-height:\s*min\(480px,\s*58dvh\)/);
   assert.match(style, /\.post-detail-thread[^}]*overflow-y:\s*auto/);
   assert.match(responsive, /@media\s*\(max-width:\s*600px\)/);
   assert.match(responsive, /\.post-detail-thread \.thread-comment-head\s*\{[^}]*flex-wrap:\s*wrap/);
