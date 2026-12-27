@@ -1126,6 +1126,35 @@ test('saved posts render as filterable folders and post saving offers collection
   assert.doesNotMatch(profile, /Add to collection:/);
 });
 
+test('related reading appears after the comments section and thread CSS stays bounded and shallow', async () => {
+  const detail = await render('pages/post-detail.ejs', {
+    title: 'Post by Author', pagePath: '/posts/p1', post: post(1),
+    comments: [], commentTree: [], relatedPosts: [post(2)]
+  });
+  assert.ok(detail.indexOf('id="replies"') < detail.indexOf('class="related-reading"'));
+  assert.ok(detail.indexOf('class="related-reading"') < detail.indexOf('</main>'));
+  const reading = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'reading.css'), 'utf8');
+  assert.match(reading, /max-height:\s*min\(520px,\s*62dvh\)/);
+  assert.match(reading, /overflow-y:\s*auto/);
+  assert.match(reading, /\.thread-comment\[data-depth="1"\]\s*\{\s*margin-left:\s*12px/);
+  assert.match(reading, /\.thread-comment\[data-depth="3"\]\s*\{\s*margin-left:\s*36px/);
+  assert.match(reading, /@media\s*\(max-width:\s*640px\)/);
+});
+
+test('homepage discovery and viral queries filter invalid or private content', () => {
+  const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'controllers', 'webController.js'), 'utf8');
+  const trending = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'trending.js'), 'utf8');
+  const viral = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'discovery.js'), 'utf8');
+  assert.match(home, /moderationStatus:\s*\{\s*\$ne:\s*'reported'\s*\}/);
+  assert.match(home, /post\.author\?\.isVerified/);
+  assert.match(trending, /'authorDoc\.isVerified':\s*true/);
+  assert.match(trending, /'communityDoc\.isPrivate':\s*false/);
+  assert.match(viral, /moderationStatus:\s*\{\s*\$ne:\s*'reported'\s*\}/);
+  assert.match(viral, /getHiddenAuthorIds\(null\)/);
+  assert.match(viral, /getRestrictedCommunityIds\(null\)/);
+  assert.match(viral, /'authorDoc\.isVerified':\s*true/);
+});
+
 test('trending discussions require a comment made in the recent window', () => {
   const controller = fs.readFileSync(path.join(__dirname, '..', 'src', 'services', 'trending.js'), 'utf8');
   assert.match(controller, /Comment\.aggregate\(\[\s*\{\s*\$match:\s*\{\s*createdAt:\s*\{\s*\$gte:\s*new Date\(now - DAY_MS\)/);
