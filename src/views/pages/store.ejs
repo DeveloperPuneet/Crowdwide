@@ -15,7 +15,7 @@
         <article class="store-product <%= owned ? 'is-owned' : '' %>">
           <div class="store-product-preview">
             <% if (item.type === 'pfp' || item.type === 'bundle') { %>
-              <div class="store-avatar-stage"><%- include('../partials/avatar', { person: { ...storeUser, equippedAvatarCosmetic: item.id }, size: 'large', link: false }) %></div>
+              <div class="store-avatar-stage"><%- include('../partials/avatar', { person: { ...storeUser, equippedAvatarCosmetic: item.id }, size: 'large', link: false }) %><span class="store-preview-name"><%= storeUser.name %></span></div>
             <% } %>
             <% if (item.type === 'banner' || item.type === 'bundle') { %>
               <div class="store-banner-stage"><% if (storeUser.bannerImage) { %><img src="<%= storeUser.bannerImage %>" alt="" class="store-preview-banner-image"><% } %><%- include('../partials/cosmetic-banner-effect', { effect: item.effect }) %></div>
