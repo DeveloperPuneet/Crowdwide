@@ -1,0 +1,7 @@
+<%
+ const effect = String(locals.effect || '');
+%><div class="cosmetic-banner-effect cosmetic-banner-<%= effect %>" aria-hidden="true">
+ <% if (effect === 'snow') { %><div class="snowfall-layer"><% for (let i=0;i<22;i++) { %><i style="--left:<%= (i * 37 + 4) % 100 %>%;--delay:<%= -(i * .7) %>s;--duration:<%= 5 + (i % 5) %>s"></i><% } %></div><div class="snow-ridge"></div><% } %>
+ <% if (effect === 'aurora' || effect === 'fox') { %><div class="aurora-ribbon aurora-one"></div><div class="aurora-ribbon aurora-two"></div><div class="aurora-stars"></div><% } %>
+ <% if (effect === 'fox') { %><svg class="banner-fox" viewBox="0 0 180 110"><path d="M18 83Q2 51 35 37Q65 20 84 47Q104 64 128 39Q157 13 164 45Q171 75 134 83L111 96 80 90 54 100Z"/><path d="M47 47 40 10 71 36 99 36 131 9 123 51 103 75 76 76Z"/><path d="M74 56q7-8 14 0m17 0q7-8 14 0" class="fox-eyes"/></svg><% } %>
+</div>

@@ -599,11 +599,11 @@ async function loadPagePosts(entries, user) {
   const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
   const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
   const populated = await Post.populate(ordered, [
-    { path: 'author', select: 'name createdAt profilePicture equippedAvatarCosmetic' },
-    { path: 'coAuthors', select: 'name profilePicture equippedAvatarCosmetic' },
+    { path: 'author', select: 'name createdAt profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' },
+    { path: 'coAuthors', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' },
     { path: 'community', select: 'name slug membersCount' },
-    { path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } },
-    { path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic' } }
+    { path: 'quotedPost', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } },
+    { path: 'replyTo', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }
   ]);
   const sources = new Map(entries.map((entry) => [entry.id, entry.source]));
   const bookmarked = new Set((user.bookmarks || []).map(String));

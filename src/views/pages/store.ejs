@@ -1,37 +1,45 @@
 <%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
 <%- include('../partials/app-nav', { active: 'store', currentUser }) %>
-<main class="store-page">
-  <section class="store-hero">
-    <div><span class="store-eyebrow">THE CROWDWIDE COLLECTION</span><h1>Make your presence <em>unforgettable.</em></h1><p>Give your profile a world of its own. Collect animated avatar auras and cinematic banner effects with Waves.</p></div>
-    <div class="store-wallet"><span>Your balance</span><strong>〰 <%= Number(storeUser.wavesBalance || 0).toLocaleString() %></strong><a href="/wallet">Get more Waves ↗</a></div>
-  </section>
+<main class="store-v2">
+  <header class="store-v2-hero">
+    <div><span class="store-kicker">CROWDWIDE STORE</span><h1>Your profile.<br><em>Your little world.</em></h1><p>Collect animated companions and atmospheric profile effects. Every item is shown on your own profile before you buy.</p></div>
+    <div class="store-balance"><span>Waves balance</span><strong>〰 <%= Number(storeUser.wavesBalance || 0).toLocaleString() %></strong><a href="/wallet">Top up Waves ↗</a></div>
+  </header>
   <% if (locals.flash) { %><%- include('../partials/flash') %><% } %>
-  <section class="store-section"><div class="store-section-heading"><div><span>PERSONAL EXPRESSION</span><h2>Avatar auras</h2></div><p>Visible anywhere your Crowdwide avatar appears.</p></div>
-    <div class="cosmetic-grid">
-    <% catalog.filter(item => item.type === 'avatar').forEach(item => { const has = (storeUser.ownedCosmetics || []).some(entry => entry.cosmeticId === item.id); const active = storeUser.equippedAvatarCosmetic === item.id; %>
-      <article class="cosmetic-card">
-        <div class="cosmetic-art cosmetic-art-<%= item.effect %>"><div class="cosmetic-orb"><span><%= item.effect === 'bloom' ? '✿' : item.effect === 'ember' ? '✦' : item.effect === 'forest' ? '❧' : '♢' %></span></div><i></i><b></b></div>
-        <div class="cosmetic-info"><div class="cosmetic-meta"><span><%= item.category %></span><small><%= item.rarity %></small></div><h3><%= item.name %></h3><p><%= item.description %></p>
-        <% if (has) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-action <%= active ? 'is-equipped' : '' %>" <%= active ? 'disabled' : '' %>><%= active ? '✓ Equipped' : 'Equip effect' %></button></form><details class="gift-details"><summary>Gift</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Recipient username" maxlength="25" required><button type="submit">Send gift · <%= item.price %></button></form></details>
-        <% } else { %><div class="cosmetic-actions"><form method="post" action="/store/purchase"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-action">Buy · <%= item.price %> Waves</button></form><details class="gift-details"><summary>Gift</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Recipient username" maxlength="25" required><button type="submit">Send gift · <%= item.price %></button></form></details></div><% } %>
-        </div>
-      </article>
-    <% }) %>
-    </div>
-  </section>
-  <section class="store-section"><div class="store-section-heading"><div><span>YOUR PROFILE, REIMAGINED</span><h2>Banner atmospheres</h2></div><p>Bring depth, motion and atmosphere to your profile header.</p></div>
-    <div class="cosmetic-grid">
-    <% catalog.filter(item => item.type === 'banner').forEach(item => { const has = (storeUser.ownedCosmetics || []).some(entry => entry.cosmeticId === item.id); const active = storeUser.equippedBannerCosmetic === item.id; %>
-      <article class="cosmetic-card">
-        <div class="cosmetic-art cosmetic-banner-art cosmetic-art-<%= item.effect %>"><div class="banner-landscape"></div><i></i><b></b></div>
-        <div class="cosmetic-info"><div class="cosmetic-meta"><span><%= item.category %></span><small><%= item.rarity %></small></div><h3><%= item.name %></h3><p><%= item.description %></p>
-        <% if (has) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-action <%= active ? 'is-equipped' : '' %>" <%= active ? 'disabled' : '' %>><%= active ? '✓ Equipped' : 'Equip effect' %></button></form><details class="gift-details"><summary>Gift</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Recipient username" maxlength="25" required><button type="submit">Send gift · <%= item.price %></button></form></details>
-        <% } else { %><div class="cosmetic-actions"><form method="post" action="/store/purchase"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-action">Buy · <%= item.price %> Waves</button></form><details class="gift-details"><summary>Gift</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Recipient username" maxlength="25" required><button type="submit">Send gift · <%= item.price %></button></form></details></div><% } %>
-        </div>
-      </article>
-    <% }) %>
-    </div>
-  </section>
-  <div class="store-unequip"><span>Want a clean look?</span><form method="post" action="/store/unequip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="type" value="avatar"><button>Remove avatar aura</button></form><form method="post" action="/store/unequip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="type" value="banner"><button>Remove banner effect</button></form></div>
+  <% if (acquired) { %><section class="store-apply-prompt"><div><span class="store-kicker">JUST ADDED TO YOUR COLLECTION</span><h2><%= acquired.name %> is yours!</h2><p>Want to apply it to your profile now?</p></div><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= acquired.id %>"><button class="store-primary">Apply to my profile</button></form><a href="/u/<%= storeUser._id %>">I'll do it later</a></section><% } %>
+  <div class="store-layout">
+    <section class="store-catalogue">
+      <div class="store-heading"><div><span class="store-kicker">THE COLLECTION</span><h2>Pick your look</h2></div><p>Choose a decoration, preview it on your profile, then select a duration.</p></div>
+      <div class="store-products">
+      <% catalog.forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = pricing?.[item.type]?.m1 || 0; %>
+        <article class="store-product <%= owned ? 'is-owned' : '' %>">
+          <div class="store-product-preview">
+            <% if (item.type === 'pfp' || item.type === 'bundle') { %>
+              <div class="store-avatar-stage"><%- include('../partials/avatar', { person: { ...storeUser, equippedAvatarCosmetic: item.id, equippedAvatarCosmeticExpiresAt: null }, size: 'large', link: false }) %><span class="store-preview-name"><%= storeUser.name %></span></div>
+            <% } %>
+            <% if (item.type === 'banner' || item.type === 'bundle') { %>
+              <div class="store-banner-stage"><% if (storeUser.bannerImage) { %><img src="<%= storeUser.bannerImage %>" alt="" class="store-preview-banner-image"><% } %><%- include('../partials/cosmetic-banner-effect', { effect: item.effect }) %></div>
+            <% } %>
+            <span class="store-type"><%= item.type === 'pfp' ? 'PFP DECORATION' : item.type === 'banner' ? 'BANNER DECORATION' : 'PROFILE BUNDLE' %></span>
+          </div>
+          <div class="store-product-info"><div class="store-product-meta"><span><%= item.rarity %></span><% if (owned) { %><b>OWNED</b><% } %></div><h3><%= item.name %></h3><p><%= item.description %></p>
+            <% if (owned) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><button class="store-primary">Apply on my profile</button></form><details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Crowdwide username" maxlength="25" required><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
+            <% } else { %>
+            <form class="store-buy-form" method="post" action="/store/cart/add"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><label>Duration<select name="months"><% terms.forEach(months => { const price = pricing?.[item.type]?.['m' + months] || 0; %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %> · <%= price %> Waves</option><% }) %></select></label><button class="store-primary">Add to cart</button></form>
+            <details class="store-gift"><summary>🎁 Gift this item</summary><form method="post" action="/store/gift"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><input name="recipientUsername" placeholder="Crowdwide username" maxlength="25" required><select name="months" aria-label="Gift duration"><% terms.forEach(months => { %><option value="<%= months %>"><%= months %> month<%= months > 1 ? 's' : '' %></option><% }) %></select><button type="submit">Send gift</button></form></details>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+      </div>
+    </section>
+    <aside class="store-cart">
+      <div class="store-cart-head"><div><span class="store-kicker">YOUR SELECTION</span><h2>Shopping cart</h2></div><span class="store-cart-count"><%= cart.length %></span></div>
+      <% if (cart.length) { %><div class="store-cart-lines"><% cart.forEach(line => { %><div class="store-cart-line"><div><strong><%= line.item.name %></strong><small><%= line.months %> month<%= line.months > 1 ? 's' : '' %></small></div><b><%= line.price %> Waves</b><form method="post" action="/store/cart/remove"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="index" value="<%= line.key %>"><button aria-label="Remove <%= line.item.name %>">×</button></form></div><% }) %></div><div class="store-cart-total"><span>Total</span><strong><%= cartTotal %> Waves</strong></div><form method="post" action="/store/checkout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="store-primary store-checkout">Checkout · <%= cartTotal %> Waves</button></form>
+      <% } else { %><div class="store-cart-empty"><span>🛍️</span><strong>Your cart is waiting</strong><p>Add a companion or a banner effect to get started.</p></div><% } %>
+      <div class="store-terms"><strong>Available durations</strong><span>1 · 3 · 6 · 8 · 12 months</span><small>Prices and availability are managed by Crowdwide administrators.</small></div>
+    </aside>
+  </div>
+  <section class="store-owned"><div><span class="store-kicker">YOUR INVENTORY</span><h2>My decorations</h2></div><div class="store-owned-list"><% activeCosmetics.forEach(entry => { const item = catalog.find(product => product.id === entry.cosmeticId); if (item) { %><span><%= item.name %><small>Expires <%= entry.expiresAt ? new Date(entry.expiresAt).toLocaleDateString() : 'Never' %></small></span><% } }) %><% if (!activeCosmetics.length) { %><p>Your collection is empty. Find a new companion above.</p><% } %></div></section>
 </main>
 <%- include('../partials/foot') %>

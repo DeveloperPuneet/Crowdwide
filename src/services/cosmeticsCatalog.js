@@ -1,10 +1,11 @@
-// Cosmetic products are deliberately server-defined: clients can never submit a price or effect payload.
+// Visual definitions are server-owned. Pricing and term lengths are managed in the admin console.
 module.exports = [
-  { id: 'avatar-bloom', name: 'Bloomlight', type: 'avatar', category: 'Nature', price: 120, rarity: 'Rare', description: 'A living floral halo with drifting petals.', effect: 'bloom' },
-  { id: 'avatar-ember', name: 'Ember Crown', type: 'avatar', category: 'Elemental', price: 160, rarity: 'Epic', description: 'A sculpted ember ring with warm sparks.', effect: 'ember' },
-  { id: 'avatar-forest', name: 'Ancient Grove', type: 'avatar', category: 'Nature', price: 180, rarity: 'Epic', description: 'A lush woodland frame with layered leaves.', effect: 'forest' },
-  { id: 'avatar-dragon', name: 'Dragon Soul', type: 'avatar', category: 'Mythic', price: 320, rarity: 'Mythic', description: 'A mythical dragon-inspired aura.', effect: 'dragon' },
-  { id: 'banner-aurora', name: 'Aurora Falls', type: 'banner', category: 'Atmosphere', price: 220, rarity: 'Epic', description: 'An animated northern-light canopy for your banner.', effect: 'aurora' },
-  { id: 'banner-inferno', name: 'Inferno Rift', type: 'banner', category: 'Elemental', price: 260, rarity: 'Epic', description: 'A deep, cinematic flame treatment for your banner.', effect: 'inferno' },
-  { id: 'banner-dragon', name: 'Wyrm Dominion', type: 'banner', category: 'Mythic', price: 380, rarity: 'Mythic', description: 'A dramatic dragon-scale atmosphere with glowing highlights.', effect: 'wyrm' }
+  { id: 'cat-pfp', name: 'Mochi the Cat', type: 'pfp', effect: 'cat', description: 'A tiny companion with twitching ears, blinking eyes and a looping paw wave.', rarity: 'Rare' },
+  { id: 'fox-pfp', name: 'Copper the Fox', type: 'pfp', effect: 'fox', description: 'Pointed fox ears, a swaying tail and a curious head tilt.', rarity: 'Epic' },
+  { id: 'panther-pfp', name: 'Midnight Panther', type: 'pfp', effect: 'panther', description: 'A sleek shadow panther with luminous eyes and a slow tail flick.', rarity: 'Mythic' },
+  { id: 'snow-pfp', name: 'Frostfall Portrait', type: 'pfp', effect: 'snow', description: 'Fine snow drifts across your avatar with frosted crystal details.', rarity: 'Epic' },
+  { id: 'snow-banner', name: 'Arctic Skies', type: 'banner', effect: 'snow', description: 'A layered winter sky with continuous, natural snowfall.', rarity: 'Epic' },
+  { id: 'aurora-banner', name: 'Aurora Horizon', type: 'banner', effect: 'aurora', description: 'A moving ribbon of northern lights across your banner.', rarity: 'Rare' },
+  { id: 'fox-bundle', name: 'Fox Companion Set', type: 'bundle', effect: 'fox', description: 'Copper the Fox for your avatar plus a matching woodland banner.', rarity: 'Legendary' },
+  { id: 'snow-bundle', name: 'Winter Wonderland Set', type: 'bundle', effect: 'snow', description: 'Frostfall portrait decoration and a full Arctic snowfall banner.', rarity: 'Legendary' }
 ];

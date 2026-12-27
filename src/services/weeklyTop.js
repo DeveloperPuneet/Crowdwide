@@ -73,8 +73,8 @@ async function getWeeklyTop({ now = Date.now(), force = false } = {}) {
     replyTo: null,
     createdAt: { $gte: new Date(now - 7 * DAY_MS) }
   }).sort({ createdAt: -1 }).limit(400)
-    .populate('author', 'name profilePicture equippedAvatarCosmetic privacy')
-    .populate('coAuthors', 'name profilePicture equippedAvatarCosmetic')
+    .populate('author', 'name profilePicture equippedAvatarCosmetic privacy equippedAvatarCosmeticExpiresAt')
+    .populate('coAuthors', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
     .populate('community', 'name slug isPrivate membersCount')
     .lean();
   const data = rankWeekly(posts, { now });

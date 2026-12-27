@@ -105,7 +105,7 @@ exports.create = async (req, res) => {
 
 exports.info = async (req, res) => {
   try {
-    const group = await GroupConversation.findById(req.params.id).populate('members', 'name profilePicture').lean();
+    const group = await GroupConversation.findById(req.params.id).populate('members', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
     if (!group || !memberOf(group, req.session.user.id)) return res.status(404).render('pages/not-found', { title: 'Group not found' });
     const admin = isAdmin(group, req.session.user.id);
     let suggestions = [];
@@ -113,7 +113,7 @@ exports.info = async (req, res) => {
       const viewer = await User.findById(req.session.user.id).select('following').lean();
       const memberIds = new Set(group.members.map((member) => String(member._id)));
       const followingIds = (viewer?.following || []).filter((id) => !memberIds.has(String(id))).slice(-30);
-      suggestions = followingIds.length ? await User.find({ _id: { $in: followingIds }, isVerified: true }).select('name profilePicture').lean() : [];
+      suggestions = followingIds.length ? await User.find({ _id: { $in: followingIds }, isVerified: true }).select('name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean() : [];
     }
     const base = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
     res.render('pages/group-settings', {
@@ -343,7 +343,7 @@ exports.revokeInvite = async (req, res) => {
 
 async function findByInvite(code) {
   if (!/^[A-Za-z0-9_-]{10,40}$/.test(String(code || ''))) return null;
-  return GroupConversation.findOne({ inviteCode: code }).populate('members', 'name profilePicture').lean();
+  return GroupConversation.findOne({ inviteCode: code }).populate('members', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
 }
 
 exports.joinPreview = async (req, res) => {
