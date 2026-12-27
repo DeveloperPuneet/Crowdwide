@@ -130,7 +130,8 @@ exports.gift = async (req, res) => {
     if (String(recipient._id) === String(req.session.user.id)) throw new Error('You cannot gift a cosmetic to yourself.');
     const price = itemPrice(item, months, settings.cosmeticPricing);
     if (!price) throw new Error('This cosmetic is not currently available.');
-    const expiresAt = expiryFrom(months);\n    const purchaseRef = crypto.randomUUID();
+    const expiresAt = expiryFrom(months);
+    const purchaseRef = crypto.randomUUID();
     const result = await User.updateOne(
       { _id: recipient._id, ownedCosmetics: { $not: { $elemMatch: { cosmeticId: item.id, $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] } } } },
       { $push: { ownedCosmetics: { cosmeticId: item.id, acquiredAt: new Date(), expiresAt, durationMonths: months, purchaseRef, source: 'gift' } } }
