@@ -115,6 +115,11 @@ exports.checkout = async (req, res) => {
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const total = lines.reduce((sum, line) => sum + line.price, 0);
+  if (lines.some((line) => hasActive(user, line.item.id))) {
+    req.session.cosmeticCart = [];
+    req.session.flash = { type: 'error', message: 'Your collection changed while this cart was open. Review your cart and try again.' };
+    return sendStoreJson(req, res, 409, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
+  }
   try {
     const now = new Date();
     const inventory = lines.map(({ item, months }) => ({
@@ -190,8 +195,9 @@ exports.gift = async (req, res) => {
     });
     notificationId = notification._id;
 
+    let debitedUser;
     try {
-      const debitedUser = await debitWaves({
+      debitedUser = await debitWaves({
         userId: sender._id,
         amount: price,
         description: `Gift: ${item.name} (${months} months)`,
