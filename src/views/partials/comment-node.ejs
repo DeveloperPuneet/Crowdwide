@@ -12,7 +12,7 @@
   const isPostAuthor = currentUser && postAuthorId && String(postAuthorId) === String(currentUser.id);
   const reactions = (node.reactions || []).map((r) => ({ emoji: r.emoji, count: (r.users || []).length, reacted: currentUser ? (r.users || []).some((id) => String(id) === String(currentUser.id)) : false }));
 %>
-<article class="thread-comment<%= node.heartedByAuthor ? ' is-hearted' : '' %><%= node.isPinned ? ' is-pinned' : '' %>" data-comment-id="<%= node._id %>" data-original-parent="<%= node.originalParentId ?? node.parent ?? '' %>" data-original-index="<%= node.originalIndex ?? '' %>" data-depth="<%= Math.min(depth, 3) %>">
+<article class="thread-comment<%= node.heartedByAuthor ? ' is-hearted' : '' %><%= node.isPinned ? ' is-pinned' : '' %>" data-comment-id="<%= node._id %>" data-original-parent="<%= node.originalParentId ?? node.parent ?? '' %>" data-original-index="<%= node.originalIndex ?? '' %>" data-depth="<%= Math.min(depth, 3) %>" data-children-count="<%= node.childrenCount ?? (node.children || []).length %>">
 	<div class="thread-comment-head">
 		<%- include('avatar', { person: node.author || {}, size: 'tiny', link: true }) %>
 		<strong><a class="name-link" href="/u/<%= node.author?._id %>"><%= node.author?.name || 'Member' %></a></strong>
@@ -89,7 +89,19 @@
 	</div>
 	<% if (currentUser) { %><%- include('emoji-reaction-bar', { reactions, targetType: 'comment', targetId: node._id }) %><% } else if (reactions.length) { %><div class="comment-reactions" role="group" aria-label="Comment reactions"><% reactions.forEach((reaction) => { %><span><%= reaction.emoji %> <%= reaction.count %></span><% }) %></div><% } %>
 	<% if (adState && adState.count >= adState.nextAdAt) { %><div ta-ad-container></div><% adState.nextAdAt += 30; %><% } %>
-	<% (node.children || []).forEach((child) => { %>
-		<%- include('comment-node', { node: child, depth: depth + 1, postId, postAuthorId, amaEnabled, csrfToken: csrf, canReply, canPinComments, adState }) %>
-	<% }) %>
+	<% const replyTotal = node.childrenCount ?? (node.children || []).length; %>
+	<% if (replyTotal > 0) { %>
+		<div class="comment-replies-control">
+			<button class="comment-replies-toggle" type="button" data-comment-replies-toggle
+				data-url="/comments/<%= node._id %>/replies" data-skip="0" data-has-more="<%= replyTotal > 0 %>"
+				aria-expanded="false" aria-controls="comment-replies-<%= node._id %>">
+				Show <%= replyTotal %> <%= replyTotal === 1 ? 'reply' : 'replies' %>
+			</button>
+		</div>
+		<div class="comment-replies" id="comment-replies-<%= node._id %>" data-comment-replies hidden>
+			<% (node.children || []).forEach((child) => { %>
+				<%- include('comment-node', { node: child, depth: depth + 1, postId, postAuthorId, amaEnabled, csrfToken: csrf, canReply, canPinComments, adState }) %>
+			<% }) %>
+		</div>
+	<% } %>
 </article>
