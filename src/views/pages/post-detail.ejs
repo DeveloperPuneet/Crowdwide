@@ -166,11 +166,14 @@
 		<% } %>
 		<p class="no-comments" data-no-comments<%- comments.length ? ' hidden' : '' %>>No comments yet. Start the conversation.</p>
 		<% const commentAdState = locals.showThirdPartyAds ? { count: 0, nextAdAt: 30 } : null; %>
-		<div class="post-detail-thread">
+		<div class="post-detail-thread" data-comments-list data-post-id="<%= post._id %>">
 			<% commentTree.forEach((node) => { %>
 				<%- include('../partials/comment-node', { node, depth: 0, postId: post._id, postAuthorId: post.author?._id, amaEnabled: !!post.ama?.enabled, csrfToken, canReply: !!currentUser, canPinComments: locals.canPinComments, adState: commentAdState }) %>
 			<% }) %>
 		</div>
+		<% if (locals.hasMoreComments) { %>
+			<div class="comment-load-more-wrap"><button class="button button-ghost button-small" type="button" data-comments-load-more data-url="/posts/<%= post._id %>/comments" data-skip="<%= locals.commentPageSize || 15 %>">Show more comments</button><span class="comment-load-status" data-comments-load-status role="status" aria-live="polite"></span></div>
+		<% } %>
 	</section>
 	<% if (locals.relatedPosts?.length) { %><section class="related-reading" aria-labelledby="related-reading-title"><p class="eyebrow">Keep exploring</p><h2 id="related-reading-title">Related posts and articles</h2><div class="related-reading-list"><% relatedPosts.forEach((relatedPost) => { %><%- include('../partials/post-card', { post: relatedPost, csrfToken }) %><% }) %></div></section><% } %>
 </main>
