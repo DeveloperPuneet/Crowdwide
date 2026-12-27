@@ -757,13 +757,15 @@ exports.createCommunity = async (req, res) => {
 const PROFILE_PAGE_SIZE = 20;
 
 exports.profile = async (req, res) => {
-	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt ownedCosmetics bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
+	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
-	const cosmeticActive = (id) => (profileUser.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && (!entry.expiresAt || new Date(entry.expiresAt) > new Date()));
-	if (!cosmeticActive(profileUser.equippedAvatarCosmetic)) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
-	if (!cosmeticActive(profileUser.equippedBannerCosmetic)) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
+	const now = new Date();
+	if (profileUser.equippedAvatarCosmeticExpiresAt && new Date(profileUser.equippedAvatarCosmeticExpiresAt) <= now) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
+	if (profileUser.equippedBannerCosmeticExpiresAt && new Date(profileUser.equippedBannerCosmeticExpiresAt) <= now) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
 	const viewerId = req.session.user.id;
 	const isSelf = String(profileUser._id) === String(viewerId);
+	const inventory = isSelf ? await User.findById(profileUser._id).select('ownedCosmetics').lean() : null;
+	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => !entry.expiresAt || new Date(entry.expiresAt) > now);
 	const viewerAccess = isSelf ? null : await User.findById(viewerId).select('following role').lean();
 	const locked = !canSeeProfileDetails({ profileUser, viewerId, viewerFollowing: viewerAccess?.following || [], viewerRole: viewerAccess?.role });
 	let tab = ['posts', 'activity', 'likes', 'comments', 'saved', 'stats'].includes(req.query.tab) ? req.query.tab : 'posts';
@@ -888,7 +890,7 @@ exports.profile = async (req, res) => {
 		} : undefined,
 		profileUser: { ...profileUser, followRequests: undefined },
 		cosmeticCatalog: require('../services/cosmeticsCatalog'),
-		activeCosmetics: (profileUser.ownedCosmetics || []).filter((entry) => !entry.expiresAt || new Date(entry.expiresAt) > new Date()),
+		activeCosmetics,
 		streakInfo: effectiveStreak(profileUser.streak, new Date(), zoneOf(profileUser)),
 		// Everyone sees the badges earned; the owner also sees what is still to earn.
 		badgeList: (() => {
