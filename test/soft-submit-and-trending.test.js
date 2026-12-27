@@ -28,10 +28,11 @@ test('a redirect to another page keeps the message for that page', () => {
 test('trending is topped up with the latest published posts when nothing was discussed', async () => {
   Comment.aggregate = async () => [];
   let asked;
-  Post.find = (filter) => { asked = filter; return { sort: () => ({ limit: () => ({ select: () => ({ lean: async () => [{ _id: 'p1', body: 'Fresh' }] }) }) }) }; };
+  Post.find = (filter) => { asked = filter; return { sort: () => ({ limit: () => ({ select: () => ({ populate: () => ({ populate: () => ({ lean: async () => [{ _id: 'p1', body: 'Fresh', author: { isVerified: true }, community: null }] }) }) }) }) }) }; };
   Post.populate = async (docs) => docs;
   const result = await getTrendingDiscussions({});
   assert.equal(result.length, 1);
   assert.equal(result[0].isLatest, true);
   assert.equal(asked.status, 'published');
+  assert.ok(asked.$or, 'fallback must contain text, poll question, or media');
 });
