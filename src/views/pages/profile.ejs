@@ -7,7 +7,7 @@
 <main class="<%= isSelf ? 'profile-layout' : 'community-detail' %>">
 	<div>
 	<a class="back-link" href="/dashboard">← Back to feed</a>
-	<% if (profileUser.bannerImage || ['banner-aurora','banner-inferno','banner-dragon'].includes(profileUser.equippedBannerCosmetic)) { %><div class="profile-banner<%= ['banner-aurora','banner-inferno','banner-dragon'].includes(profileUser.equippedBannerCosmetic) ? ' profile-banner-effect-' + (profileUser.equippedBannerCosmetic === 'banner-dragon' ? 'wyrm' : profileUser.equippedBannerCosmetic.replace('banner-', '')) : '' %>"><% if (profileUser.bannerImage) { %><img src="<%= profileUser.bannerImage %>" alt=""><% } %></div><% } %>
+	<% const bannerEffect = profileUser.equippedBannerCosmetic === 'snow-bundle' ? 'snow' : profileUser.equippedBannerCosmetic === 'fox-bundle' ? 'fox' : profileUser.equippedBannerCosmetic.replace(/-banner$/, ''); %><% if (profileUser.bannerImage || ['snow','fox','aurora'].includes(bannerEffect)) { %><div class="profile-banner<%= bannerEffect ? ' profile-banner-effect profile-banner-effect-' + bannerEffect : '' %>"><% if (profileUser.bannerImage) { %><img src="<%= profileUser.bannerImage %>" alt=""><% } %><% if (bannerEffect) { %><%- include('../partials/cosmetic-banner-effect', { effect: bannerEffect }) %><% } %></div><% } %>
 	<section class="profile-hero">
 		<div class="profile-anniversary" data-profile-anniversary data-joined-at="<%= new Date(profileUser.createdAt).toISOString() %>" role="status" aria-live="polite" hidden>
 			<div class="profile-anniversary-copy">
@@ -114,6 +114,7 @@
 		</div>
 		<% } %>
 	</section>
+	<% if (isSelf && activeCosmetics?.length) { %><section class="profile-cosmetic-controls"><div><span class="store-kicker">YOUR COLLECTION</span><h2>Profile decorations</h2><p>Apply or switch the decorations you own. Expired items disappear automatically.</p></div><div class="profile-cosmetic-actions"><% activeCosmetics.forEach(entry => { const item = cosmeticCatalog.find(product => product.id === entry.cosmeticId); if (item) { %><form method="post" action="/store/equip"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="cosmeticId" value="<%= item.id %>"><span><%= item.name %><small><%= entry.expiresAt ? 'Until ' + new Date(entry.expiresAt).toLocaleDateString() : 'No expiry' %></small></span><button><%= (profileUser.equippedAvatarCosmetic === item.id || profileUser.equippedBannerCosmetic === item.id) ? 'Applied' : 'Apply' %></button></form><% } }) %></div><a href="/store">Explore more in Crowdwide Store ↗</a></section><% } %>
 	<% if (locked) { %>
 	<section class="profile-locked">
 		<div class="empty-feed"><h2>This profile is private</h2><p>Only approved followers can see <%= profileUser.name %>'s posts, activity and connections. <%= isRequested ? 'Your follow request is waiting for approval.' : 'Send a follow request to ask for access.' %></p></div>
