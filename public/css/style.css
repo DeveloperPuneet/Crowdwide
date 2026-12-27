@@ -959,8 +959,11 @@ html { scrollbar-gutter: stable; }
 .comment input { flex: 1; padding: 7px 9px; font-size: 11px; }
 .comment button { background: transparent; border: 0; color: #8e9eff; font-size: 10px; cursor: pointer; }
 
-.post-detail-thread { max-height: 620px; overflow-y: auto; padding-right: 8px; }
+.post-detail-thread { max-height: min(620px, 70dvh); min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: clamp(4px, 1vw, 10px); }
 .thread-comment { position: relative; padding: 14px 0 14px 18px; border-left: 1px solid var(--bd-2); }
+.thread-comment { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.thread-comment > .thread-comment { margin-left: clamp(8px, 1.5vw, 18px); }
+.post-detail-thread > .thread-comment { margin-left: 0; }
 .thread-comment[data-depth="1"] { margin-left: 24px; border-left-color: #5d6cc1; }
 .thread-comment[data-depth="2"] { margin-left: 48px; border-left-color: #7e8dff; }
 .thread-comment[data-depth="3"] { margin-left: 66px; border-left-color: #9aa4ff; }
