@@ -195,7 +195,9 @@ if (composer) {
     }
   }
   if (composer.dataset.prefill) fillComposer(composer.dataset.prefill);
-  const typeSelect = composer.querySelector('select[name="type"]');
+  const typeField = composer.querySelector('[data-composer-type-field]');
+  const typeSwitch = composer.querySelector('[data-composer-type-switch]');
+  const typeButtons = typeSwitch ? [...typeSwitch.querySelectorAll('[data-composer-type]')] : [];
   const communitySelect = composer.querySelector('[data-community-select]');
   const questSelect = composer.querySelector('[data-quest-picker]');
   const questHint = composer.querySelector('[data-quest-hint]');
@@ -207,19 +209,27 @@ if (composer) {
   const limits = JSON.parse(composer.dataset.wordLimits || '{"post":60,"article":300,"poll":60}');
   const words = () => textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
   const updateCount = () => {
-    const limit = limits[typeSelect.value] || limits.post;
     const total = words();
-    count.textContent = `${total} / ${limit} words`;
+    const pollMode = typeField?.dataset.mode === 'poll';
+    const detectedType = pollMode ? 'poll' : (total > limits.post ? 'article' : 'post');
+    if (typeField) typeField.value = detectedType;
+    const limit = detectedType === 'article' ? limits.article : limits.post;
+    const label = detectedType === 'article' ? 'Article' : detectedType === 'poll' ? 'Poll' : 'Post';
+    count.textContent = total + ' / ' + limit + ' words · ' + label;
     count.classList.toggle('word-limit-warning', total > limit);
     if (progress && progressFill) {
       progress.setAttribute('aria-valuemax', String(limit));
       progress.setAttribute('aria-valuenow', String(total));
-      progressFill.style.width = `${Math.min(100, (total / limit) * 100)}%`;
+      progressFill.style.width = (Math.min(100, (total / limit) * 100)) + '%';
       progress.classList.toggle('is-warning', total >= limit * 0.8 && total <= limit);
       progress.classList.toggle('is-over', total > limit);
     }
-
-    if (pollFields) pollFields.hidden = typeSelect.value !== 'poll';
+    if (pollFields) pollFields.hidden = !pollMode;
+    typeButtons.forEach((button) => {
+      const active = (button.dataset.composerType === 'poll') === pollMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
   };
   const updateQuestOptions = (source) => {
     if (!communitySelect || !questSelect) return;
@@ -292,11 +302,16 @@ if (composer) {
       }
     }, 180);
   });
-  typeSelect.addEventListener('change', updateCount);
+  typeButtons.forEach((button) => button.addEventListener('click', () => {
+    if (typeField) typeField.dataset.mode = button.dataset.composerType === 'poll' ? 'poll' : 'auto';
+    updateCount();
+  }));
   communitySelect?.addEventListener('change', () => updateQuestOptions('community'));
   questSelect?.addEventListener('change', () => updateQuestOptions('quest'));
   composer.addEventListener('submit', (event) => {
-    if (words() > (limits[typeSelect.value] || limits.post)) { event.preventDefault(); updateCount(); return; }
+    const finalType = typeField?.value || 'post';
+    const finalLimit = finalType === 'article' ? limits.article : limits.post;
+    if (words() > finalLimit) { event.preventDefault(); updateCount(); return; }
     composer.classList.add('composer-hidden');
   });
   updateCount();
