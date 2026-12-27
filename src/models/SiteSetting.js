@@ -61,6 +61,11 @@ const siteSettingSchema = new mongoose.Schema({
   communityPromotionWavesCost: { type: Number, default: 50, min: 1, max: 10000 },
   communityPromotionDurationHours: { type: Number, default: 48, min: 1, max: 168 },
   brandAmbassadors: { type: [brandAmbassadorSchema], default: [] },
+  cosmeticPricing: {
+    pfp: { m1: { type: Number, default: 100, min: 1, max: 1000000 }, m3: { type: Number, default: 270, min: 1, max: 1000000 }, m6: { type: Number, default: 480, min: 1, max: 1000000 }, m8: { type: Number, default: 600, min: 1, max: 1000000 }, m12: { type: Number, default: 840, min: 1, max: 1000000 } },
+    banner: { m1: { type: Number, default: 120, min: 1, max: 1000000 }, m3: { type: Number, default: 320, min: 1, max: 1000000 }, m6: { type: Number, default: 570, min: 1, max: 1000000 }, m8: { type: Number, default: 720, min: 1, max: 1000000 }, m12: { type: Number, default: 1000, min: 1, max: 1000000 } },
+    bundle: { m1: { type: Number, default: 190, min: 1, max: 1000000 }, m3: { type: Number, default: 510, min: 1, max: 1000000 }, m6: { type: Number, default: 900, min: 1, max: 1000000 }, m8: { type: Number, default: 1120, min: 1, max: 1000000 }, m12: { type: Number, default: 1560, min: 1, max: 1000000 } }
+  },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 
