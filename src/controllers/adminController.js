@@ -532,8 +532,8 @@ exports.updateSiteSettings = async (req, res) => {
   const postWordLimit = Number(req.body.postWordLimit);
   if (Number.isFinite(postWordLimit) && postWordLimit >= 10) settings.postWordLimit = Math.min(2000, Math.round(postWordLimit));
   const articleWordLimit = Number(req.body.articleWordLimit);
-  if (Number.isFinite(articleWordLimit) && articleWordLimit > settings.postWordLimit) {
-    settings.articleWordLimit = Math.min(20000, Math.round(articleWordLimit));
+  if (Number.isFinite(articleWordLimit)) {
+    settings.articleWordLimit = Math.min(20000, Math.max(settings.postWordLimit + 1, Math.round(articleWordLimit)));
   }
   const suspensionDefaultDays = Number(req.body.suspensionDefaultDays);
   if (Number.isFinite(suspensionDefaultDays) && suspensionDefaultDays >= 1) settings.suspensionDefaultDays = Math.min(3650, Math.round(suspensionDefaultDays));
