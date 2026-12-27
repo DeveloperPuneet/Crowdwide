@@ -1,36 +1,33 @@
 <%
-  const person = locals.person || {};
-  const sizeClass = locals.size ? ' ' + locals.size : '';
-  const initial = (person.name || '?').trim().charAt(0).toUpperCase() || '?';
-  const targetId = locals.link === false ? null : (person._id || person.id || null);
-  const standalone = locals.standalone === true;
-  const avatarExpired = person.equippedAvatarCosmeticExpiresAt && new Date(person.equippedAvatarCosmeticExpiresAt) <= new Date();
-  const rawCosmetic = avatarExpired ? '' : String(person.equippedAvatarCosmetic || '');
-  const aliases = { 'cat-pfp':'cat', 'fox-pfp':'fox', 'panther-pfp':'panther', 'snow-pfp':'snow', 'fox-bundle':'fox', 'snow-bundle':'snow' };
-  const cosmetic = aliases[rawCosmetic] || rawCosmetic.replace(/^avatar-/, '').replace(/-pfp$/, '');
-  const allowedCosmetics = ['cat','fox','panther','snow','ribbon-kitten','cloud-nine','sakura-bloom','cyber-halo','velvet-noir','starlight','aurora-ring','ember-fox'];
-  const hasCosmetic = allowedCosmetics.includes(cosmetic);
-%><% if (targetId) { %><a class="avatar-link" href="/u/<%= targetId %>"<% if (standalone) { %> aria-label="<%= person.name || 'View profile' %>"<% } else { %> tabindex="-1" aria-hidden="true"<% } %>><% } %><span class="avatar<%= sizeClass %><%= person.profilePicture ? ' has-image' : '' %><%= hasCosmetic ? ' avatar-cosmetic avatar-cosmetic-' + cosmetic : '' %>"><span class="avatar-initial" aria-hidden="true"><%= initial %></span><% if (person.profilePicture) { %><img class="avatar-image" src="<%= person.profilePicture %>" alt="" aria-hidden="true"><% } %><% if (hasCosmetic && cosmetic !== 'snow') { %><span class="pet-decor pet-decor-<%= cosmetic %>" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false">
-<% if (cosmetic === 'cat') { %>
-<path class="decor-ear" d="M13 48 20 8 48 35Q60 29 72 35L100 8 107 48Q86 38 72 49L60 43 48 49Q28 38 13 48Z"/><path class="decor-ear-inner" d="m24 20 14 18-15-7Zm72 0L82 38l15-7Z"/><path class="decor-face" d="M22 43Q60 28 98 43L93 81Q80 104 60 105Q40 104 27 81Z"/><path class="decor-eye" d="M39 66q7-8 14 0m14 0q7-8 14 0"/><path class="decor-nose" d="m56 75 4-3 4 3-4 4Z"/><path class="decor-whisker" d="m49 79-19-4m19 9-19 3m41-8 19-4m-19 9 19 3"/>
-<% } else if (cosmetic === 'ribbon-kitten') { %>
-<path class="decor-ear kitten-ear-left" d="M12 54 19 7 49 39 42 57Z"/><path class="decor-ear kitten-ear-right" d="M108 54 101 7 71 39 78 57Z"/><path class="decor-ear-inner" d="m22 19 17 22-18-8Zm76 0L81 41l18-8Z"/><path class="ribbon-bow" d="M59 20Q37 -1 35 17Q34 31 58 28Q38 42 49 47Q61 51 62 29Q84 42 88 27Q92 11 64 20Z"/><circle class="ribbon-knot" cx="61" cy="27" r="4"/><path class="decor-paw" d="M10 91q-5-15 7-17 13-1 14 15l-2 14Q15 107 10 91Zm78-2q2-15 15-15 12 2 7 17-5 16-19 12Z"/><path class="decor-charm" d="M58 103q-9 10 2 13 12-3 2-13Z"/>
-<% } else if (cosmetic === 'fox' || cosmetic === 'ember-fox') { %>
-<path class="decor-tail" d="M82 96Q117 78 109 43Q104 22 88 30Q101 49 82 68L68 82Z"/><path class="decor-ear" d="M8 54 16 5 49 39Q60 31 71 39L104 5 112 54Q90 42 75 53L60 46 45 53Q25 42 8 54Z"/><path class="decor-ear-inner" d="m23 19 16 24-17-8Zm74 0L81 43l17-8Z"/><path class="decor-paw" d="M8 96q-4-14 8-17 12-1 13 15l-2 12Q12 110 8 96Z"/>
-
-<% } else if (cosmetic === 'panther') { %>
-<circle class="panther-frame" cx="60" cy="60" r="51"/><path class="panther-crown" d="M24 31 17 9 42 25 60 9 78 25 103 9 96 31"/><path class="panther-eye panther-eye-left" d="M13 65q9-8 18 0"/><path class="panther-eye panther-eye-right" d="M89 65q9-8 18 0"/>
-<% } else if (cosmetic === 'cloud-nine') { %>
-<path class="cloud-orbit" d="M17 73Q2 48 23 39Q27 15 49 22Q69 5 83 27Q108 20 108 48Q123 69 101 83Q80 96 60 87Q36 101 17 73Z"/><path class="cloud-side cloud-side-left" d="M9 68Q0 59 10 51Q14 39 25 46Q35 47 34 60Q31 72 18 73Z"/><path class="cloud-side cloud-side-right" d="M111 68Q120 59 110 51Q106 39 95 46Q85 47 86 60Q89 72 102 73Z"/><path class="cloud-star" d="m60 9 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
-<% } else if (cosmetic === 'sakura-bloom') { %>
-<circle class="sakura-orbit" cx="60" cy="60" r="53"/><g class="sakura-flower"><path d="M23 29Q8 12 24 10Q39 11 34 29Q52 10 57 25Q58 39 39 39Q58 50 45 59Q31 62 29 43Q10 60 5 45Q4 31 23 29Z"/><circle cx="31" cy="34" r="4"/></g><g class="sakura-flower sakura-two"><path d="M23 29Q8 12 24 10Q39 11 34 29Q52 10 57 25Q58 39 39 39Q58 50 45 59Q31 62 29 43Q10 60 5 45Q4 31 23 29Z"/><circle cx="31" cy="34" r="4"/></g><path class="sakura-leaf" d="M88 84q20-22 18-4-4 18-18 4Zm-66-3q-18-17-5-18 14 4 5 18Z"/>
-<% } else if (cosmetic === 'cyber-halo') { %>
-<circle class="cyber-ring" cx="60" cy="60" r="52"/><circle class="cyber-ring cyber-inner" cx="60" cy="60" r="46"/><path class="cyber-tick" d="M60 3v13m0 88v13M3 60h13m88 0h13M20 20l9 9m62 62 9 9m0-80-9 9m-62 62-9 9"/><path class="cyber-gem" d="m60 7 8 9-8 9-8-9Z"/>
-<% } else if (cosmetic === 'velvet-noir') { %>
-<circle class="noir-lace" cx="60" cy="60" r="52"/><circle class="noir-inner" cx="60" cy="60" r="47"/><path class="noir-crescent" d="M91 8Q70 18 80 34Q88 47 105 38Q102 57 85 59Q62 60 59 39Q57 17 75 10Q84 6 91 8Z"/><path class="noir-star" d="m24 23 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
-<% } else if (cosmetic === 'starlight') { %>
-<ellipse class="star-orbit" cx="60" cy="60" rx="56" ry="30" transform="rotate(-32 60 60)"/><ellipse class="star-orbit star-orbit-two" cx="60" cy="60" rx="56" ry="30" transform="rotate(32 60 60)"/><path class="star-spark" d="m60 2 4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/><circle class="star-dot" cx="15" cy="57" r="3"/><circle class="star-dot" cx="100" cy="89" r="3"/>
-<% } else if (cosmetic === 'aurora-ring') { %>
-<circle class="aurora-halo" cx="60" cy="60" r="51"/><circle class="aurora-halo aurora-halo-two" cx="60" cy="60" r="45"/><path class="aurora-spark" d="m60 3 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
-<% } %>
-</svg></span><% } else if (cosmetic === 'snow') { %><span class="avatar-snow" aria-hidden="true"><% for (let i = 0; i < 8; i++) { %><i style="--left:<%= (i * 13 + 5) % 100 %>%;--delay:<%= -(i * .45) %>s"></i><% } %></span><% } %></span><% if (targetId) { %></a><% } %>
+const person=locals.person||{};
+const sizeClass=locals.size?' '+locals.size:'';
+const initial=(person.name||'?').trim().charAt(0).toUpperCase()||'?';
+const targetId=locals.link===false?null:(person._id||person.id||null);
+const standalone=locals.standalone===true;
+const expired=person.equippedAvatarCosmeticExpiresAt&&new Date(person.equippedAvatarCosmeticExpiresAt)<=new Date();
+const raw=expired?'':String(person.equippedAvatarCosmetic||'');
+const aliases={'cat-pfp':'mochi-cat','fox-pfp':'ember-fox','panther-pfp':'black-panther-set','snow-pfp':'cloud-nine','fox-bundle':'ember-fox','snow-bundle':'cloud-nine'};
+const cosmetic=aliases[raw]||raw.replace(/^avatar-/,'').replace(/-pfp$/,'');
+const allowed=['black-panther-set','lion-set','serpent-set','bat-set','owl-set','mochi-cat','onyx-cat','marmalade-cat','luna-cat','matcha-cat','koi-cat','ribbon-kitten','cloud-nine','sakura-bloom','cyber-halo','velvet-noir','starlight','aurora-ring','ember-fox'];
+const hasCosmetic=allowed.includes(cosmetic);
+%><% if(targetId){ %><a class="avatar-link" href="/u/<%= targetId %>"<% if(standalone){ %> aria-label="<%= person.name||'View profile' %>"<% }else{ %> tabindex="-1" aria-hidden="true"<% } %>><% } %><span class="avatar<%= sizeClass %><%= person.profilePicture?' has-image':'' %><%= hasCosmetic?' avatar-cosmetic avatar-cosmetic-'+cosmetic:'' %>"><span class="avatar-initial" aria-hidden="true"><%= initial %></span><% if(person.profilePicture){ %><img class="avatar-image" src="<%= person.profilePicture %>" alt="" aria-hidden="true"><% } %><% if(hasCosmetic){ %><span class="pet-decor pet-decor-<%= cosmetic %>" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false">
+<% if(cosmetic==='black-panther-set'){ %>
+<path class="tail panther-tail" d="M83 91Q116 102 112 75Q110 58 97 65Q108 78 90 81L78 76Z"/><path class="ear panther-ear" d="M12 52 18 7 48 37 42 57M108 52 102 7 72 37 78 57"/><path class="inner" d="m22 19 16 21-17-8Zm76 0L82 40l17-8Z"/><path class="tuft panther-tuft" d="M37 33 44 12 56 28 61 6 70 28 84 12 82 35Z"/><path class="whiskers" d="m43 77-24-6m24 13-22 4m56-11 24-6M77 84l22 4"/><path class="sharp-eye" d="M34 63q11-9 21 0m10 0q11-9 21 0"/>
+<% }else if(cosmetic==='lion-set'){ %>
+<path class="lion-mane" d="M60 5 72 21 91 12 91 33 112 41 98 58 112 75 91 84 92 106 72 97 60 115 47 97 27 106 29 84 8 75 22 58 8 41 29 33 29 12 48 21Z"/><path class="ear" d="M15 53 22 26 43 42 39 59M105 53 98 26 77 42 81 59"/><path class="tuft lion-tuft" d="M39 32 46 14 58 28 63 11 72 28 84 15 81 35Z"/><path class="lion-eyes" d="M37 64q9-8 18 0m10 0q9-8 18 0"/><path class="tail lion-tail" d="M87 91Q116 100 110 73Q107 62 98 68Q106 78 91 81Z"/>
+<% }else if(cosmetic==='serpent-set'){ %>
+<path class="tail serpent-tail" d="M83 92Q115 100 110 75Q108 59 95 65Q108 78 89 81L78 76Z"/><path class="serpent-crown" d="M18 47Q28 7 49 31Q60 13 71 31Q93 7 102 47"/><path class="serpent-scales" d="M22 48q8-10 16 0m44 0q8-10 16 0"/><path class="serpent-eyes" d="M32 64 53 70m14 0 21-6"/><path class="serpent-pupils" d="M43 62v10m34-10v10"/>
+<% }else if(cosmetic==='bat-set'){ %>
+<path class="bat-wing" d="M10 77Q3 46 15 25Q27 40 36 25Q44 39 54 29L58 80 40 67 28 83 19 69ZM110 77Q117 46 105 25Q93 40 84 25Q76 39 66 29L62 80 80 67 92 83 101 69Z"/><path class="bat-ear" d="M30 48 35 5 58 41M90 48 85 5 62 41"/><path class="bat-moon" d="M60 12Q43 31 60 44Q77 31 60 12Z"/>
+<% }else if(cosmetic==='owl-set'){ %>
+<path class="owl-wings" d="M16 55Q1 72 17 93L41 77M104 55Q119 72 103 93L79 77"/><path class="owl-tuft" d="M18 47 12 14 41 33Q60 21 79 33L108 14 102 47Z"/><circle class="owl-ring" cx="41" cy="64" r="15"/><circle class="owl-ring" cx="79" cy="64" r="15"/><circle class="owl-eye" cx="41" cy="64" r="5"/><circle class="owl-eye" cx="79" cy="64" r="5"/><path class="owl-beak" d="m55 69 5 11 5-11Z"/>
+<% }else if(['mochi-cat','onyx-cat','marmalade-cat','luna-cat','matcha-cat','koi-cat','ribbon-kitten'].includes(cosmetic)){ %>
+<path class="tail cat-tail" d="M85 92Q114 103 111 77Q109 61 96 66Q108 78 90 81L78 76Z"/><path class="ear cat-ear" d="M13 53 19 8 48 38 42 58M107 53 101 8 72 38 78 58"/><path class="cat-inner" d="m23 20 15 20-16-8Zm74 0L82 40l16-8Z"/><path class="cat-whiskers" d="m43 78-23-6m23 13-21 4m55-11 23-6M77 85l21 4"/><path class="cat-paw" d="M13 94q-5-15 8-17 13-1 14 15l-2 12Q17 110 13 94Z"/><path class="cat-paw paw-two" d="M85 92q2-15 15-15 13 2 8 17-5 15-19 11Z"/>
+<% if(cosmetic==='mochi-cat'||cosmetic==='ribbon-kitten'){ %><path class="cat-bow" d="M59 23Q35 2 34 20Q35 34 58 31Q39 46 50 50Q62 53 62 32Q84 47 89 30Q91 14 64 23Z"/><circle class="bow-knot" cx="61" cy="30" r="4"/><path class="cat-charm" d="M57 104q-8 9 3 12 10-3 1-12Z"/><% } %>
+<% if(cosmetic==='onyx-cat'){ %><path class="cat-moon" d="M88 16Q67 26 78 42Q89 55 103 43Q99 62 81 60Q59 57 62 36Q65 17 88 16Z"/><% } %>
+<% if(cosmetic==='marmalade-cat'){ %><path class="cat-stripes" d="m38 39 8 11m8-18 4 14m14-14-5 15m12 4 8-11"/><% } %>
+<% if(cosmetic==='luna-cat'){ %><path class="cat-star" d="m60 7 4 11 11 4-11 4-4 11-4-11-11-4 11-4Z"/><circle class="cat-star-dot" cx="18" cy="67" r="3"/><circle class="cat-star-dot" cx="103" cy="69" r="3"/><% } %>
+<% if(cosmetic==='matcha-cat'){ %><path class="cat-leaf" d="M60 25Q33 6 39 31Q46 44 60 36Q74 44 81 31Q87 6 60 25Z"/><path class="leaf-vein" d="M60 26v16"/><% } %>
+<% if(cosmetic==='koi-cat'){ %><path class="koi-patch" d="M23 42Q35 29 48 42L40 53 25 54Zm49 0q13-13 25 0l-2 13-16-1Z"/><path class="koi-ribbon" d="M15 88Q35 68 51 88T88 88"/><% } %>
+<% }else if(cosmetic==='cloud-nine'){ %><path class="cloud-orbit" d="M17 73Q2 48 23 39Q27 15 49 22Q69 5 83 27Q108 20 108 48Q123 69 101 83Q80 96 60 87Q36 101 17 73Z"/><path class="cloud-star" d="m60 9 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><% }else if(cosmetic==='sakura-bloom'){ %><circle class="sakura-orbit" cx="60" cy="60" r="53"/><path class="sakura-flower" d="M23 29Q8 12 24 10Q39 11 34 29Q52 10 57 25Q58 39 39 39Q58 50 45 59Q31 62 29 43Q10 60 5 45Q4 31 23 29Z"/><circle class="sakura-dot" cx="31" cy="34" r="4"/><% }else if(cosmetic==='cyber-halo'){ %><circle class="cyber-ring" cx="60" cy="60" r="52"/><circle class="cyber-inner" cx="60" cy="60" r="46"/><path class="cyber-tick" d="M60 3v13m0 88v13M3 60h13m88 0h13M20 20l9 9m62 62 9 9m0-80-9 9m-62 62-9 9"/><% }else if(cosmetic==='velvet-noir'){ %><circle class="noir-lace" cx="60" cy="60" r="52"/><path class="noir-crescent" d="M91 8Q70 18 80 34Q88 47 105 38Q102 57 85 59Q62 60 59 39Q57 17 75 10Q84 6 91 8Z"/><% }else if(cosmetic==='starlight'){ %><ellipse class="star-orbit" cx="60" cy="60" rx="56" ry="30" transform="rotate(-32 60 60)"/><ellipse class="star-orbit star-orbit-two" cx="60" cy="60" rx="56" ry="30" transform="rotate(32 60 60)"/><path class="star-spark" d="m60 2 4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/><% }else if(cosmetic==='aurora-ring'){ %><circle class="aurora-halo" cx="60" cy="60" r="51"/><circle class="aurora-halo aurora-halo-two" cx="60" cy="60" r="45"/><% }else if(cosmetic==='ember-fox'){ %><path class="tail fox-tail" d="M84 92Q116 100 111 70Q106 53 94 61Q106 75 89 79L77 74Z"/><path class="ear fox-ear" d="M12 51 17 5 49 37 43 57M108 51 103 5 71 37 77 57"/><% } %>
+</svg></span><% } %></span><% if(targetId){ %></a><% } %>
