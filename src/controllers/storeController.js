@@ -164,13 +164,24 @@ exports.equip = async (req, res) => {
     return redirectStore(req, res);
   }
   const activeEntry = { cosmeticId: item.id, $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }] };
+  const owner = await User.findOne({
+    _id: req.session.user.id,
+    ownedCosmetics: { $elemMatch: activeEntry }
+  }).select('ownedCosmetics').lean();
+  const inventoryEntry = owner?.ownedCosmetics?.find((entry) => entry.cosmeticId === item.id && isActive(entry));
   const updates = {};
-  if (item.type === 'pfp' || item.type === 'bundle') updates.equippedAvatarCosmetic = item.id;
-  if (item.type === 'banner' || item.type === 'bundle') updates.equippedBannerCosmetic = item.id;
-  const user = await User.findOneAndUpdate(
+  if (item.type === 'pfp' || item.type === 'bundle') {
+    updates.equippedAvatarCosmetic = item.id;
+    updates.equippedAvatarCosmeticExpiresAt = inventoryEntry?.expiresAt || null;
+  }
+  if (item.type === 'banner' || item.type === 'bundle') {
+    updates.equippedBannerCosmetic = item.id;
+    updates.equippedBannerCosmeticExpiresAt = inventoryEntry?.expiresAt || null;
+  }
+  const user = inventoryEntry ? await User.findOneAndUpdate(
     { _id: req.session.user.id, ownedCosmetics: { $elemMatch: activeEntry } },
     { $set: updates }, { new: true }
-  ).select('_id');
+  ).select('_id') : null;
   req.session.flash = user
     ? { type: 'success', message: `${item.name} applied to your profile.` }
     : { type: 'error', message: 'This cosmetic is not in your active collection.' };
@@ -180,7 +191,8 @@ exports.equip = async (req, res) => {
 exports.unequip = async (req, res) => {
   const type = req.body.type === 'banner' ? 'banner' : 'avatar';
   const field = type === 'avatar' ? 'equippedAvatarCosmetic' : 'equippedBannerCosmetic';
-  await User.updateOne({ _id: req.session.user.id }, { $set: { [field]: '' } });
+  const expiryField = type === 'avatar' ? 'equippedAvatarCosmeticExpiresAt' : 'equippedBannerCosmeticExpiresAt';
+  await User.updateOne({ _id: req.session.user.id }, { $set: { [field]: '', [expiryField]: null } });
   req.session.flash = { type: 'success', message: 'Profile decoration removed.' };
   return res.redirect(safeReturnTo(req.body.returnTo));
 };
