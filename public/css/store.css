@@ -309,3 +309,5 @@
 @keyframes companion-tail-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}@keyframes companion-ear-twitch{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}95%{transform:rotate(5deg)}}@keyframes bat-wing-pulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.92)}}@keyframes banner-tail-flow{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(5deg)}}
 @media(max-width:620px){.store-owned-heading,.store-gift-received{align-items:flex-start;flex-direction:column}.store-owned-heading .store-primary{width:100%}}
 @media(prefers-reduced-motion:reduce){.animal-tail,.pet-decor *,.animal-banner-art *{animation:none!important}}
+
+.store-product{overflow:visible}.store-product-preview{border-radius:19px 19px 0 0}.store-product-info{border-radius:0 0 19px 19px}
