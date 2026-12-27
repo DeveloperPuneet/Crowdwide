@@ -25,7 +25,7 @@ function mockPostFind(t, posts) {
   }));
 }
 
-test('apiPosts clamps an out-of-range limit to the documented 1-50 bounds', async (t) => {
+test('apiPosts clamps the public page size and bounds its safe in-memory filter batch', async (t) => {
   t.mock.method(User, 'find', () => ({ distinct: async () => [] }));
   t.mock.method(Community, 'find', () => ({ distinct: () => Promise.resolve([]) }));
   const limitCalls = [];
@@ -38,13 +38,13 @@ test('apiPosts clamps an out-of-range limit to the documented 1-50 bounds', asyn
     })
   }));
   await apiPosts({ query: { limit: '9999' } }, fakeRes());
-  assert.equal(limitCalls[0], 50);
+  assert.equal(limitCalls[0], 500);
 
   await apiPosts({ query: { limit: '0' } }, fakeRes());
-  assert.equal(limitCalls[1], 1);
+  assert.equal(limitCalls[1], 10);
 
   await apiPosts({ query: {} }, fakeRes());
-  assert.equal(limitCalls[2], 20);
+  assert.equal(limitCalls[2], 200);
 });
 
 test('apiPosts sets Access-Control-Allow-Origin: * (CORS-open, as documented)', async (t) => {
