@@ -6,7 +6,7 @@ const targetId = locals.link === false ? null : (person._id || person.id || null
 const standalone = locals.standalone === true;
 const expired = person.equippedAvatarCosmeticExpiresAt && new Date(person.equippedAvatarCosmeticExpiresAt) <= new Date();
 const cosmetic = (expired ? '' : String(person.equippedAvatarCosmetic || '')).replace(/^avatar-/, '').replace(/-pfp$/, '');
-const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale','neon-circuit','orbit-pulse','chrome-wings','holo-shards','signal-bloom'];
+const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale','neon-circuit','orbit-pulse','chrome-wings','holo-shards','signal-bloom','sakura-halo'];
 const hasCosmetic = allowed.includes(cosmetic);
 %><% if (targetId) { %><a class="avatar-link" href="/u/<%= targetId %>"<% if (standalone) { %> aria-label="<%= person.name || 'View profile' %>"<% } else { %> tabindex="-1" aria-hidden="true"<% } %>><% } %><span class="avatar<%= sizeClass %><%= person.profilePicture ? ' has-image' : '' %><%= hasCosmetic ? ' avatar-cosmetic avatar-cosmetic-' + cosmetic : '' %>"><span class="avatar-initial" aria-hidden="true"><%= initial %></span><% if (person.profilePicture) { %><img class="avatar-image" src="<%= person.profilePicture %>" alt="" aria-hidden="true"><% } %><% if (hasCosmetic) { %><span class="pet-decor pet-decor-<%= cosmetic %>" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false">
 <% if (cosmetic === 'cloud-nine') { %>
@@ -27,4 +27,6 @@ const hasCosmetic = allowed.includes(cosmetic);
 <path class="hs-shard hs-one" d="m14 18 12-9 1 23-9 7Z"/><path class="hs-shard hs-two" d="m106 18-12-9-1 23 9 7Z"/><path class="hs-shard hs-three" d="m14 102 12 9 1-23-9-7Z"/><path class="hs-shard hs-four" d="m106 102-12 9-1-23 9-7Z"/><path class="hs-glint" d="m60 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
 <% } else if (cosmetic === 'signal-bloom') { %>
 <circle class="sb-ring" cx="60" cy="60" r="54"/><path class="sb-star" d="m60 5 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM15 60l2.5 6.5L24 69l-6.5 2.5L15 78l-2.5-6.5L6 69l6.5-2.5Z"/><circle class="sb-point" cx="104" cy="60" r="3"/><circle class="sb-point" cx="60" cy="105" r="2.5"/><path class="sb-dash" d="M31 12l4 5m54 86 4 5"/>
+<% } else if (cosmetic === 'sakura-halo') { %>
+<circle class="sk-halo" cx="60" cy="60" r="54"/><path class="sk-petal" d="M16 31Q5 19 18 10Q31 5 33 21Q32 31 16 31ZM104 31Q115 19 102 10Q89 5 87 21Q88 31 104 31ZM16 89Q5 101 18 110Q31 115 33 99Q32 89 16 89ZM104 89Q115 101 102 110Q89 115 87 99Q88 89 104 89Z"/><path class="sk-vein" d="M17 15Q23 20 26 27M103 15Q97 20 94 27M17 105Q23 100 26 93M103 105Q97 100 94 93"/><circle class="sk-center" cx="26" cy="20" r="2"/><circle class="sk-center" cx="94" cy="20" r="2"/><circle class="sk-center" cx="26" cy="100" r="2"/><circle class="sk-center" cx="94" cy="100" r="2"/><path class="sk-spark" d="m60 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
 <% } %></svg></span><% } %></span><% if (targetId) { %></a><% } %>
