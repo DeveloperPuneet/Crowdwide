@@ -1831,7 +1831,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
-    const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit';
+    const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending);
     form.append(token, button);
     content.append(lines, total, form);
   };
@@ -1875,7 +1875,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       const months = Number(selected?.value || 1);
       const price = Number(selected?.dataset.price || 0);
       if (id && price > 0 && previousCart.count < 20) {
-        updateCart({ lines: [...previousCart.lines, { key: String(previousCart.count), id, name, months, price }], count: previousCart.count + 1, total: previousCart.total + price });
+        updateCart({ lines: [...previousCart.lines, { key: String(previousCart.count), id, name, months, price }], count: previousCart.count + 1, total: previousCart.total + price, pending: true });
       }
     }
     try {
