@@ -911,7 +911,7 @@ exports.postDetail = async (req, res) => {
     { $group: { _id: '$parent', count: { $sum: 1 } } }
   ]) : [];
   const replyCountByParent = new Map(replyCounts.map((row) => [String(row._id), row.count]));
-  visibleRoots.forEach((comment) => { comment.childrenCount = replyCountByParent.get(String(comment._id)) || 0; comment.children = []; });
+  visibleRoots.forEach((comment) => { comment.childrenCount = replyCountByParent.get(String(comment._id)) || 0; comment.children = []; if (String(comment._id) === String(post.pinnedComment || '')) comment.isPinned = true; });
   const pinnedComment = post.pinnedComment ? await Comment.findOne({ _id: post.pinnedComment, post: post._id })
     .populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean() : null;
@@ -1013,13 +1013,16 @@ exports.commentThread = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ html: '', hasMore: false });
   const post = await Post.findById(req.params.id).select('author status community ama').lean();
   if (!(await canAccessPost(post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
+  const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
+  const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
+  const filter = { post: req.params.id, parent: null, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
   const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
-  const rows = await Comment.find({ post: req.params.id, parent: null }).sort({ createdAt: -1, _id: -1 })
+  const rows = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
     .skip(skip).limit(COMMENT_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
-  const visible = await attachReplyCounts(rows.filter((row) => true));
+  const visible = await attachReplyCounts(rows);
   const html = await renderCommentRows(res, visible, post, req.session.user?.id);
-  const total = await Comment.countDocuments({ post: req.params.id, parent: null });
+  const total = await Comment.countDocuments(filter);
   res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length });
 };
 
@@ -1027,13 +1030,16 @@ exports.commentReplies = async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ html: '', hasMore: false });
   const parent = await Comment.findById(req.params.id).populate('post', 'author status community ama').lean();
   if (!parent?.post || !(await canAccessPost(parent.post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
+  const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
+  const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
+  const filter = { post: parent.post._id, parent: parent._id, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
   const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
-  const rows = await Comment.find({ post: parent.post._id, parent: parent._id }).sort({ createdAt: 1, _id: 1 })
+  const rows = await Comment.find(filter).sort({ createdAt: 1, _id: 1 })
     .skip(skip).limit(REPLY_PAGE_SIZE).populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
   const visible = await attachReplyCounts(rows);
   const html = await renderCommentRows(res, visible, parent.post, req.session.user?.id);
-  const total = await Comment.countDocuments({ post: parent.post._id, parent: parent._id });
+  const total = await Comment.countDocuments(filter);
   res.json({ html, hasMore: skip + rows.length < total, nextSkip: skip + rows.length, total });
 };
 
