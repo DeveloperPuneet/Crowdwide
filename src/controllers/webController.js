@@ -760,8 +760,8 @@ exports.profile = async (req, res) => {
 	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt ownedCosmetics bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
 	const cosmeticActive = (id) => (profileUser.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && (!entry.expiresAt || new Date(entry.expiresAt) > new Date()));
-	if (!cosmeticActive(profileUser.equippedAvatarCosmetic)) profileUser.equippedAvatarCosmetic =  equippedAvatarCosmeticExpiresAt'';
-	if (!cosmeticActive(profileUser.equippedBannerCosmetic)) profileUser.equippedBannerCosmetic = '';
+	if (!cosmeticActive(profileUser.equippedAvatarCosmetic)) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
+	if (!cosmeticActive(profileUser.equippedBannerCosmetic)) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
 	const viewerId = req.session.user.id;
 	const isSelf = String(profileUser._id) === String(viewerId);
 	const viewerAccess = isSelf ? null : await User.findById(viewerId).select('following role').lean();
