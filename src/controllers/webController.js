@@ -141,7 +141,7 @@ exports.home = async (req, res) => {
 					author: { $nin: hiddenAuthorIds },
 					$or: [{ body: { $nin: [null, ''] } }, { 'poll.question': { $nin: [null, ''] } }, { 'media.0': { $exists: true } }]
 				}).sort({ createdAt: -1, _id: -1 }).limit(16)
-					.populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmetic isVerified suspendedUntil')
+					.populate('author', 'name profilePicture equippedAvatarCosmetic isVerified suspendedUntil')
 					.populate('community', 'name slug isPrivate')
 					.lean();
 				return candidates.filter((post) => post.author?.isVerified
@@ -1024,7 +1024,7 @@ exports.search = async (req, res) => {
 	if (indexedPostIds === null) postQuery.sort(postSort).limit(20);
 	else postQuery.select('body author community likes commentsCount viewsCount createdAt').limit(1000);
 	const [users, communities, posts] = await Promise.all([
-		User.find({ isVerified: true, _id: { $nin: [...(viewer?.blockedUsers || []), ...(viewer?.mutedUsers || [])] }, ...userMatch }).limit(10).select('name bio hashtags profilePicture').lean(),
+		User.find({ isVerified: true, _id: { $nin: [...(viewer?.blockedUsers || []), ...(viewer?.mutedUsers || [])] }, ...userMatch }).limit(10).select('name bio hashtags profilePicture equippedAvatarCosmetic').lean(),
 		Community.find({ ...(tag ? { hashtags: tag } : { $or: [{ name: regex }, { description: regex }, { hashtags: q.toLowerCase() }] }) }).limit(10).lean(),
 		postQuery.populate('author', 'name profilePicture equippedAvatarCosmetic').populate('community', 'name slug').lean()
 	]);
@@ -1119,7 +1119,7 @@ exports.publicSearch = async (req, res) => {
 	if (Object.keys(createdAt).length) postMatch.createdAt = createdAt;
 	const postSort = filters.sort === 'oldest' ? { createdAt: 1 } : filters.sort === 'popular' ? { likes: -1, commentsCount: -1, createdAt: -1 } : { createdAt: -1 };
 	const [users, communities, communityOptions, posts] = await Promise.all([
-		User.find({ isVerified: true, privacy: 'public', ...userMatch }).limit(10).select('name bio hashtags profilePicture').lean(),
+		User.find({ isVerified: true, privacy: 'public', ...userMatch }).limit(10).select('name bio hashtags profilePicture equippedAvatarCosmetic').lean(),
 		Community.find({ isPrivate: false, ...communityMatch }).limit(10).lean(),
 		Community.find({ isPrivate: false }).sort({ name: 1 }).select('name _id').lean(),
 		Post.find(postMatch).sort(postSort).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic').populate('community', 'name slug').lean()
@@ -1193,7 +1193,7 @@ exports.followersPage = async (req, res) => {
 	if (!canSeeProfileDetails({ profileUser, viewerId: req.session.user.id, viewerFollowing: viewer?.following, viewerRole: viewer?.role })) return res.render('pages/connections', { title: `${profileUser.name}'s connections`, pagePath: `/u/${profileUser._id}/followers`, noIndex: true, profileUser, mode: 'followers', list: [], followingSet: [], suggestions: [], locked: true });
 	const followingSet = new Set((viewer.following || []).map(String));
 	const [followers, suggestions] = await Promise.all([
-		User.find({ following: profileUser._id }).select('name bio profilePicture').limit(60).lean(),
+		User.find({ following: profileUser._id }).select('name bio profilePicture equippedAvatarCosmetic').limit(60).lean(),
 		getPopularPeople(6, [profileUser._id, req.session.user.id])
 	]);
 	res.render('pages/connections', { title: `People following ${profileUser.name}`, pagePath: `/u/${profileUser._id}/followers`, noIndex: true, profileUser, mode: 'followers', list: followers, followingSet: Array.from(followingSet), suggestions });
@@ -1206,7 +1206,7 @@ exports.followingPage = async (req, res) => {
 	if (!canSeeProfileDetails({ profileUser, viewerId: req.session.user.id, viewerFollowing: viewer?.following, viewerRole: viewer?.role })) return res.render('pages/connections', { title: `${profileUser.name}'s connections`, pagePath: `/u/${profileUser._id}/following`, noIndex: true, profileUser: { _id: profileUser._id, name: profileUser.name }, mode: 'following', list: [], followingSet: [], suggestions: [], locked: true });
 	const followingSet = new Set((viewer.following || []).map(String));
 	const [following, suggestions] = await Promise.all([
-		User.find({ _id: { $in: profileUser.following || [] } }).select('name bio profilePicture').limit(60).lean(),
+		User.find({ _id: { $in: profileUser.following || [] } }).select('name bio profilePicture equippedAvatarCosmetic').limit(60).lean(),
 		getPopularPeople(6, [...(profileUser.following || []), req.session.user.id])
 	]);
 	res.render('pages/connections', { title: `People ${profileUser.name} follows`, pagePath: `/u/${profileUser._id}/following`, noIndex: true, profileUser, mode: 'following', list: following, followingSet: Array.from(followingSet), suggestions });
@@ -1554,7 +1554,7 @@ exports.rss = async (req, res) => {
 		// Public, unauthenticated feed - every private community is off-limits
 		// here regardless of who's requesting it, same as apiPosts below.
 		const restrictedCommunityIds = await getRestrictedCommunityIds(null);
-		const posts = await Post.find({ status: 'published', community: { $nin: restrictedCommunityIds }, author: { $nin: await getHiddenAuthorIds(null) } }).sort({ createdAt: -1 }).limit(30).populate('author', 'name').lean();
+		const posts = await Post.find({ status: 'published', community: { $nin: restrictedCommunityIds }, author: { $nin: await getHiddenAuthorIds(null) } }).sort({ createdAt: -1 }).limit(30).populate('author', 'name profilePicture equippedAvatarCosmetic').lean();
 		res.type('application/rss+xml').send(buildRssFeed({ title: 'Crowdwide', link: baseUrl, description: 'Published posts and articles from Crowdwide.', posts, baseUrl }));
 	} catch (error) {
 		logger.error('Global RSS feed failed', error);
@@ -1568,7 +1568,7 @@ exports.profileRss = async (req, res) => {
 		const profileUser = await User.findById(req.params.id).select('name isVerified privacy').lean();
 		if (!profileUser || profileUser.privacy === 'followers') return res.status(404).render('pages/not-found', { title: 'Member not found' });
 		const restrictedCommunityIds = await getRestrictedCommunityIds(null);
-		const posts = await Post.find({ author: profileUser._id, status: 'published', community: { $nin: restrictedCommunityIds } }).sort({ createdAt: -1 }).limit(30).populate('author', 'name').lean();
+		const posts = await Post.find({ author: profileUser._id, status: 'published', community: { $nin: restrictedCommunityIds } }).sort({ createdAt: -1 }).limit(30).populate('author', 'name profilePicture equippedAvatarCosmetic').lean();
 		res.type('application/rss+xml').send(buildRssFeed({
 			title: `${profileUser.name} on Crowdwide`,
 			link: `${baseUrl}/u/${profileUser._id}`,
@@ -1590,7 +1590,7 @@ exports.communityRss = async (req, res) => {
 		// one, since a 200-with-nothing response still confirms the slug
 		// exists and is private. 404 either way, same as a nonexistent one.
 		if (!community || community.isPrivate) return res.status(404).render('pages/not-found', { title: 'Community not found' });
-		const posts = await Post.find({ community: community._id, status: 'published' }).sort({ createdAt: -1 }).limit(30).populate('author', 'name').lean();
+		const posts = await Post.find({ community: community._id, status: 'published' }).sort({ createdAt: -1 }).limit(30).populate('author', 'name profilePicture equippedAvatarCosmetic').lean();
 		res.type('application/rss+xml').send(buildRssFeed({
 			title: `${community.name} on Crowdwide`,
 			link: `${baseUrl}/communities/${community.slug}`,
