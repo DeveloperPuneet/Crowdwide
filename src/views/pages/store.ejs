@@ -21,7 +21,7 @@
       <p class="store-filter-count" data-store-count aria-live="polite"></p>
       <div class="store-products" data-store-products>
       <% catalog.forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = pricing?.[item.type]?.m1 || 0; %>
-        <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
+        <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-id="<%= item.id %>" data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
           <div class="store-product-preview">
             <% if (item.type === 'pfp' || item.type === 'bundle') { %>
               <div class="store-avatar-stage"><%- include('../partials/avatar', { person: { ...storeUser, equippedAvatarCosmetic: item.id, equippedAvatarCosmeticExpiresAt: null }, size: 'large', link: false }) %><span class="store-preview-name"><%= storeUser.name %></span></div>
@@ -44,7 +44,7 @@
     </section>
     <aside class="store-cart">
       <div class="store-cart-head"><div><span class="store-kicker">YOUR SELECTION</span><h2>Shopping cart</h2></div><span class="store-cart-count" data-store-cart-count><%= cart.length %></span></div>
-      <% if (cart.length) { %><div class="store-cart-lines" data-store-cart-lines><% cart.forEach(line => { %><div class="store-cart-line" data-cart-line><div><strong><%= line.item.name %></strong><small><%= line.months %> month<%= line.months > 1 ? 's' : '' %></small></div><b><%= line.price %> Waves</b><form method="post" action="/store/cart/remove" data-store-async><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="index" value="<%= line.key %>"><button aria-label="Remove <%= line.item.name %>">×</button></form></div><% }) %></div><div class="store-cart-total" data-store-cart-total><span>Total</span><strong><%= cartTotal %> Waves</strong></div><form method="post" action="/store/checkout" data-store-async><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="store-primary store-checkout">Checkout · <%= cartTotal %> Waves</button></form>
+      <% if (cart.length) { %><div class="store-cart-lines" data-store-cart-lines><% cart.forEach(line => { %><div class="store-cart-line" data-cart-line><div><strong><%= line.item.name %></strong><small><%= line.months %> month<%= line.months > 1 ? 's' : '' %></small></div><b><%= line.price %> Waves</b><form method="post" action="/store/cart/remove" data-store-async><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="index" value="<%= line.key %>"><button aria-label="Remove <%= line.item.name %>">×</button></form></div><% }) %></div><div class="store-cart-total" data-store-cart-total><span>Total</span><strong><%= cartTotal %> Waves</strong></div><form method="post" action="/store/checkout" data-store-async data-store-checkout-form><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="store-primary store-checkout">Checkout · <%= cartTotal %> Waves</button></form>
       <% } else { %><div class="store-cart-empty" data-store-cart-empty><span>🛍️</span><strong>Your cart is waiting</strong><p>Add a companion or a banner effect to get started.</p></div><% } %>
       <div class="store-terms"><strong>Available durations</strong><span>1 · 3 · 6 · 8 · 12 months</span><small>Prices and availability are managed by Crowdwide administrators.</small></div>
     </aside>
