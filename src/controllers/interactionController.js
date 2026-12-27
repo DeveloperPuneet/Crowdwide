@@ -900,7 +900,7 @@ exports.postDetail = async (req, res) => {
   }
   const totalComments = await Comment.countDocuments({ post: post._id });
   const commentPageSize = 15;
-  const commentFilter = { post: post._id, parent: null };
+  const commentFilter = { post: post._id, parent: null, ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}) };
   const rootRows = await Comment.find(commentFilter).sort({ createdAt: -1, _id: -1 }).limit(commentPageSize)
     .populate('author', 'name profilePicture')
     .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture' } }).lean();
@@ -1015,7 +1015,7 @@ exports.commentThread = async (req, res) => {
   if (!(await canAccessPost(post, req.session.user?.id))) return res.status(404).json({ html: '', hasMore: false });
   const viewer = req.session.user?.id ? await User.findById(req.session.user.id).select('blockedUsers').lean() : null;
   const blockedIds = (viewer?.blockedUsers || []).map((id) => String(id));
-  const filter = { post: req.params.id, parent: null, ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
+  const filter = { post: req.params.id, parent: null, ...(post.pinnedComment ? { _id: { $ne: post.pinnedComment } } : {}), ...(blockedIds.length ? { author: { $nin: blockedIds } } : {}) };
   const skip = Math.max(0, Math.min(100000, Number.parseInt(req.query.skip, 10) || 0));
   const rows = await Comment.find(filter).sort({ createdAt: -1, _id: -1 })
     .skip(skip).limit(COMMENT_PAGE_SIZE).populate('author', 'name profilePicture')
