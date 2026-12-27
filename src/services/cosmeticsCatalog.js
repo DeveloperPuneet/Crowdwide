@@ -5,4 +5,9 @@ module.exports = [
   { id: 'starlight-orbit', name: 'Starlight Orbit', type: 'pfp', effect: 'starlight-orbit', description: 'Fine celestial rings, orbiting sparks and a slow cosmic shimmer.', rarity: 'Epic' },
   { id: 'aurora-glass', name: 'Aurora Glass', type: 'pfp', effect: 'aurora-glass', description: 'Iridescent glass rings with a calm mint-and-lilac glow.', rarity: 'Legendary' },
   { id: 'prism-royale', name: 'Prism Royale', type: 'pfp', effect: 'prism-royale', description: 'Animated amethyst crystal shards, glossy facets and a refracted neon halo.', rarity: 'Legendary' }
+  { id: 'neon-circuit', name: 'Neon Circuit', type: 'pfp', effect: 'neon-circuit', description: 'Precision-lit circuit corners, micro nodes and a clean electric edge.', rarity: 'Epic' },
+  { id: 'orbit-pulse', name: 'Orbit Pulse', type: 'pfp', effect: 'orbit-pulse', description: 'A split titanium orbit with floating signal dots and a soft pulse.', rarity: 'Rare' },
+  { id: 'chrome-wings', name: 'Chrome Wings', type: 'pfp', effect: 'chrome-wings', description: 'Sculpted chrome wing accents with a sleek aerodynamic finish.', rarity: 'Legendary' },
+  { id: 'holo-shards', name: 'Holo Shards', type: 'pfp', effect: 'holo-shards', description: 'Iridescent glass shards placed around the edge with subtle shimmer.', rarity: 'Epic' },
+  { id: 'signal-bloom', name: 'Signal Bloom', type: 'pfp', effect: 'signal-bloom', description: 'Minimal star signals and luminous points in a crisp orbital frame.', rarity: 'Rare' }
 ];
