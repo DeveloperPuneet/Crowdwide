@@ -22,7 +22,11 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
     { $group: { _id: '$post', recentCommentsCount: { $sum: 1 } } },
     { $lookup: { from: Post.collection.name, localField: '_id', foreignField: '_id', as: 'post' } },
     { $unwind: '$post' },
-    { $match: { ...visible('post.'), 'post.commentsCount': { $gt: 0 } } },
+    { $match: { ...visible('post.'), 'post.commentsCount': { $gt: 0 }, $or: [
+      { 'post.body': { $nin: [null, ''] } },
+      { 'post.poll.question': { $nin: [null, ''] } },
+      { 'post.media.0': { $exists: true } }
+    ] } },
     { $lookup: { from: User.collection.name, localField: 'post.author', foreignField: '_id', as: 'authorDoc' } },
     { $unwind: '$authorDoc' },
     { $match: { 'authorDoc.isVerified': true, $or: [
@@ -49,7 +53,11 @@ async function getTrendingDiscussions({ excludeCommunities = [], excludeAuthors 
   let latest = [];
   if (trending.length < limit) {
     const taken = [...hiddenPosts, ...trending.map((post) => post._id)];
-    const rows = await Post.find({ ...visible(), _id: { $nin: taken } }).sort({ createdAt: -1 }).limit((limit - trending.length) * 3)
+    const rows = await Post.find({ ...visible(), _id: { $nin: taken }, $or: [
+      { body: { $nin: [null, ''] } },
+      { 'poll.question': { $nin: [null, ''] } },
+      { 'media.0': { $exists: true } }
+    ] }).sort({ createdAt: -1 }).limit((limit - trending.length) * 3)
       .select(FIELDS).populate('author', 'name profilePicture isVerified suspendedUntil')
       .populate('community', 'name slug isPrivate').lean();
     latest = rows.filter((post) => post.author?.isVerified
