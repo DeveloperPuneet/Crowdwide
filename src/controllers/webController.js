@@ -545,13 +545,15 @@ exports.createPost = async (req, res) => {
 		eventForPost = await Event.findOne({ _id: { $eq: eventId }, published: true, startAt: { $lte: new Date() }, endAt: { $gt: new Date() } }).select('_id').lean();
 		if (!eventForPost) return fail('That event has ended or is no longer accepting posts.');
 	}
-	const requestedType = ['article', 'poll'].includes(req.body.type) ? req.body.type : 'post';
+	const requestedType = req.body.type === 'poll' ? 'poll' : 'auto';
 	const wordLimits = await getWordLimits();
 	const wordCount = countWords(body);
-	const type = requestedType === 'article' && wordCount < wordLimits.post ? 'post' : requestedType;
+	// Only Poll is a manual choice. Regular writing is classified by length.
+	const type = requestedType === 'poll' ? 'poll' : (wordCount > wordLimits.post ? 'article' : 'post');
 	const wordLimit = type === 'article' ? wordLimits.article : wordLimits.post;
 	if (!body || wordCount > wordLimit) {
-		return fail(`${type === 'article' ? 'Articles' : 'Posts'} are limited to ${wordLimit} words.`);
+		const label = type === 'article' ? 'Articles' : type === 'poll' ? 'Polls' : 'Posts';
+		return fail(label + ' are limited to ' + wordLimit + ' words.');
 	}
 	if (req.body.saveAsDraft !== 'on' && await isRepeatPost(Post, req.session.user.id, body)) {
 		return fail("You've already posted this recently. Try adding something new.");
