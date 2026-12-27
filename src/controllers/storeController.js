@@ -59,7 +59,10 @@ exports.addToCart = async (req, res) => {
     req.session.flash = { type: 'error', message: 'This cosmetic is not currently available for that term.' };
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
-  req.session.cosmeticCart = req.session.cosmeticCart || [];
+  req.session.cosmeticCart = (req.session.cosmeticCart || []).map((line) => {
+    const existing = itemById(line.cosmeticId);
+    return existing ? { ...line, price: itemPrice(existing, Number(line.months), settings.cosmeticPricing) } : line;
+  });
   if (req.session.cosmeticCart.length >= 20) {
     req.session.flash = { type: 'error', message: 'Your cart can contain up to 20 items.' };
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
