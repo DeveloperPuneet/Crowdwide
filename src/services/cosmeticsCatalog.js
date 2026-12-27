@@ -9,5 +9,6 @@ module.exports = [
   { id: 'orbit-pulse', name: 'Orbit Pulse', type: 'pfp', effect: 'orbit-pulse', description: 'A split titanium orbit with floating signal dots and a soft pulse.', rarity: 'Rare' },
   { id: 'chrome-wings', name: 'Chrome Wings', type: 'pfp', effect: 'chrome-wings', description: 'Sculpted chrome wing accents with a sleek aerodynamic finish.', rarity: 'Legendary' },
   { id: 'holo-shards', name: 'Holo Shards', type: 'pfp', effect: 'holo-shards', description: 'Iridescent glass shards placed around the edge with subtle shimmer.', rarity: 'Epic' },
-  { id: 'signal-bloom', name: 'Signal Bloom', type: 'pfp', effect: 'signal-bloom', description: 'Minimal star signals and luminous points in a crisp orbital frame.', rarity: 'Rare' }
+  { id: 'signal-bloom', name: 'Signal Bloom', type: 'pfp', effect: 'signal-bloom', description: 'Minimal star signals and luminous points in a crisp orbital frame.', rarity: 'Rare' },
+  { id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Soft pink sakura petals, rose-gold accents and a delicate luminous halo.', rarity: 'Epic' }
 ];
