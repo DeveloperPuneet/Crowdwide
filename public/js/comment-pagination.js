@@ -16,13 +16,21 @@
     const oldLabel = button.textContent;
     button.textContent = 'Loading…';
     try {
-      const params = new URLSearchParams({ skip: String(skip), ...extra });
+      const params = new URLSearchParams(extra);
+      const direction = extra.direction || 'before';
+      if (button.dataset.cursorDate && button.dataset.cursorId) {
+        params.set(direction, button.dataset.cursorDate);
+        params.set(direction + 'Id', button.dataset.cursorId);
+      }
       const url = button.dataset.url + '?' + params.toString();
       const response = await fetch(url, { credentials: 'same-origin', headers });
       if (!response.ok) throw new Error('Could not load this conversation.');
       const data = await response.json();
       appendHtml(target, data.html);
-      button.dataset.skip = String(data.nextSkip ?? skip);
+      if (data.nextCursor) {
+        button.dataset.cursorDate = data.nextCursor.date;
+        button.dataset.cursorId = data.nextCursor.id;
+      }
       button.dataset.hasMore = String(Boolean(data.hasMore));
       return data;
     } catch (_error) {
@@ -49,7 +57,7 @@
       toggle.setAttribute('aria-expanded', 'true');
       if (hide) hide.hidden = false;
       if (toggle.dataset.loaded !== '1') {
-        const data = await loadBatch(toggle, replies, { depth: toggle.dataset.depth || '0' });
+        const data = await loadBatch(toggle, replies, { depth: toggle.dataset.depth || '0', direction: 'after' });
         if (!data) {
           replies.hidden = true;
           toggle.hidden = false;
@@ -59,7 +67,8 @@
         }
         toggle.dataset.loaded = '1';
         if (more) {
-          more.dataset.skip = String(data.nextSkip ?? 0);
+          more.dataset.cursorDate = data.nextCursor?.date || '';
+          more.dataset.cursorId = data.nextCursor?.id || '';
           more.hidden = !data.hasMore;
         }
       }
@@ -85,7 +94,7 @@
       const comment = more.closest('[data-comment-id]');
       const replies = comment?.querySelector('[data-comment-replies]');
       if (!comment || !replies) return;
-      const data = await loadBatch(more, replies, { depth: more.dataset.depth || '0' });
+      const data = await loadBatch(more, replies, { depth: more.dataset.depth || '0', direction: 'after' });
       if (data && !data.hasMore) more.hidden = true;
       return;
     }
@@ -94,7 +103,7 @@
   const moreComments = document.querySelector('[data-comments-load-more]');
   if (moreComments) {
     moreComments.addEventListener('click', async () => {
-      const data = await loadBatch(moreComments, list);
+      const data = await loadBatch(moreComments, list, { direction: 'before' });
       if (data && !data.hasMore) moreComments.remove();
     });
   }
