@@ -24,6 +24,7 @@
     <button type="button" class="admin-tab" id="admin-tab-queue" role="tab" aria-controls="admin-panel-queue" data-tab="queue">Approval queue<% if (pendingActions.length) { %> (<%= pendingActions.length %>)<% } %></button>
     <button type="button" class="admin-tab" id="admin-tab-surveys" role="tab" aria-controls="admin-panel-surveys" data-tab="surveys">Surveys</button>
     <button type="button" class="admin-tab" id="admin-tab-moderators" role="tab" aria-controls="admin-panel-moderators" data-tab="moderators">Moderators</button>
+    <button type="button" class="admin-tab" id="admin-tab-store" role="tab" aria-controls="admin-panel-store" data-tab="store">Store pricing</button>
     <button type="button" class="admin-tab" id="admin-tab-settings" role="tab" aria-controls="admin-panel-settings" data-tab="settings">Site settings</button>
     <button type="button" class="admin-tab" id="admin-tab-maintenance" role="tab" aria-controls="admin-panel-maintenance" data-tab="maintenance">Data cleanup</button>
     <button type="button" class="admin-tab" id="admin-tab-audit" role="tab" aria-controls="admin-panel-audit" data-tab="audit">Audit log</button>
@@ -446,6 +447,18 @@
   <section data-soft-region="moderators" class="admin-panel" id="admin-panel-moderators" role="tabpanel" aria-labelledby="admin-tab-moderators" data-panel="moderators">
     <section class="settings-block"><h2>Create moderator</h2><form data-soft="refresh" data-soft-reset class="settings-form compact" method="post" action="/admin/moderators"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Temporary password<input type="password" name="password" minlength="8" required></label><button class="button button-primary button-small">Create moderator</button></form></section>
     <section class="settings-block"><h2>Current moderators</h2><% moderators.forEach((mod) => { %><div class="device-row"><div><strong><%= mod.name %></strong><span><%= mod.moderatorId %> · <%= mod.email %></span></div><form data-soft="remove" method="post" action="/admin/moderators/<%= mod._id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small button-danger">Remove</button></form></div><% }) %><% if (!moderators.length) { %><p>No moderators yet.</p><% } %></section>
+  </section>
+
+  <section class="admin-panel" id="admin-panel-store" role="tabpanel" aria-labelledby="admin-tab-store" data-panel="store">
+    <section class="settings-block admin-wide">
+      <div class="admin-card-head"><div><p class="eyebrow">Crowdwide Store</p><h2>Cosmetic subscription pricing</h2><p>Set the Waves price for each product type and duration. Changes apply to new carts and gifts immediately.</p></div></div>
+      <form class="admin-edit-form" method="post" action="/admin/store/pricing">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% const termMonths = [1,3,6,8,12]; const cosmeticGroups = [{key:'pfp',title:'PFP decorations'},{key:'banner',title:'Banner decorations'},{key:'bundle',title:'PFP + banner bundles'}]; %>
+        <% cosmeticGroups.forEach(group => { %><fieldset class="store-pricing-group"><legend><%= group.title %></legend><div class="store-pricing-grid"><% termMonths.forEach(months => { const key = 'm' + months; %><label><%= months %> month<%= months > 1 ? 's' : '' %><input type="number" name="cosmeticPrice_<%= group.key %>_<%= months %>" min="1" max="1000000" step="1" required value="<%= siteSettings.cosmeticPricing?.[group.key]?.[key] || 100 %>"> <small>Waves</small></label><% }) %></div></fieldset><% }) %>
+        <button class="button button-primary" type="submit">Save Store prices</button>
+      </form>
+    </section>
   </section>
 
   <!-- SITE SETTINGS -->
