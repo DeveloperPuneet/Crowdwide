@@ -1,5 +1,4 @@
 const crypto = require('crypto');
-const mongoose = require('mongoose');
 const User = require('../models/User');
 const { HOME_FAQ, homeStructuredData } = require('../utils/seo');
 const LoginSession = require('../models/LoginSession');
