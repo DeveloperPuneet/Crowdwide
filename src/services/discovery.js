@@ -40,7 +40,7 @@ async function getViralPosts(limit = 4, options = {}) {
     ] } },
     { $sort: { likesTotal: -1, createdAt: -1 } },
     { $limit: limit },
-    { $project: { body: 1, poll: 1, media: 1, type: 1, likesTotal: 1, createdAt: 1, hashtags: 1, author: { _id: '$authorDoc._id', name: '$authorDoc.name', profilePicture: '$authorDoc.profilePicture' } } }
+    { $project: { body: 1, poll: 1, media: 1, type: 1, likesTotal: 1, createdAt: 1, hashtags: 1, author: { _id: '$authorDoc._id', name: '$authorDoc.name', profilePicture: '$authorDoc.profilePicture', equippedAvatarCosmetic: '$authorDoc.equippedAvatarCosmetic', equippedAvatarCosmeticExpiresAt: '$authorDoc.equippedAvatarCosmeticExpiresAt' } } }
   ]);
 }
 
@@ -55,7 +55,7 @@ async function getPopularPeople(limit = 5, excludeIds = []) {
     { $limit: limit },
     { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
     { $unwind: '$user' },
-    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', bio: '$user.bio', followers: 1 } }
+    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', equippedAvatarCosmetic: '$user.equippedAvatarCosmetic', equippedAvatarCosmeticExpiresAt: '$user.equippedAvatarCosmeticExpiresAt', bio: '$user.bio', followers: 1 } }
   ]);
 }
 
@@ -67,12 +67,12 @@ async function getCommonInterestPeople(tags, excludeIds = [], limit = 6) {
   excludeIds = toObjectIds(excludeIds);
   const rows = await User.aggregate([
     { $match: { _id: { $nin: excludeIds }, isVerified: true, hashtags: { $in: tags } } },
-    { $project: { name: 1, bio: 1, profilePicture: 1, hashtags: 1, followersCount: { $size: { $ifNull: ['$following', []] } } } },
+    { $project: { name: 1, bio: 1, profilePicture: 1, equippedAvatarCosmetic: 1, equippedAvatarCosmeticExpiresAt: 1, hashtags: 1, followersCount: { $size: { $ifNull: ['$following', []] } } } },
     { $addFields: { sharedTags: { $setIntersection: ['$hashtags', tags] } } },
     { $addFields: { sharedCount: { $size: '$sharedTags' } } },
     { $sort: { sharedCount: -1, followersCount: -1 } },
     { $limit: limit },
-    { $project: { name: 1, bio: 1, profilePicture: 1, sharedTags: { $slice: ['$sharedTags', 3] } } }
+    { $project: { name: 1, bio: 1, profilePicture: 1, equippedAvatarCosmetic: 1, equippedAvatarCosmeticExpiresAt: 1, sharedTags: { $slice: ['$sharedTags', 3] } } }
   ]);
   return rows;
 }
@@ -95,7 +95,7 @@ async function getMutualNetworkPeople(followingIds, excludeIds = [], limit = 6) 
     { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
     { $unwind: '$user' },
     { $match: { 'user.isVerified': true } },
-    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', bio: '$user.bio', mutualCount: 1 } }
+    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', equippedAvatarCosmetic: '$user.equippedAvatarCosmetic', equippedAvatarCosmeticExpiresAt: '$user.equippedAvatarCosmeticExpiresAt', bio: '$user.bio', mutualCount: 1 } }
   ]);
 }
 
@@ -115,7 +115,7 @@ async function getTrendingCreators(excludeIds = [], limit = 6) {
     { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
     { $unwind: '$user' },
     { $match: { 'user.isVerified': true } },
-    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', bio: '$user.bio', engagement: 1 } }
+    { $project: { _id: '$user._id', name: '$user.name', profilePicture: '$user.profilePicture', equippedAvatarCosmetic: '$user.equippedAvatarCosmetic', equippedAvatarCosmeticExpiresAt: '$user.equippedAvatarCosmeticExpiresAt', bio: '$user.bio', engagement: 1 } }
   ]);
 }
 
