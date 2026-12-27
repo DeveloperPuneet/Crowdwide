@@ -7,7 +7,7 @@
 <main class="<%= isSelf ? 'profile-layout' : 'community-detail' %>">
 	<div>
 	<a class="back-link" href="/dashboard">← Back to feed</a>
-	<% if (profileUser.bannerImage) { %><div class="profile-banner"><img src="<%= profileUser.bannerImage %>" alt=""></div><% } %>
+	<% if (profileUser.bannerImage) { %><div class="profile-banner<%= ['banner-aurora','banner-inferno','banner-dragon'].includes(profileUser.equippedBannerCosmetic) ? ' profile-banner-effect-' + profileUser.equippedBannerCosmetic.replace('banner-', '') : '' %>"><img src="<%= profileUser.bannerImage %>" alt=""></div><% } %>
 	<section class="profile-hero">
 		<div class="profile-anniversary" data-profile-anniversary data-joined-at="<%= new Date(profileUser.createdAt).toISOString() %>" role="status" aria-live="polite" hidden>
 			<div class="profile-anniversary-copy">
