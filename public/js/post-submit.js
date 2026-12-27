@@ -209,6 +209,8 @@
       const eventField = composer.querySelector('input[name="eventId"]');
       if (eventField) eventField.value = '';
       composer.dataset.prefill = '';
+      const typeField = composer.querySelector('[data-composer-type-field]');
+      if (typeField) { typeField.dataset.mode = 'auto'; typeField.value = 'post'; }
       clearComposerDraft();
       composer.dispatchEvent(new CustomEvent('gif:clear', { bubbles: true }));
       composer.querySelectorAll('[data-hashtag-suggestions]').forEach((node) => node.replaceChildren());
