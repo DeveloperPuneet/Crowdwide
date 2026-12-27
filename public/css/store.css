@@ -223,3 +223,61 @@
 .kitten-ear-left{transform-origin:30px 48px;animation:cat-ear-twitch 4s ease-in-out infinite}
 .kitten-ear-right{transform-origin:90px 48px;animation:cat-ear-twitch 4s ease-in-out infinite reverse}
 .avatar-cosmetic-cloud-nine .avatar-image{clip-path:circle(43% at 50% 50%)}
+
+
+/* Fresh 2D animal art: expressive silhouettes, fine linework and restrained motion. */
+.pet-decor{inset:-23%;z-index:4}.pet-decor svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 5px #0009)}
+.pet-decor path,.pet-decor circle,.pet-decor ellipse{vector-effect:non-scaling-stroke}
+.avatar-cosmetic .avatar-image{z-index:1;clip-path:circle(43% at 50% 50%)}
+.tail{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:15% 50%;animation:companion-tail-sway 3.6s ease-in-out infinite}
+.panther-tail{stroke:#171b27;filter:drop-shadow(0 0 3px #8ea3b8)}.lion-tail{stroke:#c88737}.fox-tail{stroke:#db7b35}
+.ear{fill:#252a36;stroke:#a8b4c8;stroke-width:2}.inner{fill:#e9a7b8;stroke:#ffe0e8;stroke-width:1}
+.panther-ear,.bat-ear,.cat-ear{transform-box:fill-box;transform-origin:50% 100%;animation:companion-ear-twitch 4.2s ease-in-out infinite}
+.tuft{fill:#252a36;stroke:#8793a8;stroke-width:1.5}.panther-tuft{fill:#171b27;stroke:#71839b}
+.whiskers,.cat-whiskers{fill:none;stroke:#c4cbd4;stroke-width:1.6;stroke-linecap:round}
+.sharp-eye{fill:none;stroke:#d7e7ee;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 4px #8fb6c5)}
+.lion-mane{fill:#b8752e;stroke:#f3c16c;stroke-width:2.5;filter:drop-shadow(0 2px 4px #0008)}.lion-tuft{fill:#e8ad56;stroke:#ffe1a2}
+.lion-eyes{fill:none;stroke:#5b351e;stroke-width:2.7;stroke-linecap:round}.lion-tail{stroke:#d9a052}
+.serpent-tail{stroke:#62bd9b;stroke-width:7;filter:drop-shadow(0 0 4px #53cda7)}.serpent-crown{fill:none;stroke:#8ce0b7;stroke-width:3;stroke-linecap:round}
+.serpent-scales{fill:none;stroke:#a2e7c9;stroke-width:2}.serpent-eyes{fill:none;stroke:#ffdf76;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffc95a)}
+.serpent-pupils{fill:none;stroke:#253d36;stroke-width:2}
+.bat-wing{fill:#49355f;stroke:#c2a8e5;stroke-width:2;filter:drop-shadow(0 2px 4px #0008);transform-origin:50% 50%;animation:bat-wing-pulse 4s ease-in-out infinite}
+.bat-ear{fill:#49355f;stroke:#c2a8e5;stroke-width:2}.bat-moon{fill:#f1dba5;stroke:#fff0c7;stroke-width:1}
+.owl-wings{fill:none;stroke:#d8bb91;stroke-width:5;stroke-linecap:round}.owl-tuft{fill:#8d6a4e;stroke:#e4c99b;stroke-width:2}
+.owl-ring{fill:#e9c67b;stroke:#fff0c4;stroke-width:2}.owl-eye{fill:#27303d;stroke:#fff2c5;stroke-width:2}.owl-beak{fill:#e7a34f;stroke:#ffe0a4}
+.cat-tail{stroke:#d4a9a0;stroke-width:7}.cat-ear{fill:#e7c8b9;stroke:#fff0e7;stroke-width:2}.cat-inner{fill:#e99db1}
+.cat-paw{fill:#f2c7c9;stroke:#fff0ef;stroke-width:1.4;transform-box:fill-box;transform-origin:50% 100%;animation:cat-paw-wave 3.4s ease-in-out infinite}.paw-two{animation-delay:-1.7s}
+.cat-bow{fill:#ee9ebd;stroke:#ffe4ed;stroke-width:2;transform-box:fill-box;transform-origin:50% 50%;animation:decor-bow-float 4s ease-in-out infinite}.bow-knot{fill:#ffe6a9;stroke:#fff6d9}
+.cat-charm{fill:#e8bd62;stroke:#fff0bc}.cat-moon{fill:#9ee4e3;stroke:#e3ffff}
+.cat-stripes{fill:none;stroke:#9a4e27;stroke-width:4;stroke-linecap:round}.cat-star{fill:#ffe4a0;stroke:#fff}.cat-star-dot{fill:#c4b7ff;filter:drop-shadow(0 0 4px #c4b7ff)}
+.cat-leaf{fill:#8dc5a0;stroke:#e0f5d8;stroke-width:1.5}.leaf-vein{stroke:#e4f6dc;stroke-width:1.5;fill:none}
+.koi-patch{fill:#e98772;stroke:#ffe2d6;stroke-width:1}.koi-ribbon{fill:none;stroke:#7fc8d0;stroke-width:4;stroke-linecap:round;stroke-dasharray:3 4}
+.avatar-cosmetic-mochi-cat .cat-ear,.avatar-cosmetic-mochi-cat .cat-tail,.avatar-cosmetic-ribbon-kitten .cat-ear{fill:#f1d8ce;stroke:#f8c2d2}
+.avatar-cosmetic-onyx-cat .cat-ear{fill:#242c39;stroke:#93d9d2}.avatar-cosmetic-onyx-cat .cat-tail{stroke:#4c7078}.avatar-cosmetic-onyx-cat .cat-inner{fill:#55b8ae}
+.avatar-cosmetic-marmalade-cat .cat-ear{fill:#db8c42;stroke:#ffdb9a}.avatar-cosmetic-marmalade-cat .cat-tail{stroke:#d77b32}.avatar-cosmetic-marmalade-cat .cat-inner{fill:#f7b56d}
+.avatar-cosmetic-luna-cat .cat-ear{fill:#7972aa;stroke:#d8c8ff}.avatar-cosmetic-luna-cat .cat-tail{stroke:#a99ce0}.avatar-cosmetic-luna-cat .cat-inner{fill:#e0b5ef}
+.avatar-cosmetic-matcha-cat .cat-ear{fill:#8cae91;stroke:#d8efc9}.avatar-cosmetic-matcha-cat .cat-tail{stroke:#7bb48e}.avatar-cosmetic-matcha-cat .cat-inner{fill:#c8e6b6}
+.avatar-cosmetic-koi-cat .cat-ear{fill:#f1eee8;stroke:#e98772}.avatar-cosmetic-koi-cat .cat-tail{stroke:#e98772}.avatar-cosmetic-koi-cat .cat-inner{fill:#f3a6a0}
+.avatar-cosmetic-ribbon-kitten .cat-tail{stroke:#eab4c7}
+.animal-banner-art{position:absolute;inset:0;width:100%;height:100%;opacity:.92}
+.animal-banner-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 65%,#ffffff1b,transparent 65%)}
+.animal-banner-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:43px 37px;opacity:.28}
+.cosmetic-banner-black-panther{background:radial-gradient(ellipse at 50% 80%,#27384b,#090d16 72%)}
+.banner-panther-ground{fill:#111722;stroke:#52677c;stroke-width:2}.banner-panther-tail{fill:none;stroke:#202a39;stroke-width:16;stroke-linecap:round;filter:drop-shadow(0 0 5px #8fa7bd88);animation:banner-tail-flow 7s ease-in-out infinite}
+.banner-panther-eyes{fill:none;stroke:#c2e8d8;stroke-width:4;filter:drop-shadow(0 0 7px #9bd9c8)}.banner-panther-crown{fill:none;stroke:#8295aa;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cosmetic-banner-lion{background:linear-gradient(115deg,#24150c,#70421e 48%,#d49b50)}.banner-lion-sun{fill:#f7d58d;opacity:.35}
+.banner-lion-mane{fill:#c17c31;stroke:#f5c56f;stroke-width:5;opacity:.72}
+.cosmetic-banner-serpent{background:radial-gradient(ellipse at 60% 50%,#174b3d,#071b1a 75%)}
+.banner-serpent-body{fill:none;stroke:#397e65;stroke-width:38;stroke-linecap:round;filter:drop-shadow(0 0 9px #5bd3a477)}
+.banner-serpent-head{fill:#5eaa83;stroke:#b5f0c6;stroke-width:4}.banner-serpent-eye{fill:none;stroke:#ffe28b;stroke-width:5;stroke-linecap:round}
+.cosmetic-banner-bat{background:linear-gradient(130deg,#0c0c1c,#302147 58%,#101a32)}
+.banner-bat-wing{fill:#49355f;stroke:#b99cdb;stroke-width:5;opacity:.65}.banner-bat-wing.right{opacity:.5}.banner-bat-moon{fill:#e9d5a4;opacity:.35}
+.cosmetic-banner-owl{background:linear-gradient(130deg,#111c25,#293a3b 55%,#10141e)}
+.banner-owl-tree{fill:none;stroke:#597568;stroke-width:18;stroke-linecap:round;opacity:.65}
+.banner-owl-eyes{fill:none;stroke:#f5d78e;stroke-width:8;filter:drop-shadow(0 0 9px #f5d78e)}
+.banner-owl-wings{fill:none;stroke:#b99a70;stroke-width:12;stroke-linecap:round;opacity:.7}
+@keyframes companion-tail-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(10deg)}}
+@keyframes companion-ear-twitch{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-9deg)}95%{transform:rotate(5deg)}}
+@keyframes bat-wing-pulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.92)}}
+@keyframes banner-tail-flow{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.pet-decor *,.animal-banner-art *,.animal-banner-glow{animation:none!important}}
