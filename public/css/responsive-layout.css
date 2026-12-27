@@ -1865,7 +1865,7 @@
 .post-detail-thread > .thread-comment { margin-left: 0; }
 .post-detail-thread .thread-comment .thread-comment-text { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
-  .post-detail-thread { max-height: min(68dvh, 540px); padding-right: 2px; }
+  .post-detail-thread { max-height: min(55dvh, 420px); padding-right: 2px; }
   .post-detail-thread .thread-comment { margin-left: 6px; padding: 12px 0 10px 10px; }
   .post-detail-thread > .thread-comment { margin-left: 0; }
   .post-detail-thread .thread-comment-head { flex-wrap: wrap; gap: 6px 8px; }
