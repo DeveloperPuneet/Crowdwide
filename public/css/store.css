@@ -59,3 +59,5 @@
 @media(max-width:760px){.store-v2{width:calc(100% - 30px);margin:16px auto 55px;padding:5px 0 24px}.store-v2-hero{padding:clamp(20px,6vw,28px);border-radius:20px}.store-layout{gap:16px;margin-top:22px}.store-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.store-filters label{min-width:0}.store-filter-reset{grid-column:1/-1}.store-product-info{padding:16px}}
 @media(max-width:420px){.store-v2{width:calc(100% - 24px)}.store-v2-hero h1{font-size:36px}.store-filters{grid-template-columns:1fr}.store-filter-reset{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.avatar-cosmetic::after,.fox-decor .fox-ear{animation:none!important}}
+
+.side-links>a[href="/store"] svg{color:#c9bcff;filter:drop-shadow(0 0 7px #9a87ff77)}
