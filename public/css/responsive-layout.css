@@ -1857,3 +1857,19 @@
   .public-comments-join { align-items: stretch; flex-direction: column; }
   .public-comments-join .button { justify-content: center; }
 }
+
+
+/* Long discussion threads stay readable without pushing the post off-screen. */
+.post-detail-thread { width: 100%; max-width: 100%; }
+.post-detail-thread .thread-comment { margin-left: clamp(6px, 1.5vw, 16px); padding-inline: clamp(8px, 1.4vw, 16px) 0; }
+.post-detail-thread > .thread-comment { margin-left: 0; }
+.post-detail-thread .thread-comment .thread-comment-text { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .post-detail-thread { max-height: min(68dvh, 540px); padding-right: 2px; }
+  .post-detail-thread .thread-comment { margin-left: 6px; padding: 12px 0 10px 10px; }
+  .post-detail-thread > .thread-comment { margin-left: 0; }
+  .post-detail-thread .thread-comment-head { flex-wrap: wrap; gap: 6px 8px; }
+  .post-detail-thread .thread-comment-head time { margin-left: auto; }
+  .post-detail-thread .thread-comment-text { font-size: 14px; line-height: 1.55; }
+  .post-detail-thread .thread-comment-actions { flex-wrap: wrap; gap: 6px 12px; }
+}
