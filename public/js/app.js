@@ -1824,7 +1824,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       const remove = make('form'); remove.method = 'post'; remove.action = '/store/cart/remove'; remove.dataset.storeAsync = '';
       const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
       const index = make('input'); index.type = 'hidden'; index.name = 'index'; index.value = line.key;
-      const button = make('button', '', '×'); button.type = 'submit'; button.setAttribute('aria-label', 'Remove ' + line.name);
+      const button = make('button', '', '×'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending); button.setAttribute('aria-label', 'Remove ' + line.name);
       remove.append(token, index, button); row.append(remove); lines.append(row);
     });
     const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.dataset.total = String(snapshot.total);
