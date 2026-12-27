@@ -38,7 +38,7 @@
 		</div>
 		<div class="profile-hero-top">
 			<div class="profile-identity">
-				<div class="profile-avatar-slot<%= profileUser.bannerImage ? ' has-banner' : '' %>"><%- include('../partials/avatar', { person: profileUser, size: 'large', link: false }) %></div>
+				<div class="profile-avatar-slot profile-avatar-square<%= profileUser.bannerImage ? ' has-banner' : '' %>"><%- include('../partials/avatar', { person: profileUser, size: 'large', link: false }) %></div>
 				<div>
 					<h1><%= profileUser.name %><% if (profileUser.isVerified) { %><span class="verified-tick" title="Verified account"><%- icon('check', { size: 11 }) %><span class="visually-hidden">Verified account</span></span><% } %></h1>
 					<p class="profile-handle">@<%= profileUser.username || profileUser.email.split('@')[0] %></p>
