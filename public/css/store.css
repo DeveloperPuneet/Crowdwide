@@ -1438,3 +1438,6 @@ body[data-theme="light"] .pet-decor-black-panther .bp-tail{stroke:#273449}
   .pet-decor-black-panther .bp-ear-right{animation:none!important}
   .pet-decor-black-panther .bp-tail-motion animate{display:none}
 }
+
+/* Keep the tail tip attached to the morphing path; it must not run the old rigid rotation. */
+.pet-decor-black-panther .bp-tail-tip{transform:none!important;animation:none!important}
