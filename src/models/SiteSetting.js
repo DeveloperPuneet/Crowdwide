@@ -86,6 +86,8 @@ const siteSettingSchema = new mongoose.Schema({
   communityPromotionDurationHours: { type: Number, default: 48, min: 1, max: 168 },
   brandAmbassadors: { type: [brandAmbassadorSchema], default: [] },
   cosmeticPricing: { type: cosmeticTermPricingSchema, default: () => ({}) },
+  // Optional per-decoration overrides; legacy category prices remain the fallback.
+  cosmeticItemPricing: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
 
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
