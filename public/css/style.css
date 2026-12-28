@@ -3808,3 +3808,14 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
 .avatar-cosmetic::after{
   border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;
 }
+
+
+/* Roomier profile portrait stage so premium PFP decorations never crowd the photo. */
+.profile-avatar-slot,.profile-avatar-slot.profile-avatar-square,.profile-avatar-slot.profile-avatar-circle,.profile-identity .profile-avatar-slot{width:136px!important;height:136px!important;min-width:136px!important;min-height:136px!important;flex:0 0 136px!important;aspect-ratio:1/1!important;overflow:visible!important}
+.profile-identity .avatar.large,.profile-avatar-slot>.avatar,.profile-avatar-slot>.avatar.avatar-cosmetic{width:136px!important;height:136px!important;min-width:136px!important;min-height:136px!important;font-size:48px!important;overflow:visible!important}
+.profile-avatar-slot .avatar-image,.profile-avatar-slot .avatar-initial{width:100%;height:100%;clip-path:circle(47% at 50% 50%)!important}
+.profile-avatar-slot .pet-decor{inset:-25%!important;width:150%!important;height:150%!important}
+.profile-avatar-slot .avatar-cosmetic{color:var(--theme-accent,var(--ac-blue,#9eafff))}
+.profile-avatar-slot .avatar-cosmetic::after{inset:0!important;border-color:color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 78%,transparent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 12%,transparent),0 0 26px color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 32%,transparent)!important}
+@media(max-width:760px){.profile-avatar-slot,.profile-avatar-slot.profile-avatar-square,.profile-avatar-slot.profile-avatar-circle,.profile-identity .profile-avatar-slot{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;flex-basis:112px!important}.profile-identity .avatar.large,.profile-avatar-slot>.avatar,.profile-avatar-slot>.avatar.avatar-cosmetic{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;font-size:40px!important}}
+@media(max-width:420px){.profile-avatar-slot,.profile-avatar-slot.profile-avatar-square,.profile-avatar-slot.profile-avatar-circle,.profile-identity .profile-avatar-slot{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;flex-basis:100px!important}.profile-identity .avatar.large,.profile-avatar-slot>.avatar,.profile-avatar-slot>.avatar.avatar-cosmetic{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;font-size:36px!important}}
