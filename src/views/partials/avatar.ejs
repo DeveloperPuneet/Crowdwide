@@ -6,7 +6,7 @@ const targetId = locals.link === false ? null : (person._id || person.id || null
 const standalone = locals.standalone === true;
 const expired = person.equippedAvatarCosmeticExpiresAt && new Date(person.equippedAvatarCosmeticExpiresAt) <= new Date();
 const cosmetic = (expired ? '' : String(person.equippedAvatarCosmetic || '')).replace(/^avatar-/, '').replace(/-pfp$/, '');
-const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale','neon-circuit','orbit-pulse','chrome-wings','holo-shards','signal-bloom','sakura-halo','solar-crown','emerald-crest','deep-sea'];
+const allowed = ['cloud-nine','velvet-nocturne','starlight-orbit','aurora-glass','prism-royale','neon-circuit','orbit-pulse','chrome-wings','holo-shards','signal-bloom','sakura-halo','solar-crown','emerald-crest','deep-sea','black-panther'];
 const hasCosmetic = allowed.includes(cosmetic);
 %><% if (targetId) { %><a class="avatar-link" href="/u/<%= targetId %>"<% if (standalone) { %> aria-label="<%= person.name || 'View profile' %>"<% } else { %> tabindex="-1" aria-hidden="true"<% } %>><% } %><span class="avatar<%= sizeClass %><%= person.profilePicture ? ' has-image' : '' %><%= hasCosmetic ? ' avatar-cosmetic avatar-cosmetic-' + cosmetic : '' %>"><span class="avatar-initial" aria-hidden="true"><%= initial %></span><% if (person.profilePicture) { %><img class="avatar-image" src="<%= person.profilePicture %>" alt="" aria-hidden="true"><% } %><% if (hasCosmetic) { %><span class="pet-decor pet-decor-<%= cosmetic %>" aria-hidden="true"><svg viewBox="0 0 120 120" focusable="false">
 <% if (cosmetic === 'cloud-nine') { %>
@@ -33,6 +33,17 @@ const hasCosmetic = allowed.includes(cosmetic);
 <circle class="sc-orbit" cx="60" cy="60" r="54"/><path class="sc-rays" d="M17 29Q29 13 44 9M76 9Q94 16 103 33M103 87Q91 105 76 111M44 111Q26 103 17 87"/><path class="sc-crown" d="M8 42Q17 31 28 27M92 93Q103 86 112 75M12 79Q17 87 25 91" /><path class="sc-base" d="M10 52Q18 46 26 47M94 73Q103 69 110 61"/><circle class="sc-gem" cx="20" cy="20" r="3"/><circle class="sc-gem" cx="100" cy="20" r="2.5"/><circle class="sc-gem" cx="100" cy="100" r="3"/><circle class="sc-gem" cx="20" cy="100" r="2.5"/>
 <% } else if (cosmetic === 'emerald-crest') { %>
 <circle class="ec-ring" cx="60" cy="60" r="55"/><path class="ec-vine" d="M8 31Q19 13 34 10M86 10Q103 16 112 34M112 89Q99 107 84 110M34 110Q17 103 8 88"/><path class="ec-leaf" d="M13 27 5 17Q18 10 25 20ZM30 13 26 3Q41 2 44 13ZM107 28 115 18Q102 11 95 21ZM90 13 94 3Q79 2 76 13ZM13 91 5 101Q18 108 25 98ZM30 107 26 117Q41 118 44 107ZM107 92 115 102Q102 109 95 99ZM90 107 94 117Q79 118 76 107Z"/><path class="ec-vein" d="M10 19 22 25M29 7l9 8M110 20 98 26M91 7l-9 8M10 101l12-6M29 113l9-8M110 102l-12-6M91 113l-9-8"/><path class="ec-jewel" d="m8 60 5-7 5 7-5 7ZM107 60l5-7 5 7-5 7ZM60 7l5-5 5 5-5 5ZM60 108l5-5 5 5-5 5Z"/>
+<% } else if (cosmetic === 'black-panther') { %>
+<path class="bp-ear bp-ear-left" d="M12 38Q8 22 17 5Q20 1 25 8L43 29Q31 31 24 42Z"/>
+<path class="bp-ear-inner bp-ear-inner-left" d="M17 29Q16 17 21 10L35 29Q26 30 22 35Z"/>
+<path class="bp-ear bp-ear-right" d="M77 29 95 8Q100 1 103 7Q112 22 108 38L96 42Q89 31 77 29Z"/>
+<path class="bp-ear-inner bp-ear-inner-right" d="M85 29 99 10Q105 19 103 30L98 35Q93 30 85 29Z"/>
+<path class="bp-ear-tuft" d="M12 38Q18 33 24 42M108 38Q102 33 96 42"/>
+<path class="bp-tail-shadow" d="M91 84Q111 91 112 75Q113 62 103 60Q96 59 96 67"/>
+<path class="bp-tail" d="M91 84Q111 91 112 75Q113 62 103 60Q96 59 96 67"/>
+<path class="bp-tail-highlight" d="M94 85Q108 89 109 76Q111 65 103 63"/>
+<path class="bp-tail-tip" d="M96 67Q94 61 99 57Q105 55 108 61Q102 59 101 66Z"/>
+<circle class="bp-glint" cx="15" cy="54" r="1.4"/><circle class="bp-glint" cx="106" cy="47" r="1.2"/>
 <% } else if (cosmetic === 'deep-sea') { %>
 <circle class="ds-ring" cx="60" cy="60" r="53"/><path class="ds-wave" d="M8 37Q24 25 40 37T72 37T112 37M5 83Q21 71 37 83T69 83T109 83"/><path class="ds-current" d="M15 25Q34 9 52 22T91 20M13 96Q33 108 52 96T104 96"/><circle class="ds-bubble" cx="23" cy="57" r="3"/><circle class="ds-bubble ds-bubble-two" cx="96" cy="58" r="4"/><circle class="ds-bubble ds-bubble-three" cx="76" cy="15" r="2.5"/><path class="ds-star" d="m60 4 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
 <% } %></svg></span><% } %></span><% if (targetId) { %></a><% } %>
