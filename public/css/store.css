@@ -1170,3 +1170,37 @@ body[data-theme="pink"] .store-v2 .store-primary{background:linear-gradient(115d
 .store-v2 .store-avatar-stage .pet-decor{inset:-25%!important}
 .profile-cosmetic-controls .profile-cosmetic-avatar .avatar{overflow:visible!important}
 @media(prefers-reduced-motion:reduce){.pet-decor *{animation:none!important}}
+
+
+/* Remove the rounded-rectangle inset frame that was still visible around
+   every Store PFP preview. Keep only the circular portrait and its artwork. */
+.store-v2 .store-product-preview::before,
+.store-v2 .store-product-preview:before,
+.store-v2 .store-inventory-preview::before,
+.store-v2 .store-inventory-preview:before,
+.store-v2 .store-avatar-stage::before,
+.store-v2 .store-avatar-stage:before{
+  content:none!important;display:none!important;border:0!important;
+  outline:0!important;box-shadow:none!important;
+}
+.store-v2 .store-avatar-stage>.avatar,
+.store-v2 .store-avatar-stage .avatar{
+  width:124px!important;height:124px!important;
+  aspect-ratio:1/1!important;border-radius:50%!important;
+  border:0!important;outline:0!important;
+  overflow:visible!important;
+  box-shadow:0 0 0 2px var(--st-border-strong),0 12px 28px rgba(0,0,0,.2)!important;
+}
+.store-v2 .store-avatar-stage .avatar-image,
+.store-v2 .store-avatar-stage .avatar-initial{
+  border-radius:50%!important;
+  clip-path:circle(48% at 50% 50%)!important;
+}
+.store-v2 .store-avatar-stage .avatar-cosmetic::after{
+  inset:-5%!important;border-radius:50%!important;
+  outline:0!important;
+}
+.store-v2 .store-inventory-preview .store-avatar-stage>.avatar{
+  width:104px!important;height:104px!important;border-radius:50%!important;
+}
+.store-v2 .store-banner-stage{border-radius:14px!important}
