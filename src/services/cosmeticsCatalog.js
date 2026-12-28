@@ -14,5 +14,4 @@ module.exports = [
   { id: 'solar-crown', name: 'Comet Trail', type: 'pfp', effect: 'solar-crown', description: 'Sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
   { id: 'emerald-crest', name: 'Crystal Prism', type: 'pfp', effect: 'emerald-crest', description: 'Floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
   { id: 'deep-sea', name: 'Deep Sea', type: 'pfp', effect: 'deep-sea', description: 'Flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' },
-  { id: 'black-panther', name: 'Black Panther', type: 'pfp', effect: 'black-panther', description: 'Sculpted panther ears with lifelike twitches and a long tail that curls, sways and rests naturally.', rarity: 'Legendary' }
 ];
