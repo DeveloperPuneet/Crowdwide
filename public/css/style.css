@@ -3943,3 +3943,18 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
 .avatar.has-image > .pet-decor {
   z-index: 4 !important;
 }
+
+
+/* The landing-page member stack uses avatar partials as direct spans.
+   Remove the legacy pink/blue placeholder fills from those real-photo items;
+   keep the image and cosmetic SVG artwork untouched. */
+.home-page .avatar-stack > .avatar.has-image,
+.home-page .hero-proof .avatar-stack > .avatar.has-image {
+  background: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.home-page .avatar-stack > .avatar.has-image::before,
+.home-page .avatar-stack > .avatar.has-image::after {
+  background: transparent !important;
+}
