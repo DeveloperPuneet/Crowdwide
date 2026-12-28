@@ -3926,16 +3926,20 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   }
 }
 
-/* Landing-page proof avatars must not depend on app.js image-load
-   initialization: the public homepage can render before that initializer runs.
-   Keep real portraits visible above the decorative SVG frame. */
-.home-page .hero-proof .avatar.has-image .avatar-image,
-.hero-proof .avatar.has-image .avatar-image {
+/* Profile photos must render even if the optional image-load initializer
+   has not added .image-loaded yet. Keep the gradient hidden behind real PFPs. */
+.avatar.has-image {
+  background: transparent !important;
+}
+.avatar.has-image > .avatar-image,
+.avatar.has-image > img {
   opacity: 1 !important;
   visibility: visible !important;
   z-index: 5 !important;
 }
-.home-page .hero-proof .avatar.has-image .pet-decor,
-.hero-proof .avatar.has-image .pet-decor {
+.avatar.has-image > .avatar-initial {
+  z-index: 1 !important;
+}
+.avatar.has-image > .pet-decor {
   z-index: 4 !important;
 }
