@@ -3958,3 +3958,24 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
 .home-page .avatar-stack > .avatar.has-image::after {
   background: transparent !important;
 }
+
+
+/* Final fix for the landing-page proof stack: the base avatar gradient was
+   still visible as a pink crescent around portraits clipped to 47%.
+   Make photo-backed avatars truly transparent and let the photo fill its
+   circular viewport; cosmetic SVG decorations remain on their own layer. */
+.hero-proof .avatar.has-image,
+.hero-proof .avatar-stack .avatar.has-image {
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.hero-proof .avatar.has-image > .avatar-image,
+.hero-proof .avatar-stack .avatar.has-image > .avatar-image {
+  clip-path: circle(50% at 50% 50%) !important;
+  border-radius: 50% !important;
+}
+.hero-proof .avatar.has-image > .avatar-initial {
+  display: none !important;
+}
