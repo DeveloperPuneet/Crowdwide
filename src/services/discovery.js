@@ -44,6 +44,66 @@ async function getViralPosts(limit = 4, options = {}) {
   ]);
 }
 
+
+async function getLatestPosts(limit = 6, options = {}) {
+  const [excludeCommunities, excludeAuthors] = await Promise.all([
+    options.excludeCommunities || getRestrictedCommunityIds(null),
+    options.excludeAuthors || getHiddenAuthorIds(null)
+  ]);
+  const rows = await Post.find({
+    status: 'published', moderationStatus: { $ne: 'reported' },
+    author: { $nin: excludeAuthors },
+    community: options.communityOnly ? { $nin: excludeCommunities, $ne: null } : { $nin: excludeCommunities }
+  }).sort({ createdAt: -1, _id: -1 }).limit(limit * 4)
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt isVerified suspendedUntil')
+    .populate('community', 'name slug isPrivate').lean();
+  return rows.filter((post) => post.author?.isVerified
+    && (!post.author.suspendedUntil || new Date(post.author.suspendedUntil) <= new Date())
+    && (!post.community || post.community.isPrivate !== true)).slice(0, limit);
+}
+
+async function getTrendingPosts(limit = 6, options = {}) {
+  const [excludeCommunities, excludeAuthors] = await Promise.all([
+    options.excludeCommunities || getRestrictedCommunityIds(null),
+    options.excludeAuthors || getHiddenAuthorIds(null)
+  ]);
+  const ranked = await Post.aggregate([
+    { $match: {
+      status: 'published', moderationStatus: { $ne: 'reported' },
+      createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+      author: { $nin: excludeAuthors },
+      community: options.communityOnly ? { $nin: excludeCommunities, $ne: null } : { $nin: excludeCommunities }
+    } },
+    { $lookup: { from: 'users', localField: 'author', foreignField: '_id', as: 'authorDoc' } },
+    { $unwind: '$authorDoc' },
+    { $match: { 'authorDoc.isVerified': true, $or: [
+      { 'authorDoc.suspendedUntil': { $exists: false } }, { 'authorDoc.suspendedUntil': null },
+      { 'authorDoc.suspendedUntil': { $lte: new Date() } }
+    ] } },
+    { $lookup: { from: 'communities', localField: 'community', foreignField: '_id', as: 'communityDoc' } },
+    { $match: { $or: [{ community: null }, { 'communityDoc.isPrivate': false }] } },
+    { $addFields: { trendScore: { $add: [
+      { $multiply: [{ $size: { $ifNull: ['$likes', []] } }, 2] },
+      { $multiply: [{ $ifNull: ['$commentsCount', 0] }, 4] },
+      { $multiply: [{ $ifNull: ['$sharesCount', 0] }, 3] },
+      { $multiply: [{ $ifNull: ['$viewsCount', 0] }, 0.1] },
+      { $size: { $ifNull: ['$reactions.celebrate', []] } },
+      { $size: { $ifNull: ['$reactions.insightful', []] } },
+      { $size: { $ifNull: ['$reactions.support', []] } },
+      { $size: { $ifNull: ['$reactions.funny', []] } }
+    ] } } },
+    { $sort: { trendScore: -1, createdAt: -1 } },
+    { $limit: limit }, { $project: { _id: 1 } }
+  ]);
+  if (!ranked.length) return [];
+  const ids = ranked.map((post) => post._id);
+  const rows = await Post.find({ _id: { $in: ids } })
+    .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate('community', 'name slug').lean();
+  const byId = new Map(rows.map((post) => [String(post._id), post]));
+  return ids.map((id) => byId.get(String(id))).filter(Boolean);
+}
+
 async function getPopularPeople(limit = 5, excludeIds = []) {
   excludeIds = toObjectIds(excludeIds);
   return User.aggregate([
@@ -151,4 +211,4 @@ async function getHashtagSuggestions(prefix) {
   ]);
 }
 
-module.exports = { getViralPosts, getPopularPeople, getTrendingHashtags, getHashtagSuggestions, getCommonInterestPeople, getMutualNetworkPeople, getTrendingCreators, getNewJoiners };
+module.exports = { getViralPosts, getLatestPosts, getTrendingPosts, getPopularPeople, getTrendingHashtags, getHashtagSuggestions, getCommonInterestPeople, getMutualNetworkPeople, getTrendingCreators, getNewJoiners };
