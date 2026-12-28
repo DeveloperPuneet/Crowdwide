@@ -1110,10 +1110,27 @@ test('store collection and checkout expose visual previews and theme-token styli
   assert.ok(css.includes("@media(max-width:600px)"));
 });
 
+test('store page renders checkout review and a visual inventory card', async () => {
+  const item = { id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Pink sakura accents.', rarity: 'Epic' };
+  const storeUser = { ...currentUser, _id: 'u1', profilePicture: '', bannerImage: '', wavesBalance: 120, ownedCosmetics: [], equippedAvatarCosmetic: '', equippedBannerCosmetic: '' };
+  const html = await render('pages/store.ejs', {
+    title: 'Crowdwide Store', pagePath: '/store', noIndex: true, storeUser,
+    catalog: [item], pricing: { pfp: { m1: 25 } }, terms: [1],
+    cart: [{ key: '0', item, months: 1, price: 25 }], cartTotal: 25,
+    activeCosmetics: [{ cosmeticId: item.id, expiresAt: null, source: 'purchase' }],
+    acquired: null, giftReceived: null
+  });
+  assert.match(html, /data-store-payment-review/);
+  assert.match(html, /store-inventory-card/);
+  assert.match(html, /Sakura Halo/);
+  assert.match(html, /store-inventory-preview/);
+});
+
 test('profile lists show the true post total and a load-more control past the first page', async () => {
-  const data = { title: 'Asha', pagePath: '/u/u1', noIndex: true, profileUser: { _id: 'u1', id: 'u1', name: 'Puneet K', email: 'p@x.com', isVerified: true, createdAt: new Date('2025-01-01'), bio: '', hashtags: [], links: [], profilePicture: '', bannerImage: '', profileViews: 0, wavesBalance: 0 }, isSelf: true, profileTab: 'posts', posts: Array.from({ length: 20 }, (_, i) => post(i + 1)), profileLikes: [], savedPosts: [], profileComments: [], activity: [], suggestions: [], followersCount: 0, followingCount: 0, postCount: 45, listTotals: { posts: 45, likes: 0, pageSize: 20 }, profileStats: { totalLikes: 0, totalComments: 0, totalViews: 0, totalShares: 0 }, memberCommunities: [], questAchievements: [] };
+  const data = { title: 'Asha', pagePath: '/u/u1', noIndex: true, profileUser: { _id: 'u1', id: 'u1', name: 'Puneet K', email: 'p@x.com', isVerified: true, createdAt: new Date('2025-01-01'), bio: '', hashtags: [], links: [], profilePicture: '', bannerImage: '', profileViews: 0, wavesBalance: 0, equippedAvatarCosmetic: '', equippedBannerCosmetic: '' }, isSelf: true, activeCosmetics: [{ cosmeticId: 'sakura-halo', expiresAt: null }], cosmeticCatalog: [{ id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Pink sakura accents.' }], profileTab: 'posts', posts: Array.from({ length: 20 }, (_, i) => post(i + 1)), profileLikes: [], savedPosts: [], profileComments: [], activity: [], suggestions: [], followersCount: 0, followingCount: 0, postCount: 45, listTotals: { posts: 45, likes: 0, pageSize: 20 }, profileStats: { totalLikes: 0, totalComments: 0, totalViews: 0, totalShares: 0 }, memberCommunities: [], questAchievements: [] };
   const html = await render('pages/profile.ejs', data);
   assert.match(html, /<h2>Your posts<\/h2><span>45<\/span>/);
+  assert.match(html, /profile-cosmetic-card/);
   assert.match(html, /data-profile-more data-url="\/u\/u1\/posts\/more" data-tab="posts" data-page="1"/);
   const all = await render('pages/profile.ejs', { ...data, posts: Array.from({ length: 45 }, (_, i) => post(i + 1)) });
   assert.doesNotMatch(all, /data-profile-more /);
