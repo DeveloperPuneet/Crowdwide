@@ -1149,7 +1149,7 @@ html { scrollbar-gutter: stable; }
 .community-radar-preview footer { display: flex; justify-content: space-between; gap: 8px; color: var(--tx-faint); font-size: 9px; border-top: 1px solid var(--line); padding-top: 10px; }
 .explore-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 40px; }
 .explore-section { margin-top: 46px; padding-top: 6px; }
-.explore-viral-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.explore-viral-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
 .viral-card { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-decoration: none; color: inherit; transition: .2s transform, .2s border-color; }
 .viral-card:hover { transform: translateY(-3px); border-color: #586aff; }
 .viral-card p { color: var(--tx-mid); font-size: 13px; line-height: 1.6; margin: 12px 0 10px; }
