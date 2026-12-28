@@ -3864,3 +3864,17 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   .profile-tabs { gap: 14px; }
   .profile-cosmetic-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Keep the Store navigation mark visible in both the sidebar and mobile drawer. */
+.store-nav-icon {
+  display: inline-block !important;
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  flex: 0 0 19px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: var(--ac-blue, currentColor) !important;
+  stroke: currentColor;
+}
