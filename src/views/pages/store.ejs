@@ -1,5 +1,6 @@
 <%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
 <%- include('../partials/app-nav', { active: 'store', currentUser }) %>
+<% const itemPricing = locals.itemPricing || {}; %>
 <main class="store-v2" data-store-balance="<%= Number(storeUser.wavesBalance || 0) %>">
   <header class="store-v2-hero">
     <div><span class="store-kicker">CROWDWIDE STORE</span><h1>Your profile.<br><em>Your little world.</em></h1><p>Collect animated companions and atmospheric profile effects. Every item is shown on your own profile before you buy.</p>
