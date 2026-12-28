@@ -40,13 +40,13 @@
     </div>
   </section>
   <% }) %>
-  <section class="directory-section">
-    <div class="panel-heading"><h2>Viral posts</h2><span>Resonating now</span></div>
-    <div class="directory-post-grid"><% viralPosts.forEach((post) => { %><a class="viral-card" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><p><%= preview(post.body, 150) %></p><span class="viral-likes"><%- icon('heart', { size: 13 }) %> <%= post.likesTotal || 0 %></span></a><% }) %></div>
+  <section class="directory-section" aria-labelledby="community-trending-posts-heading">
+    <div class="panel-heading"><h2 id="community-trending-posts-heading">Trending posts by communities</h2><span>Popular this week</span></div>
+    <div class="directory-post-grid"><% trendingCommunityPosts.forEach((post) => { %><a class="community-post-link" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><span><%= post.community?.name || 'Community' %></span><p><%= preview(post.body, 150) %></p></a><% }) %></div>
   </section>
   <section class="directory-section">
-    <div class="panel-heading"><h2>Latest community posts</h2><span>Fresh conversations</span></div>
-    <div class="directory-post-grid"><% newPosts.forEach((post) => { %><a class="community-post-link" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><span><%= post.community?.name || 'Open Crowdwide' %></span><p><%= preview(post.body, 150) %></p></a><% }) %></div>
+    <div class="panel-heading"><h2>Latest posts by communities</h2><span>Fresh conversations</span></div>
+    <div class="directory-post-grid"><% latestCommunityPosts.forEach((post) => { %><a class="community-post-link" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><span><%= post.community?.name || 'Open Crowdwide' %></span><p><%= preview(post.body, 150) %></p></a><% }) %></div>
   </section>
   <section class="directory-section">
     <div class="panel-heading"><h2>Latest posts</h2><span>Fresh community conversations</span></div>
