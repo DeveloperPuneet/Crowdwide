@@ -14,6 +14,7 @@ const feedRanker = require('../utils/feedRanker');
 const { clearAllFeedCaches } = feedService;
 const ModerationAction = require('../models/ModerationAction');
 const SiteSetting = require('../models/SiteSetting');
+const cosmeticsCatalog = require('../services/cosmeticsCatalog');
 const { reengagementReport } = require('../services/reengagement');
 const MaintenanceRun = require('../models/MaintenanceRun');
 const Appeal = require('../models/Appeal');
@@ -223,7 +224,7 @@ exports.admin = async (req, res) => {
   const signupFunnel = { verified7, unverified7, verified30, unverified30, unverifiedTotal };
   const passwordless = await require('../services/passwordAudit').passwordlessSummary().catch(() => ({ total: 0, staff: 0, people: [] }));
   res.locals.siteEvents = await require('./eventController').adminList().catch((error) => { logger.warn('Events could not be listed', error); return []; });
-  res.render('pages/admin', { signupFunnel, passwordless, reengagement, title: 'Admin console', pagePath: '/admin', noIndex: true, autoApplied, ...partnershipData, users, communities, posts, pinnedPostIds, openReports, pendingActions, pendingAppeals, moderators, auditLogs, maintenanceRuns, maintenanceTaskLabels: TASK_LABELS, communityCategories: COMMUNITY_CATEGORIES, siteSettings, mongoStorage, formatStorage, suspiciousRewardPairs, wavesEconomy, heldWavesUsers, suspiciousWavesTransfers, stats: { users: await User.countDocuments(), communities: await Community.countDocuments(), posts: await Post.countDocuments(), reports: await Report.countDocuments() } });
+  res.render('pages/admin', { cosmeticCatalog: cosmeticsCatalog, signupFunnel, passwordless, reengagement, title: 'Admin console', pagePath: '/admin', noIndex: true, autoApplied, ...partnershipData, users, communities, posts, pinnedPostIds, openReports, pendingActions, pendingAppeals, moderators, auditLogs, maintenanceRuns, maintenanceTaskLabels: TASK_LABELS, communityCategories: COMMUNITY_CATEGORIES, siteSettings, mongoStorage, formatStorage, suspiciousRewardPairs, wavesEconomy, heldWavesUsers, suspiciousWavesTransfers, stats: { users: await User.countDocuments(), communities: await Community.countDocuments(), posts: await Post.countDocuments(), reports: await Report.countDocuments() } });
 };
 
 exports.userFeedPreview = async (req, res) => {
@@ -501,20 +502,27 @@ exports.deleteCommunity = async (req, res) => {
 
 exports.updateCosmeticPricing = async (req, res) => {
   const settings = await SiteSetting.getSingleton();
-  for (const category of ['pfp', 'banner', 'bundle']) {
+  const nextPricing = { ...(settings.cosmeticItemPricing || {}) };
+  for (const item of cosmeticsCatalog) {
+    const itemPrices = { ...(nextPricing[item.id] || {}) };
     for (const months of [1, 3, 6, 8, 12]) {
-      const value = Number(req.body[`cosmeticPrice_${category}_${months}`]);
-      if (!Number.isFinite(value) || value < 1 || value > 1000000) {
-        flash(req, 'error', 'Every cosmetic price must be between 1 and 1,000,000 Waves.');
+      const field = `cosmeticItemPrice_${item.id}_${months}`;
+      const raw = req.body[field];
+      const value = Number(raw);
+      if (raw === undefined || !Number.isFinite(value) || value < 1 || value > 1000000) {
+        flash(req, 'error', `Enter a valid price between 1 and 1,000,000 Waves for ${item.name}.`);
         return res.redirect('/admin#store');
       }
-      settings.cosmeticPricing[category][`m${months}`] = Math.round(value);
+      itemPrices[`m${months}`] = Math.round(value);
     }
+    nextPricing[item.id] = itemPrices;
   }
+  settings.cosmeticItemPricing = nextPricing;
+  settings.markModified('cosmeticItemPricing');
   settings.updatedBy = req.roleUser._id;
   await settings.save();
-  await audit(req, 'edit-cosmetic-pricing', 'site', settings._id, { pricing: settings.cosmeticPricing.toObject ? settings.cosmeticPricing.toObject() : settings.cosmeticPricing });
-  flash(req, 'success', 'Crowdwide Store prices updated.');
+  await audit(req, 'edit-cosmetic-item-pricing', 'site', settings._id, { pricing: nextPricing });
+  flash(req, 'success', 'Individual decoration prices updated. New carts and gifts will use the new prices.');
   return res.redirect('/admin#store');
 };
 
