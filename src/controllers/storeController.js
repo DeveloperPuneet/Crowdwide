@@ -9,7 +9,7 @@ const Notification = require('../models/Notification');
 const TERMS = [1, 3, 6, 8, 12];
 const termKey = (months) => `m${months}`;
 const itemById = (id) => catalog.find((item) => item.id === String(id || ''));
-const itemPrice = (item, months, pricing) => Number(pricing?.[item.type]?.[termKey(months)] || 0);
+const itemPrice = (item, months, pricing, itemPricing) => Number(itemPricing?.[item.id]?.[termKey(months)] ?? pricing?.[item.type]?.[termKey(months)] ?? 0);
 const isActive = (entry) => !entry.expiresAt || new Date(entry.expiresAt) > new Date();
 const hasActive = (user, id) => (user.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && isActive(entry));
 const expiryFrom = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date; };
@@ -33,7 +33,7 @@ exports.store = async (req, res) => {
   if (!user) return res.redirect('/dashboard');
   const cart = (req.session.cosmeticCart || []).map((line, index) => {
     const item = itemById(line.cosmeticId);
-    return item ? { key: String(index), item, months: Number(line.months), price: itemPrice(item, Number(line.months), settings.cosmeticPricing) } : null;
+    return item ? { key: String(index), item, months: Number(line.months), price: itemPrice(item, Number(line.months), settings.cosmeticPricing, settings.cosmeticItemPricing) } : null;
   }).filter(Boolean);
   const cartTotal = cart.reduce((sum, line) => sum + line.price, 0);
   const activeCosmetics = (user.ownedCosmetics || []).filter(isActive);
@@ -45,7 +45,7 @@ exports.store = async (req, res) => {
   res.render('pages/store', {
     title: 'Crowdwide Store', pagePath: '/store', noIndex: true,
     catalog: [...catalog].sort((a, b) => ({ pfp: 0, banner: 1, bundle: 2 }[a.type] - { pfp: 0, banner: 1, bundle: 2 }[b.type])),
-    storeUser: user, pricing: settings.cosmeticPricing,
+    storeUser: user, pricing: settings.cosmeticPricing, itemPricing: settings.cosmeticItemPricing || {},
     terms: TERMS, cart, cartTotal, acquired,
     activeCosmetics, giftReceived
   });
@@ -68,19 +68,19 @@ exports.addToCart = async (req, res) => {
     req.session.flash = { type: 'error', message: 'That decoration is already in your cart.' };
     return sendStoreJson(req, res, 409, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
-  if (!itemPrice(item, months, settings.cosmeticPricing)) {
+  if (!itemPrice(item, months, settings.cosmeticPricing, settings.cosmeticItemPricing)) {
     req.session.flash = { type: 'error', message: 'This cosmetic is not currently available for that term.' };
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   req.session.cosmeticCart = (req.session.cosmeticCart || []).map((line) => {
     const existing = itemById(line.cosmeticId);
-    return existing ? { ...line, price: itemPrice(existing, Number(line.months), settings.cosmeticPricing) } : line;
+    return existing ? { ...line, price: itemPrice(existing, Number(line.months), settings.cosmeticPricing, settings.cosmeticItemPricing) } : line;
   });
   if (req.session.cosmeticCart.length >= 20) {
     req.session.flash = { type: 'error', message: 'Your cart can contain up to 20 items.' };
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
-  req.session.cosmeticCart.push({ cosmeticId: item.id, months, price: itemPrice(item, months, settings.cosmeticPricing) });
+  req.session.cosmeticCart.push({ cosmeticId: item.id, months, price: itemPrice(item, months, settings.cosmeticPricing, settings.cosmeticItemPricing) });
   req.session.flash = { type: 'success', message: `${item.name} added to your cart.` };
   return sendStoreJson(req, res, 200, { ok: true, message: req.session.flash.message, cart: cartSnapshot(req) }) || redirectStore(req, res);
 };
@@ -107,7 +107,7 @@ exports.checkout = async (req, res) => {
   const lines = cart.map((line) => {
     const item = itemById(line.cosmeticId);
     const months = Number(line.months);
-    return item && TERMS.includes(months) ? { item, months, price: itemPrice(item, months, settings.cosmeticPricing) } : null;
+    return item && TERMS.includes(months) ? { item, months, price: itemPrice(item, months, settings.cosmeticPricing, settings.cosmeticItemPricing) } : null;
   });
   if (lines.some((line) => !line || !line.price)) {
     req.session.cosmeticCart = [];
@@ -177,7 +177,7 @@ exports.gift = async (req, res) => {
     ]);
     if (!recipient) return fail('We could not find an account with that username.', 404);
     if (String(recipient._id) === String(req.session.user.id)) return fail('You cannot send a gift to yourself.');
-    const price = itemPrice(item, months, settings.cosmeticPricing);
+    const price = itemPrice(item, months, settings.cosmeticPricing, settings.cosmeticItemPricing);
     if (!price) return fail('This decoration is not available for that duration.');
     const now = new Date();
     const expiresAt = expiryFrom(months);
