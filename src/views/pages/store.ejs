@@ -20,7 +20,7 @@
         <button type="button" class="store-filter-reset" data-store-reset>Reset filters</button>
       </div>
       <p class="store-filter-count" data-store-count aria-live="polite"></p>
-      <div class="store-products" data-store-products>
+      <div class="store-products" id="store-products" data-store-products>
       <% catalog.forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = pricing?.[item.type]?.m1 || 0; %>
         <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-id="<%= item.id %>" data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
           <div class="store-product-preview">
