@@ -1441,3 +1441,94 @@ body[data-theme="light"] .pet-decor-black-panther .bp-tail{stroke:#273449}
 
 /* Keep the tail tip attached to the morphing path; it must not run the old rigid rotation. */
 .pet-decor-black-panther .bp-tail-tip{transform:none!important;animation:none!important}
+
+
+
+/* Black Panther motion pass 3 — a true tapered tail silhouette, not a curved wire. */
+.pet-decor-black-panther .bp-tail-motion{
+  overflow:visible;
+  pointer-events:none;
+}
+.pet-decor-black-panther .bp-tail-shadow,
+.pet-decor-black-panther .bp-tail-body{
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill-rule:evenodd;
+}
+.pet-decor-black-panther .bp-tail-shadow{
+  fill:#03060b;
+  stroke:#03060b;
+  stroke-width:2.2;
+  opacity:.92;
+  filter:drop-shadow(0 2px 3px #000c);
+}
+.pet-decor-black-panther .bp-tail-body{
+  fill:#111a27;
+  stroke:#526176;
+  stroke-width:1.15;
+  filter:drop-shadow(0 1px 2px #000b);
+}
+.pet-decor-black-panther .bp-tail-highlight{
+  fill:none;
+  stroke:#8b9bb0;
+  stroke-width:1.35;
+  stroke-linecap:round;
+  opacity:.8;
+  pointer-events:none;
+}
+.pet-decor-black-panther .bp-tail-fur{
+  fill:none;
+  stroke:#75859a;
+  stroke-width:1.15;
+  stroke-linecap:round;
+  opacity:.68;
+}
+.pet-decor-black-panther .bp-ear-left{
+  transform-box:view-box;
+  transform-origin:22px 42px;
+  animation:bp-panther-ear-left 5.4s ease-in-out infinite;
+}
+.pet-decor-black-panther .bp-ear-right{
+  transform-box:view-box;
+  transform-origin:99px 42px;
+  animation:bp-panther-ear-right 6.1s ease-in-out infinite;
+}
+@keyframes bp-panther-ear-left{
+  0%,8%,100%{transform:rotate(0)}
+  11%{transform:rotate(-11deg)}
+  14%{transform:rotate(5deg)}
+  17%{transform:rotate(-2deg)}
+  20%{transform:rotate(0)}
+  43%{transform:rotate(0)}
+  46%{transform:rotate(-7deg)}
+  50%{transform:rotate(2deg)}
+  53%{transform:rotate(0)}
+  74%{transform:rotate(0)}
+  77%{transform:rotate(-5deg)}
+  80%{transform:rotate(0)}
+}
+@keyframes bp-panther-ear-right{
+  0%,21%,100%{transform:rotate(0)}
+  24%{transform:rotate(9deg)}
+  27%{transform:rotate(-4deg)}
+  30%{transform:rotate(1deg)}
+  33%{transform:rotate(0)}
+  57%{transform:rotate(0)}
+  60%{transform:rotate(7deg)}
+  63%{transform:rotate(-3deg)}
+  66%{transform:rotate(0)}
+  86%{transform:rotate(0)}
+  89%{transform:rotate(5deg)}
+  92%{transform:rotate(0)}
+}
+body[data-theme="light"] .pet-decor-black-panther .bp-tail-body,
+body[data-theme="pink"] .pet-decor-black-panther .bp-tail-body{
+  fill:#263449;stroke:#53657f;
+}
+body[data-theme="light"] .pet-decor-black-panther .bp-tail-highlight,
+body[data-theme="pink"] .pet-decor-black-panther .bp-tail-highlight{stroke:#d3deec}
+@media(prefers-reduced-motion:reduce){
+  .pet-decor-black-panther .bp-ear-left,
+  .pet-decor-black-panther .bp-ear-right{animation:none!important}
+  .pet-decor-black-panther .bp-tail-motion animate{display:none!important}
+}
