@@ -526,6 +526,8 @@ body[data-theme="violet"] .profile-cosmetic-controls{
   --st-muted:#c8b5d5;--st-accent:#dfb9ff;--st-accent-fill:#8050b5;--st-good:#8ce1ce;
   --st-shadow:0 20px 54px rgba(0,0,0,.34);--st-glow:rgba(213,163,255,.14);
 }
+body[data-theme="default"] .store-v2,
+body[data-theme="default"] .profile-cosmetic-controls,
 body:not([data-theme]) .store-v2,
 body:not([data-theme]) .profile-cosmetic-controls{
   --st-page:#0d1020;--st-surface:#101226;--st-raised:#171a30;--st-inset:#222642;
