@@ -993,3 +993,180 @@ body[data-theme="pink"] .cosmetic-banner-aurora-glass{background:linear-gradient
   .store-v2 .pet-decor *,.store-v2 .cosmetic-banner-art *,
   .store-v2 .cosmetic-banner-particles{animation:none!important}
 }
+
+
+/* STORE SHELL FIX — real breathing room after the fixed navigation rail. */
+.store-v2{
+  box-sizing:border-box;
+  width:auto!important;
+  max-width:1480px;
+  margin:clamp(18px,2.8vw,38px) clamp(18px,2.8vw,42px) 88px!important;
+  padding:0 0 28px!important;
+  min-width:0;
+}
+.store-v2 .store-layout{
+  grid-template-columns:minmax(0,1fr) minmax(270px,310px);
+  gap:clamp(18px,2.2vw,30px);
+  margin-top:clamp(24px,3vw,38px);
+}
+.store-v2 .store-main{min-width:0}
+.store-v2 .store-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.7vw,22px)}
+.store-v2 .store-product{min-width:0}
+.store-v2 .store-product-preview{padding:24px 20px;min-height:205px}
+.store-v2 .store-product-info{padding:clamp(17px,1.6vw,23px)}
+.store-v2 .store-cart{min-width:0}
+.store-v2 .store-heading{align-items:flex-start}
+.store-v2 .store-heading>p{margin:0}
+.store-v2 .store-filter-count{padding-left:2px}
+.store-v2 :is(.store-filters,.store-cart,.store-product,.store-owned){box-sizing:border-box}
+.store-v2 .store-filters{margin-top:0}
+.store-v2 .store-cart{top:82px}
+.store-v2 .store-product-info>p{min-height:3.2em}
+.store-v2 :is(.store-product-meta,.store-inventory-type,.store-kicker){font-weight:800}
+.store-v2 :is(input,select,button){max-width:100%}
+.store-v2 .store-buy-form select{min-width:0}
+.store-v2 .store-product-info :is(h3,p){overflow-wrap:anywhere}
+.store-v2 .store-owned-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.store-v2 .store-inventory-card{min-width:0}
+.store-v2 .store-inventory-preview{min-height:185px;padding:20px}
+.store-v2 .store-inventory-info{min-width:0}
+.store-v2 .store-inventory-info :is(h3,p,small){overflow-wrap:anywhere}
+.store-v2 .store-v2-hero{margin:0}
+.store-v2 .store-balance{align-self:center}
+.store-v2 .store-cart-empty{border:1px dashed var(--st-border-strong);border-radius:15px;background:var(--st-raised)}
+/* Keep every colour-bearing surface and control on the same theme tokens. */
+.store-v2 .store-product,
+.store-v2 .store-cart,
+.store-v2 .store-owned{
+  color:var(--st-text);
+  background:var(--st-surface);
+  border-color:var(--st-border);
+  box-shadow:var(--st-shadow);
+}
+.store-v2 .store-product-preview,
+.store-v2 .store-inventory-preview{
+  background:radial-gradient(ellipse at 50% 110%,var(--st-glow),transparent 72%),var(--st-raised);
+  border-bottom:1px solid var(--st-border);
+}
+.store-v2 .store-product-info>p,
+.store-v2 .store-heading>p,
+.store-v2 .store-cart-empty p,
+.store-v2 .store-terms small,
+.store-v2 .store-terms span,
+.store-v2 .store-cart-line small,
+.store-v2 .store-inventory-info p,
+.store-v2 .store-inventory-info small{color:var(--st-muted)}
+.store-v2 .store-product-meta{color:var(--st-accent)}
+.store-v2 .store-product-meta b{color:var(--st-good)}
+.store-v2 .store-filters{
+  background:var(--st-surface);
+  border:1px solid var(--st-border);
+  box-shadow:var(--st-shadow);
+}
+.store-v2 .store-filters label{color:var(--st-copy)}
+.store-v2 :is(.store-filters input,.store-filters select,.store-buy-form select,.store-gift input,.store-gift select){
+  color:var(--st-text);background:var(--st-raised);border:1px solid var(--st-border-strong);
+}
+.store-v2 :is(.store-filters input,.store-filters select,.store-buy-form select,.store-gift input,.store-gift select):focus{
+  border-color:var(--st-accent);box-shadow:0 0 0 3px var(--st-glow);
+}
+.store-v2 .store-primary{
+  background:linear-gradient(115deg,var(--st-accent-fill),color-mix(in srgb,var(--st-accent-fill) 76%,#101226));
+  border-color:color-mix(in srgb,var(--st-accent) 55%,transparent);
+  color:#fff;
+}
+.store-v2 .store-gift{border-top:1px solid var(--st-border)}
+.store-v2 .store-gift summary{color:var(--st-accent)}
+.store-v2 .store-gift button{background:var(--st-raised);border-color:var(--st-border);color:var(--st-text)}
+.store-v2 .store-cart-total,.store-v2 .store-terms{border-color:var(--st-border)}
+.store-v2 .store-payment-review{background:var(--st-raised);border:1px solid var(--st-border);border-radius:13px}
+.store-v2 .store-payment-review :is(span,p){color:var(--st-muted)}
+.store-v2 .store-payment-review strong{color:var(--st-text)}
+.store-v2 .store-cart-line{border-bottom:1px solid var(--st-border)}
+.store-v2 .store-cart-line form button{background:var(--st-inset);color:var(--st-text)}
+.store-v2 .store-owned{background:var(--st-surface)}
+.store-v2 .store-inventory-card{overflow:hidden;border:1px solid var(--st-border);border-radius:16px;background:var(--st-raised)}
+.store-v2 .store-inventory-info{color:var(--st-text)}
+.store-v2 .store-inventory-empty{background:var(--st-raised);border:1px dashed var(--st-border-strong);border-radius:15px}
+.store-v2 .store-inventory-empty :is(strong,p){color:var(--st-copy)}
+.store-v2 .store-type{background:var(--st-surface);border:1px solid var(--st-border-strong);color:var(--st-text)}
+.store-v2 .store-preview-name{background:var(--st-surface);border:1px solid var(--st-border-strong);color:var(--st-text)}
+/* Light theme uses deep, saturated decoration colours against a bright stage. */
+body[data-theme="light"] .store-v2 .store-product-preview,
+body[data-theme="light"] .store-v2 .store-inventory-preview{
+  background:radial-gradient(ellipse at 50% 100%,#c7d6f1,transparent 72%),linear-gradient(145deg,#edf2fa,#dfe8f5);
+}
+body[data-theme="light"] .store-v2 .store-type,
+body[data-theme="light"] .store-v2 .store-preview-name{
+  color:#172a49;background:#fff;border-color:#879bb8;
+}
+body[data-theme="light"] .store-v2 .store-primary{background:linear-gradient(115deg,#315bc4,#4935a4);color:#fff}
+body[data-theme="light"] .store-v2 .store-cart-empty,
+body[data-theme="light"] .store-v2 .store-inventory-empty{background:#f5f8fd;border-color:#9eacc0}
+body[data-theme="light"] .store-v2 .store-banner-stage{box-shadow:0 5px 15px #243b5c24;border-color:#aabbd1}
+body[data-theme="pink"] .store-v2 .store-product-preview,
+body[data-theme="pink"] .store-v2 .store-inventory-preview{
+  background:radial-gradient(ellipse at 50% 100%,#f1ccdc,transparent 72%),linear-gradient(145deg,#fff3f7,#f5e2eb);
+}
+body[data-theme="pink"] .store-v2 .store-type,
+body[data-theme="pink"] .store-v2 .store-preview-name{color:#4d2439;background:#fff8fb;border-color:#c99bad}
+body[data-theme="pink"] .store-v2 .store-primary{background:linear-gradient(115deg,#ad3b70,#793e9d);color:#fff}
+@media(max-width:1120px){
+  .store-v2{margin-left:24px!important;margin-right:24px!important}
+  .store-v2 .store-layout{grid-template-columns:minmax(0,1fr) 275px}
+  .store-v2 .store-products{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .store-v2 .store-layout{grid-template-columns:minmax(0,1fr)}
+  .store-v2 .store-cart{position:static;order:-1}
+}
+@media(max-width:650px){
+  .store-v2{margin:14px 14px 60px!important}
+  .store-v2 .store-v2-hero{padding:23px 19px;flex-direction:column;align-items:stretch}
+  .store-v2 .store-balance{width:100%;flex:auto}
+  .store-v2 .store-heading{flex-direction:column;gap:6px}
+  .store-v2 .store-heading>p{max-width:none}
+  .store-v2 .store-products{grid-template-columns:minmax(0,1fr)}
+  .store-v2 .store-product-preview{min-height:190px}
+  .store-v2 .store-owned{padding:16px}
+}
+@media(max-width:390px){
+  .store-v2{margin-left:10px!important;margin-right:10px!important}
+  .store-v2 .store-filters{grid-template-columns:minmax(0,1fr)}
+  .store-v2 .store-buy-form{grid-template-columns:minmax(0,1fr)}
+  .store-v2 .store-buy-form button{width:100%}
+}
+
+/* Round PFPs everywhere, including Store previews, profile headers, feed,
+   comments, messages and navigation. Cosmetic artwork sits outside the
+   circular portrait while the actual photo remains a true circle. */
+.avatar,
+.avatar-link>.avatar,
+.store-v2 .store-avatar-stage .avatar,
+.store-v2 .store-inventory-preview .avatar,
+.profile-cosmetic-controls .avatar{
+  border-radius:50%!important;
+}
+.avatar{overflow:hidden}
+.avatar-cosmetic{
+  overflow:visible!important;
+  isolation:isolate;
+  border-radius:50%!important;
+}
+.avatar-cosmetic .avatar-image{
+  clip-path:circle(47% at 50% 50%)!important;
+  border-radius:50%!important;
+}
+.avatar-cosmetic .avatar-initial{clip-path:circle(47% at 50% 50%)}
+.avatar-cosmetic:after{
+  content:"";position:absolute;inset:2px;border-radius:50%;pointer-events:none;
+  border:1.5px solid color-mix(in srgb,currentColor 72%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,currentColor 28%,transparent);
+}
+.pet-decor{inset:-25%!important;z-index:4;pointer-events:none}
+.pet-decor svg{width:100%;height:100%;overflow:visible}
+.store-v2 .store-avatar-stage .avatar{width:104px;height:104px;flex:none}
+.store-v2 .store-avatar-stage .avatar-cosmetic{overflow:visible!important}
+.store-v2 .store-avatar-stage .pet-decor{inset:-25%!important}
+.profile-cosmetic-controls .profile-cosmetic-avatar .avatar{overflow:visible!important}
+@media(prefers-reduced-motion:reduce){.pet-decor *{animation:none!important}}
