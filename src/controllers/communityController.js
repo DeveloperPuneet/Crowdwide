@@ -6,7 +6,7 @@ const Quest = require('../models/Quest');
 const crypto = require('node:crypto');
 const { uploadBuffer, mediaUrl } = require('../services/storageCluster');
 const { parseHashtagList } = require('../utils/hashtags');
-const { getViralPosts, getPopularPeople, getCommonInterestPeople, getMutualNetworkPeople, getTrendingCreators, getNewJoiners } = require('../services/discovery');
+const { getViralPosts, getLatestPosts, getTrendingPosts, getPopularPeople, getCommonInterestPeople, getMutualNetworkPeople, getTrendingCreators, getNewJoiners } = require('../services/discovery');
 const { getInterestProfile, topInterestTags, refreshPersonalization } = require('../services/feedService');
 const { COMMUNITY_CATEGORIES, normalizeCommunityCategory } = require('../utils/communityCategories');
 const { rewardWavesForAction } = require('../services/waves');
@@ -172,12 +172,13 @@ exports.explore = async (req, res) => {
   }
   if (category) filter.category = category;
   const isBrowsing = Boolean(query || category);
-  const [communities, categories, newPeople, popularPeople, viralPosts, risingCommunities, promotedCommunities] = await Promise.all([
+  const [communities, categories, newPeople, popularPeople, latestPosts, trendingPosts, risingCommunities, promotedCommunities] = await Promise.all([
     Community.find(filter).sort({ membersCount: -1, createdAt: -1 }).limit(30).lean(),
     Community.distinct('category'),
     isBrowsing ? Promise.resolve([]) : User.find({ _id: { $ne: req.session.user.id }, isVerified: true }).sort({ createdAt: -1 }).limit(6).select('name bio profilePicture createdAt').lean(),
     isBrowsing ? Promise.resolve([]) : getPopularPeople(6, [req.session.user.id]),
-    isBrowsing ? Promise.resolve([]) : getViralPosts(4),
+    isBrowsing ? Promise.resolve([]) : getLatestPosts(4),
+    isBrowsing ? Promise.resolve([]) : getTrendingPosts(4),
     isBrowsing ? Promise.resolve([]) : getRisingCommunities(4),
     isBrowsing ? Promise.resolve([]) : getActiveCommunityPromotions()
   ]);
@@ -185,7 +186,7 @@ exports.explore = async (req, res) => {
   const communityList = isBrowsing
     ? communities
     : communities.filter((community) => !promotedIds.has(String(community._id)));
-  res.render('pages/explore', { title: 'Explore', pagePath: '/explore', noIndex: true, communities: communityList, categories, query: query || '', category: category || '', newPeople, popularPeople, viralPosts, risingCommunities, promotedCommunities, isBrowsing });
+  res.render('pages/explore', { title: 'Explore', pagePath: '/explore', noIndex: true, communities: communityList, categories, query: query || '', category: category || '', newPeople, popularPeople, latestPosts, trendingPosts, risingCommunities, promotedCommunities, isBrowsing });
 };
 
 // A dedicated, always-full-width page for people recommendations - the
@@ -221,10 +222,11 @@ exports.peopleToFollow = async (req, res) => {
 };
 
 exports.directory = async (req, res) => {
-  const [communities, viralPosts, newPosts, promotedCommunities] = await Promise.all([
+  const [communities, trendingCommunityPosts, latestCommunityPosts, newPosts, promotedCommunities] = await Promise.all([
     Community.find().sort({ membersCount: -1, createdAt: -1 }).limit(60).lean(),
-    getViralPosts(8),
-    Post.find({ status: 'published', community: { $exists: true } }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean(),
+    getTrendingPosts(8, { communityOnly: true }),
+    getLatestPosts(8, { communityOnly: true }),
+    Post.find({ status: 'published', community: { $exists: true, $ne: null } }).sort({ createdAt: -1 }).limit(20).populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('community', 'name slug').lean(),
     getActiveCommunityPromotions()
   ]);
   const promotedIds = new Set(promotedCommunities.map((community) => String(community._id)));
@@ -239,9 +241,10 @@ exports.directory = async (req, res) => {
     largerCommunities: regularCommunities.slice(0, 8),
     newCommunities: regularCommunities.filter((community) => latestCommunityIds.has(String(community._id))),
     growingCommunities: growing.slice(0, 8),
-    viralPosts,
+    trendingCommunityPosts,
+    latestCommunityPosts,
     newPosts,
-    viralArticles: viralPosts.filter((post) => post.type === 'article'),
+    viralArticles: trendingCommunityPosts.filter((post) => post.type === 'article'),
     latestArticles: newPosts.filter((post) => post.type === 'article'),
     latestPosts: newPosts.filter((post) => post.type !== 'article')
   });
