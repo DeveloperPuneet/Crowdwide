@@ -3878,3 +3878,55 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   color: var(--ac-blue, currentColor) !important;
   stroke: currentColor;
 }
+
+
+/* Landing page spacing and small-screen footer refinements. */
+.home-page .faq-section {
+  margin-bottom: clamp(52px, 7vw, 88px);
+}
+.home-page .story-section {
+  margin-top: 0;
+}
+@media (max-width: 560px) {
+  .site-footer .footer-top,
+  .app-footer .footer-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .site-footer .footer-brand,
+  .app-footer .footer-brand {
+    grid-column: auto;
+  }
+  .site-footer .footer-col,
+  .app-footer .footer-col {
+    min-width: 0;
+    width: 100%;
+  }
+  .site-footer .footer-col a,
+  .app-footer .footer-col a {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+  }
+  .site-footer .footer-bottom,
+  .app-footer .footer-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+  }
+  .site-footer .footer-legal,
+  .app-footer .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-width: 0;
+  }
+}
+
+/* Keep the member portrait visible above decorative avatar-frame artwork. */
+.avatar-cosmetic .avatar-image {
+  z-index: 5;
+}
