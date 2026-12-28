@@ -1782,6 +1782,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
   if (!root) return;
   const cart = root.querySelector('.store-cart');
   const csrf = root.querySelector('input[name="_csrf"]')?.value || '';
+  let availableBalance = Number(root.dataset.storeBalance || 0);
   const money = (value) => Number(value || 0).toLocaleString();
   const notice = (message, kind = 'success') => {
     let node = root.querySelector('[data-store-status]');
@@ -1828,12 +1829,18 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       remove.append(token, index, button); row.append(remove); lines.append(row);
     });
     const total = make('div', 'store-cart-total'); total.dataset.storeCartTotal = ''; total.dataset.total = String(snapshot.total);
-    total.append(make('span', '', 'Total'), make('strong', '', money(snapshot.total) + ' Waves'));
+    total.append(make('span', '', 'Order total'), make('strong', '', money(snapshot.total) + ' Waves'));
+    const review = make('div', 'store-payment-review'); review.dataset.storePaymentReview = '';
+    const available = make('div'); available.append(make('span', '', 'Available balance'), make('strong', '', money(availableBalance) + ' Waves')); available.querySelector('strong').dataset.storeAvailable = '';
+    const remainingValue = availableBalance - snapshot.total;
+    const remaining = make('div'); remaining.append(make('span', '', 'Balance after purchase'), make('strong', '', money(remainingValue) + ' Waves')); remaining.querySelector('strong').dataset.storeRemaining = ''; if (remainingValue < 0) remaining.querySelector('strong').classList.add('is-short');
+    const note = make('p', remainingValue < 0 ? 'is-short' : '', remainingValue < 0 ? 'You need more Waves before checkout.' : 'You will only be charged after the order is validated.'); note.dataset.storePaymentNote = '';
+    review.append(available, remaining, note);
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
-    const button = make('button', 'store-primary store-checkout', 'Checkout · ' + money(snapshot.total) + ' Waves'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending);
+    const button = make('button', 'store-primary store-checkout', 'Review & pay · ' + money(snapshot.total) + ' Waves'); button.type = 'submit'; button.disabled = Boolean(snapshot.pending) || remainingValue < 0;
     form.append(token, button);
-    content.append(lines, total, form);
+    content.append(lines, total, review, form);
   };
   const makeEquipForm = (id) => {
     const form = make('form'); form.method = 'post'; form.action = '/store/equip'; form.dataset.storeAsync = '';
@@ -1851,10 +1858,16 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     const meta = card.querySelector('.store-product-meta');
     if (meta && !meta.querySelector('.store-owned-flag')) meta.append(make('b', 'store-owned-flag', 'OWNED'));
     const inventory = root.querySelector('[data-store-inventory]');
-    if (inventory) {
-      const chip = make('span', '', item.name);
-      chip.append(make('small', '', 'Expires ' + new Date(item.expiresAt).toLocaleDateString()));
-      inventory.querySelector('p')?.remove(); inventory.append(chip);
+    if (inventory && !inventory.querySelector('[data-store-inventory-item][data-store-id="' + CSS.escape(item.id) + '"]')) {
+      const tile = make('article', 'store-inventory-card'); tile.dataset.storeInventoryItem = ''; tile.dataset.storeId = item.id;
+      const preview = card.querySelector('.store-product-preview')?.cloneNode(true);
+      if (preview) { preview.classList.remove('store-product-preview'); preview.classList.add('store-inventory-preview'); preview.querySelector('.store-type')?.remove(); tile.append(preview); }
+      const info = make('div', 'store-inventory-info');
+      const typeLabel = item.type === 'pfp' ? 'PROFILE PICTURE' : item.type === 'banner' ? 'PROFILE BANNER' : 'PROFILE BUNDLE';
+      info.append(make('span', 'store-inventory-type', typeLabel), make('h3', '', item.name));
+      const expiry = item.expiresAt ? new Date(item.expiresAt).toLocaleDateString() : 'No expiry';
+      info.append(make('small', '', item.expiresAt ? 'Expires ' + expiry : expiry), makeEquipForm(item.id));
+      tile.append(info); inventory.querySelector('[data-store-empty]')?.remove(); inventory.append(tile);
     }
   };
   root.addEventListener('submit', async (event) => {
@@ -1885,6 +1898,8 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
         updateCart(result.cart);
         if (form.action.endsWith('/cart/add') && button) button.textContent = 'Added ✓';
       } else if (form.action.endsWith('/checkout')) {
+        availableBalance = Number(result.balance || 0);
+        root.dataset.storeBalance = String(availableBalance);
         updateCart(result.cart);
         const balance = root.querySelector('[data-store-balance]');
         if (balance) balance.textContent = '〰 ' + money(result.balance);
