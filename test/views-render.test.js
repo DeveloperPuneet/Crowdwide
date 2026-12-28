@@ -865,11 +865,14 @@ test('paid community promotions are separately and transparently labeled in disc
   const directory = await render('pages/communities.ejs', {
     title: 'Communities', pagePath: '/communities', noIndex: true,
     promotedCommunities: promoted, largerCommunities: [], newCommunities: [],
-    growingCommunities: [], viralPosts: [], newPosts: [], viralArticles: [],
+    growingCommunities: [], trendingCommunityPosts: [], latestCommunityPosts: [], newPosts: [], viralArticles: [],
     latestArticles: [], latestPosts: []
   });
   assert.match(directory, /Promoted communities/);
   assert.match(directory, /Promoted · paid with Waves/);
+  assert.match(directory, /Latest posts by communities/);
+  assert.match(directory, /Trending posts by communities/);
+  assert.doesNotMatch(directory, /Viral posts/);
 });
 
 test('admin panel renders MongoDB storage, community categories, and data cleanup controls', async () => {
