@@ -11,7 +11,7 @@ module.exports = [
   { id: 'holo-shards', name: 'Holo Shards', type: 'pfp', effect: 'holo-shards', description: 'Iridescent glass shards placed around the edge with subtle shimmer.', rarity: 'Epic' },
   { id: 'signal-bloom', name: 'Signal Bloom', type: 'pfp', effect: 'signal-bloom', description: 'Minimal star signals and luminous points in a crisp orbital frame.', rarity: 'Rare' },
   { id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Soft pink sakura petals, rose-gold accents and a delicate luminous halo.', rarity: 'Epic' },
-  { id: 'solar-crown', name: 'Solar Crown', type: 'pfp', effect: 'solar-crown', description: 'A radiant golden sunburst with floating flares and a polished celestial rim.', rarity: 'Legendary' },
-  { id: 'emerald-crest', name: 'Emerald Crest', type: 'pfp', effect: 'emerald-crest', description: 'An elegant emerald laurel with jewel-like leaves and a regal luminous finish.', rarity: 'Epic' },
+  { id: 'solar-crown', name: 'Comet Trail', type: 'pfp', effect: 'solar-crown', description: 'Sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
+  { id: 'emerald-crest', name: 'Crystal Prism', type: 'pfp', effect: 'emerald-crest', description: 'Floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
   { id: 'deep-sea', name: 'Deep Sea', type: 'pfp', effect: 'deep-sea', description: 'Flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' }
 ];
