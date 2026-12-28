@@ -843,7 +843,7 @@ test('Explore follow controls render submit buttons recognized by async interact
     title: 'Explore', pagePath: '/explore', noIndex: true,
     query: '', category: '', categories: [], isBrowsing: false,
     communities: [], promotedCommunities: [], newPeople: [person], popularPeople: [{ ...person, followers: 3 }],
-    viralPosts: [], risingCommunities: []
+    latestPosts: [], trendingPosts: [], risingCommunities: []
   });
   assert.equal((html.match(/<button class="round-action" type="submit"/g) || []).length, 2);
 });
