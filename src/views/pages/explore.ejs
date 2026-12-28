@@ -54,21 +54,14 @@
 		</div>
 	</section>
 	<% } %>
-	<% if (viralPosts.length) { %>
-	<section class="explore-section">
-		<div class="panel-heading"><h2>Viral right now</h2><span>Most liked</span></div>
-		<div class="explore-viral-grid">
-			<% viralPosts.forEach((post) => { %>
-			<a class="viral-card" href="/posts/<%= post._id %>">
-				<div class="post-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><div><strong style="color:var(--tx-hi);"><%= post.author?.name || 'Member' %></strong></div></div>
-				<p><%= preview(post.body, 140) %></p>
-				<span class="viral-likes"><%- icon('heart', { size: 13 }) %> <%= post.likesTotal %></span>
-			</a>
-			<% }) %>
-		</div>
-	</section>
-	<% } %>
-
+	<% if (latestPosts.length) { %>
+	<section class="explore-section" aria-labelledby="explore-latest-posts-heading"><div class="panel-heading"><h2 id="explore-latest-posts-heading">Latest posts</h2><span>Fresh from the community</span></div>
+		<div class="explore-viral-grid"><% latestPosts.forEach((post) => { %><a class="viral-card" href="/posts/<%= post._id %>"><div class="post-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><div><strong style="color:var(--tx-hi);"><%= post.author?.name || 'Member' %></strong><% if (post.community?.name) { %><span><%= post.community.name %></span><% } %></div></div><p><%= preview(post.body, 140) %></p><span class="viral-likes"><%- icon('clock', { size: 13 }) %> Latest</span></a><% }) %></div>
+	</section><% } %>
+	<% if (trendingPosts.length) { %>
+	<section class="explore-section" aria-labelledby="explore-trending-posts-heading"><div class="panel-heading"><h2 id="explore-trending-posts-heading">Trending posts</h2><span>Popular this week</span></div>
+		<div class="explore-viral-grid"><% trendingPosts.forEach((post) => { %><a class="viral-card" href="/posts/<%= post._id %>"><div class="post-meta"><%- include('../partials/avatar', { person: post.author, size: 'tiny', link: false }) %><div><strong style="color:var(--tx-hi);"><%= post.author?.name || 'Member' %></strong><% if (post.community?.name) { %><span><%= post.community.name %></span><% } %></div></div><p><%= preview(post.body, 140) %></p><span class="viral-likes"><%- icon('trending-up', { size: 13 }) %> Trending</span></a><% }) %></div>
+	</section><% } %>
 	<% if (popularPeople.length || newPeople.length) { %>
 	<section class="explore-section">
 		<div class="explore-people-cols">
