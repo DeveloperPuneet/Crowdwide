@@ -59,7 +59,7 @@ exports.addToCart = async (req, res) => {
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const settings = await SiteSetting.getSingleton();
-  const owner = await User.findById(req.session.user.id).select('ownedCosmetics').lean();
+  const owner = await User.findById(req.session.user.id).select('ownedCosmetics wavesBalance').lean();
   if (hasActive(owner || {}, item.id)) {
     req.session.flash = { type: 'error', message: 'You already own this decoration. Apply it from your collection instead.' };
     return sendStoreJson(req, res, 409, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
@@ -115,6 +115,11 @@ exports.checkout = async (req, res) => {
     return sendStoreJson(req, res, 400, { ok: false, message: req.session.flash.message }) || redirectStore(req, res);
   }
   const total = lines.reduce((sum, line) => sum + line.price, 0);
+  // Friendly preflight; debitWaves remains the authoritative atomic balance check below.
+  if (Number(user.wavesBalance || 0) < total) {
+    req.session.flash = { type: 'error', message: `Not enough Waves. You need ${total.toLocaleString()} Waves and have ${Number(user.wavesBalance || 0).toLocaleString()}.` };
+    return sendStoreJson(req, res, 402, { ok: false, message: req.session.flash.message, balance: Number(user.wavesBalance || 0), total }) || redirectStore(req, res);
+  }
   if (lines.some((line) => hasActive(user, line.item.id))) {
     req.session.cosmeticCart = [];
     req.session.flash = { type: 'error', message: 'Your collection changed while this cart was open. Review your cart and try again.' };
