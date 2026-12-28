@@ -1222,7 +1222,7 @@ body[data-theme="pink"] .store-v2 .store-primary{background:linear-gradient(115d
 .store-buy-form select,.store-gift input,.store-gift select{background:var(--theme-soft,var(--sf-2,#191d2b));border-color:var(--theme-border,var(--bd-1,#ffffff25));color:var(--theme-fg,var(--tx-hi,#fff))}
 .store-gift summary,.store-product-meta{color:var(--theme-accent,var(--ac-blue,#c9c1f5))}
 .store-cart-count{background:var(--theme-accent,var(--ac-blue,#7869d7));color:#fff}
-.store-owned{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur((18px)}
+.store-owned{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .store-owned-heading p,.store-inventory-info>p,.store-inventory-info>small{color:var(--theme-muted,var(--tx-mid,#a6aabc))}
 .store-inventory-card{display:grid;grid-template-columns:minmax(120px,.72fr) minmax(0,1.5fr);gap:18px;align-items:center;flex:1 1 340px;min-width:0;padding:18px;border:1px solid var(--theme-border,var(--bd-1));border-radius:18px}
 .store-inventory-preview{display:grid;place-items:center;gap:12px;min-width:0}.store-inventory-info{min-width:0}
