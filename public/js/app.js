@@ -1834,7 +1834,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     const available = make('div'); available.append(make('span', '', 'Available balance'), make('strong', '', money(availableBalance) + ' Waves')); available.querySelector('strong').dataset.storeAvailable = '';
     const remainingValue = availableBalance - snapshot.total;
     const remaining = make('div'); remaining.append(make('span', '', 'Balance after purchase'), make('strong', '', money(remainingValue) + ' Waves')); remaining.querySelector('strong').dataset.storeRemaining = ''; if (remainingValue < 0) remaining.querySelector('strong').classList.add('is-short');
-    const note = make('p', remainingValue < 0 ? 'is-short' : '', remainingValue < 0 ? 'You need more Waves before checkout.' : 'You will only be charged after the order is validated.'); note.dataset.storePaymentNote = '';
+    const note = make('p', remainingValue < 0 ? 'is-short' : '', remainingValue < 0 ? 'You need more Waves before checkout.' : 'Paid from your in-app Waves balance after validation. No card details required.'); note.dataset.storePaymentNote = '';
     review.append(available, remaining, note);
     const form = make('form'); form.method = 'post'; form.action = '/store/checkout'; form.dataset.storeAsync = ''; form.dataset.storeCheckoutForm = '';
     const token = make('input'); token.type = 'hidden'; token.name = '_csrf'; token.value = csrf;
