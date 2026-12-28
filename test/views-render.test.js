@@ -1090,6 +1090,26 @@ test('home and Explore share the same sidebar rail (one navigation, no second co
   assert.match(recap, /class="app-rail"/);
 });
 
+test('sidebar profile shortcut always displays the signed-in viewer avatar, not the visited profile', async () => {
+  const viewer = { ...currentUser, id: 'viewer', profilePicture: '/images/viewer-avatar.png' };
+  const visited = { ...currentUser, id: 'visited', profilePicture: '/images/visited-avatar.png' };
+  const html = await render('partials/side-links.ejs', { currentUser: viewer, profileUser: visited, active: 'profile' });
+  assert.match(html, /src="\\/images\\/viewer-avatar\\.png"/);
+  assert.doesNotMatch(html, /visited-avatar/);
+});
+
+test('store collection and checkout expose visual previews and theme-token styling', () => {
+  const store = fs.readFileSync(path.join(views, 'pages', 'store.ejs'), 'utf8');
+  const profile = fs.readFileSync(path.join(views, 'pages', 'profile.ejs'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'store.css'), 'utf8');
+  assert.match(store, /data-store-payment-review/);
+  assert.match(store, /store-inventory-preview/);
+  assert.match(profile, /profile-cosmetic-grid/);
+  assert.match(profile, /profile-cosmetic-preview/);
+  assert.match(css, /\.store-v2[^\\n]*var\\(--tx-hi\\)/);
+  assert.match(css, /@media\\(max-width:600px\\)/);
+});
+
 test('profile lists show the true post total and a load-more control past the first page', async () => {
   const data = { title: 'Asha', pagePath: '/u/u1', noIndex: true, profileUser: { _id: 'u1', id: 'u1', name: 'Puneet K', email: 'p@x.com', isVerified: true, createdAt: new Date('2025-01-01'), bio: '', hashtags: [], links: [], profilePicture: '', bannerImage: '', profileViews: 0, wavesBalance: 0 }, isSelf: true, profileTab: 'posts', posts: Array.from({ length: 20 }, (_, i) => post(i + 1)), profileLikes: [], savedPosts: [], profileComments: [], activity: [], suggestions: [], followersCount: 0, followingCount: 0, postCount: 45, listTotals: { posts: 45, likes: 0, pageSize: 20 }, profileStats: { totalLikes: 0, totalComments: 0, totalViews: 0, totalShares: 0 }, memberCommunities: [], questAchievements: [] };
   const html = await render('pages/profile.ejs', data);
