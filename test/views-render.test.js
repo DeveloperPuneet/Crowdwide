@@ -1094,20 +1094,20 @@ test('sidebar profile shortcut always displays the signed-in viewer avatar, not 
   const viewer = { ...currentUser, id: 'viewer', profilePicture: '/images/viewer-avatar.png' };
   const visited = { ...currentUser, id: 'visited', profilePicture: '/images/visited-avatar.png' };
   const html = await render('partials/side-links.ejs', { currentUser: viewer, profileUser: visited, active: 'profile' });
-  assert.match(html, /src="\\/images\\/viewer-avatar\\.png"/);
-  assert.doesNotMatch(html, /visited-avatar/);
+  assert.ok(html.includes('src="/images/viewer-avatar.png"'));
+  assert.ok(!html.includes("visited-avatar"));
 });
 
 test('store collection and checkout expose visual previews and theme-token styling', () => {
   const store = fs.readFileSync(path.join(views, 'pages', 'store.ejs'), 'utf8');
   const profile = fs.readFileSync(path.join(views, 'pages', 'profile.ejs'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'store.css'), 'utf8');
-  assert.match(store, /data-store-payment-review/);
-  assert.match(store, /store-inventory-preview/);
-  assert.match(profile, /profile-cosmetic-grid/);
-  assert.match(profile, /profile-cosmetic-preview/);
-  assert.match(css, /\.store-v2[^\\n]*var\\(--tx-hi\\)/);
-  assert.match(css, /@media\\(max-width:600px\\)/);
+  assert.ok(store.includes("data-store-payment-review"));
+  assert.ok(store.includes("store-inventory-preview"));
+  assert.ok(profile.includes("profile-cosmetic-grid"));
+  assert.ok(profile.includes("profile-cosmetic-preview"));
+  assert.ok(css.includes(".store-v2{color:var(--tx-hi)"));
+  assert.ok(css.includes("@media(max-width:600px)"));
 });
 
 test('profile lists show the true post total and a load-more control past the first page', async () => {
