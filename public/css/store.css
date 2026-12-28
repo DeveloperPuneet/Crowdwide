@@ -318,7 +318,7 @@
 .pet-decor-orbit-pulse .op-orbit{fill:none;stroke:#9cafff;stroke-width:1.8;stroke-dasharray:43 9;stroke-linecap:round;filter:drop-shadow(0 0 5px #839cff);animation:op-rotate 12s linear infinite;transform-origin:60px 60px}
 .pet-decor-orbit-pulse .op-dot{fill:#e2e8ff;stroke:#91a8ff;stroke-width:1.5;filter:drop-shadow(0 0 5px #8da2ff)}.pet-decor-orbit-pulse .op-dot-two{animation:op-pulse 2.2s ease-in-out infinite}.pet-decor-orbit-pulse .op-dot-three{animation:op-pulse 2.2s ease-in-out .8s infinite}.pet-decor-orbit-pulse .op-tick{fill:none;stroke:#c6d0ff;stroke-width:1.5;stroke-linecap:round}
 .avatar-cosmetic-chrome-wings{color:#c8e5ff}.avatar-cosmetic-chrome-wings:after{border-color:#c8e5ff88;box-shadow:0 0 16px #b5dfff55}
-.pet-decor-chrome-wings .cw-wing{fill:#789bbd;stroke:#e8f6ff;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px #8ecbff88);transform-box:fill-box;animation:cw-wing-flex 5.8s ease-in-out infinite}.pet-decor-chrome-wings .cw-wing-right{animation-delay:-2.9s}.pet-decor-chrome-wings .cw-feather{fill:none;stroke:#e8f6ff;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.pet-decor-chrome-wings .cw-tip{fill:none;stroke:#f8fcff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.pet-decor-chrome-wings .cw-wing{transform-box:fill-box;transform-origin:50% 75%;animation:cw-wing-flex 6.2s ease-in-out infinite;filter:drop-shadow(0 1px 3px #8ecbff88)}.pet-decor-chrome-wings .cw-wing-right{animation-delay:-3.1s}.pet-decor-chrome-wings .cw-wing-base{fill:#789bbd;stroke:#e8f6ff;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.pet-decor-chrome-wings .cw-feather{fill:none;stroke:#edf8ff;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;opacity:.96}
 .avatar-cosmetic-holo-shards{color:#e5aaff}.avatar-cosmetic-holo-shards:after{border-color:#dcaaff88;box-shadow:0 0 17px #c38aff55}
 .pet-decor-holo-shards .hs-shard{fill:#bca8ff66;stroke:#f0dcff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 5px #c79bff);animation:hs-shimmer 3.8s ease-in-out infinite}.pet-decor-holo-shards .hs-two{animation-delay:.7s}.pet-decor-holo-shards .hs-three{animation-delay:1.4s}.pet-decor-holo-shards .hs-four{animation-delay:2.1s}.pet-decor-holo-shards .hs-glint{fill:#fff;filter:drop-shadow(0 0 5px #fff)}
 .avatar-cosmetic-signal-bloom{color:#9dffd9}.avatar-cosmetic-signal-bloom:after{border-color:#9dffd988;box-shadow:0 0 16px #79f2c455}
@@ -837,8 +837,8 @@ body[data-theme="light"] .pet-decor-neon-circuit .nc-node{fill:#064e72;filter:dr
 body[data-theme="light"] .pet-decor-orbit-pulse .op-orbit{stroke:#3e4fae;stroke-width:2.7;filter:drop-shadow(0 1px 2px #fff)}
 body[data-theme="light"] .pet-decor-orbit-pulse .op-dot{fill:#304aab;stroke:#fff;stroke-width:2}
 body[data-theme="light"] .pet-decor-orbit-pulse .op-tick{stroke:#155d87;stroke-width:2.2}
-body[data-theme="light"] .pet-decor-chrome-wings .cw-wing{fill:#7898bd;stroke:#29496e;stroke-width:2;filter:drop-shadow(0 1px 3px #fff)}
-body[data-theme="light"] .pet-decor-chrome-wings .cw-feather,body[data-theme="light"] .pet-decor-chrome-wings .cw-tip{stroke:#25496f;stroke-width:1.8}
+body[data-theme="light"] .pet-decor-chrome-wings .cw-wing-base{fill:#91abc9;stroke:#29496e;stroke-width:1.8;filter:drop-shadow(0 1px 3px #fff)}
+body[data-theme="light"] .pet-decor-chrome-wings .cw-feather{stroke:#25496f;stroke-width:1.65}
 body[data-theme="light"] .pet-decor-holo-shards .hs-shard{fill:#8660c7;stroke:#3d286f;stroke-width:2;filter:drop-shadow(0 2px 3px #fff)}
 body[data-theme="light"] .pet-decor-holo-shards .hs-glint{fill:#fff3c4;filter:drop-shadow(0 0 4px #49316e)}
 body[data-theme="light"] .pet-decor-signal-bloom .sb-ring{stroke:#08795f;stroke-width:2.3;filter:drop-shadow(0 1px 2px #fff)}
@@ -886,7 +886,7 @@ body[data-theme="pink"] .pet-decor-sakura-halo .sk-halo{stroke:#a52b61;stroke-wi
 body[data-theme="pink"] .pet-decor-holo-shards .hs-shard{fill:#9462ca;stroke:#4d2b7c;stroke-width:1.8}
 body[data-theme="pink"] .pet-decor-signal-bloom .sb-ring{stroke:#08745f;stroke-width:2}
 body[data-theme="pink"] .pet-decor-neon-circuit .nc-corner,body[data-theme="pink"] .pet-decor-neon-circuit .nc-trace{stroke:#126a87;stroke-width:2.2}
-body[data-theme="pink"] .pet-decor-chrome-wings .cw-wing{fill:#7898bd;stroke:#314e79;stroke-width:2}
+body[data-theme="pink"] .pet-decor-chrome-wings .cw-wing-base{fill:#91abc9;stroke:#314e79;stroke-width:1.8}
 body[data-theme="pink"] .cosmetic-banner-cloud-nine{background:linear-gradient(135deg,#284b70,#497ca0 58%,#293f68)}
 body[data-theme="pink"] .cosmetic-banner-velvet-nocturne{background:linear-gradient(125deg,#28172f,#60324f 60%,#251b3d)}
 body[data-theme="pink"] .cosmetic-banner-starlight-orbit{background:radial-gradient(ellipse at 50% 55%,#56346f,#191b3c 78%)}
