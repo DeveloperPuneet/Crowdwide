@@ -3764,3 +3764,47 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
     width:82px!important;height:82px!important;min-width:82px;min-height:82px;flex-basis:82px;
   }
 }
+
+
+/* Final global removal of rectangular portrait frames and square cosmetic
+   outlines. This applies to profile, Store, settings, comments and all
+   shared avatar partial instances. */
+.profile-avatar-slot::before,
+.profile-avatar-slot::after,
+.profile-avatar-square::before,
+.profile-avatar-square::after,
+.profile-avatar-circle::before,
+.profile-avatar-circle::after,
+.profile-cosmetic-avatar::before,
+.profile-cosmetic-avatar::after,
+.profile-cosmetic-preview::before,
+.profile-cosmetic-preview::after{
+  content:none!important;display:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+.profile-avatar-slot,
+.profile-avatar-slot.profile-avatar-square,
+.profile-avatar-slot.profile-avatar-circle,
+.profile-cosmetic-avatar{
+  border:0!important;outline:0!important;border-radius:50%!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.profile-avatar-slot>.avatar,
+.profile-avatar-slot>.avatar.avatar-cosmetic,
+.profile-cosmetic-avatar>.avatar,
+.profile-cosmetic-avatar>.avatar.avatar-cosmetic{
+  width:100%!important;height:100%!important;aspect-ratio:1/1!important;
+  border-radius:50%!important;border:0!important;outline:0!important;
+  box-shadow:none!important;
+}
+.profile-avatar-slot .avatar-image,
+.profile-avatar-slot .avatar-initial,
+.profile-cosmetic-avatar .avatar-image,
+.profile-cosmetic-avatar .avatar-initial{
+  border-radius:50%!important;clip-path:circle(48% at 50% 50%)!important;
+}
+/* Cosmetic rings are the only outlines allowed around a PFP, and they must
+   be true circles rather than rounded rectangles. */
+.avatar-cosmetic::after{
+  border-radius:50%!important;clip-path:circle(50% at 50% 50%)!important;
+}
