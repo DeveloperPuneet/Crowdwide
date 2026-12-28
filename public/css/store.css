@@ -1277,3 +1277,22 @@ body[data-theme="light"] .pet-decor-deep-sea .ds-wave,body[data-theme="pink"] .p
 body[data-theme="light"] .pet-decor-deep-sea .ds-current,body[data-theme="pink"] .pet-decor-deep-sea .ds-current{stroke:#155a83;stroke-width:2}
 body[data-theme="light"] .pet-decor-deep-sea .ds-ring,body[data-theme="pink"] .pet-decor-deep-sea .ds-ring{stroke:#087b91;stroke-width:2.2}
 @media(prefers-reduced-motion:reduce){.pet-decor-solar-crown *,.pet-decor-emerald-crest *,.pet-decor-deep-sea *{animation:none!important}}
+
+/* Refined edge-only replacements: keep the centre of every portrait unobstructed. */
+.avatar-cosmetic-solar-crown{color:#ffd36a}
+.avatar-cosmetic-solar-crown:after{border-color:#ffd36aaa;box-shadow:0 0 16px #ffc44d55}
+.pet-decor-solar-crown .sc-orbit{fill:none;stroke:#ffcf65;stroke-width:1.5;stroke-dasharray:2 5;filter:drop-shadow(0 0 4px #ffbd45);animation:sc-spin 24s linear infinite;transform-origin:60px 60px}
+.pet-decor-solar-crown .sc-rays,.pet-decor-solar-crown .sc-base{fill:none;stroke:#ffe5a0;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffbf4c)}
+.pet-decor-solar-crown .sc-crown{fill:none;stroke:#ffdb83;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffc34d)}
+.pet-decor-solar-crown .sc-gem{fill:#fff4c5;stroke:#d99125;stroke-width:1;filter:drop-shadow(0 0 4px #fff0a8)}
+.avatar-cosmetic-emerald-crest{color:#a7eaff}
+.avatar-cosmetic-emerald-crest:after{border-color:#a7eaffaa;box-shadow:0 0 16px #64d9ff55}
+.pet-decor-emerald-crest .ec-ring{fill:none;stroke:#9ceaff;stroke-width:1.4;stroke-dasharray:3 6;filter:drop-shadow(0 0 4px #35c9ff)}
+.pet-decor-emerald-crest .ec-vine,.pet-decor-emerald-crest .ec-vein{fill:none;stroke:#a8edff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pet-decor-emerald-crest .ec-leaf{fill:#7ddcff77;stroke:#d2f6ff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 5px #38cfff)}
+.pet-decor-emerald-crest .ec-jewel{fill:#e3fbff;stroke:#3c9fcb;stroke-width:1.5;filter:drop-shadow(0 0 5px #54dfff)}
+body[data-theme="light"] .pet-decor-solar-crown .sc-rays,body[data-theme="pink"] .pet-decor-solar-crown .sc-rays{stroke:#9a5b08;stroke-width:2.5}
+body[data-theme="light"] .pet-decor-solar-crown .sc-crown,body[data-theme="pink"] .pet-decor-solar-crown .sc-crown{stroke:#9a5b08;stroke-width:2.5}
+body[data-theme="light"] .pet-decor-solar-crown .sc-orbit,body[data-theme="pink"] .pet-decor-solar-crown .sc-orbit{stroke:#a96c0d;stroke-width:2.2}
+body[data-theme="light"] .pet-decor-emerald-crest .ec-leaf,body[data-theme="pink"] .pet-decor-emerald-crest .ec-leaf{fill:#63c9e9;stroke:#075c70;stroke-width:2}
+body[data-theme="light"] .pet-decor-emerald-crest .ec-vine,body[data-theme="light"] .pet-decor-emerald-crest .ec-vein,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vine,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vein{stroke:#075c70;stroke-width:2}
