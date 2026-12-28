@@ -12,7 +12,7 @@
 
   /* Keep the banner artwork intact; only give its container a compact mobile frame. */
   body.dashboard-page main.community-detail .profile-banner {
-    height: clamp(82px, 25vw, 112px) !important;
+    height: clamp(76px, 24vw, 104px) !important;
     margin: 0 !important;
     border-radius: 16px 16px 0 0 !important;
     overflow: hidden;
@@ -184,9 +184,6 @@
   body.dashboard-page main.community-detail { padding-inline: 9px !important; }
   body.dashboard-page main.community-detail .profile-hero { padding-inline: 11px !important; }
   body.dashboard-page main.community-detail .profile-identity { gap: 10px !important; }
-  body.dashboard-page main.community-detail .profile-identity .profile-avatar-slot {
-    flex-basis: 88px !important; width: 88px !important; height: 88px !important;
-  }
   body.dashboard-page main.community-detail .profile-actions { gap: 6px !important; }
   body.dashboard-page main.community-detail .profile-badges { grid-template-columns: repeat(4, 46px); }
 }
