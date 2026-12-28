@@ -469,3 +469,10 @@
 @media(max-width:820px){.store-v2{width:min(760px,calc(100% - 28px));margin-top:18px}.store-v2-hero{align-items:stretch;flex-direction:column}.store-balance{width:100%;min-width:0}.store-layout{grid-template-columns:1fr}.store-cart{position:static;order:-1}.store-owned-heading{align-items:flex-start}.profile-cosmetic-footer{align-items:flex-start;flex-direction:column}}
 @media(max-width:600px){.store-v2{width:calc(100% - 20px);margin:12px auto 64px}.store-v2-hero{padding:22px 18px;border-radius:20px}.store-v2-hero h1{font-size:clamp(34px,10vw,48px)}.store-products{grid-template-columns:1fr}.store-product-preview{min-height:170px}.store-filters{grid-template-columns:1fr 1fr}.store-filters label:first-child{grid-column:1/-1}.store-filter-reset{grid-column:1/-1}.store-buy-form{grid-template-columns:minmax(0,1fr) auto}.store-cart{padding:15px}.store-owned-heading{flex-direction:column}.store-owned-heading form,.store-owned-heading .store-primary{width:100%}.store-owned-list{grid-template-columns:1fr}.profile-cosmetic-heading{flex-direction:column}.profile-cosmetic-heading>a{width:100%;text-align:center}.profile-cosmetic-grid{grid-template-columns:1fr}.profile-cosmetic-footer>div,.profile-cosmetic-footer form,.profile-cosmetic-footer button{width:100%}}
 @media(max-width:380px){.store-buy-form{grid-template-columns:1fr}.store-buy-form .store-primary{width:100%}.store-cart-line{grid-template-columns:minmax(0,1fr) auto 22px}.store-payment-review>div{align-items:flex-start;flex-direction:column;gap:3px}.store-payment-review>div strong{text-align:left}}
+
+/* Small supporting Store details use the same theme palette too. */
+.store-preview-name{color:var(--tx-hi);text-shadow:none;background:color-mix(in srgb,var(--sf-1) 92%,transparent);border:1px solid var(--bd-1);border-radius:999px;padding:4px 10px}
+.store-reward-note>span{background:var(--sf-3);color:var(--ac-blue)}
+.store-rail-icon{stroke:var(--ac-blue);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ac-blue) 45%,transparent))}
+.store-pricing-grid input{background:var(--sf-2);border-color:var(--bd-1);color:var(--tx-hi)}
+.store-pricing-grid small{color:var(--tx-mid)}
