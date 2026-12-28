@@ -435,3 +435,146 @@ body .feed-subtabs a.is-on { background: color-mix(in srgb, var(--ac-blue) 20%, 
   .nav-drawer-panel a[href="/store"] .store-nav-icon { transition: none; }
 }
 
+/* ---- small-screen public profiles (community-detail is used for other users) ---- */
+@media (max-width: 760px) {
+  body.dashboard-page main.community-detail {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+    padding: 18px 14px calc(120px + env(safe-area-inset-bottom));
+  }
+  body.dashboard-page main.community-detail > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  body.dashboard-page main.community-detail .back-link {
+    margin-bottom: 12px;
+  }
+  body.dashboard-page main.community-detail .profile-banner {
+    height: clamp(84px, 28vw, 118px);
+    margin-bottom: 0;
+    border-radius: 18px 18px 0 0;
+  }
+  body.dashboard-page main.community-detail .profile-banner + .profile-hero {
+    border-radius: 0 0 18px 18px !important;
+    border-top: 0;
+  }
+  body.dashboard-page main.community-detail .profile-hero {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 16px 14px 20px;
+    margin-bottom: 18px;
+  }
+  body.dashboard-page main.community-detail .profile-hero-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  body.dashboard-page main.community-detail .profile-identity {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+  }
+  body.dashboard-page main.community-detail .profile-identity > div:last-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  body.dashboard-page main.community-detail .profile-identity h1 {
+    font-size: clamp(21px, 6vw, 27px);
+    line-height: 1.15;
+    letter-spacing: -.6px;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-handle {
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    justify-content: stretch;
+  }
+  body.dashboard-page main.community-detail .profile-actions form {
+    display: flex;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+  }
+  body.dashboard-page main.community-detail .profile-actions :is(form, a) {
+    min-width: 0;
+  }
+  body.dashboard-page main.community-detail .profile-actions :is(button, .button) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: 8px;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  body.dashboard-page main.community-detail .profile-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-top: 16px;
+  }
+  body.dashboard-page main.community-detail .profile-badges .streak-chip:first-child {
+    flex: 0 0 auto;
+    margin-right: 100%;
+  }
+  body.dashboard-page main.community-detail .profile-medal {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+  }
+  body.dashboard-page main.community-detail .profile-bio {
+    margin-top: 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 16px;
+  }
+  body.dashboard-page main.community-detail .profile-stats > * {
+    min-width: 0;
+    padding: 9px 10px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-tabs {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  body.dashboard-page main.community-detail .profile-tabs::-webkit-scrollbar { display: none; }
+  body.dashboard-page main.community-detail .profile-tabs a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 360px) {
+  body.dashboard-page main.community-detail { padding-inline: 10px; }
+  body.dashboard-page main.community-detail .profile-hero { padding-inline: 12px; }
+  body.dashboard-page main.community-detail .profile-actions { gap: 6px; }
+  body.dashboard-page main.community-detail .profile-actions :is(button, .button) { font-size: 11px; }
+}
+
