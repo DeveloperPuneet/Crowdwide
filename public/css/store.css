@@ -1248,3 +1248,32 @@ body[data-theme="pink"] .store-v2 .store-primary{background:linear-gradient(115d
 :is(body[data-theme="light"],body[data-theme="pink"]) .store-v2 :is(.store-v2-hero p,.store-heading>p,.store-product-info>p,.store-balance span,.store-balance a,.store-cart-empty p,.store-cart-line small,.store-terms span,.store-terms small,.store-owned-heading p,.store-inventory-info>p,.store-inventory-info>small){color:var(--theme-muted,#657187)}
 :is(body[data-theme="light"],body[data-theme="pink"]) .store-v2 .store-product-preview{background:radial-gradient(ellipse at 50% 105%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 65%),linear-gradient(145deg,var(--theme-soft),var(--theme-surface))}
 :is(body[data-theme="light"],body[data-theme="pink"]) .store-v2 :is(.store-buy-form select,.store-gift input,.store-gift select){background:var(--theme-surface);color:var(--theme-fg);border-color:var(--theme-border)}
+
+/* Three new premium PFP cosmetics: solar, botanical and oceanic designs. */
+.avatar-cosmetic-solar-crown{color:#ffd36a}.avatar-cosmetic-solar-crown:after{border-color:#ffd36aaa;box-shadow:0 0 18px #ffc44d66}
+.pet-decor-solar-crown .sc-orbit{fill:none;stroke:#ffcf65;stroke-width:1.5;stroke-dasharray:2 5;filter:drop-shadow(0 0 4px #ffbd45);animation:sc-spin 24s linear infinite;transform-origin:60px 60px}
+.pet-decor-solar-crown .sc-rays,.pet-decor-solar-crown .sc-base{fill:none;stroke:#ffe5a0;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffbf4c)}
+.pet-decor-solar-crown .sc-crown{fill:#f5bd4d66;stroke:#ffe6a1;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffc34d);animation:sc-glow 3.2s ease-in-out infinite}
+.pet-decor-solar-crown .sc-gem{fill:#fff4c5;stroke:#d99125;stroke-width:1;filter:drop-shadow(0 0 4px #fff0a8)}
+.avatar-cosmetic-emerald-crest{color:#65e6b0}.avatar-cosmetic-emerald-crest:after{border-color:#65e6b0aa;box-shadow:0 0 18px #31d99a66}
+.pet-decor-emerald-crest .ec-ring{fill:none;stroke:#75e8b8;stroke-width:1.4;stroke-dasharray:2 6;filter:drop-shadow(0 0 4px #35d99b)}
+.pet-decor-emerald-crest .ec-vine,.pet-decor-emerald-crest .ec-vein{fill:none;stroke:#8df2c4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pet-decor-emerald-crest .ec-leaf{fill:#27b98277;stroke:#a1f5ce;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 5px #38d99b);animation:ec-sway 4s ease-in-out infinite;transform-origin:60px 60px}
+.pet-decor-emerald-crest .ec-jewel{fill:#b5ffe0;stroke:#1c9b6c;stroke-width:1.5;filter:drop-shadow(0 0 5px #54f0b0)}
+.avatar-cosmetic-deep-sea{color:#62dff0}.avatar-cosmetic-deep-sea:after{border-color:#62dff0aa;box-shadow:0 0 18px #39cfe866}
+.pet-decor-deep-sea .ds-ring{fill:none;stroke:#72e8f5;stroke-width:1.5;stroke-dasharray:3 5;filter:drop-shadow(0 0 4px #37d8ee)}
+.pet-decor-deep-sea .ds-wave,.pet-decor-deep-sea .ds-current{fill:none;stroke:#7be9f5;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 5px #36d7ec);animation:ds-flow 5s ease-in-out infinite}
+.pet-decor-deep-sea .ds-current{stroke:#b2f8ff;stroke-width:1.4;animation-delay:-2.5s}
+.pet-decor-deep-sea .ds-bubble{fill:#d5fbff;stroke:#42cde0;stroke-width:1.5;filter:drop-shadow(0 0 4px #5ce8f7);animation:ds-rise 3s ease-in-out infinite}
+.pet-decor-deep-sea .ds-bubble-two{animation-delay:-1s}.pet-decor-deep-sea .ds-bubble-three{animation-delay:-2s}
+.pet-decor-deep-sea .ds-star{fill:#e3fdff;filter:drop-shadow(0 0 5px #60eaff)}
+@keyframes sc-spin{to{transform:rotate(360deg)}}@keyframes sc-glow{50%{filter:drop-shadow(0 0 10px #ffe18b);opacity:.8}}@keyframes ec-sway{50%{transform:rotate(3deg)}}@keyframes ds-flow{50%{stroke-dasharray:9 5;opacity:.65}}@keyframes ds-rise{50%{transform:translateY(-5px);opacity:.55}}
+body[data-theme="light"] .pet-decor-solar-crown .sc-rays,body[data-theme="pink"] .pet-decor-solar-crown .sc-rays{stroke:#9a5b08;stroke-width:2.5}
+body[data-theme="light"] .pet-decor-solar-crown .sc-crown,body[data-theme="pink"] .pet-decor-solar-crown .sc-crown{fill:#e8a92d;stroke:#75430a;stroke-width:2}
+body[data-theme="light"] .pet-decor-solar-crown .sc-orbit,body[data-theme="pink"] .pet-decor-solar-crown .sc-orbit{stroke:#a96c0d;stroke-width:2.2}
+body[data-theme="light"] .pet-decor-emerald-crest .ec-leaf,body[data-theme="pink"] .pet-decor-emerald-crest .ec-leaf{fill:#39bd85;stroke:#075c40;stroke-width:2}
+body[data-theme="light"] .pet-decor-emerald-crest .ec-vine,body[data-theme="light"] .pet-decor-emerald-crest .ec-vein,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vine,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vein{stroke:#075c40;stroke-width:2}
+body[data-theme="light"] .pet-decor-deep-sea .ds-wave,body[data-theme="pink"] .pet-decor-deep-sea .ds-wave{stroke:#087b91;stroke-width:2.5}
+body[data-theme="light"] .pet-decor-deep-sea .ds-current,body[data-theme="pink"] .pet-decor-deep-sea .ds-current{stroke:#155a83;stroke-width:2}
+body[data-theme="light"] .pet-decor-deep-sea .ds-ring,body[data-theme="pink"] .pet-decor-deep-sea .ds-ring{stroke:#087b91;stroke-width:2.2}
+@media(prefers-reduced-motion:reduce){.pet-decor-solar-crown *,.pet-decor-emerald-crest *,.pet-decor-deep-sea *{animation:none!important}}

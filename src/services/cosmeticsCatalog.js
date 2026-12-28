@@ -10,5 +10,8 @@ module.exports = [
   { id: 'chrome-wings', name: 'Chrome Wings', type: 'pfp', effect: 'chrome-wings', description: 'Sculpted chrome wing accents with a sleek aerodynamic finish.', rarity: 'Legendary' },
   { id: 'holo-shards', name: 'Holo Shards', type: 'pfp', effect: 'holo-shards', description: 'Iridescent glass shards placed around the edge with subtle shimmer.', rarity: 'Epic' },
   { id: 'signal-bloom', name: 'Signal Bloom', type: 'pfp', effect: 'signal-bloom', description: 'Minimal star signals and luminous points in a crisp orbital frame.', rarity: 'Rare' },
-  { id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Soft pink sakura petals, rose-gold accents and a delicate luminous halo.', rarity: 'Epic' }
+  { id: 'sakura-halo', name: 'Sakura Halo', type: 'pfp', effect: 'sakura-halo', description: 'Soft pink sakura petals, rose-gold accents and a delicate luminous halo.', rarity: 'Epic' },
+  { id: 'solar-crown', name: 'Solar Crown', type: 'pfp', effect: 'solar-crown', description: 'A radiant golden sunburst with floating flares and a polished celestial rim.', rarity: 'Legendary' },
+  { id: 'emerald-crest', name: 'Emerald Crest', type: 'pfp', effect: 'emerald-crest', description: 'An elegant emerald laurel with jewel-like leaves and a regal luminous finish.', rarity: 'Epic' },
+  { id: 'deep-sea', name: 'Deep Sea', type: 'pfp', effect: 'deep-sea', description: 'Flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' }
 ];
