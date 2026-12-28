@@ -18,13 +18,13 @@ const hasCosmetic = allowed.includes(cosmetic);
 <% } else if (cosmetic === 'aurora-glass') { %>
 <circle class="aurora-halo" cx="60" cy="60" r="52"/><circle class="aurora-halo aurora-halo-two" cx="60" cy="60" r="45"/><path class="aurora-spark" d="m60 3 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path class="aurora-spark" d="m101 73 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
 <% } else if (cosmetic === 'neon-circuit') { %>
-<path class="nc-corner" d="M8 34V12Q8 8 12 8H34M86 8H108Q112 8 112 12V34M112 86V108Q112 112 108 112H86M34 112H12Q8 112 8 108V86"/><path class="nc-trace" d="M8 46H17L23 40H32M112 74H103L97 80H88M46 8V17L40 23V32M74 112V103L80 97V88"/><circle class="nc-node" cx="34" cy="8" r="2.5"/><circle class="nc-node" cx="86" cy="112" r="2.5"/><circle class="nc-node" cx="8" cy="74" r="2.5"/><circle class="nc-node" cx="112" cy="46" r="2.5"/>
+<circle class="nc-corner" cx="60" cy="60" r="51"/><circle class="nc-trace" cx="60" cy="60" r="43"/><path class="nc-trace" d="M60 9v10M60 101v10M9 60h10M101 60h10"/><circle class="nc-node" cx="60" cy="9" r="3"/><circle class="nc-node" cx="111" cy="60" r="3"/><circle class="nc-node" cx="60" cy="111" r="3"/><circle class="nc-node" cx="9" cy="60" r="3"/>
 <% } else if (cosmetic === 'orbit-pulse') { %>
 <path class="op-orbit" d="M14 39A53 53 0 0 1 105 32M106 81A53 53 0 0 1 15 88"/><circle class="op-dot op-dot-one" cx="14" cy="39" r="4"/><circle class="op-dot op-dot-two" cx="105" cy="32" r="3"/><circle class="op-dot op-dot-three" cx="15" cy="88" r="2.5"/><path class="op-tick" d="M60 5v9M60 106v9"/>
 <% } else if (cosmetic === 'chrome-wings') { %>
 <path class="cw-wing" d="M8 48Q12 30 30 19Q38 14 46 14Q39 23 34 33Q27 29 21 37Q16 44 8 48ZM112 48Q108 30 90 19Q82 14 74 14Q81 23 86 33Q93 29 99 37Q104 44 112 48Z"/><path class="cw-feather" d="M13 43Q23 30 39 20M19 45Q27 35 36 31M25 47Q31 40 34 37M107 43Q97 30 81 20M101 45Q93 35 84 31M95 47Q89 40 86 37"/><path class="cw-tip" d="M30 19Q36 15 42 14M90 19Q84 15 78 14"/>
 <% } else if (cosmetic === 'holo-shards') { %>
-<path class="hs-shard hs-one" d="m14 18 12-9 1 23-9 7Z"/><path class="hs-shard hs-two" d="m106 18-12-9-1 23 9 7Z"/><path class="hs-shard hs-three" d="m14 102 12 9 1-23-9-7Z"/><path class="hs-shard hs-four" d="m106 102-12 9-1-23 9-7Z"/><path class="hs-glint" d="m60 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+<path class="hs-shard hs-one" d="M60 5 69 23 60 31 51 23Z"/><path class="hs-shard hs-two" d="M115 60 97 69 89 60 97 51Z"/><path class="hs-shard hs-three" d="M60 115 51 97 60 89 69 97Z"/><path class="hs-shard hs-four" d="M5 60 23 51 31 60 23 69Z"/><path class="hs-glint" d="m60 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
 <% } else if (cosmetic === 'signal-bloom') { %>
 <circle class="sb-ring" cx="60" cy="60" r="54"/><path class="sb-star" d="m60 5 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM15 60l2.5 6.5L24 69l-6.5 2.5L15 78l-2.5-6.5L6 69l6.5-2.5Z"/><circle class="sb-point" cx="104" cy="60" r="3"/><circle class="sb-point" cx="60" cy="105" r="2.5"/><path class="sb-dash" d="M31 12l4 5m54 86 4 5"/>
 <% } else if (cosmetic === 'sakura-halo') { %>
