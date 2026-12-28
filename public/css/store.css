@@ -1,4 +1,4 @@
-/* Crowdwide Store v2: character-led cosmetics,real profile previews and responsive cart. */
+/* Crowdwide Store v2: character-led cosmetics, real profile previews and responsive cart. */
 .store-v2{width:min(1320px,calc(100% - 34px));margin:30px auto 90px;color:var(--text,#f5f5fb)}
 .store-v2-hero{display:flex;justify-content:space-between;align-items:center;gap:28px;padding:clamp(28px,5vw,58px);border:1px solid #8c83b52b;border-radius:28px;background:radial-gradient(ellipse at 78% 0%,#6c5ab33d,transparent 46%),linear-gradient(135deg,#171a2c,#0d101b 75%);box-shadow:0 28px 80px #0005}
 .store-kicker{font-size:10px;font-weight:850;letter-spacing:.2em;color:#b9aaff}
@@ -41,7 +41,7 @@
 .store-preview-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.store-banner-stage .cosmetic-banner-effect{z-index:2}.profile-cosmetic-remove{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.profile-cosmetic-remove button{border:1px solid #ffffff24;border-radius:8px;padding:7px 10px;background:#ffffff0d;color:#c5c8d8;font-size:11px;cursor:pointer}
 .store-preview-name{font-size:11px;font-weight:750;letter-spacing:.04em;color:#e4e1f5;text-shadow:0 2px 8px #000;z-index:4}
 
-/* Store refinement: breathing room,clearer filters and more expressive motion. */
+/* Store refinement: breathing room, clearer filters and more expressive motion. */
 .store-v2{padding:12px 0 34px}
 .store-reward-note{display:flex;align-items:flex-start;gap:12px;max-width:620px;margin-top:20px;padding:13px 15px;border:1px solid #a99aff42;border-radius:14px;background:linear-gradient(115deg,#8c79ff18,#54d6c318)}
 .store-reward-note>span{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:9px;background:#a99aff24;color:#d8ceff;font-size:17px}
@@ -66,7 +66,7 @@
 .store-gift .mention-wrap input{width:100%}
 
 
-/* Premium Store refresh: stronger page rhythm,card composition and character artwork. */
+/* Premium Store refresh: stronger page rhythm, card composition and character artwork. */
 .store-v2{width:min(1380px,calc(100% - 72px));margin:34px auto 100px;padding:28px clamp(18px,3vw,42px) 54px;border:1px solid #ffffff0d;border-radius:30px;background:linear-gradient(155deg,#111522 0%,#0d111d 58%,#111827 100%);box-shadow:0 28px 90px #0004}
 .store-v2-hero{position:relative;overflow:hidden;min-height:245px;padding:clamp(28px,4vw,54px);border-radius:26px;background:radial-gradient(ellipse at 85% 15%,#8d75ff36,transparent 38%),radial-gradient(ellipse at 66% 100%,#40cdb51b,transparent 45%),linear-gradient(130deg,#1c2037,#101521 70%);border:1px solid #a99aff35;box-shadow:inset 0 1px #ffffff13,0 24px 55px #0004}
 .store-v2-hero:after{content:"";position:absolute;right:-65px;top:-110px;width:310px;height:310px;border:1px solid #c7baff24;border-radius:50%;box-shadow:0 0 0 22px #c7baff08,0 0 0 48px #c7baff05;pointer-events:none}
@@ -1216,40 +1216,9 @@ body[data-theme="light"] .pet-decor-solar-crown .sc-crown,body[data-theme="pink"
 body[data-theme="light"] .pet-decor-solar-crown .sc-orbit,body[data-theme="pink"] .pet-decor-solar-crown .sc-orbit{stroke:#a96c0d;stroke-width:2.2}
 body[data-theme="light"] .pet-decor-emerald-crest .ec-leaf,body[data-theme="pink"] .pet-decor-emerald-crest .ec-leaf{fill:#63c9e9;stroke:#075c70;stroke-width:2}
 body[data-theme="light"] .pet-decor-emerald-crest .ec-vine,body[data-theme="light"] .pet-decor-emerald-crest .ec-vein,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vine,body[data-theme="pink"] .pet-decor-emerald-crest .ec-vein{stroke:#075c70;stroke-width:2}
-@keyframes bp-ear-listen-left{
-  0%,13%,25%,100%{transform:rotate(0deg)}
-  16%{transform:rotate(-7deg)}20%{transform:rotate(3deg)}23%{transform:rotate(0deg)}
-  66%{transform:rotate(0deg)}69%{transform:rotate(-4deg)}73%{transform:rotate(0deg)}
-}
-@keyframes bp-ear-listen-right{
-  0%,34%,100%{transform:rotate(0deg)}
-  38%{transform:rotate(6deg)}42%{transform:rotate(-2deg)}46%{transform:rotate(0deg)}
-  78%{transform:rotate(0deg)}81%{transform:rotate(4deg)}85%{transform:rotate(0deg)}
-}
-/* The tail rests for long beats,performs two fluid swishes,then settles. */
-@keyframes bp-tail-wave{
-  0%,18%,27%,34%,58%,68%,100%{transform:rotate(0deg)}
-  22%{transform:rotate(-9deg)}25%{transform:rotate(7deg)}
-  39%{transform:rotate(-16deg)}44%{transform:rotate(11deg)}
-  49%{transform:rotate(-8deg)}54%{transform:rotate(4deg)}
-  72%{transform:rotate(-11deg)}77%{transform:rotate(8deg)}
-  82%{transform:rotate(-4deg)}88%{transform:rotate(0deg)}
-}
-@keyframes bp-ear-left-listen{
-  0%,16%,100%{transform:rotate(0deg)}
-  19%{transform:rotate(-9deg)}
-  22%{transform:rotate(3deg)}
-  25%{transform:rotate(0deg)}
-  63%{transform:rotate(0deg)}
-  66%{transform:rotate(-5deg)}
-  70%{transform:rotate(0deg)}
-}
-@keyframes bp-ear-right-listen{
-  0%,31%,100%{transform:rotate(0deg)}
-  35%{transform:rotate(7deg)}
-  39%{transform:rotate(-2deg)}
-  43%{transform:rotate(0deg)}
-  79%{transform:rotate(0deg)}
-  82%{transform:rotate(5deg)}
-  86%{transform:rotate(0deg)}
-}
+
+
+/* The tail rests for long beats, performs two fluid swishes, then settles. */
+
+
+
