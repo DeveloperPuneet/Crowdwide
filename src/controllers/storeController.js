@@ -101,7 +101,7 @@ exports.checkout = async (req, res) => {
   }
   const [settings, user] = await Promise.all([
     SiteSetting.getSingleton(),
-    User.findById(req.session.user.id).select('ownedCosmetics')
+    User.findById(req.session.user.id).select('ownedCosmetics wavesBalance')
   ]);
   if (!user) return res.redirect('/dashboard');
   const lines = cart.map((line) => {
