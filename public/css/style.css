@@ -3926,7 +3926,16 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   }
 }
 
-/* Keep the member portrait visible above decorative avatar-frame artwork. */
-.avatar-cosmetic .avatar-image {
-  z-index: 5;
+/* Landing-page proof avatars must not depend on app.js image-load
+   initialization: the public homepage can render before that initializer runs.
+   Keep real portraits visible above the decorative SVG frame. */
+.home-page .hero-proof .avatar.has-image .avatar-image,
+.hero-proof .avatar.has-image .avatar-image {
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 5 !important;
+}
+.home-page .hero-proof .avatar.has-image .pet-decor,
+.hero-proof .avatar.has-image .pet-decor {
+  z-index: 4 !important;
 }
