@@ -1,5 +1,6 @@
 <% const locked = locals.locked === true; const isRequested = locals.isRequested === true; const activeCosmetics = locals.activeCosmetics || []; const cosmeticCatalog = locals.cosmeticCatalog || []; %>
 <%- include('../partials/head', { title, description: profileUser.bio, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
+<link rel="stylesheet" href="/css/profile-mobile.css?v=1">
 <%- include('../partials/app-nav', { active: (locals.isSelf ? 'profile' : ''), currentUser }) %>
 <% const displayedPosts = profileTab === 'likes' ? profileLikes : profileTab === 'saved' ? savedPosts : posts; %>
 <% const totals = locals.listTotals || {}; const listTotal = Math.max(displayedPosts.length, Number((profileTab === 'likes' ? totals.likes : profileTab === 'saved' ? savedPosts.length : totals.posts) || 0)); const hasMoreList = profileTab !== 'saved' && listTotal > displayedPosts.length; %>
