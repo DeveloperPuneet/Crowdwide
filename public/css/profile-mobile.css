@@ -1,0 +1,192 @@
+/* Mobile public-profile layout: a deliberate vertical hierarchy, with all decoration artwork kept at its existing size. */
+@media (max-width: 760px) {
+  body.dashboard-page main.community-detail {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 620px !important;
+    margin: 0 auto !important;
+    padding: 14px 12px calc(118px + env(safe-area-inset-bottom)) !important;
+  }
+  body.dashboard-page main.community-detail > div:first-child { width: 100%; min-width: 0; }
+  body.dashboard-page main.community-detail .back-link { display: inline-flex; margin: 0 0 12px; }
+
+  /* Keep the banner artwork intact; only give its container a compact mobile frame. */
+  body.dashboard-page main.community-detail .profile-banner {
+    height: clamp(82px, 25vw, 112px) !important;
+    margin: 0 !important;
+    border-radius: 16px 16px 0 0 !important;
+    overflow: hidden;
+  }
+  body.dashboard-page main.community-detail .profile-banner img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+
+  body.dashboard-page main.community-detail .profile-hero {
+    box-sizing: border-box !important;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 16px !important;
+    padding: 16px 14px 18px !important;
+    border-radius: 0 0 18px 18px !important;
+    border-top: 0 !important;
+    overflow: visible;
+  }
+  body.dashboard-page main.community-detail .profile-hero-top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 15px !important;
+  }
+  body.dashboard-page main.community-detail .profile-identity {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100%;
+    min-width: 0;
+    align-items: center !important;
+    gap: 13px !important;
+  }
+  /* Preserve the existing avatar/decor slot dimensions and artwork. */
+  body.dashboard-page main.community-detail .profile-identity .profile-avatar-slot {
+    flex: 0 0 96px !important;
+    width: 96px !important;
+    height: 96px !important;
+  }
+  body.dashboard-page main.community-detail .profile-identity > div:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  body.dashboard-page main.community-detail .profile-identity h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: clamp(20px, 6vw, 25px) !important;
+    line-height: 1.12;
+    letter-spacing: -.5px;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-handle {
+    margin-top: 5px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Four equal action cells instead of flex items with unpredictable widths. */
+  body.dashboard-page main.community-detail .profile-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100%;
+    gap: 8px !important;
+    margin: 0;
+  }
+  body.dashboard-page main.community-detail .profile-actions form {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  body.dashboard-page main.community-detail .profile-actions :is(form, a) { min-width: 0; }
+  body.dashboard-page main.community-detail .profile-actions :is(button, .button) {
+    box-sizing: border-box;
+    display: flex;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 5px;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  /* Streak gets a clear heading row; medals sit in a consistent 4-column gallery. */
+  body.dashboard-page main.community-detail .profile-badges {
+    display: grid !important;
+    grid-template-columns: repeat(4, 46px);
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 4px !important;
+    width: 100%;
+    min-width: 0;
+    margin: 18px 0 0 !important;
+  }
+  body.dashboard-page main.community-detail .profile-badges .streak-chip:first-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 0 !important;
+  }
+  body.dashboard-page main.community-detail .profile-medal {
+    display: grid;
+    place-items: center;
+    flex: none !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px;
+  }
+  body.dashboard-page main.community-detail .profile-badges > .streak-chip:not(:first-child),
+  body.dashboard-page main.community-detail .profile-badges > .badge-chip {
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  body.dashboard-page main.community-detail .profile-bio {
+    max-width: none;
+    margin: 18px 0 0 !important;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-hashtags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px !important;
+  }
+  body.dashboard-page main.community-detail .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  body.dashboard-page main.community-detail .profile-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+    margin-top: 18px !important;
+  }
+  body.dashboard-page main.community-detail .profile-stats > * {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 10px !important;
+    border-radius: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  body.dashboard-page main.community-detail .profile-joined { margin-top: 12px; }
+  body.dashboard-page main.community-detail .profile-tabs {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  body.dashboard-page main.community-detail .profile-tabs::-webkit-scrollbar { display: none; }
+  body.dashboard-page main.community-detail .profile-tabs a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  body.dashboard-page main.community-detail { padding-inline: 9px !important; }
+  body.dashboard-page main.community-detail .profile-hero { padding-inline: 11px !important; }
+  body.dashboard-page main.community-detail .profile-identity { gap: 10px !important; }
+  body.dashboard-page main.community-detail .profile-identity .profile-avatar-slot {
+    flex-basis: 88px !important; width: 88px !important; height: 88px !important;
+  }
+  body.dashboard-page main.community-detail .profile-actions { gap: 6px !important; }
+  body.dashboard-page main.community-detail .profile-badges { grid-template-columns: repeat(4, 46px); }
+}
