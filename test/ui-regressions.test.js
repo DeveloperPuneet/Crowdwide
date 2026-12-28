@@ -316,3 +316,15 @@ test('post page: one fixed-size menu, report opens in a dialog, native dropdowns
   assert.match(css, /select option[^{]*\{[^}]*background-color: var\(--sf-1\)/);
   assert.match(css, /data-theme="light"\], body\[data-theme="pink"\] \{ color-scheme: light/);
 });
+
+
+test('landing page keeps the FAQ/story sections separated, member portraits visible, and footer readable on phones', () => {
+  const css = read('public', 'css', 'style.css');
+  const home = read('src', 'views', 'pages', 'home.ejs');
+  assert.match(home, /class="faq-section container"/);
+  assert.match(home, /class="story-section container"/);
+  assert.match(css, /\.home-page \.faq-section\s*\{[^}]*margin-bottom:/);
+  assert.match(css, /\.avatar-cosmetic \.avatar-image\s*\{[^}]*z-index:\s*5/);
+  assert.match(css, /@media \(max-width: 560px\)[\s\S]*?\.site-footer \.footer-top[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(css, /\.site-footer \.footer-bottom[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/);
+});
