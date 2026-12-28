@@ -34,15 +34,31 @@ const hasCosmetic = allowed.includes(cosmetic);
 <% } else if (cosmetic === 'emerald-crest') { %>
 <circle class="ec-ring" cx="60" cy="60" r="55"/><path class="ec-vine" d="M8 31Q19 13 34 10M86 10Q103 16 112 34M112 89Q99 107 84 110M34 110Q17 103 8 88"/><path class="ec-leaf" d="M13 27 5 17Q18 10 25 20ZM30 13 26 3Q41 2 44 13ZM107 28 115 18Q102 11 95 21ZM90 13 94 3Q79 2 76 13ZM13 91 5 101Q18 108 25 98ZM30 107 26 117Q41 118 44 107ZM107 92 115 102Q102 109 95 99ZM90 107 94 117Q79 118 76 107Z"/><path class="ec-vein" d="M10 19 22 25M29 7l9 8M110 20 98 26M91 7l-9 8M10 101l12-6M29 113l9-8M110 102l-12-6M91 113l-9-8"/><path class="ec-jewel" d="m8 60 5-7 5 7-5 7ZM107 60l5-7 5 7-5 7ZM60 7l5-5 5 5-5 5ZM60 108l5-5 5 5-5 5Z"/>
 <% } else if (cosmetic === 'black-panther') { %>
-<path class="bp-ear bp-ear-left" d="M12 38Q8 22 17 5Q20 1 25 8L43 29Q31 31 24 42Z"/>
-<path class="bp-ear-inner bp-ear-inner-left" d="M17 29Q16 17 21 10L35 29Q26 30 22 35Z"/>
-<path class="bp-ear bp-ear-right" d="M77 29 95 8Q100 1 103 7Q112 22 108 38L96 42Q89 31 77 29Z"/>
-<path class="bp-ear-inner bp-ear-inner-right" d="M85 29 99 10Q105 19 103 30L98 35Q93 30 85 29Z"/>
-<path class="bp-ear-tuft" d="M12 38Q18 33 24 42M108 38Q102 33 96 42"/>
-<path class="bp-tail-shadow" d="M91 84Q111 91 112 75Q113 62 103 60Q96 59 96 67"/>
-<path class="bp-tail" d="M91 84Q111 91 112 75Q113 62 103 60Q96 59 96 67"/>
-<path class="bp-tail-highlight" d="M94 85Q108 89 109 76Q111 65 103 63"/>
-<path class="bp-tail-tip" d="M96 67Q94 61 99 57Q105 55 108 61Q102 59 101 66Z"/>
+<g class="bp-ear-left">
+<path class="bp-ear" d="M10 44C5 31 7 15 17 4C20 1 24 4 28 9L46 31C34 31 26 36 22 46Z"/>
+<path class="bp-ear-inner" d="M16 34C13 24 15 14 20 9L37 31C28 31 22 34 20 39Z"/>
+<path class="bp-ear-tuft" d="M11 42Q17 37 23 44"/>
+</g>
+<g class="bp-ear-right">
+<path class="bp-ear" d="M74 31L92 9C96 4 100 1 103 5C113 16 115 31 110 44L98 46C94 36 86 31 74 31Z"/>
+<path class="bp-ear-inner" d="M83 31L100 9C106 17 108 27 104 38L98 39C94 34 89 31 83 31Z"/>
+<path class="bp-ear-tuft" d="M97 44Q103 37 110 42"/>
+</g>
+<g class="bp-tail-motion" aria-hidden="true">
+<path class="bp-tail-shadow" d="M86 84C100 94 119 88 117 70C115 53 105 46 94 42">
+<animate attributeName="d" dur="10.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.18;0.24;0.33;0.42;0.50;0.58;0.68;0.78;0.86;1" keySplines=".42 0 .58 1;.42 0 .58 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.42 0 .58 1;.42 0 .58 1" values="M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C101 91 120 81 116 63C111 46 99 43 88 47;M86 84C102 99 121 94 119 75C117 59 109 55 97 58;M86 84C101 91 119 85 116 66C113 49 102 41 90 44;M86 84C99 88 113 77 111 62C109 48 99 45 87 50;M86 84C100 97 121 91 119 72C117 54 106 47 94 43;M86 84C100 91 117 84 114 66C111 50 101 44 91 45;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42"/>
+</path>
+<path class="bp-tail" d="M86 84C100 94 119 88 117 70C115 53 105 46 94 42">
+<animate attributeName="d" dur="10.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.18;0.24;0.33;0.42;0.50;0.58;0.68;0.78;0.86;1" keySplines=".42 0 .58 1;.42 0 .58 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.42 0 .58 1;.42 0 .58 1" values="M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C101 91 120 81 116 63C111 46 99 43 88 47;M86 84C102 99 121 94 119 75C117 59 109 55 97 58;M86 84C101 91 119 85 116 66C113 49 102 41 90 44;M86 84C99 88 113 77 111 62C109 48 99 45 87 50;M86 84C100 97 121 91 119 72C117 54 106 47 94 43;M86 84C100 91 117 84 114 66C111 50 101 44 91 45;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42;M86 84C100 94 119 88 117 70C115 53 105 46 94 42"/>
+</path>
+<path class="bp-tail-highlight" d="M88 84C101 91 116 86 114 70C112 55 104 49 95 45">
+<animate attributeName="d" dur="10.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.18;0.24;0.33;0.42;0.50;0.58;0.68;0.78;0.86;1" keySplines=".42 0 .58 1;.42 0 .58 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.42 0 .58 1;.42 0 .58 1" values="M88 84C101 91 116 86 114 70C112 55 104 49 95 45;M88 84C101 91 116 86 114 70C112 55 104 49 95 45;M88 84C102 89 117 79 113 63C109 49 99 47 89 50;M88 84C102 96 119 91 116 75C114 61 107 58 98 60;M88 84C101 89 116 83 113 66C110 52 102 45 91 47;M88 84C99 86 110 76 108 62C106 51 98 49 88 53;M88 84C101 94 119 88 116 72C114 57 105 50 95 46;M88 84C100 89 114 82 111 66C108 52 100 47 92 48;M88 84C101 91 116 86 114 70C112 55 104 49 95 45;M88 84C101 91 116 86 114 70C112 55 104 49 95 45;M88 84C101 91 116 86 114 70C112 55 104 49 95 45"/>
+</path>
+<circle class="bp-tail-tip" cx="94" cy="42" r="3.4">
+<animate attributeName="cx" dur="10.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.18;0.24;0.33;0.42;0.50;0.58;0.68;0.78;0.86;1" keySplines=".42 0 .58 1;.42 0 .58 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.42 0 .58 1;.42 0 .58 1" values="94;94;88;97;90;87;94;91;94;94;94"/>
+<animate attributeName="cy" dur="10.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.18;0.24;0.33;0.42;0.50;0.58;0.68;0.78;0.86;1" keySplines=".42 0 .58 1;.42 0 .58 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.35 0 .65 1;.42 0 .58 1;.42 0 .58 1" values="42;42;47;58;44;50;43;45;42;42;42"/>
+</circle>
+</g>
 <circle class="bp-glint" cx="15" cy="54" r="1.4"/><circle class="bp-glint" cx="106" cy="47" r="1.2"/>
 <% } else if (cosmetic === 'deep-sea') { %>
 <circle class="ds-ring" cx="60" cy="60" r="53"/><path class="ds-wave" d="M8 37Q24 25 40 37T72 37T112 37M5 83Q21 71 37 83T69 83T109 83"/><path class="ds-current" d="M15 25Q34 9 52 22T91 20M13 96Q33 108 52 96T104 96"/><circle class="ds-bubble" cx="23" cy="57" r="3"/><circle class="ds-bubble ds-bubble-two" cx="96" cy="58" r="4"/><circle class="ds-bubble ds-bubble-three" cx="76" cy="15" r="2.5"/><path class="ds-star" d="m60 4 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
