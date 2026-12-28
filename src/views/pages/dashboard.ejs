@@ -171,7 +171,7 @@
 	</section>
 	<aside class="discover-column" id="explore">
 		<section class="discover-panel trending-discussions" id="trending-discussions">
-			<div class="panel-heading"><h2>Trending Discussions</h2><% const visibleTrendingDiscussions = locals.trendingDiscussions || []; %><a href="/top"><%= visibleTrendingDiscussions.some((item) => item.isLatest) ? 'Trending and latest' : 'Last 24 hours' %> <%- icon('arrow-up-right', { size: 13, className: 'inline-arrow' }) %></a></div>
+			<div class="panel-heading"><h2>Trending Discussions</h2><% const visibleTrendingDiscussions = locals.trendingDiscussions || []; %><a href="/top"><%= 'View all' %> <%- icon('arrow-up-right', { size: 13, className: 'inline-arrow' }) %></a></div>
 			<% if (!visibleTrendingDiscussions.length) { %>
 			<p style="color:var(--tx-faint);font-size:12px;padding:10px 0;">No posts yet. Share the first one.</p>
 			<% } %>
