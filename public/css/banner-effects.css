@@ -246,3 +246,51 @@
 @media(prefers-reduced-motion:reduce){
  .profile-banner-effect-velvet-nocturne .cosmetic-banner-art *{animation:none!important}
 }
+
+
+/* Keep the banner's photo clipped while allowing only the cosmetic layer to overhang.
+   The decoration must never enlarge the profile layout or create horizontal scrolling. */
+.profile-banner.profile-banner-effect-cloud-nine,
+.profile-banner.profile-banner-effect-velvet-nocturne{
+  position:relative;
+  isolation:isolate;
+  overflow:visible!important;
+  contain:layout;
+}
+.profile-banner.profile-banner-effect-cloud-nine>img,
+.profile-banner.profile-banner-effect-velvet-nocturne>img{
+  position:relative;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:14px;
+  clip-path:inset(0 round 14px);
+}
+.profile-banner.profile-banner-effect-cloud-nine>.cosmetic-banner-effect,
+.profile-banner.profile-banner-effect-velvet-nocturne>.cosmetic-banner-effect{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  overflow:visible!important;
+  pointer-events:none;
+}
+.profile-banner.profile-banner-effect-cloud-nine .cosmetic-banner-art,
+.profile-banner.profile-banner-effect-velvet-nocturne .cosmetic-banner-art{
+  overflow:visible!important;
+}
+.profile-layout,
+.community-detail{
+  min-width:0;
+}
+@media(max-width:640px){
+  .profile-banner.profile-banner-effect-cloud-nine,
+  .profile-banner.profile-banner-effect-velvet-nocturne{
+    overflow:visible!important;
+  }
+  .profile-banner.profile-banner-effect-cloud-nine .cosmetic-banner-art,
+  .profile-banner.profile-banner-effect-velvet-nocturne .cosmetic-banner-art{
+    max-width:100%;
+  }
+}
