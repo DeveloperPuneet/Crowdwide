@@ -460,7 +460,7 @@
           <fieldset class="store-pricing-group store-item-pricing-group">
             <legend><%= item.name %> <small>· <%= item.type === 'pfp' ? 'PFP decoration' : item.type === 'banner' ? 'Banner decoration' : 'Bundle' %></small></legend>
             <div class="store-pricing-grid">
-              <% termMonths.forEach(months => { const key = 'm' + months; const value = own[key] ?? fallback[key] ?? 100; %>
+              <% termMonths.forEach(months => { const key = 'm' + months; const value = own[key] ?? fallback[key] ?? (item.type === 'banner' ? [200,540,960,1200,1680][termMonths.indexOf(months)] : 100); %>
                 <label><%= months %> month<%= months > 1 ? 's' : '' %>
                   <input type="number" name="cosmeticItemPrice_<%= item.id %>_<%= months %>" min="1" max="1000000" step="1" required value="<%= value %>">
                   <small>Waves</small>
