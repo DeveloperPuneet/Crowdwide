@@ -1,7 +1,34 @@
 <%
 const effect = String(locals.effect || '');
 %><div class="cosmetic-banner-effect cosmetic-banner-<%= effect %>" aria-hidden="true"><svg class="cosmetic-banner-art" viewBox="0 0 900 240" preserveAspectRatio="none">
-<% if (effect === 'cloud-nine') { %><path class="banner-art-line" d="M0 48Q45 8 90 38T180 38M720 38Q765 8 810 38T900 38M0 198Q45 158 90 188T180 188M720 188Q765 158 810 188T900 188"/><path class="banner-art-star" d="m450 10 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/>
+<% if (effect === 'cloud-nine') { %>
+<defs>
+  <linearGradient id="cloudNinePearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".98"/><stop offset=".48" stop-color="#dff7ff" stop-opacity=".82"/><stop offset="1" stop-color="#c9bfff" stop-opacity=".72"/></linearGradient>
+  <linearGradient id="cloudNineGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#b8d9ff" stop-opacity=".08"/></linearGradient>
+</defs>
+<g class="cloud-nine-ribbons">
+  <path class="cloud-nine-ribbon" d="M-20 47C65 2 126 5 205 39S342 75 415 35"/>
+  <path class="cloud-nine-ribbon cloud-nine-ribbon-two" d="M920 194C835 239 774 235 695 201S558 165 485 205"/>
+  <path class="cloud-nine-ribbon cloud-nine-ribbon-three" d="M-15 215C55 181 105 183 160 205M915 25C845 59 795 57 740 35"/>
+</g>
+<g class="cloud-nine-cloud cloud-nine-cloud-left">
+  <path class="cloud-nine-cloud-back" d="M-22 74Q-16 49 8 49Q14 17 48 23Q70-5 99 20Q133 14 143 48Q174 55 162 82Q154 99 126 98H5Q-20 96-22 74Z"/>
+  <path class="cloud-nine-cloud-front" d="M-14 82Q-8 60 14 62Q22 37 49 42Q69 19 92 43Q117 38 126 61Q150 64 145 85Q139 100 115 100H5Q-16 99-14 82Z"/>
+  <path class="cloud-nine-highlight" d="M-4 62Q7 42 26 50Q36 26 56 34Q76 17 91 39"/>
+</g>
+<g class="cloud-nine-cloud cloud-nine-cloud-right">
+  <path class="cloud-nine-cloud-back" d="M758 174Q764 149 788 149Q794 117 828 123Q850 95 879 120Q913 114 923 148Q954 155 942 182Q934 199 906 198H785Q760 196 758 174Z"/>
+  <path class="cloud-nine-cloud-front" d="M774 183Q780 161 802 163Q810 138 837 143Q857 120 880 144Q905 139 914 162Q938 165 933 186Q927 201 903 201H793Q772 200 774 183Z"/>
+  <path class="cloud-nine-highlight" d="M786 163Q797 143 815 151Q825 127 845 135Q865 118 880 140"/>
+</g>
+<g class="cloud-nine-mini cloud-nine-mini-one"><path d="M184 75q4-13 17-10 8-18 25-6 14-1 16 13 13 3 7 14h-57q-14-2-8-11Z"/></g>
+<g class="cloud-nine-mini cloud-nine-mini-two"><path d="M664 83q4-13 17-10 8-18 25-6 14-1 16 13 13 3 7 14h-57q-14-2-8-11Z"/></g>
+<g class="cloud-nine-charms">
+  <path class="cloud-nine-star" d="m450 24 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z"/>
+  <path class="cloud-nine-star cloud-nine-star-small" d="m286 122 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+  <path class="cloud-nine-star cloud-nine-star-small" d="m617 48 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+  <circle class="cloud-nine-pearl" cx="238" cy="48" r="3"/><circle class="cloud-nine-pearl" cx="703" cy="151" r="2.5"/><circle class="cloud-nine-pearl" cx="524" cy="112" r="2"/>
+</g>
 <% } else if (effect === 'velvet-nocturne') { %><path class="banner-art-line" d="M0 28Q90 85 180 28T360 28M540 212Q630 155 720 212T900 212"/><path class="banner-art-moon" d="M820 18a34 34 0 1 0 38 49 29 29 0 0 1-38-49Z"/><circle class="banner-art-dot" cx="70" cy="70" r="3"/><circle class="banner-art-dot" cx="850" cy="160" r="3"/>
 <% } else if (effect === 'starlight-orbit') { %><path class="banner-art-orbit" d="M0 30Q225 90 450 30T900 30M0 210Q225 150 450 210T900 210"/><path class="banner-art-star" d="m450 12 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/>
 <% } else if (effect === 'aurora-glass') { %><path class="banner-art-aurora" d="M0 45Q100 4 200 45T400 45M500 195Q600 154 700 195T900 195"/><path class="banner-art-aurora banner-art-aurora-two" d="M0 65Q100 24 200 65T400 65M500 175Q600 134 700 175T900 175"/>

@@ -28,13 +28,4 @@ module.exports = [
   { id: 'solar-crown-banner', name: 'Comet Trail Banner', type: 'banner', effect: 'solar-crown', description: 'A matching animated banner treatment: sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
   { id: 'emerald-crest-banner', name: 'Crystal Prism Banner', type: 'banner', effect: 'emerald-crest', description: 'A matching animated banner treatment: floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
   { id: 'deep-sea-banner', name: 'Deep Sea Banner', type: 'banner', effect: 'deep-sea', description: 'A matching animated banner treatment: flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' },
-  { id: 'electric-current-banner', name: 'Electric Current', type: 'banner', effect: 'electric-current', description: 'Live electric pulses race along the top and bottom edges, leaving the banner image clear.', rarity: 'Epic' },
-  { id: 'snowfall-banner', name: 'Quiet Snowfall', type: 'banner', effect: 'banner-snowfall', description: 'Small snowflakes drift gently across the banner without covering its subject.', rarity: 'Rare' },
-  { id: 'rainfall-banner', name: 'Rainy Window', type: 'banner', effect: 'banner-rain', description: 'Fine diagonal rain streaks travel softly over the banner.', rarity: 'Rare' },
-  { id: 'little-wanderer-banner', name: 'Little Wanderer', type: 'banner', effect: 'corner-cat-walk', description: 'A tiny cat walks naturally along the lower edge, with independently stepping paws and a swishing tail.', rarity: 'Mythic' },
-  { id: 'cosmic-rift-banner', name: 'Cosmic Rift', type: 'banner', effect: 'cosmic-rift', description: 'Layered celestial ribbons sweep around a sparkling dimensional rift.', rarity: 'Legendary' },
-  { id: 'meteor-shower-banner', name: 'Meteor Shower', type: 'banner', effect: 'meteor-shower', description: 'Bright shooting stars streak diagonally across the sky with glowing trails.', rarity: 'Epic' },
-  { id: 'firefly-garden-banner', name: 'Firefly Garden', type: 'banner', effect: 'firefly-garden', description: 'Warm golden fireflies drift and pulse softly like a tiny enchanted garden.', rarity: 'Rare' },
-  { id: 'sakura-drift-banner', name: 'Sakura Drift', type: 'banner', effect: 'sakura-drift', description: 'Pink cherry blossom petals tumble and glide gently across the banner.', rarity: 'Epic' },
-  { id: 'thunderstorm-banner', name: 'Thunderstorm', type: 'banner', effect: 'thunderstorm', description: 'A tiny storm cloud gathers at the edge as lightning flashes in quick bursts.', rarity: 'Legendary' }
 ];
