@@ -248,19 +248,23 @@
 }
 
 
-/* Keep the banner's photo clipped while allowing only the cosmetic layer to overhang.
-   The decoration must never enlarge the profile layout or create horizontal scrolling. */
+/* Banner cosmetics: preserve the site's native 200px banner box and normal
+   profile flow. Clip only the uploaded photo, never the SVG ornaments. */
 .profile-banner.profile-banner-effect-cloud-nine,
 .profile-banner.profile-banner-effect-velvet-nocturne{
   position:relative;
+  width:100%;
+  height:200px;
+  min-height:200px;
+  box-sizing:border-box;
+  margin:0 0 20px;
+  overflow:visible;
   isolation:isolate;
-  overflow:visible!important;
-  contain:layout;
 }
 .profile-banner.profile-banner-effect-cloud-nine>img,
 .profile-banner.profile-banner-effect-velvet-nocturne>img{
-  position:relative;
-  z-index:0;
+  position:absolute;
+  inset:0;
   display:block;
   width:100%;
   height:100%;
@@ -271,93 +275,34 @@
 .profile-banner.profile-banner-effect-cloud-nine>.cosmetic-banner-effect,
 .profile-banner.profile-banner-effect-velvet-nocturne>.cosmetic-banner-effect{
   position:absolute;
-  z-index:2;
   inset:0;
-  overflow:visible!important;
+  width:100%;
+  height:100%;
+  overflow:visible;
   pointer-events:none;
 }
 .profile-banner.profile-banner-effect-cloud-nine .cosmetic-banner-art,
 .profile-banner.profile-banner-effect-velvet-nocturne .cosmetic-banner-art{
-  overflow:visible!important;
-}
-.profile-layout,
-.community-detail{
-  min-width:0;
-}
-@media(max-width:640px){
-  .profile-banner.profile-banner-effect-cloud-nine,
-  .profile-banner.profile-banner-effect-velvet-nocturne{
-    overflow:visible!important;
-  }
-  .profile-banner.profile-banner-effect-cloud-nine .cosmetic-banner-art,
-  .profile-banner.profile-banner-effect-velvet-nocturne .cosmetic-banner-art{
-    max-width:100%;
-  }
-}
-
-
-/* Visually join the profile identity panel to the banner. The banner artwork
-   still overhangs, while the profile content rises into a single connected card. */
-.profile-banner.profile-banner-effect-cloud-nine,
-.profile-banner.profile-banner-effect-velvet-nocturne{
-  margin-bottom:-46px!important;
-}
-.profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
-.profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
-  position:relative;
-  z-index:3;
-  padding-top:66px;
-}
-@media(max-width:640px){
-  .profile-banner.profile-banner-effect-cloud-nine,
-  .profile-banner.profile-banner-effect-velvet-nocturne{
-    margin-bottom:-34px!important;
-  }
-  .profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
-  .profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
-    padding-top:52px;
-  }
-}
-
-
-/* Restore the original banner box and normal profile flow.
-   Only the SVG decoration may paint outside; neither it nor the profile panel
-   changes the banner's 200px layout height. */
-.profile-banner.profile-banner-effect-cloud-nine,
-.profile-banner.profile-banner-effect-velvet-nocturne{
-  box-sizing:border-box;
   display:block;
   width:100%;
-  height:200px!important;
-  min-height:200px;
-  max-height:200px;
-  flex:none;
-  margin-bottom:20px!important;
-  padding:0!important;
-  contain:none!important;
+  height:100%;
+  overflow:visible;
+}
+/* The profile hero and avatar ornament layers must remain outside their
+   own visual boxes; only the actual portrait image is circularly clipped. */
+.profile-hero,
+.profile-hero-top,
+.profile-identity,
+.profile-avatar-slot,
+.profile-avatar-slot .avatar.avatar-cosmetic,
+.profile-avatar-slot .pet-decor,
+.profile-avatar-slot .pet-decor svg{
   overflow:visible!important;
 }
-.profile-banner.profile-banner-effect-cloud-nine>img,
-.profile-banner.profile-banner-effect-velvet-nocturne>img{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:14px;
-  clip-path:inset(0 round 14px);
+.profile-avatar-slot .avatar.avatar-cosmetic{
+  clip-path:none!important;
 }
-.profile-banner.profile-banner-effect-cloud-nine>.cosmetic-banner-effect,
-.profile-banner.profile-banner-effect-velvet-nocturne>.cosmetic-banner-effect{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  overflow:visible!important;
-  pointer-events:none;
-}
-.profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
-.profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
-  margin-top:0!important;
-  padding-top:0!important;
+.profile-avatar-slot .avatar.avatar-cosmetic .avatar-image,
+.profile-avatar-slot .avatar.avatar-cosmetic .avatar-initial{
+  clip-path:circle(48% at 50% 50%)!important;
 }
