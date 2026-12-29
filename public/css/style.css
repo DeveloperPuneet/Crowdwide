@@ -3942,3 +3942,27 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Profile PFP cosmetics: keep the full ornament visible without letting
+   oversized corner pieces collide with the profile name/actions. */
+.profile-avatar-slot .pet-decor{
+  inset:-10%!important;
+  width:120%!important;
+  height:120%!important;
+  overflow:visible!important;
+  clip-path:none!important;
+}
+.profile-avatar-slot .pet-decor svg{
+  width:100%!important;
+  height:100%!important;
+  overflow:visible!important;
+}
+.profile-avatar-slot .avatar.avatar-cosmetic{
+  overflow:visible!important;
+  clip-path:none!important;
+}
+.profile-avatar-slot .avatar.avatar-cosmetic .avatar-image,
+.profile-avatar-slot .avatar.avatar-cosmetic .avatar-initial{
+  clip-path:circle(47% at 50% 50%)!important;
+}
