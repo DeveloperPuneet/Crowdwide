@@ -2,7 +2,7 @@
 .profile-banner-effect .cosmetic-banner-effect,.store-banner-stage .cosmetic-banner-effect{background:transparent!important;mix-blend-mode:normal!important}
 .profile-banner .cosmetic-banner-glow,.profile-banner .cosmetic-banner-particles,.store-banner-stage .cosmetic-banner-glow,.store-banner-stage .cosmetic-banner-particles{display:none!important}
 .cosmetic-banner-art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;opacity:.78}
-.cosmetic-banner-art path,.cosmetic-banner-art circle{vector-effect:non-scaling-stroke}
+.cosmetic-banner-art path{fill:none;stroke:rgba(224,238,255,.68);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}\n.cosmetic-banner-art circle{vector-effect:non-scaling-stroke}
 .banner-art-line,.banner-art-orbit,.banner-art-pulse,.banner-art-aurora,.banner-art-circuit,.banner-art-ocean{fill:none;stroke:rgba(224,238,255,.68);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:150 18;animation:banner-edge-flow 9s linear infinite}
 .banner-art-star,.banner-art-node,.banner-art-dot,.banner-art-bubble{fill:#fff}
 .banner-art-prism,.banner-art-shard,.banner-art-crystal{fill:rgba(194,174,255,.13);stroke:rgba(220,210,255,.72);stroke-width:2}
