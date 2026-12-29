@@ -294,3 +294,27 @@
     max-width:100%;
   }
 }
+
+
+/* Visually join the profile identity panel to the banner. The banner artwork
+   still overhangs, while the profile content rises into a single connected card. */
+.profile-banner.profile-banner-effect-cloud-nine,
+.profile-banner.profile-banner-effect-velvet-nocturne{
+  margin-bottom:-46px!important;
+}
+.profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
+.profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
+  position:relative;
+  z-index:3;
+  padding-top:66px;
+}
+@media(max-width:640px){
+  .profile-banner.profile-banner-effect-cloud-nine,
+  .profile-banner.profile-banner-effect-velvet-nocturne{
+    margin-bottom:-34px!important;
+  }
+  .profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
+  .profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
+    padding-top:52px;
+  }
+}
