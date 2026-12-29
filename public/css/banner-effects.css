@@ -27,7 +27,7 @@
 @keyframes electric-run{to{stroke-dashoffset:-88}}
 @keyframes snow-drift{0%{transform:translate(0,-24px);opacity:0}12%{opacity:.9}100%{transform:translate(18px,270px);opacity:0}}
 @keyframes rain-fall{from{transform:translate(-18px,-24px);opacity:0}15%{opacity:.8}to{transform:translate(18px,270px);opacity:0}}
-@keyframes cat-banner-cross{from{transform:translate(-55px,0)}to{transform:translate(920px,0)}}
+@keyframes cat-banner-cross{from{transform:translate(-55px,0)}to{transform:translate(110vw,0)}}
 @keyframes cat-banner-tail{50%{transform:rotate(24deg)}}
 @keyframes cat-banner-steps{to{transform:translateY(-3px)}}
 @keyframes banner-bubble-rise{50%{transform:translateY(-18px);opacity:.4}}
