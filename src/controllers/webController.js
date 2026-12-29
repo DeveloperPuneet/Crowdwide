@@ -777,7 +777,7 @@ exports.profile = async (req, res) => {
 	const viewerId = req.session.user.id;
 	const isSelf = String(profileUser._id) === String(viewerId);
 	const inventory = isSelf ? await User.findById(profileUser._id).select('ownedCosmetics').lean() : null;
-	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => !entry.expiresAt || new Date(entry.expiresAt) > now);
+	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => (!entry.expiresAt || new Date(entry.expiresAt) > now) && require('../services/cosmeticsCatalog').some((item) => item.id === entry.cosmeticId && item.type === 'pfp'));
 	const viewerAccess = isSelf ? null : await User.findById(viewerId).select('following role').lean();
 	const locked = !canSeeProfileDetails({ profileUser, viewerId, viewerFollowing: viewerAccess?.following || [], viewerRole: viewerAccess?.role });
 	let tab = ['posts', 'activity', 'likes', 'comments', 'saved', 'stats'].includes(req.query.tab) ? req.query.tab : 'posts';
