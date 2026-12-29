@@ -23,11 +23,11 @@ const cosmeticTermPricingSchema = new mongoose.Schema({
     m12: { type: Number, default: 840, min: 1, max: 1000000 }
   },
   banner: {
-    m1: { type: Number, default: 120, min: 1, max: 1000000 },
-    m3: { type: Number, default: 320, min: 1, max: 1000000 },
-    m6: { type: Number, default: 570, min: 1, max: 1000000 },
-    m8: { type: Number, default: 720, min: 1, max: 1000000 },
-    m12: { type: Number, default: 1000, min: 1, max: 1000000 }
+    m1: { type: Number, default: 200, min: 1, max: 1000000 },
+    m3: { type: Number, default: 540, min: 1, max: 1000000 },
+    m6: { type: Number, default: 960, min: 1, max: 1000000 },
+    m8: { type: Number, default: 1200, min: 1, max: 1000000 },
+    m12: { type: Number, default: 1680, min: 1, max: 1000000 }
   },
   bundle: {
     m1: { type: Number, default: 190, min: 1, max: 1000000 },
