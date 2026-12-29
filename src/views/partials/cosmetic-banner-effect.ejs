@@ -19,5 +19,26 @@ const effect = String(locals.effect || '');
 <% } else if (effect === 'electric-current') { %><path class="banner-electric" d="M0 20H110l12 10 14-20 14 20 14-10H240M660 20h110l12 10 14-20 14 20 14-10H900M0 220H110l12-10 14 20 14-20 14 10H240M660 220h110l12-10 14 20 14-20 14 10H900"/><path class="banner-electric-core" d="M0 20H110l12 10 14-20 14 20 14-10H240M660 20h110l12 10 14-20 14 20 14-10H900"/>
 <% } else if (effect === 'banner-snowfall') { %><g class="banner-weather banner-snow-particles"><circle class="banner-weather-particle" cx="35" cy="5" r="2"/><circle class="banner-weather-particle" cx="95" cy="55" r="3"/><circle class="banner-weather-particle" cx="155" cy="20" r="2"/><circle class="banner-weather-particle" cx="225" cy="90" r="2"/><circle class="banner-weather-particle" cx="295" cy="35" r="3"/><circle class="banner-weather-particle" cx="365" cy="10" r="2"/><circle class="banner-weather-particle" cx="435" cy="75" r="2"/><circle class="banner-weather-particle" cx="505" cy="25" r="3"/><circle class="banner-weather-particle" cx="575" cy="95" r="2"/><circle class="banner-weather-particle" cx="645" cy="15" r="2"/><circle class="banner-weather-particle" cx="715" cy="60" r="3"/><circle class="banner-weather-particle" cx="785" cy="10" r="2"/><circle class="banner-weather-particle" cx="855" cy="80" r="2"/></g>
 <% } else if (effect === 'banner-rain') { %><g class="banner-weather banner-rain-streaks"><path class="banner-rain-drop" d="M35 0l-5 18"/><path class="banner-rain-drop" d="M105 30l-5 18"/><path class="banner-rain-drop" d="M175 5l-5 18"/><path class="banner-rain-drop" d="M245 55l-5 18"/><path class="banner-rain-drop" d="M315 15l-5 18"/><path class="banner-rain-drop" d="M385 70l-5 18"/><path class="banner-rain-drop" d="M455 20l-5 18"/><path class="banner-rain-drop" d="M525 0l-5 18"/><path class="banner-rain-drop" d="M595 45l-5 18"/><path class="banner-rain-drop" d="M665 10l-5 18"/><path class="banner-rain-drop" d="M735 65l-5 18"/><path class="banner-rain-drop" d="M805 25l-5 18"/><path class="banner-rain-drop" d="M875 5l-5 18"/></g>
-<% } else if (effect === 'corner-cat-walk') { %><g class="banner-walk-cat"><path class="banner-cat-tail" d="M18 198q-22-12-12-28q8-10 14 0" /><ellipse cx="43" cy="202" rx="23" ry="11"/><circle cx="66" cy="190" r="12"/><path d="m57 181 2-12 9 8m3 4 8-9 1 13"/><path class="banner-cat-face" d="M62 190h2m7 0h2m-7 5q3 3 6 0"/><path class="banner-cat-leg" d="M30 207l-2 10m13-9v10m15-10 2 9m-11-9-1 9"/></g>
+<% } else if (effect === 'corner-cat-walk') { %>
+<g class="banner-walk-cat">
+  <path class="banner-cat-tail" d="M26 198Q8 197 7 181Q6 168 17 166Q27 165 27 176"/>
+  <path class="banner-cat-body" d="M23 190Q34 178 54 184Q65 187 68 199Q66 210 49 211H31Q20 207 23 190Z"/>
+  <path class="banner-cat-head" d="M59 185Q58 174 65 169L72 178Q80 172 86 177L89 188Q88 199 77 201Q64 201 59 191Z"/>
+  <path class="banner-cat-ear-inner" d="M65 176l1-3 3 4m11 0 4-3 1 5"/>
+  <path class="banner-cat-face" d="M70 187h1m10 0h1m-8 6q3 3 6 0"/>
+  <path class="banner-cat-leg banner-cat-leg-a" d="M30 204l-2 13"/>
+  <path class="banner-cat-leg banner-cat-leg-b" d="M42 207l1 11"/>
+  <path class="banner-cat-leg banner-cat-leg-c" d="M57 205l3 12"/>
+  <path class="banner-cat-leg banner-cat-leg-d" d="M66 201l7 12"/>
+</g>
+<% } else if (effect === 'cosmic-rift') { %>
+<g class="banner-rift"><path class="banner-rift-arc" d="M-20 190Q110 8 250 45T470 90M920 45Q790 8 650 45T430 90"/><path class="banner-rift-arc banner-rift-arc-two" d="M-20 205Q110 23 250 60T470 105M920 60Q790 23 650 60T430 105"/><circle class="banner-rift-star" cx="125" cy="48" r="3"/><circle class="banner-rift-star" cx="770" cy="55" r="4"/><circle class="banner-rift-star" cx="450" cy="28" r="2"/></g>
+<% } else if (effect === 'meteor-shower') { %>
+<g class="banner-meteors"><path class="banner-meteor" d="M80 8l-38 38"/><path class="banner-meteor" d="M300 0l-45 45"/><path class="banner-meteor" d="M590 4l-42 42"/><path class="banner-meteor" d="M850 0l-44 44"/><path class="banner-meteor" d="M710 90l-30 30"/></g>
+<% } else if (effect === 'firefly-garden') { %>
+<g class="banner-fireflies"><circle cx="55" cy="78" r="3"/><circle cx="130" cy="150" r="2.5"/><circle cx="230" cy="55" r="3"/><circle cx="350" cy="175" r="2"/><circle cx="480" cy="75" r="3"/><circle cx="590" cy="155" r="2.5"/><circle cx="710" cy="60" r="3"/><circle cx="825" cy="145" r="2.5"/><circle cx="770" cy="95" r="2"/></g>
+<% } else if (effect === 'sakura-drift') { %>
+<g class="banner-sakura-petals"><path d="M95 25q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/><path d="M260 75q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/><path d="M420 15q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/><path d="M590 95q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/><path d="M760 35q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/><path d="M860 130q-12-17 3-21q16 2 6 18q-4 7-9 3Z"/></g>
+<% } else if (effect === 'thunderstorm') { %>
+<g class="banner-storm"><path class="banner-storm-cloud" d="M20 40Q35 15 58 30Q78 0 105 26Q130 20 139 43Q130 58 112 56H40Q22 55 20 40Z"/><path class="banner-lightning" d="M83 55l-17 32h15l-8 25 29-39H85l12-18Z"/><path class="banner-lightning banner-lightning-two" d="M810 45l-13 25h13l-7 20 23-32h-14l9-13Z"/></g>
 <% } %></svg><span class="cosmetic-banner-glow"></span><span class="cosmetic-banner-particles"></span></div>
