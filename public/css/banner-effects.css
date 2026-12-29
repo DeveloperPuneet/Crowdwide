@@ -288,21 +288,3 @@
   height:100%;
   overflow:visible;
 }
-/* The profile hero and avatar ornament layers must remain outside their
-   own visual boxes; only the actual portrait image is circularly clipped. */
-.profile-hero,
-.profile-hero-top,
-.profile-identity,
-.profile-avatar-slot,
-.profile-avatar-slot .avatar.avatar-cosmetic,
-.profile-avatar-slot .pet-decor,
-.profile-avatar-slot .pet-decor svg{
-  overflow:visible!important;
-}
-.profile-avatar-slot .avatar.avatar-cosmetic{
-  clip-path:none!important;
-}
-.profile-avatar-slot .avatar.avatar-cosmetic .avatar-image,
-.profile-avatar-slot .avatar.avatar-cosmetic .avatar-initial{
-  clip-path:circle(48% at 50% 50%)!important;
-}
