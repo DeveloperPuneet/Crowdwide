@@ -27,5 +27,9 @@ module.exports = [
   { id: 'sakura-halo-banner', name: 'Sakura Halo Banner', type: 'banner', effect: 'sakura-halo', description: 'A matching animated banner treatment: soft pink sakura petals, rose-gold accents and a delicate luminous halo.', rarity: 'Epic' },
   { id: 'solar-crown-banner', name: 'Comet Trail Banner', type: 'banner', effect: 'solar-crown', description: 'A matching animated banner treatment: sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
   { id: 'emerald-crest-banner', name: 'Crystal Prism Banner', type: 'banner', effect: 'emerald-crest', description: 'A matching animated banner treatment: floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
-  { id: 'deep-sea-banner', name: 'Deep Sea Banner', type: 'banner', effect: 'deep-sea', description: 'A matching animated banner treatment: flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' }
+  { id: 'deep-sea-banner', name: 'Deep Sea Banner', type: 'banner', effect: 'deep-sea', description: 'A matching animated banner treatment: flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' },
+  { id: 'electric-current-banner', name: 'Electric Current', type: 'banner', effect: 'electric-current', description: 'Live electric pulses race along the top and bottom edges, leaving the banner image clear.', rarity: 'Epic' },
+  { id: 'snowfall-banner', name: 'Quiet Snowfall', type: 'banner', effect: 'banner-snowfall', description: 'Small snowflakes drift gently across the banner without covering its subject.', rarity: 'Rare' },
+  { id: 'rainfall-banner', name: 'Rainy Window', type: 'banner', effect: 'banner-rain', description: 'Fine diagonal rain streaks travel softly over the banner.', rarity: 'Rare' },
+  { id: 'little-wanderer-banner', name: 'Little Wanderer', type: 'banner', effect: 'corner-cat-walk', description: 'A tiny animated cat strolls along the lower edge from one corner to the other.', rarity: 'Mythic' }
 ];
