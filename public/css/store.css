@@ -1234,3 +1234,86 @@ body[data-theme="light"] .pet-decor-emerald-crest .ec-vine,body[data-theme="ligh
 .cosmetic-banner-cloud-nine .banner-art-line,.cosmetic-banner-aurora-glass .banner-art-aurora{animation:banner-drift 8s ease-in-out infinite}.cosmetic-banner-velvet-nocturne .banner-art-moon,.cosmetic-banner-signal-bloom .banner-art-star{animation:banner-shine 4s ease-in-out infinite}.cosmetic-banner-starlight-orbit .banner-art-orbit,.cosmetic-banner-orbit-pulse .banner-art-pulse{animation:banner-orbit 18s linear infinite;transform-origin:center}.cosmetic-banner-prism-royale .banner-art-prism,.cosmetic-banner-holo-shards .banner-art-shard{animation:banner-prism 5s ease-in-out infinite}.cosmetic-banner-neon-circuit .banner-art-node,.cosmetic-banner-deep-sea .banner-art-bubble{animation:banner-shine 3.5s ease-in-out infinite}.cosmetic-banner-chrome-wings .banner-art-chrome,.cosmetic-banner-sakura-halo .banner-art-petal{animation:banner-drift 6s ease-in-out infinite}.cosmetic-banner-solar-crown .banner-art-solar,.cosmetic-banner-emerald-crest .banner-art-crystal{animation:banner-shine 4.5s ease-in-out infinite}
 @keyframes banner-drift{50%{transform:translateY(4px);opacity:.62}}@keyframes banner-shine{50%{opacity:.45;filter:drop-shadow(0 0 11px currentColor)}}@keyframes banner-orbit{to{stroke-dashoffset:-80}}@keyframes banner-prism{50%{opacity:.5;filter:drop-shadow(0 0 12px currentColor)}}
 @media(prefers-reduced-motion:reduce){.cosmetic-banner-effect *{animation:none!important}}
+
+
+/* Equipped banner cosmetics should read as profile-wide collectibles, not
+   as artwork clipped into the banner thumbnail. Keep the photo cropped,
+   but allow the effect layer to escape its frame. */
+.profile-banner.profile-banner-effect{
+  overflow:visible;
+  position:relative;
+  isolation:isolate;
+  z-index:3;
+  margin-bottom:34px;
+}
+.profile-banner.profile-banner-effect>img{
+  position:relative;
+  z-index:1;
+  border-radius:14px;
+}
+.profile-banner.profile-banner-effect .cosmetic-banner-effect{
+  position:absolute;
+  inset:-34px -42px;
+  z-index:2;
+  overflow:visible;
+}
+.profile-banner.profile-banner-effect .cosmetic-banner-art{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.profile-banner.profile-banner-effect .cosmetic-banner-glow,
+.profile-banner.profile-banner-effect .cosmetic-banner-particles{
+  overflow:visible;
+}
+
+/* Store cards get a larger stage for the same escaping effect. */
+.store-product{
+  overflow:visible;
+  position:relative;
+}
+.store-product:hover{z-index:4}
+.store-product-preview{
+  overflow:visible;
+  isolation:isolate;
+  z-index:1;
+}
+.store-banner-stage{
+  overflow:visible;
+  isolation:isolate;
+}
+.store-banner-stage>.store-preview-banner-image{
+  position:relative;
+  z-index:1;
+  border-radius:12px;
+}
+.store-banner-stage>.cosmetic-banner-effect{
+  inset:-24px -28px;
+  overflow:visible;
+  z-index:2;
+}
+.store-banner-stage>.cosmetic-banner-effect>.cosmetic-banner-art{
+  overflow:visible;
+}
+
+/* The collection preview also lets the effect escape the miniature frame. */
+.profile-cosmetic-card{overflow:visible;position:relative}
+.profile-cosmetic-card:hover{z-index:3}
+.profile-cosmetic-preview{overflow:visible;isolation:isolate;position:relative}
+.profile-cosmetic-banner{overflow:visible;isolation:isolate}
+.profile-cosmetic-banner>img{border-radius:10px;position:relative;z-index:1}
+.profile-cosmetic-banner>.cosmetic-banner-effect{
+  inset:-20px -24px;
+  overflow:visible;
+  z-index:2;
+}
+.profile-cosmetic-banner>.cosmetic-banner-effect>.cosmetic-banner-art{overflow:visible}
+
+/* Velvet Nocturne's lunar ornaments intentionally extend beyond the photo. */
+.profile-banner-effect-velvet-nocturne .cosmetic-banner-effect,
+.store-banner-stage .cosmetic-banner-velvet-nocturne,
+.profile-cosmetic-banner .cosmetic-banner-velvet-nocturne{
+  overflow:visible;
+}
