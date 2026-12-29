@@ -58,6 +58,24 @@ const effect = String(locals.effect || '');
 </g>
 <g class="velvet-nocturne-dust"><circle cx="118" cy="112" r="2"/><circle cx="330" cy="83" r="1.8"/><circle cx="510" cy="36" r="2.2"/><circle cx="760" cy="210" r="2"/><circle cx="890" cy="72" r="1.8"/></g>
 <path class="velvet-shooting-star" d="M480 0 448 32"/>
+<g class="velvet-nocturne-overhang">
+  <path class="velvet-pendant-chain velvet-pendant-left" d="M104 -8Q92 18 104 35"/>
+  <path class="velvet-pendant-chain velvet-pendant-right" d="M796 196Q814 220 806 252"/>
+  <path class="velvet-side-crescent" d="M-13 104a25 25 0 1 0 30 36 22 22 0 0 1-30-36Z"/>
+  <path class="velvet-side-crescent velvet-side-crescent-right" d="M913 104a25 25 0 1 1-30 36 22 22 0 0 0 30-36Z"/>
+  <g class="velvet-pendant velvet-pendant-top">
+    <circle cx="104" cy="-10" r="13"/>
+    <path d="M104 -19a9 9 0 1 0 10 13 8 8 0 0 1-10-13Z"/>
+    <path d="M104 -27v-7m-4 3h8"/>
+  </g>
+  <g class="velvet-pendant velvet-pendant-bottom">
+    <path d="M806 246l9 10-9 13-9-13Z"/>
+    <circle cx="806" cy="256" r="3"/>
+    <path d="M806 269v8"/>
+  </g>
+  <path class="velvet-lower-drape" d="M155 240Q205 274 255 240M645 240Q695 274 745 240"/>
+  <path class="velvet-drape-glint" d="M155 240Q205 267 255 240M645 240Q695 267 745 240"/>
+</g>
 
 <% } else if (effect === 'starlight-orbit') { %><path class="banner-art-orbit" d="M0 30Q225 90 450 30T900 30M0 210Q225 150 450 210T900 210"/><path class="banner-art-star" d="m450 12 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/>
 <% } else if (effect === 'aurora-glass') { %><path class="banner-art-aurora" d="M0 45Q100 4 200 45T400 45M500 195Q600 154 700 195T900 195"/><path class="banner-art-aurora banner-art-aurora-two" d="M0 65Q100 24 200 65T400 65M500 175Q600 134 700 175T900 175"/>
