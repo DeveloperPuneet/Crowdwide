@@ -99,3 +99,34 @@
 @keyframes cloud-nine-charm-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes cloud-nine-twinkle{0%,100%{opacity:.48;transform:scale(.78) rotate(0)}50%{opacity:1;transform:scale(1.16) rotate(12deg)}}
 @keyframes cloud-nine-pearl{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.35)}}
+
+
+/* Cloud Nine: let the pearl clouds escape the banner frame while the photo
+   itself keeps its rounded crop. The other banner effects remain clipped. */
+.profile-banner-effect-cloud-nine{
+  position:relative;
+  z-index:2;
+  overflow:visible!important;
+  isolation:isolate;
+}
+.profile-banner-effect-cloud-nine>img{
+  border-radius:14px;
+}
+.profile-banner-effect-cloud-nine .cosmetic-banner-effect,
+.profile-banner-effect-cloud-nine .cosmetic-banner-art{
+  overflow:visible!important;
+}
+.profile-banner-effect-cloud-nine .cloud-nine-cloud-left{
+  animation:cloud-nine-cloud-sail-left 13s ease-in-out infinite!important;
+}
+.profile-banner-effect-cloud-nine .cloud-nine-cloud-right{
+  animation:cloud-nine-cloud-sail-right 16s ease-in-out infinite!important;
+}
+@keyframes cloud-nine-cloud-sail-left{
+  0%,100%{transform:translate(-34px,0)}
+  50%{transform:translate(-46px,-8px)}
+}
+@keyframes cloud-nine-cloud-sail-right{
+  0%,100%{transform:translate(34px,0)}
+  50%{transform:translate(46px,-8px)}
+}
