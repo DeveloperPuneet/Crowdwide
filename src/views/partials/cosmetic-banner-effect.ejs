@@ -29,7 +29,36 @@ const effect = String(locals.effect || '');
   <path class="cloud-nine-star cloud-nine-star-small" d="m617 48 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
   <circle class="cloud-nine-pearl" cx="238" cy="48" r="3"/><circle class="cloud-nine-pearl" cx="703" cy="151" r="2.5"/><circle class="cloud-nine-pearl" cx="524" cy="112" r="2"/>
 </g>
-<% } else if (effect === 'velvet-nocturne') { %><path class="banner-art-line" d="M0 28Q90 85 180 28T360 28M540 212Q630 155 720 212T900 212"/><path class="banner-art-moon" d="M820 18a34 34 0 1 0 38 49 29 29 0 0 1-38-49Z"/><circle class="banner-art-dot" cx="70" cy="70" r="3"/><circle class="banner-art-dot" cx="850" cy="160" r="3"/>
+<% } else if (effect === 'velvet-nocturne') { %>
+<defs>
+  <linearGradient id="velvetSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".52" stop-color="#d8d5ff"/><stop offset="1" stop-color="#9da9e8"/></linearGradient>
+  <radialGradient id="velvetMoonGlow"><stop offset="0" stop-color="#c9c3ff" stop-opacity=".3"/><stop offset="1" stop-color="#a9a4ff" stop-opacity="0"/></radialGradient>
+</defs>
+<g class="velvet-nocturne-halo"><circle cx="790" cy="54" r="76" fill="url(#velvetMoonGlow)"/><circle class="velvet-moon-orbit" cx="790" cy="54" r="58"/></g>
+<g class="velvet-nocturne-moon">
+  <path class="velvet-moon-body" d="M785 13a39 39 0 1 0 47 57 34 34 0 0 1-47-57Z"/>
+  <path class="velvet-moon-glint" d="M777 23q-14 23 1 39"/>
+  <circle class="velvet-moon-star" cx="842" cy="24" r="2.2"/>
+</g>
+<g class="velvet-nocturne-velvet">
+  <path class="velvet-veil velvet-veil-one" d="M-30 48C90 118 140-8 265 50S420 105 520 46 700 0 930 74"/>
+  <path class="velvet-veil velvet-veil-two" d="M-30 75C85 138 155 20 270 75S420 128 530 72 720 30 930 100"/>
+  <path class="velvet-veil velvet-veil-three" d="M-30 202C100 132 180 250 310 190S470 136 590 194 760 248 930 180"/>
+</g>
+<g class="velvet-nocturne-constellation">
+  <path class="velvet-constellation-line" d="M92 56 132 36 171 62 209 32M650 173 688 145 725 169"/>
+  <circle cx="92" cy="56" r="3"/><circle cx="132" cy="36" r="2.5"/><circle cx="171" cy="62" r="3.2"/><circle cx="209" cy="32" r="2.2"/>
+  <circle cx="650" cy="173" r="2.5"/><circle cx="688" cy="145" r="3"/><circle cx="725" cy="169" r="2.2"/>
+</g>
+<g class="velvet-nocturne-stars">
+  <path class="velvet-star velvet-star-large" d="m370 22 5 14 14 5-14 5-5 14-5-14-14-5 14-5Z"/>
+  <path class="velvet-star" d="m560 112 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+  <path class="velvet-star velvet-star-small" d="m285 157 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+  <circle cx="44" cy="150" r="2"/><circle cx="245" cy="92" r="2"/><circle cx="475" cy="183" r="2.4"/><circle cx="610" cy="46" r="1.8"/><circle cx="875" cy="132" r="2.5"/>
+</g>
+<g class="velvet-nocturne-dust"><circle cx="118" cy="112" r="2"/><circle cx="330" cy="83" r="1.8"/><circle cx="510" cy="36" r="2.2"/><circle cx="760" cy="210" r="2"/><circle cx="890" cy="72" r="1.8"/></g>
+<path class="velvet-shooting-star" d="M480 0 448 32"/>
+
 <% } else if (effect === 'starlight-orbit') { %><path class="banner-art-orbit" d="M0 30Q225 90 450 30T900 30M0 210Q225 150 450 210T900 210"/><path class="banner-art-star" d="m450 12 7 18 18 7-18 7-7 18-7-18-18-7 18-7Z"/>
 <% } else if (effect === 'aurora-glass') { %><path class="banner-art-aurora" d="M0 45Q100 4 200 45T400 45M500 195Q600 154 700 195T900 195"/><path class="banner-art-aurora banner-art-aurora-two" d="M0 65Q100 24 200 65T400 65M500 175Q600 134 700 175T900 175"/>
 <% } else if (effect === 'prism-royale') { %><path class="banner-art-prism" d="M0 0 42 0 0 48ZM858 0h42v48ZM0 192v48h42ZM858 240h42v-48Z"/><path class="banner-art-line" d="M42 7 75 18 42 42 12 18ZM858 7 825 18 858 42 888 18ZM42 233 75 222 42 198 12 222ZM858 233 825 222 858 198 888 222Z"/>
