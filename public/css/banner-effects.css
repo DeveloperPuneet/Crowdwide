@@ -130,3 +130,33 @@
   0%,100%{transform:translate(34px,0)}
   50%{transform:translate(46px,-8px)}
 }
+
+
+/* Velvet Nocturne: moonlit silver, drifting velvet ribbons and living constellations. */
+.cosmetic-banner-velvet-nocturne .cosmetic-banner-art{opacity:1}
+.cosmetic-banner-velvet-nocturne .velvet-nocturne-halo{animation:velvet-halo-breathe 6s ease-in-out infinite;transform-origin:790px 54px}
+.cosmetic-banner-velvet-nocturne .velvet-moon-orbit{fill:none;stroke:rgba(211,210,255,.32);stroke-width:1;stroke-dasharray:2 8;transform-origin:790px 54px;animation:velvet-orbit-turn 34s linear infinite}
+.cosmetic-banner-velvet-nocturne .velvet-moon-body{fill:url(#velvetSilver);filter:drop-shadow(0 0 7px rgba(202,199,255,.9)) drop-shadow(0 0 20px rgba(169,164,255,.65));animation:velvet-moon-glow 5s ease-in-out infinite}
+.cosmetic-banner-velvet-nocturne .velvet-moon-glint{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 4px #fff)}
+.cosmetic-banner-velvet-nocturne .velvet-moon-star{fill:#fff;filter:drop-shadow(0 0 5px #d9d4ff);animation:velvet-twinkle 2.7s ease-in-out infinite}
+.cosmetic-banner-velvet-nocturne .velvet-veil{fill:none;stroke:url(#velvetSilver);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:100 24;filter:drop-shadow(0 0 7px rgba(190,190,255,.8));animation:velvet-veil-flow 18s linear infinite}
+.cosmetic-banner-velvet-nocturne .velvet-veil-two{stroke:#a9a8ef;stroke-width:1.5;opacity:.72;animation-duration:24s;animation-direction:reverse}
+.cosmetic-banner-velvet-nocturne .velvet-veil-three{stroke:#e7dfff;stroke-width:1.4;opacity:.55;animation-duration:29s}
+.cosmetic-banner-velvet-nocturne .velvet-nocturne-constellation{fill:#e9e7ff;filter:drop-shadow(0 0 5px rgba(203,200,255,.9));animation:velvet-constellation-breathe 7s ease-in-out infinite}
+.cosmetic-banner-velvet-nocturne .velvet-constellation-line{fill:none;stroke:rgba(207,207,255,.6);stroke-width:1.1;stroke-dasharray:3 7;animation:velvet-constellation-draw 8s ease-in-out infinite alternate}
+.cosmetic-banner-velvet-nocturne .velvet-nocturne-stars{fill:#fff;filter:drop-shadow(0 0 5px #d9d4ff)}
+.cosmetic-banner-velvet-nocturne .velvet-star{transform-box:fill-box;transform-origin:center;animation:velvet-twinkle 3.2s ease-in-out infinite}
+.cosmetic-banner-velvet-nocturne .velvet-star-large{animation-duration:4.2s}
+.cosmetic-banner-velvet-nocturne .velvet-star-small{animation-delay:-1.5s;animation-duration:2.5s}
+.cosmetic-banner-velvet-nocturne .velvet-nocturne-dust{fill:#e8e5ff;filter:drop-shadow(0 0 5px #c8c3ff);animation:velvet-dust-drift 9s ease-in-out infinite}
+.cosmetic-banner-velvet-nocturne .velvet-shooting-star{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:2 54;filter:drop-shadow(0 0 7px #d7d1ff);animation:velvet-shooting-star 7s ease-in-out infinite}
+@keyframes velvet-halo-breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes velvet-orbit-turn{to{transform:rotate(360deg)}}
+@keyframes velvet-moon-glow{0%,100%{filter:drop-shadow(0 0 6px rgba(202,199,255,.72)) drop-shadow(0 0 15px rgba(169,164,255,.45))}50%{filter:drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 25px rgba(169,164,255,.8))}}
+@keyframes velvet-veil-flow{to{stroke-dashoffset:-496}}
+@keyframes velvet-twinkle{0%,100%{opacity:.38;transform:scale(.72) rotate(-8deg)}50%{opacity:1;transform:scale(1.24) rotate(10deg)}}
+@keyframes velvet-constellation-breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes velvet-constellation-draw{from{stroke-dashoffset:24;opacity:.35}to{stroke-dashoffset:0;opacity:1}}
+@keyframes velvet-dust-drift{0%,100%{opacity:.25;transform:translateY(5px)}50%{opacity:.9;transform:translateY(-9px)}}
+@keyframes velvet-shooting-star{0%,65%,100%{opacity:0;transform:translate(0,0)}70%{opacity:1}88%{opacity:.8;transform:translate(110px,80px)}}
+@media(prefers-reduced-motion:reduce){.cosmetic-banner-velvet-nocturne *{animation:none!important}}
