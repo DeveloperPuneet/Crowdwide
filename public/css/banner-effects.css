@@ -318,3 +318,46 @@
     padding-top:52px;
   }
 }
+
+
+/* Restore the original banner box and normal profile flow.
+   Only the SVG decoration may paint outside; neither it nor the profile panel
+   changes the banner's 200px layout height. */
+.profile-banner.profile-banner-effect-cloud-nine,
+.profile-banner.profile-banner-effect-velvet-nocturne{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  height:200px!important;
+  min-height:200px;
+  max-height:200px;
+  flex:none;
+  margin-bottom:20px!important;
+  padding:0!important;
+  contain:none!important;
+  overflow:visible!important;
+}
+.profile-banner.profile-banner-effect-cloud-nine>img,
+.profile-banner.profile-banner-effect-velvet-nocturne>img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:14px;
+  clip-path:inset(0 round 14px);
+}
+.profile-banner.profile-banner-effect-cloud-nine>.cosmetic-banner-effect,
+.profile-banner.profile-banner-effect-velvet-nocturne>.cosmetic-banner-effect{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible!important;
+  pointer-events:none;
+}
+.profile-banner.profile-banner-effect-cloud-nine + .profile-hero,
+.profile-banner.profile-banner-effect-velvet-nocturne + .profile-hero{
+  margin-top:0!important;
+  padding-top:0!important;
+}
