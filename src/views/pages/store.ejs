@@ -23,7 +23,7 @@
       <p class="store-filter-count" data-store-count aria-live="polite"></p>
       <section class="store-product-section" aria-labelledby="store-pfp-heading"><div class="store-heading"><div><span class="store-kicker">PERSONALISE YOUR PRESENCE</span><h2 id="store-pfp-heading">PFP decorations</h2></div><p>Animated accents made to frame your profile picture.</p></div>
       <div class="store-products" id="store-products" data-store-products>
-      <% catalog.filter(item => item.type === 'pfp').forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = itemPricing?.[item.id]?.m1 ?? pricing?.[item.type]?.m1 ?? 0; %>
+      <% catalog.filter(item => item && item.type === 'pfp').forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = itemPricing?.[item.id]?.m1 ?? pricing?.[item.type]?.m1 ?? 0; %>
         <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-id="<%= item.id %>" data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
           <div class="store-product-preview">
             <% if (item.type === 'pfp' || item.type === 'bundle') { %>
@@ -46,7 +46,7 @@
       </div></section>
       <section class="store-product-section store-banner-decor-section" aria-labelledby="store-banner-heading"><div class="store-heading"><div><span class="store-kicker">A LITTLE EXTRA MAGIC</span><h2 id="store-banner-heading">Banner decorations</h2></div><p>Matching animated artwork along the edges and corners, keeping your banner image visible.</p></div>
       <div class="store-products" data-store-products>
-      <% catalog.filter(item => item.type === 'banner').forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = itemPricing?.[item.id]?.m1 ?? pricing?.[item.type]?.m1 ?? 200; %>
+      <% catalog.filter(item => item && item.type === 'banner').forEach(item => { const owned = activeCosmetics.some(entry => entry.cosmeticId === item.id); const currentPrice = itemPricing?.[item.id]?.m1 ?? pricing?.[item.type]?.m1 ?? 200; %>
         <article class="store-product <%= owned ? 'is-owned' : '' %>" data-store-product data-store-id="<%= item.id %>" data-store-type="<%= item.type %>" data-store-price="<%= currentPrice %>">
           <div class="store-product-preview"><div class="store-banner-stage store-banner-stage-large"><% if (storeUser.bannerImage) { %><img src="<%= storeUser.bannerImage %>" alt="" class="store-preview-banner-image"><% } %><%- include('../partials/cosmetic-banner-effect', { effect: item.effect }) %></div><span class="store-type">BANNER DECORATION</span></div>
           <div class="store-product-info"><div class="store-product-meta"><span><%= item.rarity %></span><% if (owned) { %><b>OWNED</b><% } %></div><h3><%= item.name %></h3><p><%= item.description %></p>

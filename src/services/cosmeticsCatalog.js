@@ -14,7 +14,6 @@ module.exports = [
   { id: 'solar-crown', name: 'Comet Trail', type: 'pfp', effect: 'solar-crown', description: 'Sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
   { id: 'emerald-crest', name: 'Crystal Prism', type: 'pfp', effect: 'emerald-crest', description: 'Floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
   { id: 'deep-sea', name: 'Deep Sea', type: 'pfp', effect: 'deep-sea', description: 'Flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' },
-,
   { id: 'cloud-nine-banner', name: 'Cloud Nine Banner', type: 'banner', effect: 'cloud-nine', description: 'A matching animated banner treatment: pearl-soft clouds, floating charms and a gentle drifting halo.', rarity: 'Rare' },
   { id: 'velvet-nocturne-banner', name: 'Velvet Nocturne Banner', type: 'banner', effect: 'velvet-nocturne', description: 'A matching animated banner treatment: midnight lace, a silver crescent and delicate starlit details.', rarity: 'Mythic' },
   { id: 'starlight-orbit-banner', name: 'Starlight Orbit Banner', type: 'banner', effect: 'starlight-orbit', description: 'A matching animated banner treatment: fine celestial rings, orbiting sparks and a slow cosmic shimmer.', rarity: 'Epic' },
