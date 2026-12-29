@@ -9,7 +9,7 @@ const Notification = require('../models/Notification');
 const TERMS = [1, 3, 6, 8, 12];
 const termKey = (months) => `m${months}`;
 const itemById = (id) => catalog.find((item) => item.id === String(id || ''));
-const itemPrice = (item, months, pricing, itemPricing) => Number(itemPricing?.[item.id]?.[termKey(months)] ?? (item.type === 'banner' ? ({ m1: 200, m3: 540, m6: 960, m8: 1200, m12: 1680 }[termKey(months)]) : pricing?.[item.type]?.[termKey(months)]) ?? 0);
+const itemPrice = (item, months, pricing, itemPricing) => Number(itemPricing?.[item.id]?.[termKey(months)] ?? pricing?.[item.type]?.[termKey(months)] ?? (item.type === 'banner' ? ({ m1: 200, m3: 540, m6: 960, m8: 1200, m12: 1680 }[termKey(months)]) : 0));
 const isActive = (entry) => !entry.expiresAt || new Date(entry.expiresAt) > new Date();
 const hasActive = (user, id) => (user.ownedCosmetics || []).some((entry) => entry.cosmeticId === id && isActive(entry));
 const expiryFrom = (months) => { const date = new Date(); date.setMonth(date.getMonth() + months); return date; };
