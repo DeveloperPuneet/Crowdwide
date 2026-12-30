@@ -79,22 +79,33 @@
 				<% } %>
 			</div>
 		</div>
-		<% if (!locked && locals.streakInfo && (streakInfo.current > 0 || (locals.badgeList || []).some((badge) => badge.earned))) { %>
-		<div class="profile-badges" role="group" aria-label="Streak and badges">
-			<% if (streakInfo.current > 0) { %><span class="streak-chip" title="Consecutive days with a post or comment"><%- icon('flame', { size: 14 }) %> <%= streakInfo.current %>-day streak</span><% } %>
-			<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
-			<% earnedBadges.slice(0, 8).forEach((badge) => { const founding = badge.key === 'early-member'; %><span class="profile-medal<%= founding ? ' profile-medal-featured' : '' %>" title="<%= badge.name %> - <%= badge.description %>"><%- badgeMedal(badge, { size: founding ? 70 : 46, label: false }) %><% if (founding) { %><span class="profile-medal-label">FOUNDING MEMBER</span><% } %></span><% }) %>
-			<% if (earnedBadges.length > 8) { %><span class="streak-chip"><%= '+' + (earnedBadges.length - 8) %> more</span><% } %>
-			<% if (isSelf) { %><a class="badge-chip badge-all" href="/badges"><%- icon('award', { size: 13 }) %> All badges</a><% } %>
-		</div>
-		<% } else if (isSelf && !locked) { %>
-		<div class="profile-badges"><a class="badge-chip badge-all" href="/badges"><%- icon('award', { size: 13 }) %> See the badges you can earn</a></div>
+		<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
+		<% if (!locked && (streakInfo?.current > 0 || earnedBadges.length || isSelf)) { %>
+		<section class="profile-achievements" aria-label="Profile achievements">
+			<header class="profile-achievements-head">
+				<div><span class="profile-achievements-kicker">ACHIEVEMENTS</span><strong><%= earnedBadges.length %> earned</strong></div>
+				<% if (isSelf) { %><a href="/badges"><%- icon('award', { size: 14 }) %> Badge collection <span aria-hidden="true">↗</span></a><% } %>
+			</header>
+			<% if (streakInfo?.current > 0) { %><div class="profile-streak-chip"><%- icon('flame', { size: 15 }) %><span><strong><%= streakInfo.current %> days</strong> current streak</span></div><% } %>
+			<% if (earnedBadges.length) { %><div class="profile-badge-grid" role="list" aria-label="Earned badges">
+				<% earnedBadges.slice(0, 8).forEach((badge) => { %><article class="profile-badge-tile badge-tier-<%= badge.tier %>" role="listitem" title="<%= badge.description %>">
+					<span class="profile-badge-art"><%- badgeMedal(badge, { size: 62, label: false }) %></span>
+					<strong><%= badge.name %></strong>
+					<span class="profile-badge-tier"><%= badge.tier %></span>
+				</article><% }) %>
+			</div><% } else if (isSelf) { %><p class="profile-badges-empty">Your first badge is waiting. Explore the collection to see what you can earn.</p><% } %>
+			<% if (earnedBadges.length > 8) { %><a class="profile-badges-more" href="/badges">View all <%= earnedBadges.length %> earned badges <span aria-hidden="true">→</span></a><% } %>
+		</section>
 		<% } %>
 		<% if (profileUser.bio) { const bioText = String(profileUser.bio); const bioParts = bioText.split(/(@[A-Za-z0-9._-]{3,24})/g); %><p class="profile-bio person-bio"><% bioParts.forEach((part) => { if (/^@[A-Za-z0-9._-]{3,24}$/.test(part) && bioMentionProfiles[part.slice(1).toLowerCase()]) { %><a class="bio-mention-link" href="/u/<%= bioMentionProfiles[part.slice(1).toLowerCase()] %>"><%= part %></a><% } else { %><%= part %><% } }); %></p><% } %>
 		<% if (!locked && (profileUser.hashtags || []).length) { %><div class="hashtag-row profile-hashtags" style="margin-top: 15px;"><% profileUser.hashtags.forEach((tag) => { %><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %></a><% }) %></div><% } %>
 		<% if (!locked && (profileUser.links || []).length) { %>
-		<div class="profile-links">
-			<% profileUser.links.forEach((link) => { %><a class="profile-link-chip" href="<%= link.url %>" target="_blank" rel="noopener noreferrer nofollow">🔗 <%= link.label %></a><% }) %>
+		<div class="profile-links" aria-label="External links">
+			<% profileUser.links.forEach((link) => { const linkLabel = String(link.label || '').toLowerCase(); const linkUrl = String(link.url || '').toLowerCase(); const isLinkedIn = linkLabel.includes('linkedin') || linkUrl.includes('linkedin.com'); const isGitHub = linkLabel.includes('github') || linkUrl.includes('github.com'); %>
+			<a class="profile-link-chip<%= isLinkedIn ? ' is-linkedin' : isGitHub ? ' is-github' : '' %>" href="<%= link.url %>" target="_blank" rel="noopener noreferrer nofollow">
+				<% if (isLinkedIn) { %><%- icon('linkedin', { size: 17 }) %><% } else if (isGitHub) { %><%- icon('github', { size: 17 }) %><% } else { %><%- icon('external-link', { size: 16 }) %><% } %>
+				<span><%= link.label %></span><%- icon('arrow-up-right', { size: 12 }) %>
+			</a><% }) %>
 		</div>
 		<% } %>
 		<div class="profile-stats">
