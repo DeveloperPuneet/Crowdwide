@@ -674,10 +674,10 @@ html { scrollbar-gutter: stable; }
 
 /* Instagram-style member presence and message delivery states */
 .profile-presence{display:flex;align-items:center;gap:7px;margin:5px 0 0;color:var(--tx-faint);font-size:11px;font-weight:600}
-.presence-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#9296a3;box-shadow:0 0 0 2px var(--sf-1)}
+.presence-dot{width:13px;height:13px;flex:none;border-radius:50%;background:#9296a3;border:2px solid var(--sf-1);box-shadow:0 0 0 1px color-mix(in srgb,#858b98 38%,transparent)}
 .profile-presence.is-online{color:#35c978}
 .profile-presence.is-online .presence-dot{background:#28c76f;box-shadow:0 0 0 2px rgba(40,199,111,.16)}
-.profile-presence.is-offline .presence-dot{background:#858b98}
+.profile-presence.is-offline .presence-dot{background:#858b98;box-shadow:0 0 0 1px color-mix(in srgb,#858b98 42%,transparent)}
 /* Compact WhatsApp-style message ticks; colors inherit the active Crowdwide theme. */
 .chat-delivery-state{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:14px;margin:2px 7px 0 4px;color:var(--tx-faint);font-size:13px;line-height:1;font-weight:700;letter-spacing:-4px;vertical-align:top;opacity:.9;user-select:none}
 .chat-delivery-state .chat-tick{display:inline-block;padding-right:4px;white-space:nowrap}
