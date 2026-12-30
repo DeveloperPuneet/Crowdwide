@@ -486,3 +486,40 @@ body.chat-page {
     transition: none;
   }
 }
+
+
+/* Simplified chat experience: quieter surfaces, clearer hierarchy, easier controls. */
+.chat-page .chat-shell{border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.10);overflow:hidden}
+.chat-page .chat-header{min-height:64px;padding:9px 16px;background:var(--sf-0);gap:11px}
+.chat-page .chat-header .avatar{width:42px;height:42px}
+.chat-page .chat-back,.chat-page .chat-header-action{width:38px;height:38px;min-width:38px;border-radius:11px}
+.chat-page .chat-title{min-width:0;flex:1;gap:2px}
+.chat-page .chat-title strong{font-size:14px;line-height:1.25}
+.chat-page .chat-title .name-link,.chat-page .chat-title>span{font-size:11px}
+.chat-page .chat-scroll{background:var(--bg);background-image:none;padding:18px clamp(12px,2.4vw,28px) 12px}
+.chat-page .chat-messages{gap:7px}
+.chat-page .chat-msg-main{max-width:min(72%,680px)}
+.chat-page .chat-bubble{padding:9px 13px;border-radius:13px;background:var(--sf-1);box-shadow:none}
+.chat-page .chat-msg.is-own .chat-bubble{background:color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 12%,var(--sf-1));box-shadow:none}
+.chat-page .chat-time{font-size:10px;opacity:.8}
+.chat-page .chat-composer{gap:7px;padding:9px 12px max(9px,env(safe-area-inset-bottom));background:var(--sf-0)}
+.chat-page .chat-composer textarea{min-height:42px;max-height:120px;padding:10px 15px;border-radius:14px;background:var(--sf-1);box-shadow:none}
+.chat-page .chat-tool{width:38px;height:38px;border-radius:11px}
+.chat-page .chat-send{width:42px;height:42px;border-radius:12px;box-shadow:none}
+.chat-page .chat-retention{font-size:10px;padding:5px 10px;background:var(--sf-0)}
+.chat-page .chat-load-more{min-height:34px;padding:6px 13px;font-size:11px}
+.chat-page .chat-selection-bar{padding:8px 12px}
+.chat-page .chat-selection-bar button{border-radius:10px}
+.chat-page :is(button,a,textarea,input):focus-visible{outline-offset:3px}
+@media(max-width:720px){
+ .chat-page .chat-header{min-height:58px;padding:7px 9px;gap:6px}
+ .chat-page .chat-header .avatar{width:36px;height:36px}
+ .chat-page .chat-title strong{font-size:13px}
+ .chat-page .chat-back,.chat-page .chat-header-action{width:35px;height:35px;min-width:35px}
+ .chat-page .chat-scroll{padding:12px 10px 8px}
+ .chat-page .chat-msg-main{max-width:88%}
+ .chat-page .chat-composer{gap:5px;padding:7px 8px max(7px,env(safe-area-inset-bottom))}
+ .chat-page .chat-composer textarea{min-height:40px;padding:9px 12px}
+ .chat-page .chat-tool,.chat-page .chat-send{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){.chat-page *{scroll-behavior:auto!important;transition:none!important}}
