@@ -82,6 +82,21 @@ test('renderRichBody ignores unsupported language names rather than emitting a P
   assert.doesNotMatch(html, /language-not-a-language/);
 });
 
+
+test('renderRichBody expands a GIPHY token inline at its original text position', () => {
+  const url = 'https://media0.giphy.com/media/example/giphy.gif';
+  const token = '[[cw-gif:' + encodeURIComponent(url) + ']]';
+  const html = renderRichBody('Before the GIF.\\n\\n' + token + '\\n\\nAfter the GIF.');
+  assert.match(html, /^<p>Before the GIF\.<\\/p><p><img class="post-inline-gif" src="https:\/\/media0\.giphy\.com\/media\/example\/giphy\.gif" alt="GIF"/);
+  assert.match(html, /<p>After the GIF\.<\\/p>$/);
+});
+
+test('renderRichBody rejects non-GIPHY URLs in inline GIF tokens', () => {
+  const token = '[[cw-gif:' + encodeURIComponent('https://example.com/tracker.gif') + ']]';
+  const html = renderRichBody('Before ' + token + ' after.');
+  assert.doesNotMatch(html, /post-inline-gif|example\.com/);
+});
+
 test('renderRichBody returns an empty string for empty input', () => {
   assert.equal(renderRichBody(''), '');
   assert.equal(renderRichBody('   \n\n   '), '');
