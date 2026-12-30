@@ -204,9 +204,10 @@
       const { data } = await window.axios.get(pollUrl, { params: { after: lastId || MIN_ID } });
       const items = data.messages || [];
       if (Array.isArray(data.receipts)) {
-        const readIds = new Set(data.receipts);
+        const receiptMap = new Map(data.receipts.map((receipt) => typeof receipt === 'string' ? [receipt, 'Read'] : [receipt.id, `Read by ${receipt.count}`]));
         list.querySelectorAll('[data-message-status]').forEach((status) => {
-          if (readIds.has(status.dataset.messageStatus)) status.textContent = 'Read';
+          const value = receiptMap.get(status.dataset.messageStatus);
+          if (value) status.textContent = value;
         });
       }
       const stick = nearBottom();
