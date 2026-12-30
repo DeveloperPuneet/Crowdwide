@@ -49,6 +49,26 @@
 	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span>💬</span><h2>Your conversations</h2><p>Select a chat to open it here.</p></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
 <style>
+
+.chat-inbox-layout{grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:18px}
+.chat-inbox-layout>.chat-inbox-preview{border-radius:16px;border-color:var(--bd-1);background:var(--sf-0);box-shadow:0 18px 48px rgba(0,0,0,.13)}
+.chat-inbox-layout .chat-list-tools{display:grid;gap:10px}
+.chat-inbox-layout .chat-filter-tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--bd-1);border-radius:14px;background:var(--sf-1)}
+.chat-inbox-layout .chat-filter-tabs button{flex:1;min-height:36px;border:0;border-radius:10px;background:transparent;color:var(--tx-faint);font-weight:700;font-size:12px}
+.chat-inbox-layout .chat-filter-tabs button[aria-pressed="true"]{background:var(--sf-2);color:var(--theme-accent,var(--ac-blue));box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chat-inbox-layout .chat-thread-list{border-radius:16px;border-color:var(--bd-1);background:var(--sf-1)}
+.chat-inbox-layout .chat-thread-list>.panel-heading{padding:15px 16px}
+.chat-inbox-layout .chat-thread-row{gap:12px;padding:13px 15px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:background .16s ease}
+.chat-inbox-layout .chat-thread-row:hover,.chat-inbox-layout .chat-thread-row.is-preview-active{background:var(--sf-2)}
+.chat-inbox-layout .chat-thread-row.is-preview-active{outline:1px solid var(--theme-accent,var(--ac-blue));outline-offset:-1px}
+.chat-inbox-layout .chat-thread-row>div{min-width:0;flex:1}
+.chat-inbox-layout .chat-thread-row strong{font-size:13px;color:var(--tx-hi)}
+.chat-inbox-layout .chat-thread-row p{margin:3px 0;color:var(--tx-faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-inbox-layout .chat-thread-row small{font-size:10px;color:var(--tx-faint)}
+.chat-inbox-layout .chat-inbox-placeholder{background:var(--sf-0)}
+.chat-inbox-layout .chat-inbox-placeholder span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--sf-2);font-size:30px}
+@media(max-width:850px){.chat-inbox-layout{display:block}.chat-inbox-layout>.chat-inbox-preview{display:none}.chat-inbox-layout .chat-thread-list{margin-top:12px}}
+
 .chat-inbox-layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:22px;align-items:start;min-height:calc(100vh - 110px)}
 .chat-inbox-layout>.back-link,.chat-inbox-layout>.conversations-hero,.chat-inbox-layout>.request-inbox-link,.chat-inbox-layout>.create-group-panel{grid-column:1}
 .chat-inbox-layout>.chat-list-tools,.chat-inbox-layout>.chat-thread-list{grid-column:1}
