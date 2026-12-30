@@ -22,7 +22,15 @@
 		<span class="notification-avatars<%= actors.length > 1 ? ' is-stack' : '' %>">
 			<% (actors.length ? actors.slice(0, 2) : [{}]).forEach((person) => { %><%- include('avatar', { person, size: 'tiny', link: false }) %><% }) %>
 			<% if (['follow', 'follow_request', 'like', 'comment', 'reply', 'post_reply'].includes(n.type)) { const typeIcon = ['follow', 'follow_request'].includes(n.type) ? 'user-round' : n.type === 'like' ? 'heart' : 'message-circle'; %>
-			<span class="notification-type-icon notification-type-<%= n.type %>" aria-label="<%= ['follow', 'follow_request'].includes(n.type) ? 'New follower' : n.type === 'like' ? 'New like' : 'New comment' %>"><%- icon(typeIcon, { size: 15 }) %></span>
+			<span class="notification-type-icon notification-type-<%= n.type %>" aria-label="<%= ['follow', 'follow_request'].includes(n.type) ? 'New follower' : n.type === 'like' ? 'New like' : 'New comment' %>">
+              <% if (['follow', 'follow_request'].includes(n.type)) { %>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg>
+              <% } else if (n.type === 'like') { %>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+              <% } else { %>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>
+              <% } %>
+            </span>
 			<% } %>
 		</span>
 		<% } %>
