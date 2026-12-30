@@ -90,7 +90,7 @@
 			<% if (locals.streakInfo?.current > 0) { %><div class="profile-streak-chip"><%- icon('flame', { size: 15 }) %><span><strong><%= locals.streakInfo.current %> days</strong> current streak</span></div><% } %>
 			<% if (earnedBadges.length) { %><div class="profile-badge-grid" role="list" aria-label="Earned badges">
 				<% earnedBadges.slice(0, 8).forEach((badge) => { %><article class="profile-badge-tile badge-tier-<%= badge.tier %>" role="listitem" title="<%= badge.description %>">
-					<span class="profile-badge-art"><%- badgeMedal(badge, { size: 62, label: false }) %></span>
+					<span class="profile-badge-art"><%- badgeMedal(badge, { size: 52, label: false }) %></span>
 					<strong><%= badge.name %></strong>
 					<span class="profile-badge-tier"><%= badge.tier %></span>
 				</article><% }) %>
