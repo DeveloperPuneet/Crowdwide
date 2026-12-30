@@ -19,7 +19,12 @@
 		<% } else if (n.type === 'setup') { %>
 		<span class="notification-avatars notification-setup" aria-hidden="true"><%- icon('clipboard', { size: 20 }) %></span>
 		<% } else { %>
-		<span class="notification-avatars<%= actors.length > 1 ? ' is-stack' : '' %>"><% (actors.length ? actors.slice(0, 2) : [{}]).forEach((person) => { %><%- include('avatar', { person, size: 'tiny', link: false }) %><% }) %></span>
+		<span class="notification-avatars<%= actors.length > 1 ? ' is-stack' : '' %>">
+			<% (actors.length ? actors.slice(0, 2) : [{}]).forEach((person) => { %><%- include('avatar', { person, size: 'tiny', link: false }) %><% }) %>
+			<% if (['follow', 'like', 'comment'].includes(n.type)) { const typeIcon = n.type === 'follow' ? 'user-round' : n.type === 'like' ? 'heart' : 'message-circle'; %>
+			<span class="notification-type-icon notification-type-<%= n.type %>" aria-label="<%= n.type === 'follow' ? 'New follower' : n.type === 'like' ? 'New like' : 'New comment' %>"><%- icon(typeIcon, { size: 15 }) %></span>
+			<% } %>
+		</span>
 		<% } %>
 		<span class="notification-body">
 			<strong><%= who %><% if (n.type !== 'like' && n.count > 1) { %> <em>×<%= n.count %></em><% } %></strong>
