@@ -151,29 +151,39 @@ function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}
   const [light, mid, dark] = tier.colors;
   const id = `cwmedal${medalSerial = (medalSerial + 1) % 1e6}`;
   const shape = outline(badge.shape);
-  const draw = (attrs, inner = false) => (shape.d
+  const draw = (attrs, inner = false) => shape.d
     ? `<path d="${inner ? shape.inner : shape.d}" ${attrs}/>`
-    : `<polygon points="${inner ? shape.innerPoints : shape.points}" stroke-linejoin="round" ${attrs}/>`);
+    : `<polygon points="${inner ? shape.innerPoints : shape.points}" stroke-linejoin="round" ${attrs}/>`;
   const plate = badge.target > 1 ? compact(badge.target) : '';
   const bottom = plate && label
-    ? `<g><rect x="${48 - (plate.length * 4.6 + 9)}" y="70" width="${plate.length * 9.2 + 18}" height="15" rx="7.5" fill="#17203b" stroke="${light}" stroke-width="1.4"/><text x="48" y="80.8" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-size="10" font-weight="900" fill="#fff">${plate}</text></g>`
-    : Array.from({ length: tier.pips }, (_, i) => `<circle cx="${48 + (i - (tier.pips - 1) / 2) * 9}" cy="79" r="2.5" fill="#fff" stroke="${dark}" stroke-width=".8"/>`).join('');
+    ? `<g><rect x="${48 - (plate.length * 4.6 + 9)}" y="72" width="${plate.length * 9.2 + 18}" height="14" rx="7" fill="#171d3d" stroke="${light}" stroke-width="1.5"/><text x="48" y="82.3" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-size="9.5" font-weight="900" fill="#fff">${plate}</text></g>`
+    : Array.from({ length: tier.pips }, (_, i) => `<circle cx="${48 + (i - (tier.pips - 1) / 2) * 10}" cy="80" r="2.7" fill="#fff" stroke="${dark}" stroke-width=".9"/>`).join('');
   const glyph = iconInner(badge.icon);
   const accessible = `${badge.name} badge, ${tier.label.toLowerCase()}${locked ? ', not earned yet' : ''}`;
+  const rays = Array.from({length:12},(_,i)=>{const angle=i*30*Math.PI/180;const x1=48+Math.cos(angle)*31,y1=45+Math.sin(angle)*31,x2=48+Math.cos(angle)*35,y2=45+Math.sin(angle)*35;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#fff" stroke-opacity=".68" stroke-width="1.7" stroke-linecap="round"/>`;}).join('');
   return `<svg class="badge-medal badge-tier-${badge.tier}${locked ? ' is-locked' : ''}" width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="${accessible}">`
     + `<defs>
-      <linearGradient id="${id}metal" x1="8" y1="2" x2="88" y2="94"><stop stop-color="#fff" stop-opacity=".98"/><stop offset=".22" stop-color="${light}"/><stop offset=".58" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
-      <radialGradient id="${id}core" cx="34%" cy="22%" r="82%"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".32" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+      <linearGradient id="${id}rim" x1="8%" y1="0%" x2="92%" y2="100%"><stop stop-color="#fff"/><stop offset=".16" stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset=".78" stop-color="${dark}"/><stop offset="1" stop-color="#20234a"/></linearGradient>
+      <radialGradient id="${id}face" cx="32%" cy="18%" r="90%"><stop stop-color="${light}"/><stop offset=".35" stop-color="${mid}"/><stop offset=".78" stop-color="${dark}"/><stop offset="1" stop-color="#171b3b"/></radialGradient>
+      <linearGradient id="${id}shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="${id}ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
-      <filter id="${id}shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>`
-    + `<g filter="url(#${id}shadow)"><path d="M29 66L21 94l20-9 7 9 7-9 20 9-8-28Z" fill="url(#${id}ribbon)" stroke="${dark}" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 70l-4 17 14-7 7 9 7-9 14 7-4-17" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.4"/>`
-    + draw(`fill="url(#${id}metal)" stroke="${dark}" stroke-width="2"`)
-    + draw(`fill="url(#${id}core)" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"`, true)
-    + `<circle cx="48" cy="45" r="29" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.6"/><circle cx="48" cy="45" r="25" fill="none" stroke="${dark}" stroke-opacity=".55" stroke-width="1.2"/><path d="M25 29Q48 11 71 29" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>`
-    + (badge.tier === 'special' ? `<path d="M48 7l3.2 9.8 9.8 3.2-9.8 3.2L48 33l-3.2-9.8L35 20l9.8-3.2Z" fill="#fff4a8" stroke="#fff" stroke-width="1.2"/>` : '')
-    + `<g transform="translate(31 23) scale(1.42)" fill="none" stroke="#fff" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`
-    + bottom + '</g></svg>';
+      <filter id="${id}shadow" x="-35%" y="-30%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="2.5"/><feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g filter="url(#${id}shadow)">
+      <path d="M28 64L19 94l21-10 8 10 8-10 21 10-9-30Z" fill="url(#${id}ribbon)" stroke="${dark}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M32 70L27 86l13-6 8 8 8-8 13 6-5-16" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+      <circle cx="48" cy="43" r="40" fill="url(#${id}rim)" stroke="${dark}" stroke-width="1.8"/>
+      <circle cx="48" cy="43" r="35" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4"/>
+      <circle cx="48" cy="43" r="31.5" fill="url(#${id}face)" stroke="${dark}" stroke-width="1.6"/>
+      ${rays}
+      <circle cx="48" cy="43" r="25.5" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="1.25"/>
+      <circle cx="48" cy="43" r="22.5" fill="none" stroke="${light}" stroke-opacity=".8" stroke-width="1"/>
+      <path d="M25 27Q48 10 71 27Q61 18 48 19Q35 18 25 27Z" fill="url(#${id}shine)"/>
+      <circle cx="48" cy="43" r="17.5" fill="#101832" fill-opacity=".24" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
+      <g transform="translate(29 24) scale(1.58)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
+      ${badge.tier === 'special' ? '<path d="M48 2l3.5 9.5 9.5 3.5-9.5 3.5L48 28l-3.5-9.5L35 15l9.5-3.5Z" fill="#fff4a8" stroke="#fff" stroke-width="1.2"/>' : ''}
+      ${bottom}
+    </g></svg>`;
 }
 
 module.exports = { BADGES, TIERS, CATEGORIES, badgeInfo, badgesFor, badgeProgress, nextBadges, badgeMedal };
