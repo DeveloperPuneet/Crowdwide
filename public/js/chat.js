@@ -203,6 +203,12 @@
     try {
       const { data } = await window.axios.get(pollUrl, { params: { after: lastId || MIN_ID } });
       const items = data.messages || [];
+      if (Array.isArray(data.receipts)) {
+        const readIds = new Set(data.receipts);
+        list.querySelectorAll('[data-message-status]').forEach((status) => {
+          if (readIds.has(status.dataset.messageStatus)) status.textContent = 'Read';
+        });
+      }
       const stick = nearBottom();
       const incoming = items.filter((item) => !list.querySelector(`[data-id="${item.id}"]`));
       const added = addMessages(items);
