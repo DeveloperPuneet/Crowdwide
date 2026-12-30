@@ -43,7 +43,23 @@
 				<div>
 					<h1><%= profileUser.name %><% if (profileUser.isVerified) { %><span class="verified-tick" title="Verified account"><%- icon('check', { size: 11 }) %><span class="visually-hidden">Verified account</span></span><% } %></h1>
 					<p class="profile-handle">@<%= profileUser.username || profileUser.email.split('@')[0] %></p>
-					<p class="profile-presence <%= profileUser.isOnline ? 'is-online' : 'is-offline' %>" data-profile-presence aria-live="polite"><span class="presence-dot" aria-hidden="true"></span><span><%= profileUser.isOnline ? 'Online' : 'Offline' %></span></p>
+					<p class="profile-presence <%= profileUser.isOnline ? 'is-online' : 'is-offline' %>" data-profile-presence data-user-id="<%= profileUser._id %>" aria-live="polite"><span class="presence-dot" aria-hidden="true"></span><span><%= profileUser.isOnline ? 'Online' : 'Offline' %></span></p>
+					<script nonce="<%= cspNonce %>">
+					(function () {
+					  var status = document.querySelector('[data-profile-presence]');
+					  if (!status) return;
+					  var refresh = function () {
+					    fetch('/presence/' + encodeURIComponent(status.dataset.userId), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' })
+					      .then(function (response) { if (!response.ok) throw new Error('presence unavailable'); return response.json(); })
+					      .then(function (data) {
+					        status.classList.toggle('is-online', Boolean(data.online));
+					        status.classList.toggle('is-offline', !data.online);
+					        status.lastElementChild.textContent = data.online ? 'Online' : 'Offline';
+					      }).catch(function () {});
+					  };
+					  window.setInterval(refresh, 30000);
+					})();
+					</script>
 				</div>
 			</div>
 			<div class="profile-actions">
