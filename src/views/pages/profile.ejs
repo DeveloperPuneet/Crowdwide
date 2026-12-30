@@ -82,8 +82,8 @@
 		<% if (!locked && locals.streakInfo && (streakInfo.current > 0 || (locals.badgeList || []).some((badge) => badge.earned))) { %>
 		<div class="profile-badges" role="group" aria-label="Streak and badges">
 			<% if (streakInfo.current > 0) { %><span class="streak-chip" title="Consecutive days with a post or comment"><%- icon('flame', { size: 14 }) %> <%= streakInfo.current %>-day streak</span><% } %>
-			<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier)); %>
-			<% earnedBadges.slice(0, 8).forEach((badge) => { %><span class="profile-medal" title="<%= badge.name %> - <%= badge.description %>"><%- badgeMedal(badge, { size: 46, label: false }) %></span><% }) %>
+			<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
+			<% earnedBadges.slice(0, 8).forEach((badge) => { const founding = badge.key === 'early-member'; %><span class="profile-medal<%= founding ? ' profile-medal-featured' : '' %>" title="<%= badge.name %> - <%= badge.description %>"><%- badgeMedal(badge, { size: founding ? 70 : 46, label: false }) %><% if (founding) { %><span class="profile-medal-label">FOUNDING MEMBER</span><% } %></span><% }) %>
 			<% if (earnedBadges.length > 8) { %><span class="streak-chip"><%= '+' + (earnedBadges.length - 8) %> more</span><% } %>
 			<% if (isSelf) { %><a class="badge-chip badge-all" href="/badges"><%- icon('award', { size: 13 }) %> All badges</a><% } %>
 		</div>

@@ -11,6 +11,28 @@
 /* ---- profile */
 .profile-badges { align-items: center; }
 .profile-medal { display: inline-flex; line-height: 0; }
+.profile-medal-featured {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px 7px;
+  border: 1px solid color-mix(in srgb, #c58cff 55%, var(--bd-1));
+  border-radius: 15px;
+  background: linear-gradient(155deg, color-mix(in srgb, #a06bff 17%, var(--sf-2)), color-mix(in srgb, #33c3ff 9%, var(--sf-2)) 58%, var(--sf-2));
+  box-shadow: 0 5px 18px rgba(116, 78, 190, .2), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.profile-medal-featured .badge-medal { filter: drop-shadow(0 4px 8px rgba(10, 8, 30, .38)); }
+.profile-medal-label {
+  color: color-mix(in srgb, #cda8ff 78%, var(--tx-hi));
+  font-size: .58rem;
+  font-weight: 850;
+  letter-spacing: .11em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(160, 107, 255, .28);
+}
 .badge-all { text-decoration: none; }
 .badge-all:hover { border-color: var(--bd-2); color: var(--tx-hi); }
 

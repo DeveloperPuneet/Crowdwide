@@ -793,30 +793,34 @@ exports.profile = async (req, res) => {
 	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
 	const bioMentionHandles = [...new Set((String(profileUser.bio || '').match(/@[A-Za-z0-9._-]{3,24}/g) || []).map((mention) => mention.slice(1).toLowerCase()))];
-	const bioMentionUsers = bioMentionHandles.length
-		? await User.find({ username: { $in: bioMentionHandles } }).select('_id username').lean()
-		: [];
-	const bioMentionProfiles = Object.fromEntries(bioMentionUsers.map((person) => [person.username, String(person._id)]));
 	const now = new Date();
+	const viewerId = req.session.user.id;
+	const isSelf = String(profileUser._id) === String(viewerId);
+	const presenceCutoff = new Date(now.getTime() - 90 * 1000);
+	// Independent profile prerequisites used to form a waterfall before the
+	// main page queries. Resolve them together so database latency is paid once.
+	const [bioMentionUsers, isOnline, inventory, viewerAccess, restrictedCommunityIds, updatedProfile] = await Promise.all([
+		bioMentionHandles.length
+			? User.find({ username: { $in: bioMentionHandles } }).select('_id username').lean()
+			: Promise.resolve([]),
+		LoginSession.exists({ user: profileUser._id, lastSeenAt: { $gte: presenceCutoff } }),
+		isSelf ? User.findById(profileUser._id).select('ownedCosmetics').lean() : Promise.resolve(null),
+		isSelf ? Promise.resolve(null) : User.findById(viewerId).select('following role').lean(),
+		getRestrictedCommunityIds(viewerId),
+		!isSelf && require('../utils/viewDedupe').shouldCount('profile', String(profileUser._id), req)
+			? User.findByIdAndUpdate(profileUser._id, { $inc: { profileViews: 1 } }, { new: true }).select('profileViews').lean()
+			: Promise.resolve(null)
+	]);
+	const bioMentionProfiles = Object.fromEntries(bioMentionUsers.map((person) => [person.username, String(person._id)]));
 	if (profileUser.equippedAvatarCosmeticExpiresAt && new Date(profileUser.equippedAvatarCosmeticExpiresAt) <= now) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
 	if (profileUser.equippedBannerCosmeticExpiresAt && new Date(profileUser.equippedBannerCosmeticExpiresAt) <= now) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
-	const viewerId = req.session.user.id;
-	const presenceCutoff = new Date(Date.now() - 90 * 1000);
-	const isOnline = await LoginSession.exists({ user: profileUser._id, lastSeenAt: { $gte: presenceCutoff } });
 	profileUser.isOnline = Boolean(isOnline);
-	const isSelf = String(profileUser._id) === String(viewerId);
-	const inventory = isSelf ? await User.findById(profileUser._id).select('ownedCosmetics').lean() : null;
+	if (updatedProfile) profileUser.profileViews = updatedProfile.profileViews;
 	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => (!entry.expiresAt || new Date(entry.expiresAt) > now) && require('../services/cosmeticsCatalog').some((item) => item.id === entry.cosmeticId && item.type === 'pfp'));
-	const viewerAccess = isSelf ? null : await User.findById(viewerId).select('following role').lean();
 	const locked = !canSeeProfileDetails({ profileUser, viewerId, viewerFollowing: viewerAccess?.following || [], viewerRole: viewerAccess?.role });
 	let tab = ['posts', 'activity', 'likes', 'comments', 'saved', 'stats'].includes(req.query.tab) ? req.query.tab : 'posts';
 	if (!isSelf && (tab === 'saved' || tab === 'stats')) tab = 'posts';
 	if (locked) tab = 'posts';
-	if (!isSelf && require('../utils/viewDedupe').shouldCount('profile', String(profileUser._id), req)) {
-		const updatedProfile = await User.findByIdAndUpdate(profileUser._id, { $inc: { profileViews: 1 } }, { new: true }).select('profileViews').lean();
-		if (updatedProfile) profileUser.profileViews = updatedProfile.profileViews;
-	}
-	const restrictedCommunityIds = await getRestrictedCommunityIds(viewerId);
 	const postFilter = isSelf ? { author: profileUser._id } : { author: profileUser._id, status: 'published', community: { $nin: restrictedCommunityIds } };
 	const publishedFilter = { author: profileUser._id, status: 'published', community: { $nin: restrictedCommunityIds } };
 	const none = Promise.resolve([]);
