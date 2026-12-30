@@ -204,7 +204,7 @@
       const { data } = await window.axios.get(pollUrl, { params: { after: lastId || MIN_ID } });
       const items = data.messages || [];
       if (Array.isArray(data.receipts)) {
-        const receiptMap = new Map(data.receipts.map((receipt) => typeof receipt === 'string' ? [receipt, 'Read'] : [receipt.id, `Read by ${receipt.count}`]));
+        const receiptMap = new Map(data.receipts.map((receipt) => typeof receipt === 'string' ? [receipt, 'Read'] : [receipt.id, shell.dataset.kind === 'group' ? (receipt.read ? `Read by ${receipt.read}` : receipt.delivered ? `Delivered to ${receipt.delivered}` : 'Sent') : (receipt.read ? 'Read' : receipt.delivered ? 'Delivered' : 'Sent')]));
         list.querySelectorAll('[data-message-status]').forEach((status) => {
           const value = receiptMap.get(status.dataset.messageStatus);
           if (value) status.textContent = value;
