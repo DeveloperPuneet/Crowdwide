@@ -16,6 +16,7 @@ const messageSchema = new mongoose.Schema({
   },
   sharedPost: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
   replyTo: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
+  deliveredAt: Date,
   readAt: Date,
   reactions: [{ emoji: { type: String, required: true }, users: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }] }]
 }, { timestamps: true });
