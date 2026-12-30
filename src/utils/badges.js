@@ -156,20 +156,24 @@ function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}
     : `<polygon points="${inner ? shape.innerPoints : shape.points}" stroke-linejoin="round" ${attrs}/>`);
   const plate = badge.target > 1 ? compact(badge.target) : '';
   const bottom = plate && label
-    ? `<g><rect x="${48 - (plate.length * 4.6 + 9)}" y="68" width="${plate.length * 9.2 + 18}" height="17" rx="8.5" fill="#12142a" stroke="url(#${id}r)" stroke-width="1.6"/><text x="48" y="80.4" text-anchor="middle" font-family="DM Sans, system-ui, sans-serif" font-size="11" font-weight="800" fill="${light}">${plate}</text></g>`
+    ? `<g><rect x="${48 - (plate.length * 4.6 + 9)}" y="69" width="${plate.length * 9.2 + 18}" height="16" rx="8" fill="#111827" stroke="${light}" stroke-opacity=".8" stroke-width="1.3"/><text x="48" y="80.5" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-size="10.5" font-weight="800" fill="#fff">${plate}</text></g>`
     : Array.from({ length: tier.pips }, (_, i) => {
       const x = 48 + (i - (tier.pips - 1) / 2) * 9;
-      return `<circle cx="${x}" cy="77" r="2.6" fill="${light}"/>`;
+      return `<circle cx="${x}" cy="78" r="2.3" fill="${light}" stroke="#20243b" stroke-width=".7"/>`;
     }).join('');
   const glyph = iconInner(badge.icon);
   const accessible = `${badge.name} badge, ${tier.label.toLowerCase()}${locked ? ', not earned yet' : ''}`;
   return `<svg class="badge-medal badge-tier-${badge.tier}${locked ? ' is-locked' : ''}" width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="${accessible}">`
-    + `<defs><linearGradient id="${id}r" x1="14" y1="6" x2="82" y2="92" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${light}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`
-    + `<radialGradient id="${id}f" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#2d3260"/><stop offset="1" stop-color="#14162e"/></radialGradient></defs>`
-    + draw(`fill="url(#${id}r)"`)
-    + draw(`fill="url(#${id}f)" stroke="${dark}" stroke-width="1.2"`, true)
-    + (badge.key === 'early-member' ? `<circle cx="48" cy="48" r="32.5" fill="none" stroke="${light}" stroke-opacity=".72" stroke-width="1.25"/><circle cx="48" cy="48" r="28.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"/><path d="M48 13l2.2 5.2L56 20l-5.8 1.8L48 27l-2.2-5.2L40 20l5.8-1.8zM48 69l1.5 3.5L53 74l-3.5 1.5L48 79l-1.5-3.5L43 74l3.5-1.5z" fill="${light}" opacity=".9"/>` : '')
-    + `<g transform="translate(31 22) scale(1.42)" fill="none" stroke="${light}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`
+    + `<defs><linearGradient id="${id}rim" x1="10" y1="5" x2="86" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".18" stop-color="${light}"/><stop offset=".58" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`
+    + `<radialGradient id="${id}face" cx="34%" cy="24%" r="85%"><stop stop-color="#465078"/><stop offset=".48" stop-color="#242c4b"/><stop offset="1" stop-color="#101629"/></radialGradient>`
+    + `<linearGradient id="${id}shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>`
+    + `<path d="M31 72L26 94l17-8 5 8 5-8 17 8-5-22" fill="${dark}" stroke="${mid}" stroke-width="2" stroke-linejoin="round"/>`
+    + draw(`fill="url(#${id}rim)" stroke="${dark}" stroke-width="1.4"`)
+    + draw(`fill="url(#${id}face)" stroke="${light}" stroke-opacity=".8" stroke-width="1.5"`, true)
+    + `<circle cx="48" cy="45" r="29" fill="none" stroke="${light}" stroke-opacity=".38" stroke-width="1.2"/><circle cx="48" cy="45" r="24.5" fill="url(#${id}shine)" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/>`
+    + `<path d="M24 27Q48 10 72 27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`
+    + (badge.tier === 'special' ? `<path d="M48 8l2.4 7.5 7.5 2.4-7.5 2.4-2.4 7.5-2.4-7.5-7.5-2.4 7.5-2.4z" fill="${light}" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>` : '')
+    + `<g transform="translate(31 23) scale(1.42)" fill="none" stroke="${light}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`
     + bottom
     + '</svg>';
 }
