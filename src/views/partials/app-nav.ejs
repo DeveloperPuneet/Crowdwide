@@ -63,6 +63,20 @@
     <% } %>
   </nav>
 </div>
+<% if (locals.currentUser) { %>
+<script nonce="<%= cspNonce %>">
+(function () {
+  var endpoint = '/presence/heartbeat';
+  var beat = function () {
+    if (document.visibilityState !== 'visible') return;
+    fetch(endpoint, { method: 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, cache: 'no-store' }).catch(function () {});
+  };
+  beat();
+  window.setInterval(beat, 30000);
+  document.addEventListener('visibilitychange', beat);
+})();
+</script>
+<% } %>
 <% if (locals.currentUser && !locals.hideBottomNav) { %>
 <nav class="bottom-nav" aria-label="Quick navigation">
   <a class="<%= active === 'home' ? 'is-active' : '' %>" href="/dashboard"<%- active === 'home' ? ' aria-current="page"' : '' %>><%- icon('home', { size: 21 }) %><span>Home</span></a>
