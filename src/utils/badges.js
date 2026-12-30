@@ -168,6 +168,7 @@ function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}
     + `<radialGradient id="${id}f" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#2d3260"/><stop offset="1" stop-color="#14162e"/></radialGradient></defs>`
     + draw(`fill="url(#${id}r)"`)
     + draw(`fill="url(#${id}f)" stroke="${dark}" stroke-width="1.2"`, true)
+    + (badge.key === 'early-member' ? `<circle cx="48" cy="48" r="32.5" fill="none" stroke="${light}" stroke-opacity=".72" stroke-width="1.25"/><circle cx="48" cy="48" r="28.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8"/><path d="M48 13l2.2 5.2L56 20l-5.8 1.8L48 27l-2.2-5.2L40 20l5.8-1.8zM48 69l1.5 3.5L53 74l-3.5 1.5L48 79l-1.5-3.5L43 74l3.5-1.5z" fill="${light}" opacity=".9"/>` : '')
     + `<g transform="translate(31 22) scale(1.42)" fill="none" stroke="${light}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>`
     + bottom
     + '</svg>';
