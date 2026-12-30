@@ -6,8 +6,8 @@
 		<header class="chat-header">
 			<a class="chat-back" href="/messages" aria-label="Back to inbox"><%- icon('arrow-left', { size: 20 }) %></a>
 			<%- include('../partials/avatar', { person, size: 'small', link: false }) %>
-			<div class="chat-title"><strong><%= person.name %></strong><a class="name-link" href="/u/<%= person._id %>">View profile</a></div>
-			<button class="chat-header-action" type="button" data-chat-select-toggle aria-pressed="false">Select</button>
+			<div class="chat-title"><strong><%= person.name %></strong><span class="chat-presence is-checking" data-chat-presence data-user-id="<%= person._id %>"><span class="presence-dot" aria-hidden="true"></span><span data-chat-presence-label>Checking status…</span></span><a class="name-link" href="/u/<%= person._id %>">View profile</a></div>
+			<button class="chat-header-action chat-select-toggle" type="button" data-chat-select-toggle aria-pressed="false"><%- icon('check-square', { size: 15 }) %><span>Select</span></button>
 			<button class="chat-header-action chat-search-toggle" type="button" data-chat-search-toggle aria-expanded="false" aria-controls="chat-search-form" aria-label="Search this conversation"><%- icon('search', { size: 18 }) %></button>
 			<form class="chat-search" id="chat-search-form" data-message-search-form action="/messages/<%= person._id %>/search" role="search" aria-label="Search this conversation" hidden>
 				<input type="search" name="q" maxlength="100" placeholder="Search messages" aria-label="Search messages">
