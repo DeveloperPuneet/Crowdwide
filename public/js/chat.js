@@ -204,10 +204,15 @@
       const { data } = await window.axios.get(pollUrl, { params: { after: lastId || MIN_ID } });
       const items = data.messages || [];
       if (Array.isArray(data.receipts)) {
-        const receiptMap = new Map(data.receipts.map((receipt) => typeof receipt === 'string' ? [receipt, 'Read'] : [receipt.id, shell.dataset.kind === 'group' ? (receipt.read ? `Read by ${receipt.read}` : receipt.delivered ? `Delivered to ${receipt.delivered}` : 'Sent') : (receipt.read ? 'Read' : receipt.delivered ? 'Delivered' : 'Sent')]));
+        const receiptMap = new Map(data.receipts.map((receipt) => typeof receipt === 'string' ? [receipt, { state: 'read', detail: 'Read' }] : [receipt.id, shell.dataset.kind === 'group' ? (receipt.read ? { state: 'read', detail: `Read by ${receipt.read} members` } : receipt.delivered ? { state: 'delivered', detail: `Delivered to ${receipt.delivered} members` } : { state: 'sent', detail: 'Sent' }) : (receipt.read ? { state: 'read', detail: 'Read' } : receipt.delivered ? { state: 'delivered', detail: 'Delivered' } : { state: 'sent', detail: 'Sent' })]));
         list.querySelectorAll('[data-message-status]').forEach((status) => {
-          const value = receiptMap.get(status.dataset.messageStatus);
-          if (value) status.textContent = value;
+          const receipt = receiptMap.get(status.dataset.messageStatus);
+          if (!receipt) return;
+          status.dataset.status = receipt.state;
+          status.title = receipt.detail;
+          status.setAttribute('aria-label', receipt.detail);
+          const tick = status.querySelector('.chat-tick');
+          if (tick) tick.textContent = receipt.state === 'sent' ? '✓' : '✓✓';
         });
       }
       const stick = nearBottom();
