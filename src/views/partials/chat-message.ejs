@@ -51,7 +51,7 @@
 			<% if (mine) { %><label class="chat-message-select"><input type="checkbox" data-chat-select-message value="<%= m._id %>" aria-label="Select your message"><span>Select</span></label><% } %>
 		</div>
 		<time class="chat-time" datetime="<%= iso %>"></time>
-		<% if (mine) { %><span class="chat-delivery-state" data-message-status="<%= m._id %>" aria-live="polite"><%= inGroup ? ((m.readBy || []).length ? `Read by ${(m.readBy || []).length}` : (m.deliveredTo || []).length ? `Delivered to ${(m.deliveredTo || []).length}` : 'Sent') : (m.readAt ? 'Read' : m.deliveredAt ? 'Delivered' : 'Sent') %></span><% } %>
+		<% if (mine) { const receiptState = inGroup ? ((m.readBy || []).length ? 'read' : (m.deliveredTo || []).length ? 'delivered' : 'sent') : (m.readAt ? 'read' : m.deliveredAt ? 'delivered' : 'sent'); const receiptDetail = inGroup ? (receiptState === 'read' ? `Read by ${m.readBy.length} members` : receiptState === 'delivered' ? `Delivered to ${m.deliveredTo.length} members` : 'Sent') : (receiptState === 'read' ? 'Read' : receiptState === 'delivered' ? 'Delivered' : 'Sent'); %><span class="chat-delivery-state" data-message-status="<%= m._id %>" data-status="<%= receiptState %>" title="<%= receiptDetail %>" aria-label="<%= receiptDetail %>"><span class="chat-tick" aria-hidden="true"><%= receiptState === 'sent' ? '✓' : '✓✓' %></span></span><% } %>
 		<%- include('emoji-reaction-bar', { reactions, targetType: inGroup ? 'group' : 'dm', targetId: m._id, groupId: inGroup ? locals.groupId : null }) %>
 		<% if (!mine && locals.reportBaseUrl) { const reportUrl = inGroup ? `${locals.reportBaseUrl}/messages/${m._id}/report` : `${locals.reportBaseUrl}/${m._id}/report`; %>
 		<details class="report-options chat-message-report">
