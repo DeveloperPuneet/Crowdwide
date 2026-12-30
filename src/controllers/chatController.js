@@ -221,6 +221,7 @@ exports.dmThread = async (req, res) => {
       return res.redirect('/messages');
     }
     const pending = await pendingRequestFlag(viewer, userId, person._id);
+    await Message.updateMany({ sender: person._id, recipient: userId, deliveredAt: null }, { deliveredAt: new Date() });
     await Message.updateMany({ sender: person._id, recipient: userId, readAt: null }, { readAt: new Date() });
     const focusId = isObjectId(req.query.focus) ? req.query.focus : null;
     const { rows, hasMore } = focusId
@@ -443,6 +444,7 @@ exports.groupThread = async (req, res) => {
     const group = await loadGroup(req);
     if (!group) return res.status(404).render('pages/not-found', { title: 'Group not found' });
     const userId = req.session.user.id;
+    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, deliveredTo: { $ne: userId } }, { $addToSet: { deliveredTo: userId } });
     await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } });
     const focusId = isObjectId(req.query.focus) ? req.query.focus : null;
     const { rows, hasMore } = focusId
