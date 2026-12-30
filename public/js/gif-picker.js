@@ -129,6 +129,27 @@
     if (image) image.src = gif ? (gif.preview || gif.url) : '';
   }
 
+  // Insert an encoded GIF token at the exact textarea caret; renderRichBody expands it on display.
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-gif-inline-trigger]');
+    if (!button) return;
+    const field = button.closest('form')?.querySelector('textarea[name="body"]');
+    if (!field) return;
+    event.preventDefault();
+    const start = field.selectionStart ?? field.value.length;
+    const end = field.selectionEnd ?? start;
+    open(button, (picked) => {
+      const token = '[[cw-gif:' + encodeURIComponent(picked.url) + ']]';
+      const before = field.value.slice(0, start);
+      const after = field.value.slice(end);
+      const prefix = before && !before.endsWith('\n') ? '\n' : '';
+      const suffix = after && !after.startsWith('\n') ? '\n' : '';
+      field.setRangeText(prefix + token + suffix, start, end, 'end');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.focus({ preventScroll: true });
+    });
+  });
+
   document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-gif-trigger]');
     if (!button) return;
