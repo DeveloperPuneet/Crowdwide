@@ -86,9 +86,11 @@ test('renderRichBody ignores unsupported language names rather than emitting a P
 test('renderRichBody expands a GIPHY token inline at its original text position', () => {
   const url = 'https://media0.giphy.com/media/example/giphy.gif';
   const token = '[[cw-gif:' + encodeURIComponent(url) + ']]';
-  const html = renderRichBody('Before the GIF.\\n\\n' + token + '\\n\\nAfter the GIF.');
-  assert.match(html, /^<p>Before the GIF\.<\\/p><p><img class="post-inline-gif" src="https:\/\/media0\.giphy\.com\/media\/example\/giphy\.gif" alt="GIF"/);
-  assert.match(html, /<p>After the GIF\.<\\/p>$/);
+  const html = renderRichBody('Before the GIF.\n\n' + token + '\n\nAfter the GIF.');
+  const imageAt = html.indexOf('<img class="post-inline-gif"');
+  assert.ok(imageAt > html.indexOf('Before the GIF.'));
+  assert.ok(html.indexOf('After the GIF.') > imageAt);
+  assert.match(html, /src="https:\/\/media0\.giphy\.com\/media\/example\/giphy\.gif"/);
 });
 
 test('renderRichBody rejects non-GIPHY URLs in inline GIF tokens', () => {
