@@ -176,3 +176,46 @@
   body.dashboard-page main.community-detail .profile-actions { gap: 6px !important; }
   body.dashboard-page main.community-detail .profile-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Profile achievements: large, strictly non-wrapping horizontal badge rail. */
+body.dashboard-page .profile-achievements{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+body.dashboard-page .profile-achievements .profile-badge-grid{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:flex-start!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;gap:12px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:12px 3px 18px!important;margin:8px 0 0!important;
+  list-style:none!important;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#7c73f4 transparent;
+}
+body.dashboard-page .profile-achievements .profile-badge-grid::-webkit-scrollbar{height:7px}
+body.dashboard-page .profile-achievements .profile-badge-grid::-webkit-scrollbar-track{background:var(--sf-3);border-radius:99px}
+body.dashboard-page .profile-achievements .profile-badge-grid::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#24d4dc,#8065ff,#ffbd3d);border-radius:99px}
+body.dashboard-page .profile-achievements .profile-badge-tile{
+  box-sizing:border-box!important;display:flex!important;flex:0 0 132px!important;width:132px!important;min-width:132px!important;max-width:132px!important;
+  min-height:184px!important;padding:13px 9px 12px!important;gap:7px!important;align-items:center!important;justify-content:flex-start!important;
+  border-radius:19px!important;scroll-snap-align:start;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--tier-a,#7c73f4) 17%,var(--sf-2)),var(--sf-2) 78%)!important;
+  border:1px solid color-mix(in srgb,var(--tier-a,#7c73f4) 42%,var(--bd-1))!important;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--tier-b,#465bff) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+body.dashboard-page .profile-achievements .profile-badge-art{
+  display:flex!important;flex:0 0 112px!important;width:112px!important;height:112px!important;
+  align-items:center!important;justify-content:center!important;margin:0 0 1px!important;
+}
+body.dashboard-page .profile-achievements .profile-badge-art .badge-medal{
+  display:block!important;flex:0 0 108px!important;width:108px!important;height:108px!important;max-width:none!important;
+  filter:drop-shadow(0 9px 12px rgba(15,20,50,.38))!important;
+}
+body.dashboard-page .profile-achievements .profile-badge-tile strong{
+  width:100%;font-size:.78rem!important;font-weight:850!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere;
+}
+body.dashboard-page .profile-achievements .profile-badge-tier{font-size:.62rem!important;font-weight:850!important;letter-spacing:.1em!important}
+@media(max-width:760px){
+  body.dashboard-page .profile-achievements .profile-badge-grid{gap:10px!important}
+  body.dashboard-page .profile-achievements .profile-badge-tile{flex-basis:124px!important;width:124px!important;min-width:124px!important;max-width:124px!important;min-height:174px!important;padding:11px 7px 10px!important}
+  body.dashboard-page .profile-achievements .profile-badge-art{flex-basis:104px!important;width:104px!important;height:104px!important}
+  body.dashboard-page .profile-achievements .profile-badge-art .badge-medal{flex-basis:100px!important;width:100px!important;height:100px!important}
+}
+@media(max-width:390px){
+  body.dashboard-page .profile-achievements .profile-badge-tile{flex-basis:118px!important;width:118px!important;min-width:118px!important;max-width:118px!important}
+}
