@@ -442,6 +442,7 @@ exports.groupThread = async (req, res) => {
     const group = await loadGroup(req);
     if (!group) return res.status(404).render('pages/not-found', { title: 'Group not found' });
     const userId = req.session.user.id;
+    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } });
     const focusId = isObjectId(req.query.focus) ? req.query.focus : null;
     const { rows, hasMore } = focusId
       ? await pageAroundMessage(GroupMessage, { group: group._id }, focusId)
@@ -488,8 +489,11 @@ exports.groupPoll = async (req, res) => {
     const after = isObjectId(req.query.after) ? req.query.after : null;
     const before = isObjectId(req.query.before) ? req.query.before : null;
     const { rows, hasMore } = await pageOfMessages(GroupMessage, { group: group._id }, { after, before });
+    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } });
+    const receiptRows = await GroupMessage.find({ group: group._id, sender: userId, 'readBy.0': { $exists: true } }).select('_id readBy').lean();
+    const receipts = receiptRows.map((item) => ({ id: String(item._id), count: item.readBy.length }));
     await attachPostPreviews(rows, userId);
-    res.json({ messages: await renderMessages(res, rows, { group: true, viewerId: userId, groupId: String(group._id), reportBaseUrl: `/groups/${group._id}` }), hasMore });
+    res.json({ messages: await renderMessages(res, rows, { group: true, viewerId: userId, groupId: String(group._id), reportBaseUrl: `/groups/${group._id}` }), receipts, hasMore });
   } catch (error) {
     logger.error('Polling group messages failed', error);
     res.status(500).json({ messages: [], error: 'Could not load messages.' });
