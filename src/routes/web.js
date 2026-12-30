@@ -40,6 +40,7 @@ router.get('/unsubscribe/:kind(reminders|welcome|events)/:id/:token', growthCont
 router.post('/unsubscribe/:kind(reminders|welcome|events)/:id/:token', growthController.unsubscribe);
 router.get('/health', controller.health);
 router.get('/presence/heartbeat', requireAuth, requireVerified, controller.presenceHeartbeat);
+router.get('/presence/:id', requireAuth, requireVerified, controller.presenceStatus);
 router.get('/rss.xml', controller.rss);
 router.get('/u/:id/rss.xml', controller.profileRss);
 router.get('/api/v1/posts', apiLimiter, controller.apiPosts);
