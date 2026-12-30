@@ -678,8 +678,13 @@ html { scrollbar-gutter: stable; }
 .profile-presence.is-online{color:#35c978}
 .profile-presence.is-online .presence-dot{background:#28c76f;box-shadow:0 0 0 2px rgba(40,199,111,.16)}
 .profile-presence.is-offline .presence-dot{background:#858b98}
-.chat-delivery-state{display:inline-block;margin-left:6px;color:var(--tx-faint);font-size:10px;font-weight:600}
-.chat-msg.is-own .chat-delivery-state{color:var(--ac-blue)}
+/* Compact WhatsApp-style message ticks; colors inherit the active Crowdwide theme. */
+.chat-delivery-state{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:14px;margin:2px 7px 0 4px;color:var(--tx-faint);font-size:13px;line-height:1;font-weight:700;letter-spacing:-4px;vertical-align:top;opacity:.9;user-select:none}
+.chat-delivery-state .chat-tick{display:inline-block;padding-right:4px;white-space:nowrap}
+.chat-delivery-state[data-status="delivered"]{color:var(--tx-muted)}
+.chat-delivery-state[data-status="read"]{color:var(--theme-accent)}
+.chat-msg.is-own .chat-delivery-state[data-status="read"]{color:var(--theme-accent)}
+@media (prefers-reduced-motion:no-preference){.chat-delivery-state{transition:color .18s ease,opacity .18s ease}}
 
 /* Conversations (Groups / Messages list pages) ------------------------------*/
 .conversations-page { width: 100%; max-width: 1520px; margin: auto; padding: 40px var(--gutter) 70px; }
