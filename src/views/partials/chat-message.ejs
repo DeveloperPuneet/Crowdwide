@@ -46,16 +46,14 @@
 			<% } %>
 			<% if (m.body) { %><p class="chat-text"><% if (locals.renderedBody !== undefined) { %><%- locals.renderedBody %><% } else { %><%= m.body %><% } %></p><% } %>
 		</div>
+		<div class="chat-tools">
 		<div class="chat-message-actions">
-			<button type="button" data-reply-message data-message-id="<%= m._id %>" data-sender-name="<%= m.sender?.name || 'Member' %>" data-reply-body="<%= m.body || (m.gif?.url ? 'GIF' : m.attachment?.filename ? m.attachment.filename : 'Shared media') %>">Reply</button>
+			<button type="button" data-reply-message data-message-id="<%= m._id %>" data-sender-name="<%= m.sender?.name || 'Member' %>" data-reply-body="<%= m.body || (m.gif?.url ? 'GIF' : m.attachment?.filename ? m.attachment.filename : 'Shared media') %>" aria-label="Reply" title="Reply"><%- icon('reply', { size: 15 }) %></button>
 			<% if (mine) { %><label class="chat-message-select"><input type="checkbox" data-chat-select-message value="<%= m._id %>" aria-label="Select your message"><span>Select</span></label><% } %>
 		</div>
-		<time class="chat-time" datetime="<%= iso %>"></time>
-		<% if (mine) { const receiptState = inGroup ? ((m.readBy || []).length ? 'read' : (m.deliveredTo || []).length ? 'delivered' : 'sent') : (m.readAt ? 'read' : m.deliveredAt ? 'delivered' : 'sent'); const receiptDetail = inGroup ? (receiptState === 'read' ? `Read by ${m.readBy.length} members` : receiptState === 'delivered' ? `Delivered to ${m.deliveredTo.length} members` : 'Sent') : (receiptState === 'read' ? 'Read' : receiptState === 'delivered' ? 'Delivered' : 'Sent'); %><span class="chat-delivery-state" data-message-status="<%= m._id %>" data-status="<%= receiptState %>" title="<%= receiptDetail %>" aria-label="<%= receiptDetail %>"><span class="chat-tick" aria-hidden="true"><%= receiptState === 'sent' ? '✓' : '✓✓' %></span></span><% } %>
-		<%- include('emoji-reaction-bar', { reactions, targetType: inGroup ? 'group' : 'dm', targetId: m._id, groupId: inGroup ? locals.groupId : null }) %>
 		<% if (!mine && locals.reportBaseUrl) { const reportUrl = inGroup ? `${locals.reportBaseUrl}/messages/${m._id}/report` : `${locals.reportBaseUrl}/${m._id}/report`; %>
 		<details class="report-options chat-message-report">
-			<summary aria-label="Report message"><%- icon('flag', { size: 13 }) %><span>Report</span></summary>
+			<summary aria-label="Report message" title="Report"><%- icon('flag', { size: 13 }) %><span class="visually-hidden">Report</span></summary>
 			<form method="post" action="<%= reportUrl %>">
 				<input type="hidden" name="_csrf" value="<%= locals.csrfToken %>">
 				<%- include('report-reason-field') %>
@@ -63,6 +61,10 @@
 			</form>
 		</details>
 		<% } %>
+		</div>
+		<div class="chat-meta"><time class="chat-time" datetime="<%= iso %>"></time>
+		<% if (mine) { const receiptState = inGroup ? ((m.readBy || []).length ? 'read' : (m.deliveredTo || []).length ? 'delivered' : 'sent') : (m.readAt ? 'read' : m.deliveredAt ? 'delivered' : 'sent'); const receiptDetail = inGroup ? (receiptState === 'read' ? `Read by ${m.readBy.length} members` : receiptState === 'delivered' ? `Delivered to ${m.deliveredTo.length} members` : 'Sent') : (receiptState === 'read' ? 'Read' : receiptState === 'delivered' ? 'Delivered' : 'Sent'); %><span class="chat-delivery-state" data-message-status="<%= m._id %>" data-status="<%= receiptState %>" title="<%= receiptDetail %>" aria-label="<%= receiptDetail %>"><span class="chat-tick" aria-hidden="true"><%= receiptState === 'sent' ? '✓' : '✓✓' %></span></span><% } %></div>
+		<%- include('emoji-reaction-bar', { reactions, targetType: inGroup ? 'group' : 'dm', targetId: m._id, groupId: inGroup ? locals.groupId : null }) %>
 	</div>
 </div>
 <% } %>

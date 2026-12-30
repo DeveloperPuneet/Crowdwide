@@ -64,7 +64,7 @@
   </nav>
 </div>
 <% if (locals.currentUser) { %>
-<script nonce="<%= cspNonce %>">
+<script nonce="<%= locals.cspNonce || '' %>">
 (function () {
   var endpoint = '/presence/heartbeat';
   var beat = function () {

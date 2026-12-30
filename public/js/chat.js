@@ -109,6 +109,16 @@
         previous = key;
       }
     });
+    // Messages from one person within a few minutes read as one run.
+    let above = null;
+    Array.from(list.children).forEach((child) => {
+      const isMessage = child.classList.contains('chat-msg') && !child.classList.contains('is-pending');
+      const joined = Boolean(isMessage && above && above.dataset.sender === child.dataset.sender
+        && new Date(child.dataset.time) - new Date(above.dataset.time) < 5 * 60 * 1000);
+      if (isMessage) { child.classList.toggle('is-cont', joined); child.classList.remove('has-next'); }
+      if (joined) above.classList.add('has-next');
+      above = isMessage ? child : null;
+    });
     if (empty) empty.hidden = Boolean(list.querySelector('.chat-msg, .chat-system'));
   };
 
@@ -174,6 +184,15 @@
       showError(error.response?.data?.error || 'Could not delete the selected messages.');
       updateSelection();
     }
+  });
+
+  // Touch screens have no hover: tapping a bubble shows its reply / react / report buttons.
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a, button, video, summary, details, input, label, img, .reaction-row, .chat-tools')) return;
+    const bubble = event.target.closest('.chat-bubble');
+    const message = bubble && bubble.closest('.chat-msg');
+    list.querySelectorAll('.chat-msg.is-open').forEach((other) => { if (other !== message) other.classList.remove('is-open'); });
+    if (message) message.classList.toggle('is-open');
   });
 
   const clearReply = () => {

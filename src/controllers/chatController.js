@@ -194,9 +194,11 @@ const dmFilter = (a, b) => ({ $or: [{ sender: a, recipient: b }, { sender: b, re
 
 async function loadDmPerson(req) {
   const userId = req.session.user.id;
-  const person = await User.findById(req.params.id).select('name profilePicture equippedAvatarCosmetic blockedUsers isVerified equippedAvatarCosmeticExpiresAt').lean();
+  const [person, viewer] = await Promise.all([
+    User.findById(req.params.id).select('name profilePicture equippedAvatarCosmetic blockedUsers isVerified equippedAvatarCosmeticExpiresAt').lean(),
+    User.findById(userId).select('blockedUsers acceptedDmFrom declinedDmFrom').lean()
+  ]);
   if (!person || String(person._id) === String(userId)) return { person: null };
-  const viewer = await User.findById(userId).select('blockedUsers acceptedDmFrom declinedDmFrom').lean();
   const blocked = (viewer?.blockedUsers || []).some((id) => String(id) === String(person._id)) || (person.blockedUsers || []).some((id) => String(id) === String(userId));
   return { person, blocked, userId, viewer };
 }
@@ -269,7 +271,10 @@ exports.dmPoll = async (req, res) => {
     const after = isObjectId(req.query.after) ? req.query.after : null;
     const before = isObjectId(req.query.before) ? req.query.before : null;
     const { rows, hasMore } = await pageOfMessages(Message, dmFilter(userId, person._id), { after, before });
-    await Message.updateMany({ sender: person._id, recipient: userId, deliveredAt: null }, { deliveredAt: new Date() });
+    // The page polls every few seconds: only write when there is something new to mark.
+    if (rows.some((row) => String(row.sender?._id) === String(person._id))) {
+      await Message.updateMany({ sender: person._id, recipient: userId, deliveredAt: null }, { deliveredAt: new Date() });
+    }
     if (after && rows.some((row) => String(row.sender?._id) === String(person._id))) {
       await Message.updateMany({ sender: person._id, recipient: userId, readAt: null }, { readAt: new Date() });
     }
@@ -396,7 +401,7 @@ exports.dmReportMessage = async (req, res) => {
 exports.dmReact = async (req, res) => {
   try {
     const userId = req.session.user.id;
-    const message = await Message.findById(req.params.id);
+    const message = await Message.findById(req.params.id, '-attachment.data');
     if (!message || ![String(message.sender), String(message.recipient)].includes(String(userId))) return res.status(404).json({ ok: false, error: 'Message not found.' });
     const result = toggleReaction(message.reactions.map((entry) => entry.toObject()), req.body.emoji, userId);
     if (!result) return res.status(400).json({ ok: false, error: 'Unsupported reaction.' });
@@ -492,8 +497,12 @@ exports.groupPoll = async (req, res) => {
     const after = isObjectId(req.query.after) ? req.query.after : null;
     const before = isObjectId(req.query.before) ? req.query.before : null;
     const { rows, hasMore } = await pageOfMessages(GroupMessage, { group: group._id }, { after, before });
-    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, deliveredTo: { $ne: userId } }, { $addToSet: { deliveredTo: userId } });
-    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } });
+    if (rows.some((row) => String(row.sender?._id || row.sender) !== String(userId))) {
+      await Promise.all([
+        GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, deliveredTo: { $ne: userId } }, { $addToSet: { deliveredTo: userId } }),
+        GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } })
+      ]);
+    }
     const receiptRows = await GroupMessage.find({ group: group._id, sender: userId, $or: [{ 'deliveredTo.0': { $exists: true } }, { 'readBy.0': { $exists: true } }] }).select('_id deliveredTo readBy').lean();
     const receipts = receiptRows.map((item) => ({ id: String(item._id), delivered: item.deliveredTo.length, read: item.readBy.length }));
     await attachPostPreviews(rows, userId);
@@ -604,7 +613,7 @@ exports.groupReact = async (req, res) => {
     const userId = req.session.user.id;
     const group = await GroupConversation.findById(req.params.id).select('members').lean();
     if (!memberOf(group, userId)) return res.status(404).json({ ok: false, error: 'Message not found.' });
-    const message = await GroupMessage.findOne({ _id: req.params.messageId, group: req.params.id });
+    const message = await GroupMessage.findOne({ _id: req.params.messageId, group: req.params.id }, '-attachment.data');
     if (!message) return res.status(404).json({ ok: false, error: 'Message not found.' });
     const result = toggleReaction(message.reactions.map((entry) => entry.toObject()), req.body.emoji, userId);
     if (!result) return res.status(400).json({ ok: false, error: 'Unsupported reaction.' });

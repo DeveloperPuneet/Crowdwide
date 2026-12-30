@@ -2,98 +2,53 @@
 <%- include('../partials/app-nav', { active: 'messages', currentUser }) %>
 <main class="conversations-page messages-modern chat-inbox-layout">
 	<header class="chat-inbox-sidebar-head">
-		<a class="back-link" href="/dashboard">← Back to feed</a>
-		<div class="chat-inbox-heading"><div><span class="chat-inbox-eyebrow">YOUR SPACE</span><h1>Messages</h1><p>Keep in touch with your people.</p></div><a class="request-inbox-link" href="/messages/requests" aria-label="Message requests">
-			<%- icon('user-plus', { size: 16 }) %><span>Requests<% if (requestCount) { %> <span class="unread-badge"><%= requestCount %><span class="visually-hidden"> waiting</span></span><% } %></span>
-		</a></div>
+		<h1>Chats</h1>
+		<a class="inbox-action request-inbox-link<% if (requestCount) { %> has-requests<% } %>" href="/messages/requests" aria-label="Message requests" title="Message requests">
+			<%- icon('user-plus', { size: 18 }) %><span class="inbox-action-label">Requests</span><% if (requestCount) { %><span class="unread-badge"><%= requestCount %><span class="visually-hidden"> waiting</span></span><% } %>
+		</a>
 	</header>
-	<details class="discover-panel create-group-panel">
-		<summary class="panel-heading"><h2>Start a group</h2><span><%- icon('plus', { size: 14 }) %></span></summary>
+	<details class="create-group-panel">
+		<summary title="Start a group"><%- icon('plus', { size: 16 }) %><span>Start a group</span></summary>
 		<form class="settings-form compact create-group-form" method="post" action="/groups">
 			<input type="hidden" name="_csrf" value="<%= csrfToken %>">
 			<label>Group name<input name="name" maxlength="80" placeholder="Project circle" required></label>
 			<label>Members<input name="members" placeholder="Email or exact display name, separated by commas" required></label>
-			<button class="button button-primary button-small" type="submit">Create group <span><%- icon('plus', { size: 14 }) %></span></button>
+			<button class="button button-primary button-small" type="submit">Create group</button>
 		</form>
 	</details>
 	<div class="chat-list-tools">
+		<label class="conversations-search"><%- icon('search', { size: 16 }) %><input type="search" data-filter-input placeholder="Search chats" aria-label="Search chats or contacts"></label>
 		<div class="chat-filter-tabs" role="group" aria-label="Filter chats">
 			<button type="button" data-chat-filter="all" aria-pressed="<%= tab === 'all' ? 'true' : 'false' %>">All</button>
 			<button type="button" data-chat-filter="direct" aria-pressed="<%= tab === 'direct' ? 'true' : 'false' %>">Direct</button>
 			<button type="button" data-chat-filter="groups" aria-pressed="<%= tab === 'groups' ? 'true' : 'false' %>">Groups</button>
 		</div>
-		<label class="conversations-search"><%- icon('search', { size: 15 }) %><input type="search" data-filter-input placeholder="Search chats or contacts" aria-label="Search chats or contacts"></label>
 	</div>
-	<section class="community-posts chat-thread-list" data-filter-list>
-		<div class="panel-heading"><h2>Chats</h2><span><%= chatThreads.length %></span></div>
+	<section class="chat-thread-list" data-filter-list aria-label="Chats">
 		<% if (!chatThreads.length) { %>
-		<div class="empty-feed"><div class="empty-orbit"><%- icon('message-circle', { size: 26 }) %></div><h2>No chats yet.</h2><p>Start a direct conversation from someone's profile, or create a group above.</p><a class="button button-ghost button-small" href="/people">Find people</a></div>
+		<div class="inbox-empty"><span class="inbox-empty-icon"><%- icon('message-circle', { size: 26 }) %></span><h2>No chats yet</h2><p>Message someone from their profile, or start a group above.</p><a class="button button-primary button-small" href="/people">Find people</a></div>
 		<% } %>
+		<%
+			const shortTime = (value) => {
+				const date = new Date(value || 0);
+				if (!value || Number.isNaN(date.getTime())) return '';
+				const sameDay = date.toDateString() === new Date().toDateString();
+				return date.toLocaleString('en-GB', sameDay ? { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: currentUser.timezone || undefined } : { day: 'numeric', month: 'short', timeZone: currentUser.timezone || undefined });
+			};
+		%>
 		<% chatThreads.forEach((thread) => { %>
-		<a class="activity-row chat-thread-row <%= thread.unread ? 'is-unread' : '' %>" data-chat-kind="<%= thread.kind %>" data-filter-name="<%= thread.title.toLowerCase() %>" href="<%= thread.href %>">
+		<a class="chat-thread-row <%= thread.unread ? 'is-unread' : '' %>" data-chat-kind="<%= thread.kind %>" data-filter-name="<%= thread.title.toLowerCase() %>" href="<%= thread.href %>">
 			<% if (thread.kind === 'group') { %><%- include('../partials/group-avatar', { group: thread.group, size: 'small' }) %><% } else { %><%- include('../partials/avatar', { person: thread.person, size: 'small', link: false }) %><% } %>
-			<div>
-				<strong><%= thread.title %></strong>
-				<p><%= thread.preview %></p>
-				<small><%= new Date(thread.lastActivity).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %> · <%= thread.kind === 'group' ? 'Group' : 'Direct' %></small>
-			</div>
-			<% if (thread.unread) { %><span class="unread-badge"><%= thread.unread %><span class="visually-hidden"> unread</span></span><% } %>
+			<span class="thread-text">
+				<span class="thread-line"><strong><%= thread.title %></strong><time datetime="<%= thread.lastActivity ? new Date(thread.lastActivity).toISOString() : '' %>"><%= shortTime(thread.lastActivity) %></time></span>
+				<span class="thread-line"><span class="thread-preview"><% if (thread.kind === 'group') { %><%- icon('users', { size: 13 }) %> <% } %><%= thread.preview %></span><% if (thread.unread) { %><span class="unread-badge"><%= thread.unread > 99 ? '99+' : thread.unread %><span class="visually-hidden"> unread</span></span><% } %></span>
+			</span>
 		</a>
 		<% }) %>
 		<p class="filter-empty" data-filter-empty hidden>No chats match that search.</p>
 	</section>
-	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><div class="chat-empty-art" aria-hidden="true"><span class="chat-empty-orbit orbit-one"></span><span class="chat-empty-orbit orbit-two"></span><span class="chat-empty-icon"><%- icon('messages-square', { size: 30 }) %></span></div><span class="chat-inbox-eyebrow">CROWDWIDE MESSAGES</span><h2>Your conversations, all in one place.</h2><p>Choose a conversation from your inbox to pick up where you left off.</p><a href="/people" class="chat-empty-action"><%- icon('user-plus', { size: 15 }) %> Find people</a></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
+	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span class="inbox-empty-icon"><%- icon('send', { size: 30 }) %></span><h2>Your messages</h2><p>Pick a chat on the left to read and reply.</p><a href="/people" class="button button-ghost button-small">Find people</a></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
-<style>
-
-.conversations-page.messages-modern.chat-inbox-layout{box-sizing:border-box;width:calc(100% - 48px);max-width:none;height:calc(100dvh - 54px);min-height:calc(100dvh - 54px);margin:0 0 0 48px;padding:20px;display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:14px 18px;align-items:stretch;overflow:hidden}
-.chat-inbox-layout>.chat-inbox-sidebar-head{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:14px;min-width:0}
-.chat-inbox-layout .back-link{margin:0;padding:0 2px;color:var(--tx-faint);font-size:11px;text-decoration:none}
-.chat-inbox-layout .back-link:hover{color:var(--tx-hi)}
-.chat-inbox-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
-.chat-inbox-heading h1{margin:3px 0 2px;color:var(--tx-hi);font-size:25px;line-height:1.1;letter-spacing:-.7px}
-.chat-inbox-heading p{margin:0;color:var(--tx-faint);font-size:11px}
-.chat-inbox-eyebrow{color:var(--theme-accent,var(--ac-blue));font-size:9px;font-weight:800;letter-spacing:1.5px}
-.chat-inbox-layout .request-inbox-link{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border:1px solid var(--bd-1);border-radius:10px;background:var(--sf-1);color:var(--tx-mid);font-size:11px;font-weight:650;text-decoration:none;white-space:nowrap}
-.chat-inbox-layout .request-inbox-link:hover{border-color:var(--theme-accent,var(--ac-blue));color:var(--tx-hi)}
-.chat-inbox-layout>.create-group-panel{grid-column:1;grid-row:2;margin:0;border:1px solid var(--bd-1);border-radius:13px;background:var(--sf-1);overflow:hidden}
-.chat-inbox-layout>.create-group-panel .panel-heading{min-height:42px;padding:0 13px}
-.chat-inbox-layout>.create-group-panel .panel-heading h2{font-size:12px;font-weight:700}
-.chat-inbox-layout>.chat-list-tools{grid-column:1;grid-row:3;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;min-width:0}
-.chat-inbox-layout .chat-filter-tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--bd-1);border-radius:10px;background:var(--sf-1)}
-.chat-inbox-layout .chat-filter-tabs button{min-height:32px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--tx-faint);font-size:11px;font-weight:700}
-.chat-inbox-layout .chat-filter-tabs button[aria-pressed=true]{background:var(--sf-2);color:var(--tx-hi)}
-.chat-inbox-layout .conversations-search{display:flex;align-items:center;gap:8px;min-width:0;min-height:39px;margin:0;padding:0 11px;border:1px solid var(--bd-1);border-radius:10px;background:var(--sf-1);color:var(--tx-faint)}
-.chat-inbox-layout .conversations-search input{width:100%;min-width:0;min-height:36px;padding:0;border:0;background:transparent;color:var(--tx-hi);font-size:11px;outline:none}
-.chat-inbox-layout>.chat-thread-list{grid-column:1;grid-row:4;min-height:0;overflow-y:auto;margin:0;border:1px solid var(--bd-1);border-radius:14px;background:var(--sf-0);scrollbar-width:thin}
-.chat-inbox-layout>.chat-thread-list>.panel-heading{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--bd-1);background:var(--sf-0)}
-.chat-inbox-layout>.chat-thread-list>.panel-heading h2{margin:0;color:var(--tx-hi);font-size:12px}
-.chat-inbox-layout .chat-thread-row{display:flex;align-items:center;min-height:74px;padding:11px 13px;gap:11px;border:0;border-bottom:1px solid color-mix(in srgb,var(--bd-1) 65%,transparent);border-radius:0;text-decoration:none;transition:background .15s}
-.chat-inbox-layout .chat-thread-row:last-of-type{border-bottom:0}
-.chat-inbox-layout .chat-thread-row:hover,.chat-inbox-layout .chat-thread-row.is-preview-active{background:var(--sf-1)}
-.chat-inbox-layout .chat-thread-row.is-preview-active{box-shadow:inset 3px 0 var(--theme-accent,var(--ac-blue))}
-.chat-inbox-layout .chat-thread-row>div{display:grid;flex:1;min-width:0;gap:4px}
-.chat-inbox-layout .chat-thread-row strong{overflow:hidden;color:var(--tx-hi);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
-.chat-inbox-layout .chat-thread-row p{overflow:hidden;margin:0;color:var(--tx-mid);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
-.chat-inbox-layout .chat-thread-row small{color:var(--tx-faint);font-size:9px}
-.chat-inbox-layout .chat-thread-row.is-unread strong{font-weight:800}
-.chat-inbox-layout>.chat-inbox-preview{grid-column:2;grid-row:1/span 4;position:relative;top:auto;height:100%;min-height:0;overflow:hidden;border:1px solid var(--bd-1);border-radius:18px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 9%,var(--sf-0)),var(--sf-0) 64%)}
-.chat-inbox-preview iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
-.chat-inbox-placeholder{box-sizing:border-box;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
-.chat-inbox-placeholder .chat-empty-art{position:relative;display:grid;place-items:center;width:112px;height:112px;margin-bottom:22px}
-.chat-empty-icon{z-index:1;display:grid;place-items:center;width:68px;height:68px;border:1px solid color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 35%,var(--bd-1));border-radius:22px;background:var(--sf-1);color:var(--theme-accent,var(--ac-blue));box-shadow:0 12px 34px rgba(0,0,0,.16)}
-.chat-empty-orbit{position:absolute;border:1px solid color-mix(in srgb,var(--theme-accent,var(--ac-blue)) 17%,transparent);border-radius:50%}
-.chat-empty-orbit.orbit-one{inset:2px}.chat-empty-orbit.orbit-two{inset:14px}
-.chat-inbox-placeholder h2{max-width:360px;margin:10px 0 7px;color:var(--tx-hi);font-size:clamp(19px,2vw,25px);line-height:1.2;letter-spacing:-.5px}
-.chat-inbox-placeholder p{max-width:330px;margin:0;color:var(--tx-faint);font-size:12px;line-height:1.65}
-.chat-empty-action{display:inline-flex;align-items:center;gap:7px;margin-top:20px;padding:9px 13px;border:1px solid var(--bd-1);border-radius:10px;background:var(--sf-1);color:var(--tx-mid);font-size:11px;font-weight:700;text-decoration:none}
-.chat-empty-action:hover{border-color:var(--theme-accent,var(--ac-blue));color:var(--tx-hi)}
-.chat-inbox-preview.has-chat .chat-inbox-placeholder{display:none}
-@media(max-width:1050px) and (min-width:851px){.conversations-page.messages-modern.chat-inbox-layout{grid-template-columns:minmax(280px,330px) minmax(0,1fr);gap:12px;padding:14px}.chat-inbox-layout>.chat-list-tools{grid-template-columns:1fr}.chat-inbox-layout .chat-filter-tabs{width:max-content}}
-@media(max-width:850px){.conversations-page.messages-modern.chat-inbox-layout{box-sizing:border-box;width:100%;height:auto;min-height:calc(100dvh - 54px);margin:0;padding:16px 12px 24px;display:flex;flex-direction:column;gap:12px;overflow:visible}.chat-inbox-layout>.chat-inbox-preview{display:none}.chat-inbox-layout>.chat-thread-list{min-height:260px;max-height:none;overflow:visible}.chat-inbox-layout>.chat-list-tools{grid-template-columns:1fr}.chat-inbox-layout .chat-filter-tabs{width:100%}.chat-inbox-layout .chat-filter-tabs button{flex:1}.chat-inbox-layout .chat-thread-row{min-height:68px}.chat-inbox-heading h1{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.chat-inbox-layout *{transition:none!important}}
-
-</style>
 <script>
 (function () {
 	var input = document.querySelector('[data-filter-input]');
@@ -120,7 +75,7 @@
 				if (doc && !doc.getElementById('crowdwide-embedded-chat')) {
 					var embeddedStyle = doc.createElement('style');
 					embeddedStyle.id = 'crowdwide-embedded-chat';
-					embeddedStyle.textContent = 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important;margin:0!important}.app-nav,.app-rail,.bottom-nav,.nav-drawer{display:none!important}.chat-main{height:100%!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.chat-shell{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}';
+					embeddedStyle.textContent = 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}.app-nav,.app-rail,.bottom-nav,.nav-drawer{display:none!important}.chat-main{height:100%!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.chat-shell{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}';
 					doc.head.appendChild(embeddedStyle);
 				}
 			} else { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); }

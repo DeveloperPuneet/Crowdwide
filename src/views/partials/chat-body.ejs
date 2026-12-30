@@ -1,13 +1,13 @@
 <%# Message list + composer shared by direct messages and group chats.
     The composer is pinned to the bottom of the chat panel; only the message list scrolls. %>
 <div class="chat-scroll" data-chat-scroll>
+	<p class="chat-retention">Messages and attachments are deleted 30 days after sending. Attachments must be smaller than 3 MB.</p>
 	<% if (locals.hasMore) { %><button class="chat-load-more" data-chat-more type="button">Load earlier messages</button><% } %>
 	<div class="chat-messages" data-chat-messages><%- locals.messagesHtml %></div>
 	<p class="chat-empty" data-chat-empty<%- String(locals.messagesHtml || '').trim() ? ' hidden' : '' %>><%= locals.emptyText || 'No messages yet. Say hello.' %></p>
 </div>
 <button class="chat-jump" data-chat-jump type="button" hidden><%- icon('arrow-right', { size: 14, className: 'chat-jump-arrow' }) %> New messages</button>
 <p class="chat-error" data-chat-error role="alert" hidden></p>
-<p class="chat-retention">Messages and attachments are deleted 30 days after sending. Attachments must be smaller than 3 MB.</p>
 <div class="chat-selection-bar" data-chat-selection-bar hidden>
 	<span data-chat-selection-count>0 selected</span>
 	<button type="button" data-chat-delete-selected disabled>Delete selected</button>

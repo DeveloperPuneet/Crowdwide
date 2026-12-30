@@ -24,6 +24,7 @@
 const mongoose = require('mongoose');
 const { GridFSBucket, ObjectId } = require('mongodb');
 const logger = require('./logger');
+const { shrinkPicture, PICTURE_LIMITS } = require('./storage');
 
 const BUCKET_NAME = 'crowdwideMedia';
 
@@ -122,6 +123,12 @@ async function nextClusterIndex() {
  * everything needed to build a media URL and retrieve it later.
  */
 async function uploadBuffer(buffer, filename, contentType, metadata = {}) {
+  const smaller = await shrinkPicture(buffer, metadata.kind);
+  if (smaller) {
+    buffer = smaller;
+    contentType = 'image/webp';
+    filename = `${String(filename || 'picture').replace(/\.[a-z0-9]+$/i, '')}.webp`;
+  }
   const cluster = await nextClusterIndex();
   const bucket = getBucket(cluster);
   return new Promise((resolve, reject) => {
@@ -159,6 +166,41 @@ function parseRange(header, size) {
   return { start, end };
 }
 
+// Pictures uploaded before uploads were resized are shrunk when first asked for
+// and kept in memory (bounded), so avatars stop costing megabytes per view.
+const SHRINK_ABOVE_BYTES = 150 * 1024;
+const SHRINK_CACHE_BYTES = 24 * 1024 * 1024;
+const shrunk = new Map();
+let shrunkBytes = 0;
+
+function readAll(bucket, id) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    bucket.openDownloadStream(id).on('data', (chunk) => chunks.push(chunk)).on('error', reject).on('end', () => resolve(Buffer.concat(chunks)));
+  });
+}
+
+async function shrunkCopy(bucket, file) {
+  const key = String(file._id);
+  if (shrunk.has(key)) {
+    const hit = shrunk.get(key);
+    shrunk.delete(key);
+    shrunk.set(key, hit);
+    return hit;
+  }
+  const out = await shrinkPicture(await readAll(bucket, file._id), file.metadata.kind);
+  if (out && !shrunk.has(key)) {
+    shrunk.set(key, out);
+    shrunkBytes += out.length;
+    for (const [oldKey, value] of shrunk) {
+      if (shrunkBytes <= SHRINK_CACHE_BYTES) break;
+      shrunk.delete(oldKey);
+      shrunkBytes -= value.length;
+    }
+  }
+  return out;
+}
+
 /**
  * Streams a stored file to an Express response, with HTTP Range support.
  * Range support is what lets browsers seek inside a video and is required
@@ -175,9 +217,17 @@ function streamFile(clusterIndex, id, req, res) {
   } catch (error) {
     return res.status(404).end();
   }
-  bucket.find({ _id: new ObjectId(id) }).toArray().then((files) => {
+  bucket.find({ _id: new ObjectId(id) }).toArray().then(async (files) => {
     const file = files[0];
     if (!file) return res.status(404).end();
+    if (PICTURE_LIMITS[file.metadata?.kind] && file.length > SHRINK_ABOVE_BYTES && !req?.headers?.range) {
+      const small = await shrunkCopy(bucket, file).catch(() => null);
+      if (small) {
+        res.type('image/webp');
+        res.set({ 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff', 'Content-Length': String(small.length) });
+        return res.end(req?.method === 'HEAD' ? undefined : small);
+      }
+    }
     const size = file.length;
     res.type(file.contentType || 'application/octet-stream');
     res.set({ 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Disposition': 'inline', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes' });

@@ -93,6 +93,9 @@ const siteSettingSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 siteSettingSchema.statics.getSingleton = async function () {
+  // Read first: the upsert below is a write, and this runs on many ordinary page views.
+  const existing = await this.findOne({ key: 'singleton' });
+  if (existing) return existing;
   return this.findOneAndUpdate(
     { key: 'singleton' },
     { $setOnInsert: { key: 'singleton' } },

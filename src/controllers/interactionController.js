@@ -9,6 +9,7 @@ const User = require('../models/User');
 const Report = require('../models/Report');
 const Message = require('../models/Message');
 const GroupConversation = require('../models/GroupConversation');
+const GroupMessage = require('../models/GroupMessage');
 const { previewText } = require('../services/chat');
 const { extractHashtags } = require('../utils/hashtags');
 const countWords = require('../utils/wordCount');
@@ -1205,11 +1206,37 @@ exports.markNotifications = async (req, res) => {
   res.json({ ok: true, unread });
 };
 
+// One query for the newest message and unread count of each group in the inbox.
+async function latestGroupActivity(groups, userId) {
+  if (!groups.length || !mongoose.isValidObjectId(userId)) return new Map();
+  try {
+    const me = new mongoose.Types.ObjectId(String(userId));
+    const rows = await GroupMessage.aggregate([
+      { $match: { group: { $in: groups.map((group) => group._id) } } },
+      // Attachment bytes are left out before sorting.
+      { $project: { group: 1, sender: 1, body: 1, kind: 1, createdAt: 1, 'gif.url': 1, 'attachment.filename': 1, 'readBy.user': 1 } },
+      { $sort: { createdAt: -1 } },
+      { $group: {
+        _id: '$group',
+        sender: { $first: '$sender' }, body: { $first: '$body' }, kind: { $first: '$kind' }, createdAt: { $first: '$createdAt' },
+        gif: { $first: '$gif' }, attachment: { $first: '$attachment' },
+        unread: { $sum: { $cond: [{ $and: [
+          { $ne: ['$sender', me] }, { $ne: ['$kind', 'system'] }, { $not: [{ $in: [me, { $ifNull: ['$readBy.user', []] }] }] }
+        ] }, 1, 0] } }
+      } }
+    ]).option({ maxTimeMS: 4000 });
+    return new Map(rows.map((row) => [String(row._id), row]));
+  } catch (error) {
+    logger.warn('Could not load group previews', error);
+    return new Map();
+  }
+}
+
 exports.messages = async (req, res) => {
   try {
     const userId = req.session.user.id;
     const [messages, viewer, groups] = await Promise.all([
-      Message.find({ $or: [{ sender: userId }, { recipient: userId }] })
+      Message.find({ $or: [{ sender: userId }, { recipient: userId }] }, '-attachment.data')
         .sort({ createdAt: -1 }).limit(300)
         .populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('recipient', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean(),
       User.findById(userId).select('acceptedDmFrom declinedDmFrom blockedUsers dmContacts').lean(),
@@ -1266,17 +1293,28 @@ exports.messages = async (req, res) => {
         lastActivity: storedContacts.get(String(person._id))
       }))
     ];
+    const groupActivity = await latestGroupActivity(groups, userId);
     const chatThreads = [
       ...directThreads.map((thread) => ({ ...thread, title: thread.person.name, href: `/messages/${thread.person._id}` })),
-      ...groups.map((group) => ({
-        kind: 'group',
-        group,
-        title: group.name,
-        preview: `${group.members.length} member${group.members.length === 1 ? '' : 's'}`,
-        unread: 0,
-        lastActivity: group.updatedAt || group.createdAt,
-        href: `/groups/${group._id}`
-      }))
+      ...groups.map((group) => {
+        const last = groupActivity.get(String(group._id));
+        const members = `${group.members.length} member${group.members.length === 1 ? '' : 's'}`;
+        let preview = members;
+        if (last) {
+          const sender = group.members.find((member) => String(member?._id || member) === String(last.sender));
+          const who = String(last.sender) === String(userId) ? 'You' : String(sender?.name || 'Someone').split(' ')[0];
+          preview = last.kind === 'system' ? `${who} ${last.body}` : `${who}: ${previewText(last)}`;
+        }
+        return {
+          kind: 'group',
+          group,
+          title: group.name,
+          preview,
+          unread: last?.unread || 0,
+          lastActivity: last?.createdAt || group.updatedAt || group.createdAt,
+          href: `/groups/${group._id}`
+        };
+      })
     ].sort((a, b) => new Date(b.lastActivity || 0) - new Date(a.lastActivity || 0));
     const requestedTab = req.query?.tab;
     const tab = ['all', 'direct', 'groups'].includes(requestedTab) ? requestedTab : 'all';
@@ -1291,7 +1329,7 @@ exports.messageRequests = async (req, res) => {
   try {
     const userId = req.session.user.id;
     const [messages, viewer] = await Promise.all([
-      Message.find({ $or: [{ sender: userId }, { recipient: userId }] })
+      Message.find({ $or: [{ sender: userId }, { recipient: userId }] }, '-attachment.data')
         .sort({ createdAt: -1 }).limit(300)
         .populate('sender', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').populate('recipient', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean(),
       User.findById(userId).select('acceptedDmFrom declinedDmFrom blockedUsers').lean()

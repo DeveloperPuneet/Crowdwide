@@ -6,7 +6,7 @@
     <div><span class="store-kicker">CROWDWIDE STORE</span><h1>Your profile.<br><em>Your little world.</em></h1><p>Collect animated companions and atmospheric profile effects. Every item is shown on your own profile before you buy.</p>
       <div class="store-reward-note"><span>✦</span><div><strong>Earn 1.2× Waves</strong><small>Get 20% extra Waves for publishing posts and receiving likes while an active PFP decoration is equipped.</small></div></div>
     </div>
-    <div class="store-balance"><span>Waves balance</span><strong data-store-balance>〰 <%= Number(storeUser.wavesBalance || 0).toLocaleString() %></strong><a href="/wallet">Top up Waves ↗</a></div>
+    <div class="store-balance"><span>Waves balance</span><strong data-store-balance>〰 <%= Number(storeUser.wavesBalance || 0).toLocaleString() %></strong><span class="store-balance-links"><a href="/wallet">Top up Waves ↗</a><a href="#store-inventory">My collection</a></span></div>
   </header>
   <% if (locals.flash) { %><%- include('../partials/flash') %><% } %>
   <% if (giftReceived) { %><section class="store-gift-received"><div><span class="store-kicker">A GIFT FOR YOU</span><h2><%= giftReceived.item.name %> has arrived!</h2><p><% if (giftReceived.sender) { %>Sent by <a href="/u/<%= giftReceived.sender._id %>"><%= giftReceived.sender.name %></a>. <% } %>It is already in your decoration inventory.</p></div><a class="store-primary" href="#store-inventory">View gift</a></section><% } %>

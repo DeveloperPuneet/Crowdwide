@@ -1,4 +1,10 @@
-<% const assetUrl = locals.asset || ((p) => p); %>
+<%
+  const assetUrl = locals.asset || ((p) => p);
+  // Page-specific scripts are only sent to the pages that use them.
+  const pagePathForScripts = String(locals.pagePath || '');
+  const isChatPage = /^\/(messages|groups)\/./.test(pagePathForScripts);
+  const isPanelPage = /^\/(admin|moderator)(\/|$)/.test(pagePathForScripts);
+%>
 <% if (locals.currentUser) { %><%- include('share-sheet') %><% if (!String(locals.pagePath || '').startsWith('/auth/') && !locals.noRail) { %><%- include('account-switcher') %><script src="<%= assetUrl('/js/account-switcher.js') %>" defer></script><% } %><% } %>
 <% if (locals.currentUser && currentUser.needsPanelPassword) { %><%- include('panel-password-modal') %><% } %>
 <%# Reveal the page as soon as the markup is parsed - not after the scripts below have downloaded. %>
@@ -21,14 +27,14 @@
 <script defer src="<%= assetUrl('/js/code-blocks.js') %>"></script>
 <script src="<%= assetUrl('/js/gif-picker.js') %>" defer></script>
 <script src="<%= assetUrl('/js/share-sheet.js') %>" defer></script>
-<script src="<%= assetUrl('/js/chat.js') %>" defer></script>
+<% if (isChatPage) { %><script src="<%= assetUrl('/js/chat.js') %>" defer></script><% } %>
 <script src="<%= assetUrl('/js/reactions.js') %>" defer></script>
 <script src="<%= assetUrl('/js/translate.js') %>" defer></script>
 <script src="<%= assetUrl('/js/media-player.js') %>" defer></script>
 <script src="<%= assetUrl('/js/media-viewer.js') %>" defer></script>
-<script src="<%= assetUrl('/js/admin-panel.js') %>" defer></script>
-<script src="<%= assetUrl('/js/survey-builder.js') %>" defer></script>
+<% if (isPanelPage) { %><script src="<%= assetUrl('/js/admin-panel.js') %>" defer></script>
+<script src="<%= assetUrl('/js/survey-builder.js') %>" defer></script><% } %>
 <script src="<%= assetUrl('/js/events.js') %>" defer></script>
-<script src="<%= assetUrl('/js/push-notifications.js') %>" defer></script>
+<% if (pagePathForScripts.startsWith('/settings')) { %><script src="<%= assetUrl('/js/push-notifications.js') %>" defer></script><% } %>
 </body>
 </html>

@@ -36,4 +36,22 @@ async function getImageSize(buffer) {
   }
 }
 
-module.exports = { createSignedUpload, createImageThumbnail, getImageSize, cdnUrl, isConfigured: () => Boolean(bucket) };
+// Profile pictures, banners and group/community art are shown small, so there is
+// no reason to store or send a multi-megabyte camera original.
+const PICTURE_LIMITS = {
+  'profile-picture': 384, 'community-avatar': 384, 'group-picture': 384, 'partner-logo': 480,
+  'profile-banner': 1600, 'community-banner': 1600
+};
+
+async function shrinkPicture(buffer, kind) {
+  const max = PICTURE_LIMITS[kind];
+  if (!max) return null;
+  try {
+    const out = await sharp(buffer, { animated: true }).rotate().resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    return out.length < buffer.length ? out : null;
+  } catch (error) {
+    return null; // unreadable here: keep the original
+  }
+}
+
+module.exports = { shrinkPicture, PICTURE_LIMITS, createSignedUpload, createImageThumbnail, getImageSize, cdnUrl, isConfigured: () => Boolean(bucket) };

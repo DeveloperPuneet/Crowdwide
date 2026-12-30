@@ -1,7 +1,7 @@
 /* Badges: medals, the /badges gallery, profile medals, the "finish setting up" card and notification icons.
    Colours come from the per-theme tokens (--sf-*, --bd-*, --tx-*, --ac-*) so every theme works. */
 
-.badge-medal { display: block; flex: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .28)); transition: transform .2s ease, filter .2s ease; }
+.badge-medal { display: block; flex: none; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .26)); transition: transform .2s ease, filter .2s ease; }
 .badge-medal.is-locked { filter: grayscale(1) brightness(.78) contrast(.9); opacity: .5; }
 :is(body[data-theme="light"], body[data-theme="pink"]) .badge-medal.is-locked { filter: grayscale(1) brightness(1.05); opacity: .55; }
 @media (prefers-reduced-motion: no-preference) {
