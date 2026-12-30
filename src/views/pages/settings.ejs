@@ -23,7 +23,66 @@
       <label>Profile picture<%- include('../partials/avatar', { person: user, size: 'large', link: false }) %><input type="file" name="profilePicture" accept="image/*"><small>Images only, up to 1.5MB.</small></label>
       <label>Display name<input name="name" value="<%= user.name %>" maxlength="80" required></label>
       <label>Username<input name="username" value="<%= user.username || '' %>" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="your_username"><small>Used to receive Waves. 3-24 letters, numbers or underscores.</small></label>
-      <label>Bio · up to 40 words<textarea name="bio" maxlength="2000" data-word-limit="40" aria-describedby="bio-word-count" placeholder="What should people know about you?"><%= user.bio || '' %></textarea><small id="bio-word-count" data-word-count><%= (user.bio || '').trim() ? (user.bio || '').trim().split(/\s+/).length : 0 %> / 40 words</small></label>
+      <label class="bio-mention-field">Bio · up to 40 words<textarea name="bio" maxlength="2000" data-word-limit="40" data-bio-mention-input aria-describedby="bio-word-count" placeholder="What should people know about you?"><%= user.bio || '' %></textarea><small id="bio-word-count" data-word-count><%= (user.bio || '').trim() ? (user.bio || '').trim().split(/\s+/).length : 0 %> / 40 words</small><small>Type @ followed by a name or username to mention someone.</small><div class="bio-mention-suggestions" data-bio-mention-suggestions role="listbox" aria-label="Mention suggestions" hidden></div></label>
+      <style nonce="<%= cspNonce %>">
+        .bio-mention-field{position:relative}.bio-mention-suggestions{position:absolute;z-index:20;left:0;right:0;top:100%;max-height:240px;overflow:auto;padding:6px;background:var(--surface, #fff);border:1px solid var(--bd-1);border-radius:10px;box-shadow:0 12px 30px #0002}.bio-mention-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;cursor:pointer}.bio-mention-option:hover,.bio-mention-option.is-active{background:var(--surface-hover, #eee)}
+      </style>
+      <script nonce="<%= cspNonce %>">
+      (function () {
+        var field = document.querySelector('[data-bio-mention-input]');
+        var menu = document.querySelector('[data-bio-mention-suggestions]');
+        if (!field || !menu) return;
+        var timer, active = -1;
+        function close() { menu.hidden = true; menu.replaceChildren(); active = -1; }
+        function choose(person) {
+          var start = field.selectionStart, end = field.selectionEnd;
+          var before = field.value.slice(0, start);
+          var match = before.match(/(^|\s)@([A-Za-z0-9._-]*)$/);
+          if (!match) return;
+          var tokenStart = start - match[2].length - 1;
+          var insert = '@' + person.handle + ' ';
+          field.value = field.value.slice(0, tokenStart) + insert + field.value.slice(end);
+          var caret = tokenStart + insert.length;
+          field.focus(); field.setSelectionRange(caret, caret);
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          close();
+        }
+        field.addEventListener('input', function () {
+          clearTimeout(timer);
+          var before = field.value.slice(0, field.selectionStart);
+          var match = before.match(/(^|\s)@([A-Za-z0-9._-]{1,24})$/);
+          if (!match) return close();
+          timer = setTimeout(function () {
+            fetch('/users/suggest?q=' + encodeURIComponent(match[2]), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+              .then(function (response) { if (!response.ok) throw new Error('Suggestions unavailable'); return response.json(); })
+              .then(function (people) {
+                menu.replaceChildren();
+                people.forEach(function (person) {
+                  var option = document.createElement('button');
+                  option.type = 'button'; option.className = 'bio-mention-option'; option.setAttribute('role', 'option');
+                  option.textContent = person.name + ' · @' + person.handle;
+                  option.addEventListener('mousedown', function (event) { event.preventDefault(); choose(person); });
+                  menu.appendChild(option);
+                });
+                menu.hidden = !people.length;
+              }).catch(close);
+          }, 140);
+        });
+        field.addEventListener('keydown', function (event) {
+          var options = menu.querySelectorAll('button');
+          if (menu.hidden || !options.length) return;
+          if (event.key === 'Escape') { close(); return; }
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            active = (active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+            options.forEach(function (option, index) { option.classList.toggle('is-active', index === active); });
+          } else if (event.key === 'Enter' && active >= 0) {
+            event.preventDefault(); options[active].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+          }
+        });
+        field.addEventListener('blur', function () { window.setTimeout(close, 120); });
+      })();
+      </script>
       <label>Profile hashtags<input name="hashtags" value="<%= (user.hashtags || []).map((tag) => `#${tag}`).join(' ') %>" placeholder="#design #music #makers"><small>Add topics people can use to find your profile.</small></label>
       <label>Links<small>Up to 4 - shown on your profile.</small><div class="link-fields"><% for (let i = 0; i < 4; i++) { const existing = (user.links || [])[i] || {}; %><div class="link-field-row"><input name="linkLabel<%= i %>" value="<%= existing.label || '' %>" placeholder="Label, e.g. Portfolio" maxlength="40"><input name="linkUrl<%= i %>" value="<%= existing.url || '' %>" placeholder="https://..." maxlength="300"></div><% } %></div></label>
       <label>Profile privacy<select name="privacy"><option value="public" <%= user.privacy === 'public' ? 'selected' : '' %>>Public profile</option><option value="followers" <%= user.privacy === 'followers' ? 'selected' : '' %>>Private (approve followers)</option></select></label>
