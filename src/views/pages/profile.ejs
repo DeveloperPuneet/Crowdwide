@@ -43,6 +43,7 @@
 				<div>
 					<h1><%= profileUser.name %><% if (profileUser.isVerified) { %><span class="verified-tick" title="Verified account"><%- icon('check', { size: 11 }) %><span class="visually-hidden">Verified account</span></span><% } %></h1>
 					<p class="profile-handle">@<%= profileUser.username || profileUser.email.split('@')[0] %></p>
+					<p class="profile-presence <%= profileUser.isOnline ? 'is-online' : 'is-offline' %>" data-profile-presence aria-live="polite"><span class="presence-dot" aria-hidden="true"></span><span><%= profileUser.isOnline ? 'Online' : 'Offline' %></span></p>
 				</div>
 			</div>
 			<div class="profile-actions">
