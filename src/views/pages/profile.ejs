@@ -80,13 +80,13 @@
 			</div>
 		</div>
 		<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
-		<% if (!locked && (streakInfo?.current > 0 || earnedBadges.length || isSelf)) { %>
+		<% if (!locked && (locals.streakInfo?.current > 0 || earnedBadges.length || isSelf)) { %>
 		<section class="profile-achievements" aria-label="Profile achievements">
 			<header class="profile-achievements-head">
 				<div><span class="profile-achievements-kicker">ACHIEVEMENTS</span><strong><%= earnedBadges.length %> earned</strong></div>
 				<% if (isSelf) { %><a href="/badges"><%- icon('award', { size: 14 }) %> Badge collection <span aria-hidden="true">↗</span></a><% } %>
 			</header>
-			<% if (streakInfo?.current > 0) { %><div class="profile-streak-chip"><%- icon('flame', { size: 15 }) %><span><strong><%= streakInfo.current %> days</strong> current streak</span></div><% } %>
+			<% if (streakInfo?.current > 0) { %><div class="profile-streak-chip"><%- icon('flame', { size: 15 }) %><span><strong><%= locals.streakInfo.current %> days</strong> current streak</span></div><% } %>
 			<% if (earnedBadges.length) { %><div class="profile-badge-grid" role="list" aria-label="Earned badges">
 				<% earnedBadges.slice(0, 8).forEach((badge) => { %><article class="profile-badge-tile badge-tier-<%= badge.tier %>" role="listitem" title="<%= badge.description %>">
 					<span class="profile-badge-art"><%- badgeMedal(badge, { size: 62, label: false }) %></span>
