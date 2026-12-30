@@ -19,7 +19,7 @@
 	</form>
 
 	<% if (!query) { %>
-	<div class="search-discovery-grid">
+	<div class="search-discovery-grid<%= recentSearches.length ? ' search-has-recent' : '' %>">
 		<% if (recentSearches.length) { %>
 		<section class="search-section">
 			<h2>Your recent searches <form data-soft="remove" data-soft-row=".search-section" method="post" action="/search/history/clear" style="display:inline;"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-ghost button-small">Clear</button></form></h2>
