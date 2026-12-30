@@ -207,3 +207,83 @@
   .badges-grid{gap:11px}
   .badge-card{flex-basis:208px;width:208px;min-height:270px}
 }
+
+
+/* ---- definitive one-line badge rail + oversized medal artwork ---- */
+body.dashboard-page main.badges-page .badges-section > ul.badges-grid{
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  width:100% !important;
+  max-width:100% !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  gap:20px !important;
+  padding:12px 5px 22px !important;
+  margin:0 !important;
+  list-style:none !important;
+  scrollbar-width:thin;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+body.dashboard-page main.badges-page .badges-section > ul.badges-grid > li.badge-card{
+  display:flex !important;
+  flex:0 0 270px !important;
+  width:270px !important;
+  min-width:270px !important;
+  max-width:270px !important;
+  min-height:350px !important;
+  box-sizing:border-box !important;
+  padding:26px 18px 20px !important;
+  gap:11px !important;
+  border-radius:26px !important;
+  scroll-snap-align:start;
+}
+body.dashboard-page main.badges-page .badges-section > ul.badges-grid > li.badge-card > svg.badge-medal{
+  display:block !important;
+  flex:0 0 158px !important;
+  width:158px !important;
+  height:158px !important;
+  max-width:none !important;
+  margin:8px 0 7px !important;
+  filter:drop-shadow(0 14px 17px rgba(20,24,55,.34)) !important;
+}
+body.dashboard-page main.badges-page .badge-card strong{font-size:1.12rem;line-height:1.25}
+body.dashboard-page main.badges-page .badge-card small{font-size:.84rem;min-height:42px;line-height:1.5}
+body.dashboard-page main.badges-page .badge-card.is-earned{
+  border-width:1.5px;
+  box-shadow:0 14px 34px color-mix(in srgb,var(--tier-b) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.24);
+}
+body.dashboard-page main.badges-page .badge-card.is-earned:before{width:260px;height:260px;top:-96px;opacity:1}
+body.dashboard-page main.badges-page .badge-tier-tag{font-size:.66rem;padding:6px 11px}
+body.dashboard-page main.badges-page .badge-status.is-earned{padding:6px 12px;border-radius:999px}
+body.dashboard-page main.badges-page .badges-grid::-webkit-scrollbar{height:8px}
+body.dashboard-page main.badges-page .badges-grid::-webkit-scrollbar-track{background:var(--sf-3);border-radius:99px}
+body.dashboard-page main.badges-page .badges-grid::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#27c9d2,#7965ff,#ffbd24);border-radius:99px}
+@media(max-width:700px){
+  body.dashboard-page main.badges-page .badges-section > ul.badges-grid{gap:14px !important;padding:10px 3px 18px !important}
+  body.dashboard-page main.badges-page .badges-section > ul.badges-grid > li.badge-card{flex-basis:248px !important;width:248px !important;min-width:248px !important;max-width:248px !important;min-height:330px !important;padding:23px 15px 18px !important}
+  body.dashboard-page main.badges-page .badges-section > ul.badges-grid > li.badge-card > svg.badge-medal{flex-basis:144px !important;width:144px !important;height:144px !important}
+}
+@media(max-width:390px){
+  body.dashboard-page main.badges-page .badges-section > ul.badges-grid > li.badge-card{flex-basis:232px !important;width:232px !important;min-width:232px !important;max-width:232px !important}
+}
+
+/* Hashtags sit immediately before the achievements panel on every profile. */
+.profile-hashtags{position:relative;z-index:1;margin:15px 0 0 !important}
+.profile-hashtags .hashtag-chip{
+  display:inline-flex;align-items:center;min-height:32px;padding:6px 12px;
+  border:1px solid color-mix(in srgb,var(--ac-blue) 28%,var(--bd-1));
+  border-radius:999px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ac-blue) 13%,var(--sf-2)),var(--sf-2));
+  color:var(--ac-blue);font-size:.78rem;font-weight:800;text-decoration:none;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.profile-hashtags .hashtag-chip:hover{
+  transform:translateY(-2px);
+  border-color:var(--ac-blue);
+  background:color-mix(in srgb,var(--ac-blue) 18%,var(--sf-2));
+}
