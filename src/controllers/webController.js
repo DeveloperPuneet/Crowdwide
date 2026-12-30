@@ -930,6 +930,7 @@ exports.profile = async (req, res) => {
 			...(profileUser.profilePicture ? { image: profileUser.profilePicture.startsWith('http') ? profileUser.profilePicture : `${appUrl}${profileUser.profilePicture}` } : {})
 		} : undefined,
 		profileUser: { ...profileUser, followRequests: undefined },
+		bioMentionProfiles,
 		cosmeticCatalog: require('../services/cosmeticsCatalog'),
 		activeCosmetics,
 		streakInfo: effectiveStreak(profileUser.streak, new Date(), zoneOf(profileUser)),
