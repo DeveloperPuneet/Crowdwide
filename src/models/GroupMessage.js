@@ -17,6 +17,7 @@ const groupMessageSchema = new mongoose.Schema({
   },
   sharedPost: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
   replyTo: { type: mongoose.Schema.Types.ObjectId, ref: 'GroupMessage' },
+  readBy: [{ user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, readAt: { type: Date, default: Date.now } }],
   reactions: [{ emoji: { type: String, required: true }, users: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }] }]
 }, { timestamps: true });
 
