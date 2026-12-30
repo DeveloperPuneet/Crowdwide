@@ -792,6 +792,11 @@ const PROFILE_PAGE_SIZE = 20;
 exports.profile = async (req, res) => {
 	const profileUser = await User.findById(req.params.id).select('name email bio hashtags links username profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt equippedBannerCosmetic equippedBannerCosmeticExpiresAt bannerImage privacy followRequests createdAt isVerified following profileViews wavesBalance streak badges timezone').lean();
 	if (!profileUser) return res.status(404).render('pages/not-found', { title: 'Profile not found' });
+	const bioMentionHandles = [...new Set((String(profileUser.bio || '').match(/@[A-Za-z0-9._-]{3,24}/g) || []).map((mention) => mention.slice(1).toLowerCase()))];
+	const bioMentionUsers = bioMentionHandles.length
+		? await User.find({ username: { $in: bioMentionHandles } }).select('_id username').lean()
+		: [];
+	const bioMentionProfiles = Object.fromEntries(bioMentionUsers.map((person) => [person.username, String(person._id)]));
 	const now = new Date();
 	if (profileUser.equippedAvatarCosmeticExpiresAt && new Date(profileUser.equippedAvatarCosmeticExpiresAt) <= now) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
 	if (profileUser.equippedBannerCosmeticExpiresAt && new Date(profileUser.equippedBannerCosmeticExpiresAt) <= now) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
