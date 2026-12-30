@@ -101,9 +101,29 @@
 		<% if (!locked && (profileUser.hashtags || []).length) { %><div class="hashtag-row profile-hashtags" style="margin-top: 15px;"><% profileUser.hashtags.forEach((tag) => { %><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %></a><% }) %></div><% } %>
 		<% if (!locked && (profileUser.links || []).length) { %>
 		<div class="profile-links" aria-label="External links">
-			<% profileUser.links.forEach((link) => { const linkLabel = String(link.label || '').toLowerCase(); const linkUrl = String(link.url || '').toLowerCase(); const isLinkedIn = linkLabel.includes('linkedin') || linkUrl.includes('linkedin.com'); const isGitHub = linkLabel.includes('github') || linkUrl.includes('github.com'); %>
-			<a class="profile-link-chip<%= isLinkedIn ? ' is-linkedin' : isGitHub ? ' is-github' : '' %>" href="<%= link.url %>" target="_blank" rel="noopener noreferrer nofollow">
-				<% if (isLinkedIn) { %><%- icon('linkedin', { size: 17 }) %><% } else if (isGitHub) { %><%- icon('github', { size: 17 }) %><% } else { %><%- icon('external-link', { size: 16 }) %><% } %>
+			<% profileUser.links.forEach((link) => {
+				const linkLabel = String(link.label || '').toLowerCase();
+				const linkUrl = String(link.url || '').toLowerCase();
+				const platform = [
+					{ key: 'linkedin', icon: 'linkedin', cls: 'linkedin', match: /linkedin\\.com/ },
+					{ key: 'github', icon: 'github', cls: 'github', match: /github\\.com/ },
+					{ key: 'instagram', icon: 'instagram', cls: 'instagram', match: /instagram\\.com/ },
+					{ key: 'youtube', icon: 'youtube', cls: 'youtube', match: /youtube\\.com|youtu\\.be/ },
+					{ key: 'facebook', icon: 'facebook', cls: 'facebook', match: /facebook\\.com|fb\\.com/ },
+					{ key: 'tiktok', icon: 'tiktok', cls: 'tiktok', match: /tiktok\\.com/ },
+					{ key: 'x', icon: 'twitter', cls: 'x', match: /(^|[^a-z])x\\.com|twitter\\.com/ },
+					{ key: 'reddit', icon: 'reddit', cls: 'reddit', match: /reddit\\.com/ },
+					{ key: 'discord', icon: 'discord', cls: 'discord', match: /discord\\.gg|discord\\.com/ },
+					{ key: 'telegram', icon: 'telegram', cls: 'telegram', match: /t\\.me|telegram\\.me|telegram\\.org/ },
+					{ key: 'threads', icon: 'threads', cls: 'threads', match: /threads\\.net/ },
+					{ key: 'twitch', icon: 'twitch', cls: 'twitch', match: /twitch\\.tv/ },
+					{ key: 'pinterest', icon: 'pinterest', cls: 'pinterest', match: /pinterest\\.com/ },
+					{ key: 'medium', icon: 'medium', cls: 'medium', match: /medium\\.com/ },
+					{ key: 'devto', icon: 'devto', cls: 'devto', match: /dev\\.to/ }
+				].find((item) => linkLabel.includes(item.key === 'x' ? 'twitter' : item.key) || item.match.test(linkUrl));
+			%>
+			<a class="profile-link-chip<%= platform ? ' is-' + platform.cls : '' %>" href="<%= link.url %>" target="_blank" rel="noopener noreferrer nofollow">
+				<% if (platform) { %><%- icon(platform.icon, { size: 17 }) %><% } else { %><%- icon('external-link', { size: 16 }) %><% } %>
 				<span><%= link.label %></span><%- icon('arrow-up-right', { size: 12 }) %>
 			</a><% }) %>
 		</div>
