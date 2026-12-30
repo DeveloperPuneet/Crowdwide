@@ -766,6 +766,16 @@ exports.createCommunity = async (req, res) => {
 	res.redirect('/dashboard');
 };
 
+exports.presenceHeartbeat = async (req, res) => {
+	try {
+		await LoginSession.updateOne({ sessionId: req.sessionID, user: req.session.user.id }, { $set: { lastSeenAt: new Date() } }, { upsert: true });
+		return res.json({ ok: true, at: Date.now() });
+	} catch (error) {
+		logger.warn('Presence heartbeat failed', error);
+		return res.status(503).json({ ok: false });
+	}
+};
+
 const PROFILE_PAGE_SIZE = 20;
 
 exports.profile = async (req, res) => {
@@ -775,6 +785,9 @@ exports.profile = async (req, res) => {
 	if (profileUser.equippedAvatarCosmeticExpiresAt && new Date(profileUser.equippedAvatarCosmeticExpiresAt) <= now) { profileUser.equippedAvatarCosmetic = ''; profileUser.equippedAvatarCosmeticExpiresAt = null; }
 	if (profileUser.equippedBannerCosmeticExpiresAt && new Date(profileUser.equippedBannerCosmeticExpiresAt) <= now) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
 	const viewerId = req.session.user.id;
+	const presenceCutoff = new Date(Date.now() - 90 * 1000);
+	const isOnline = await LoginSession.exists({ user: profileUser._id, lastSeenAt: { $gte: presenceCutoff } });
+	profileUser.isOnline = Boolean(isOnline);
 	const isSelf = String(profileUser._id) === String(viewerId);
 	const inventory = isSelf ? await User.findById(profileUser._id).select('ownedCosmetics').lean() : null;
 	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => (!entry.expiresAt || new Date(entry.expiresAt) > now) && require('../services/cosmeticsCatalog').some((item) => item.id === entry.cosmeticId && item.type === 'pfp'));
