@@ -100,3 +100,62 @@
   .setup-item .button { grid-column: 2 / 3; justify-self: start; }
   .setup-item .setup-dismiss { grid-column: 3 / 4; grid-row: 1; }
 }
+
+
+/* ---- vibrant badge gallery refresh ---- */
+.badge-medal{overflow:visible;filter:drop-shadow(0 8px 12px rgba(20,24,55,.25));}
+.badge-medal.is-locked{filter:grayscale(.82) saturate(.48) brightness(.82);opacity:.62;}
+:is(body[data-theme="light"],body[data-theme="pink"]) .badge-medal.is-locked{filter:grayscale(.78) saturate(.5) brightness(.94);opacity:.68;}
+.badges-page{max-width:1160px;padding-top:28px;}
+.badges-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;margin:16px 0 30px;padding:30px;border:1px solid color-mix(in srgb,#8c79ff 35%,var(--bd-1));border-radius:26px;background:radial-gradient(ellipse at 90% 10%,rgba(255,190,65,.24),transparent 32%),radial-gradient(ellipse at 70% 100%,rgba(116,87,255,.24),transparent 38%),linear-gradient(125deg,color-mix(in srgb,#5d55d9 17%,var(--sf-2)),color-mix(in srgb,#20b9c9 9%,var(--sf-2)) 58%,var(--sf-2));box-shadow:0 16px 42px rgba(28,30,75,.1);}
+.badges-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:8%;top:-145px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025);}
+.badges-hero .eyebrow{color:var(--ac-blue);font-weight:850;letter-spacing:.16em;text-transform:uppercase;}
+.badges-hero h1{font-size:clamp(2.4rem,6vw,3.35rem);font-weight:900;letter-spacing:-.055em;}
+.badges-hero h1 span{display:block;margin-top:5px;font-size:.36em;letter-spacing:0;}
+.badges-meter{height:11px;max-width:470px;margin-top:18px;background:color-mix(in srgb,var(--sf-3) 75%,#64748b);}
+.badges-meter>span{background:linear-gradient(90deg,#28c7d8,#6b68ff 52%,#ffb52e);box-shadow:0 0 14px rgba(111,103,255,.5);}
+.badges-streak{font-size:.86rem;}
+.badges-streak svg{color:#ff8a35;}
+.badges-recent{align-items:center;justify-content:flex-end;gap:0;}
+.badges-recent .badge-medal{width:82px;height:82px;margin-left:-8px;transform:rotate(var(--tilt,0deg));}
+.badges-recent .badge-medal:nth-child(2n){--tilt:7deg;transform:rotate(7deg) translateY(-5px);}
+.badges-recent .badge-medal:nth-child(3n){--tilt:-6deg;transform:rotate(-6deg) translateY(3px);}
+.badges-next h2,.badges-section h2{font-size:1.25rem;font-weight:850;letter-spacing:-.025em;}
+.badges-next-grid{gap:14px;}
+.badge-next-card{position:relative;overflow:hidden;min-height:116px;padding:16px;border-radius:19px;background:linear-gradient(120deg,color-mix(in srgb,#6e73ff 8%,var(--sf-2)),var(--sf-2) 58%);border-color:color-mix(in srgb,#6e73ff 22%,var(--bd-1));}
+.badge-next-card:after{content:"";position:absolute;right:-25px;bottom:-52px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#7b72ff 13%,transparent),transparent 70%);pointer-events:none;}
+.badge-next-card>.badge-medal{width:68px;height:68px;}
+.badge-next-card strong{font-size:1rem;}
+.badge-next-card .badge-bar{height:7px;margin-top:5px;}
+.badges-section{margin-bottom:40px;}
+.badges-section>header{align-items:center;margin-bottom:16px;padding:0 0 13px;border-bottom:1px solid color-mix(in srgb,var(--ac-blue) 20%,var(--bd-1));}
+.badges-section>header h2{display:flex;align-items:center;gap:9px;}
+.badges-section>header h2:before{content:"";width:5px;height:23px;border-radius:9px;background:linear-gradient(#32c6d5,#7965ff);}
+.badges-section>header p{font-size:.84rem;}
+.badges-section-count{padding:5px 12px;border:1px solid var(--bd-1);border-radius:999px;background:var(--sf-2);font-weight:800;font-variant-numeric:tabular-nums;}
+.badges-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px;}
+.badge-card{--tier-a:#f07836;--tier-b:#a83225;position:relative;isolation:isolate;overflow:hidden;min-height:250px;gap:9px;padding:24px 15px 16px;border:1px solid color-mix(in srgb,var(--tier-a) 30%,var(--bd-1));border-radius:21px;background:linear-gradient(155deg,color-mix(in srgb,var(--tier-a) 10%,var(--sf-2)),var(--sf-2) 54%);box-shadow:0 5px 18px rgba(25,32,65,.055);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;}
+.badge-card:before{content:"";position:absolute;z-index:-1;top:-68px;left:50%;width:190px;height:190px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tier-a) 22%,transparent),transparent 68%);opacity:.8;}
+.badge-card:after{content:"";position:absolute;z-index:-1;right:-28px;bottom:-50px;width:120px;height:120px;border:1px solid color-mix(in srgb,var(--tier-a) 14%,transparent);border-radius:50%;box-shadow:0 0 0 15px color-mix(in srgb,var(--tier-a) 3%,transparent),0 0 0 30px color-mix(in srgb,var(--tier-a) 2%,transparent);}
+.badge-card.badge-tier-bronze{--tier-a:#f07836;--tier-b:#a83225;}
+.badge-card.badge-tier-silver{--tier-a:#8bb8e8;--tier-b:#5366a8;}
+.badge-card.badge-tier-gold{--tier-a:#ffbd24;--tier-b:#e46a13;}
+.badge-card.badge-tier-platinum{--tier-a:#27c9d2;--tier-b:#3855c7;}
+.badge-card.badge-tier-special{--tier-a:#c14dff;--tier-b:#465bff;}
+.badge-card.is-earned{border-color:color-mix(in srgb,var(--tier-a) 58%,var(--bd-1));background:linear-gradient(155deg,color-mix(in srgb,var(--tier-a) 17%,var(--sf-2)),color-mix(in srgb,var(--tier-b) 7%,var(--sf-2)) 58%,var(--sf-2));box-shadow:0 9px 25px color-mix(in srgb,var(--tier-b) 12%,transparent);}
+.badge-card.is-earned:hover{transform:translateY(-5px);border-color:var(--tier-a);box-shadow:0 16px 32px color-mix(in srgb,var(--tier-b) 20%,transparent);}
+.badge-card>.badge-medal{width:88px;height:88px;margin:5px 0 2px;}
+.badge-card strong{max-width:100%;font-size:1rem;font-weight:850;letter-spacing:-.015em;}
+.badge-card small{max-width:245px;min-height:34px;font-size:.78rem;line-height:1.45;}
+.badge-card .badge-bar{height:7px;margin-top:auto;background:var(--sf-3);}
+.badge-card .badge-bar>span{background:linear-gradient(90deg,var(--tier-a),var(--tier-b));}
+.badge-status{font-size:.73rem;}
+.badge-status.is-earned{color:var(--tier-b);font-weight:850;}
+.badge-tier-tag{top:12px;right:12px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--tier-a) 35%,transparent);background:color-mix(in srgb,var(--tier-a) 13%,var(--sf-2));color:var(--tx-hi);font-size:.6rem;letter-spacing:.09em;}
+.badge-card.badge-tier-special.is-earned .badge-tier-tag{border:0;background:linear-gradient(100deg,#ffb3e1,#c14dff 55%,#33c3ff);color:#211039;}
+.badge-card.is-locked{background:linear-gradient(155deg,color-mix(in srgb,var(--sf-3) 65%,var(--sf-2)),var(--sf-2));border-style:dashed;border-color:var(--bd-1);box-shadow:none;}
+.badge-card.is-locked:before{opacity:.18;}
+.badge-card.is-locked .badge-tier-tag{opacity:.75;}
+@media(prefers-reduced-motion:no-preference){.badge-card.is-earned:hover>.badge-medal{transform:translateY(-4px) rotate(-4deg) scale(1.04);}}
+@media(max-width:700px){.badges-hero{padding:22px 18px;}.badges-recent{justify-content:flex-start;}.badges-recent .badge-medal{width:66px;height:66px;}.badges-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.badge-card{min-height:235px;padding:21px 10px 14px;}.badge-card>.badge-medal{width:78px;height:78px;}}
+@media(max-width:390px){.badges-grid{grid-template-columns:1fr;}.badge-card{min-height:220px;}}
