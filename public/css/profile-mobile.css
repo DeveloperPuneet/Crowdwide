@@ -113,36 +113,12 @@
     font-size: 11px;
   }
 
-  /* Streak gets a clear heading row; medals sit in a consistent 4-column gallery. */
-  body.dashboard-page main.community-detail .profile-badges {
-    display: grid !important;
-    grid-template-columns: repeat(4, 46px);
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px 4px !important;
-    width: 100%;
-    min-width: 0;
-    margin: 18px 0 0 !important;
-  }
-  body.dashboard-page main.community-detail .profile-badges .streak-chip:first-child {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin: 0 !important;
-  }
-  body.dashboard-page main.community-detail .profile-medal {
-    display: grid;
-    place-items: center;
-    flex: none !important;
-    width: 46px !important;
-    height: 46px !important;
-    min-width: 46px;
-  }
-  body.dashboard-page main.community-detail .profile-badges > .streak-chip:not(:first-child),
-  body.dashboard-page main.community-detail .profile-badges > .badge-chip {
-    justify-self: start;
-    white-space: nowrap;
-  }
-
+  /* Achievements use a compact, even badge grid on small screens. */
+  body.dashboard-page main.community-detail .profile-achievements { margin-top:18px !important; }
+  body.dashboard-page main.community-detail .profile-badge-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  body.dashboard-page main.community-detail .profile-badge-tile { min-height:116px; padding:7px 4px; }
+  body.dashboard-page main.community-detail .profile-badge-art { width:58px; height:58px; }
+  body.dashboard-page main.community-detail .profile-badge-art .badge-medal { width:54px; height:54px; }
   body.dashboard-page main.community-detail .profile-bio {
     max-width: none;
     margin: 18px 0 0 !important;
@@ -198,5 +174,5 @@
   body.dashboard-page main.community-detail .profile-hero { padding-inline: 11px !important; }
   body.dashboard-page main.community-detail .profile-identity { gap: 10px !important; }
   body.dashboard-page main.community-detail .profile-actions { gap: 6px !important; }
-  body.dashboard-page main.community-detail .profile-badges { grid-template-columns: repeat(4, 46px); }
+  body.dashboard-page main.community-detail .profile-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
