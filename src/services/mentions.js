@@ -131,7 +131,20 @@ function extractFencedCode(text) {
 }
 
 function renderRichBody(text = '') {
-  const { text: withoutCode, blocks: codeBlocks } = extractFencedCode(text);
+  const gifBlocks = [];
+  const source = String(text).replace(/\[\[cw-gif:([^\]]+)\]\]/g, (token, encodedUrl) => {
+    let url;
+    try { url = decodeURIComponent(encodedUrl); } catch { return ''; }
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:' || !/(^|\.)giphy\.com$/i.test(parsed.hostname)) return '';
+    } catch { return ''; }
+    const safeUrl = url.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
+    const placeholder = 'CROWDWIDE_INLINE_GIF_' + gifBlocks.length + '_TOKEN';
+    gifBlocks.push({ placeholder, html: '<img class="post-inline-gif" src="' + safeUrl + '" alt="GIF" loading="lazy" decoding="async">' });
+    return placeholder;
+  });
+  const { text: withoutCode, blocks: codeBlocks } = extractFencedCode(source);
   const linked = renderMentions(withoutCode);
   const contentBlocks = linked.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
   if (!contentBlocks.length) return '';
@@ -148,7 +161,7 @@ function renderRichBody(text = '') {
       return `<h${level}>${applyInlineFormatting(headingMatch[2])}</h${level}>`;
     }
     return `<p>${lines.map(applyInlineFormatting).join('<br>')}</p>`;
-  }).join('');
+  }).join('').replace(/CROWDWIDE_INLINE_GIF_(\\d+)_TOKEN/g, (placeholder) => gifBlocks.find((gif) => gif.placeholder === placeholder)?.html || '');
 }
 
 async function notifyMentionedUsers(text, actorId, postId, communityId, message = 'mentioned you in a post.', options = {}) {
