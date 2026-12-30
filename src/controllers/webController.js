@@ -768,7 +768,7 @@ exports.createCommunity = async (req, res) => {
 
 exports.presenceStatus = async (req, res) => {
 	try {
-		if (!/^[a-f\\d]{24}$/i.test(String(req.params.id || ''))) return res.status(404).json({ online: false });
+		if (!/^[a-f\d]{24}$/i.test(String(req.params.id || ''))) return res.status(404).json({ online: false });
 		const online = await LoginSession.exists({ user: req.params.id, lastSeenAt: { $gte: new Date(Date.now() - 90 * 1000) } });
 		return res.json({ online: Boolean(online) });
 	} catch (error) {
