@@ -1,6 +1,6 @@
 <%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
 <%- include('../partials/app-nav', { active: 'messages', currentUser }) %>
-<main class="conversations-page messages-modern">
+<main class="conversations-page messages-modern chat-inbox-layout">
 	<a class="back-link" href="/dashboard">← Back to feed</a>
 	<header class="conversations-hero">
 		<p class="eyebrow"><%- icon('message-circle', { size: 13 }) %> Messages and groups</p>
@@ -46,13 +46,30 @@
 		<% }) %>
 		<p class="filter-empty" data-filter-empty hidden>No chats match that search.</p>
 	</section>
+	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span>💬</span><h2>Your conversations</h2><p>Select a chat to open it here.</p></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
+<style>
+.chat-inbox-layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:22px;align-items:start;min-height:calc(100vh - 110px)}
+.chat-inbox-layout>.back-link,.chat-inbox-layout>.conversations-hero,.chat-inbox-layout>.request-inbox-link,.chat-inbox-layout>.create-group-panel{grid-column:1}
+.chat-inbox-layout>.chat-list-tools,.chat-inbox-layout>.chat-thread-list{grid-column:1}
+.chat-inbox-layout>.chat-inbox-preview{grid-column:2;grid-row:1 / span 5;position:sticky;top:12px;height:calc(100vh - 130px);min-height:520px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--sf-1)}
+.chat-inbox-preview iframe{width:100%;height:100%;border:0;background:var(--bg)}
+.chat-inbox-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--tx-muted)}
+.chat-inbox-placeholder span{font-size:42px}.chat-inbox-placeholder h2{color:var(--tx-hi);margin:12px 0 4px}.chat-inbox-preview.has-chat .chat-inbox-placeholder{display:none}
+.chat-thread-row{cursor:pointer}.chat-thread-row.is-preview-active{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+@media(max-width:850px){.chat-inbox-layout{display:block;min-height:0}.chat-inbox-layout>.chat-inbox-preview{display:none}}
+</style>
 <script>
 (function () {
 	var input = document.querySelector('[data-filter-input]');
 	var list = document.querySelector('[data-filter-list]');
 	if (!list) return;
 	var rows = Array.prototype.slice.call(list.querySelectorAll('[data-chat-kind]'));
+	var preview = document.querySelector('.chat-inbox-preview');
+	var frame = preview && preview.querySelector('iframe');
+	var desktopPreview = function () { return window.matchMedia('(min-width: 851px)').matches; };
+	rows.forEach(function (row) { row.addEventListener('click', function (event) { if (!desktopPreview() || !frame) return; event.preventDefault(); frame.src = row.href; preview.classList.add('has-chat'); rows.forEach(function (item) { item.classList.toggle('is-preview-active', item === row); }); }); });
+	if (frame) frame.addEventListener('load', function () { try { if (frame.contentWindow.location.pathname === '/messages') { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); } } catch (_) {} });
 	var emptyNote = list.querySelector('[data-filter-empty]');
 	var filter = '<%= tab %>';
 	function update() {
