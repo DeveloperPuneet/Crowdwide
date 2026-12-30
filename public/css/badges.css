@@ -159,3 +159,51 @@
 @media(prefers-reduced-motion:no-preference){.badge-card.is-earned:hover>.badge-medal{transform:translateY(-4px) rotate(-4deg) scale(1.04);}}
 @media(max-width:700px){.badges-hero{padding:22px 18px;}.badges-recent{justify-content:flex-start;}.badges-recent .badge-medal{width:66px;height:66px;}.badges-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.badge-card{min-height:235px;padding:21px 10px 14px;}.badge-card>.badge-medal{width:78px;height:78px;}}
 @media(max-width:390px){.badges-grid{grid-template-columns:1fr;}.badge-card{min-height:220px;}}
+
+/* ---- single-line, larger achievement rail + premium medal scale ---- */
+.badges-grid{
+  display:flex;
+  flex-flow:row nowrap;
+  gap:18px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px 3px 18px;
+  margin:0;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--ac-blue) 48%,var(--bd-1)) transparent;
+  overscroll-behavior-inline:contain;
+}
+.badges-grid::-webkit-scrollbar{height:7px}
+.badges-grid::-webkit-scrollbar-track{background:var(--sf-3);border-radius:99px}
+.badges-grid::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac-blue) 48%,var(--bd-1));border-radius:99px}
+.badge-card{
+  flex:0 0 232px;
+  width:232px;
+  min-height:292px;
+  padding:22px 16px 18px;
+  scroll-snap-align:start;
+  border-radius:23px;
+}
+.badge-card>.badge-medal{
+  width:116px;
+  height:116px;
+  margin:4px 0 5px;
+  filter:drop-shadow(0 10px 12px rgba(20,24,55,.27));
+}
+.badge-card strong{font-size:1.04rem}
+.badge-card small{min-height:40px;font-size:.8rem}
+.badge-card.is-earned{box-shadow:0 10px 28px color-mix(in srgb,var(--tier-b) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+.badge-card.is-earned:before{top:-80px;width:220px;height:220px;opacity:1}
+.badge-card.is-earned .badge-medal{filter:drop-shadow(0 11px 13px color-mix(in srgb,var(--tier-b) 30%,transparent))}
+.badge-tier-tag{font-size:.62rem;padding:5px 10px}
+.badge-status.is-earned{padding:5px 10px;border:1px solid color-mix(in srgb,var(--tier-a) 32%,transparent);border-radius:999px;background:color-mix(in srgb,var(--tier-a) 12%,var(--sf-2))}
+@media(max-width:700px){
+  .badges-grid{gap:13px;padding-bottom:15px}
+  .badge-card{flex-basis:218px;width:218px;min-height:278px;padding:20px 13px 16px}
+  .badge-card>.badge-medal{width:108px;height:108px}
+}
+@media(max-width:390px){
+  .badges-grid{gap:11px}
+  .badge-card{flex-basis:208px;width:208px;min-height:270px}
+}
