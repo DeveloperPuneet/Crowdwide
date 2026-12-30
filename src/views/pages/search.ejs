@@ -89,5 +89,30 @@
 	<% } %>
 	<% } %>
 </main>
+<script>
+(() => {
+  const grid = document.querySelector('.search-discovery-grid');
+  if (!grid) return;
+  const hasRecent = grid.classList.contains('search-has-recent');
+  const update = () => {
+    const width = grid.getBoundingClientRect().width;
+    let layout = 'single';
+    if (hasRecent) {
+      if (width >= 960) layout = 'three';
+      else if (width >= 620) layout = 'two';
+    } else if (width >= 620) {
+      layout = 'two';
+    }
+    grid.dataset.discoveryLayout = layout;
+  };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(update);
+    observer.observe(grid);
+  } else {
+    window.addEventListener('resize', update, { passive: true });
+  }
+  update();
+})();
+</script>
 <%- include('../partials/app-footer') %>
 <%- include('../partials/foot') %>
