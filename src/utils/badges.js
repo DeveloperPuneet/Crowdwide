@@ -179,8 +179,9 @@ function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}
       <circle cx="48" cy="43" r="25.5" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="1.25"/>
       <circle cx="48" cy="43" r="22.5" fill="none" stroke="${light}" stroke-opacity=".8" stroke-width="1"/>
       <path d="M25 27Q48 10 71 27Q61 18 48 19Q35 18 25 27Z" fill="url(#${id}shine)"/>
-      <circle cx="48" cy="43" r="17.5" fill="#101832" fill-opacity=".24" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/>
-      <g transform="translate(29 24) scale(1.58)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
+      <circle cx="48" cy="43" r="21.5" fill="#101832" fill-opacity=".42" stroke="#fff" stroke-opacity=".55" stroke-width="1.25"/>
+      <circle cx="48" cy="43" r="18.5" fill="none" stroke="${light}" stroke-opacity=".75" stroke-width="1.1"/>
+      <g transform="translate(25 20) scale(1.92)" fill="none" stroke="#fff" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
       ${badge.tier === 'special' ? '<path d="M48 2l3.5 9.5 9.5 3.5-9.5 3.5L48 28l-3.5-9.5L35 15l9.5-3.5Z" fill="#fff4a8" stroke="#fff" stroke-width="1.2"/>' : ''}
       ${bottom}
     </g></svg>`;
