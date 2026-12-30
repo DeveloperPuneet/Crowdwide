@@ -268,12 +268,13 @@ exports.dmPoll = async (req, res) => {
     const after = isObjectId(req.query.after) ? req.query.after : null;
     const before = isObjectId(req.query.before) ? req.query.before : null;
     const { rows, hasMore } = await pageOfMessages(Message, dmFilter(userId, person._id), { after, before });
+    await Message.updateMany({ sender: person._id, recipient: userId, deliveredAt: null }, { deliveredAt: new Date() });
     if (after && rows.some((row) => String(row.sender?._id) === String(person._id))) {
       await Message.updateMany({ sender: person._id, recipient: userId, readAt: null }, { readAt: new Date() });
     }
     await attachPostPreviews(rows, userId);
-    const receipts = await Message.find({ sender: userId, recipient: person._id, readAt: { $ne: null } }).sort({ _id: -1 }).limit(100).select('_id readAt').lean();
-    res.json({ messages: await renderMessages(res, rows, { group: false, viewerId: userId, reportBaseUrl: `/messages/${person._id}` }), receipts: receipts.map((item) => String(item._id)), hasMore });
+    const receipts = await Message.find({ sender: userId, recipient: person._id, $or: [{ deliveredAt: { $ne: null } }, { readAt: { $ne: null } }] }).sort({ _id: -1 }).limit(100).select('_id deliveredAt readAt').lean();
+    res.json({ messages: await renderMessages(res, rows, { group: false, viewerId: userId, reportBaseUrl: `/messages/${person._id}` }), receipts: receipts.map((item) => ({ id: String(item._id), read: Boolean(item.readAt), delivered: Boolean(item.deliveredAt) })), hasMore });
   } catch (error) {
     logger.error('Polling direct messages failed', error);
     res.status(500).json({ messages: [], error: 'Could not load messages.' });
@@ -489,9 +490,10 @@ exports.groupPoll = async (req, res) => {
     const after = isObjectId(req.query.after) ? req.query.after : null;
     const before = isObjectId(req.query.before) ? req.query.before : null;
     const { rows, hasMore } = await pageOfMessages(GroupMessage, { group: group._id }, { after, before });
+    await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, deliveredTo: { $ne: userId } }, { $addToSet: { deliveredTo: userId } });
     await GroupMessage.updateMany({ group: group._id, sender: { $ne: userId }, 'readBy.user': { $ne: userId } }, { $push: { readBy: { user: userId, readAt: new Date() } } });
-    const receiptRows = await GroupMessage.find({ group: group._id, sender: userId, 'readBy.0': { $exists: true } }).select('_id readBy').lean();
-    const receipts = receiptRows.map((item) => ({ id: String(item._id), count: item.readBy.length }));
+    const receiptRows = await GroupMessage.find({ group: group._id, sender: userId, $or: [{ 'deliveredTo.0': { $exists: true } }, { 'readBy.0': { $exists: true } }] }).select('_id deliveredTo readBy').lean();
+    const receipts = receiptRows.map((item) => ({ id: String(item._id), delivered: item.deliveredTo.length, read: item.readBy.length }));
     await attachPostPreviews(rows, userId);
     res.json({ messages: await renderMessages(res, rows, { group: true, viewerId: userId, groupId: String(group._id), reportBaseUrl: `/groups/${group._id}` }), receipts, hasMore });
   } catch (error) {
