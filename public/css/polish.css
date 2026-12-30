@@ -545,3 +545,17 @@ body .notifications-modern .notification-unread .notification-toggle .notificati
   .notification-toggle { width: 46px; }
 }
 @media (hover: none) { body .notifications-modern .notification-item:hover { transform: none; } }
+
+/* Notification activity badges: keep the actor avatar and add a clear Instagram-style action marker. */
+body .notifications-modern .notification-avatars { position: relative; overflow: visible; }
+body .notifications-modern .notification-type-icon {
+  position: absolute; z-index: 3; right: -5px; bottom: -4px;
+  display: grid; place-items: center; width: 23px; height: 23px;
+  border: 2px solid var(--panel); border-radius: 7px;
+  background: #e13045; color: #fff;
+  box-shadow: 0 2px 7px rgba(0,0,0,.22);
+}
+body .notifications-modern .notification-type-icon svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.5; }
+body .notifications-modern .notification-type-follow { border-radius: 7px; }
+body .notifications-modern .notification-type-like svg { fill: #fff; }
+body .notifications-modern .notification-type-comment svg { fill: none; }
