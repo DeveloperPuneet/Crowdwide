@@ -23,6 +23,7 @@ const passwordGate = require('./middleware/passwordGate');
 const { sanitizeInput } = require('./middleware/sanitize');
 const { sessionSecret } = require('./utils/secrets');
 const { badgeMedal } = require('./utils/badges');
+const { bannerDecor } = require('./utils/bannerDecor');
 const { stagingMiddleware } = require('./services/environment');
 const { alertOnCriticalError } = require('./services/alerting');
 const User = require('./models/User');
@@ -170,6 +171,7 @@ function createApp({ port = process.env.PORT || 3000 } = {}) {
       res.locals.renderRichBody = renderRichBody;
       res.locals.icon = icon;
       res.locals.badgeMedal = badgeMedal;
+      res.locals.bannerDecor = bannerDecor;
       res.locals.asset = assets.asset;
       res.locals.cssBundles = assets.cssBundleUrls();
       res.locals.gaMeasurementId = process.env.GA_MEASUREMENT_ID || 'G-VW1V8S9J0V';

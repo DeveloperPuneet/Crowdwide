@@ -1752,7 +1752,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
   const min = filters.querySelector('[data-store-min]');
   const max = filters.querySelector('[data-store-max]');
   const count = document.querySelector('[data-store-count]');
-  const products = [...grid.querySelectorAll('[data-store-product]')];
+  const products = [...document.querySelectorAll('[data-store-product]')];
   const apply = () => {
     const kind = category?.value || 'all';
     const low = min?.value === '' ? 0 : Math.max(0, Number(min.value));
@@ -1764,6 +1764,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
       product.hidden = !show;
       if (show) visible += 1;
     });
+    document.querySelectorAll('[data-store-section]').forEach((section) => { section.hidden = !section.querySelector('[data-store-product]:not([hidden])'); });
     if (count) count.textContent = visible + ' of ' + products.length + ' decorations shown · price range uses the 1-month Waves price';
   };
   [category, min, max].forEach((control) => control?.addEventListener('input', apply));
@@ -1813,7 +1814,7 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     if (!snapshot.count) {
       const empty = make('div', 'store-cart-empty');
       empty.dataset.storeCartEmpty = '';
-      empty.append(make('span', '', '🛍️'), make('strong', '', 'Your cart is waiting'), make('p', '', 'Add a companion or a banner effect to get started.'));
+      empty.append(make('span', '', '🛍️'), make('strong', '', 'Your cart is waiting'), make('p', '', 'Add a decoration to get started.'));
       content.append(empty);
       return;
     }
@@ -1923,11 +1924,16 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
         avatarCard?.classList.add('is-equipped'); bannerCard?.classList.add('is-equipped');
         if (button) button.textContent = 'Applied ✓';
       } else if (form.action.endsWith('/equip')) {
-        const card = form.closest('[data-store-product]');
-        root.querySelectorAll('.store-product.is-equipped').forEach((node) => node.classList.remove('is-equipped'));
-        card?.classList.add('is-equipped');
+        // An avatar frame and banner decor can be worn together, so only reset cards of the same kind.
+        const id = form.querySelector('input[name="cosmeticId"]')?.value || '';
+        const card = root.querySelector('[data-store-product][data-store-id="' + CSS.escape(id) + '"]');
+        const type = card?.dataset.storeType;
+        root.querySelectorAll('.store-product[data-store-type="' + type + '"]').forEach((node) => {
+          node.classList.toggle('is-equipped', node === card);
+          const other = node.querySelector('form[action="/store/equip"] button');
+          if (other && other !== button) other.textContent = 'Apply on my profile';
+        });
         if (button) button.textContent = 'Applied ✓';
-        root.querySelectorAll('.store-product form[action="/store/equip"] button').forEach((node) => { if (node !== button) node.textContent = 'Apply on my profile'; });
       }
     } catch (error) {
       if (isAddToCart && previousCart) updateCart(previousCart);

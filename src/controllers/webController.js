@@ -816,7 +816,7 @@ exports.profile = async (req, res) => {
 	if (profileUser.equippedBannerCosmeticExpiresAt && new Date(profileUser.equippedBannerCosmeticExpiresAt) <= now) { profileUser.equippedBannerCosmetic = ''; profileUser.equippedBannerCosmeticExpiresAt = null; }
 	profileUser.isOnline = Boolean(isOnline);
 	if (updatedProfile) profileUser.profileViews = updatedProfile.profileViews;
-	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => (!entry.expiresAt || new Date(entry.expiresAt) > now) && require('../services/cosmeticsCatalog').some((item) => item.id === entry.cosmeticId && item.type === 'pfp'));
+	const activeCosmetics = (inventory?.ownedCosmetics || []).filter((entry) => (!entry.expiresAt || new Date(entry.expiresAt) > now) && require('../services/cosmeticsCatalog').some((item) => item.id === entry.cosmeticId));
 	const locked = !canSeeProfileDetails({ profileUser, viewerId, viewerFollowing: viewerAccess?.following || [], viewerRole: viewerAccess?.role });
 	let tab = ['posts', 'activity', 'likes', 'comments', 'saved', 'stats'].includes(req.query.tab) ? req.query.tab : 'posts';
 	if (!isSelf && (tab === 'saved' || tab === 'stats')) tab = 'posts';

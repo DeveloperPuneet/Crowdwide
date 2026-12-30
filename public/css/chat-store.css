@@ -194,3 +194,22 @@ body.dashboard-page main.store-v2 .store-owned-list{display:grid;grid-template-c
   body.chat-page .chat-back,body.chat-page .chat-header .chat-header-action{width:32px;height:38px}
   body.chat-page .chat-header .chat-title{flex:1 1 0;min-width:0}
 }
+
+/* ================= banner decor ================= */
+.banner-decor{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;border-radius:inherit}
+.banner-decor .bd-piece{position:absolute;top:0;width:43%;height:100%;filter:drop-shadow(0 2px 5px rgba(4,6,20,.55))}
+.banner-decor .bd-left{left:0}
+.banner-decor .bd-right{right:0}
+.banner-decor .bd-crest{left:41%;width:18%;height:27%}
+body .profile-banner.has-decor{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#1c2350,#11142b 55%,#241844)}
+body .profile-banner.has-decor>img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
+.decor-stage,body.dashboard-page main.store-v2 .store-banner-stage{position:relative;isolation:isolate;box-sizing:border-box;width:100%;height:auto;aspect-ratio:16/5;overflow:hidden;border-radius:12px;background:linear-gradient(125deg,#27316a,#141834 55%,#33215e)}
+.decor-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+body.dashboard-page main.store-v2 .store-products.store-products-banner{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+body.dashboard-page main.store-v2 .store-products-banner .store-product-preview,body.dashboard-page main.store-v2 .store-inventory-preview:has(.store-banner-stage){min-height:0;padding:10px}
+body.dashboard-page main.store-v2 .store-product-section[hidden]{display:none}
+body.dashboard-page main.store-v2 .store-owned-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+body.dashboard-page main.store-v2 .store-inventory-card{display:flex;flex-direction:column;min-width:0}
+body.dashboard-page main.store-v2 .store-inventory-preview{width:100%;box-sizing:border-box;min-height:168px;border-right:0}
+body.dashboard-page main.store-v2 .store-inventory-preview .store-banner-stage{height:auto}
+body.dashboard-page main.store-v2 .store-inventory-preview:has(.store-banner-stage){display:flex;align-items:center;min-height:168px}

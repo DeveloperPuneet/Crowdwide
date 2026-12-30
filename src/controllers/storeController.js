@@ -36,7 +36,7 @@ exports.store = async (req, res) => {
     return item ? { key: String(index), item, months: Number(line.months), price: itemPrice(item, Number(line.months), settings.cosmeticPricing, settings.cosmeticItemPricing) } : null;
   }).filter(Boolean);
   const cartTotal = cart.reduce((sum, line) => sum + line.price, 0);
-  const activeCosmetics = (user.ownedCosmetics || []).filter((entry) => isActive(entry) && itemById(entry.cosmeticId)?.type === 'pfp');
+  const activeCosmetics = (user.ownedCosmetics || []).filter((entry) => isActive(entry) && itemById(entry.cosmeticId));
   const candidate = req.query.acquired ? itemById(req.query.acquired) : null;
   const acquired = candidate && activeCosmetics.some((entry) => entry.cosmeticId === candidate.id) ? candidate : null;
   const giftCandidate = req.query.gift ? itemById(req.query.gift) : null;
@@ -265,14 +265,25 @@ exports.equip = async (req, res) => {
 };
 
 
-exports.equipAll = async (req,res) => {
-  const user=await User.findById(req.session.user.id).select('ownedCosmetics').lean();
-  const avatar=(user?.ownedCosmetics||[]).filter(isActive).map(entry=>({entry,item:itemById(entry.cosmeticId)})).filter(x=>x.item?.type==='pfp').sort((a,b)=>new Date(b.entry.acquiredAt||0)-new Date(a.entry.acquiredAt||0))[0];
-  if(!avatar){const message='You do not have any active PFP decorations to apply.';return sendStoreJson(req,res,400,{ok:false,message})||res.redirect('/store');}
-  await User.updateOne({_id:req.session.user.id},{$set:{equippedAvatarCosmetic:avatar.item.id,equippedAvatarCosmeticExpiresAt:avatar.entry.expiresAt||null,equippedBannerCosmetic:'',equippedBannerCosmeticExpiresAt:null}});
-  const message='Your latest PFP decoration has been applied.';
-  req.session.flash={type:'success',message};
-  return sendStoreJson(req,res,200,{ok:true,message,avatarId:avatar.item.id})||res.redirect('/store');
+exports.equipAll = async (req, res) => {
+  const user = await User.findById(req.session.user.id).select('ownedCosmetics').lean();
+  // The newest active decoration of each kind; a kind the member does not own is left as it is.
+  const newest = (type) => (user?.ownedCosmetics || []).filter(isActive)
+    .map((entry) => ({ entry, item: itemById(entry.cosmeticId) })).filter((x) => x.item?.type === type)
+    .sort((a, b) => new Date(b.entry.acquiredAt || 0) - new Date(a.entry.acquiredAt || 0))[0];
+  const avatar = newest('pfp');
+  const banner = newest('banner');
+  if (!avatar && !banner) {
+    const message = 'You do not have any active decorations to apply.';
+    return sendStoreJson(req, res, 400, { ok: false, message }) || res.redirect('/store');
+  }
+  const updates = {};
+  if (avatar) Object.assign(updates, { equippedAvatarCosmetic: avatar.item.id, equippedAvatarCosmeticExpiresAt: avatar.entry.expiresAt || null });
+  if (banner) Object.assign(updates, { equippedBannerCosmetic: banner.item.id, equippedBannerCosmeticExpiresAt: banner.entry.expiresAt || null });
+  await User.updateOne({ _id: req.session.user.id }, { $set: updates });
+  const message = 'Your latest decorations have been applied.';
+  req.session.flash = { type: 'success', message };
+  return sendStoreJson(req, res, 200, { ok: true, message, avatarId: avatar?.item.id, bannerId: banner?.item.id }) || res.redirect('/store');
 };
 
 exports.unequip = async (req, res) => {

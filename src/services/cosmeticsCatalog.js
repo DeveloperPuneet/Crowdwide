@@ -1,4 +1,4 @@
-// Premium PFP decorations with distinct animated edge treatments. Banner cosmetics have been retired.
+// Premium PFP decorations with distinct animated edge treatments. Banner decor (type banner) is still artwork drawn by utils/bannerDecor.
 module.exports = [
   { id: 'cloud-nine', name: 'Cloud Nine', type: 'pfp', effect: 'cloud-nine', description: 'Pearl-soft clouds, floating charms and a gentle drifting halo.', rarity: 'Rare' },
   { id: 'velvet-nocturne', name: 'Velvet Nocturne', type: 'pfp', effect: 'velvet-nocturne', description: 'Midnight lace, a silver crescent and delicate starlit details.', rarity: 'Mythic' },
@@ -14,4 +14,12 @@ module.exports = [
   { id: 'solar-crown', name: 'Comet Trail', type: 'pfp', effect: 'solar-crown', description: 'Sleek comet streaks, tiny starbursts and a fine celestial edge orbit.', rarity: 'Legendary' },
   { id: 'emerald-crest', name: 'Crystal Prism', type: 'pfp', effect: 'emerald-crest', description: 'Floating iridescent crystal accents frame the portrait with a clean prismatic glow.', rarity: 'Epic' },
   { id: 'deep-sea', name: 'Deep Sea', type: 'pfp', effect: 'deep-sea', description: 'Flowing aqua currents, tiny bubbles and a mysterious oceanic glow.', rarity: 'Rare' },
+  { id: 'titan-frame', name: 'Titan Frame', type: 'banner', effect: 'titan-frame', description: 'Armoured HUD plating, glowing seams and a reactor core locked into the corners.', rarity: 'Rare' },
+  { id: 'neon-district', name: 'Neon District', type: 'banner', effect: 'neon-district', description: 'A lit night skyline, a retro sunset and a flying car along the edges.', rarity: 'Rare' },
+  { id: 'crystal-bastion', name: 'Crystal Bastion', type: 'banner', effect: 'crystal-bastion', description: 'Faceted amethyst and ice clusters growing in from opposite corners.', rarity: 'Epic' },
+  { id: 'sakura-branch', name: 'Sakura Moon', type: 'banner', effect: 'sakura-branch', description: 'An ink-dark blossom branch with a crimson moon rising in the corner.', rarity: 'Epic' },
+  { id: 'phoenix-plume', name: 'Phoenix Plume', type: 'banner', effect: 'phoenix-plume', description: 'A fiery wing fan on one side, flame-eyed tail feathers on the other.', rarity: 'Legendary' },
+  { id: 'royal-deco', name: 'Royal Deco', type: 'banner', effect: 'royal-deco', description: 'Gilded sunburst corners, hanging jewels and a small crown crest.', rarity: 'Legendary' },
+  { id: 'astral-voyager', name: 'Astral Voyager', type: 'banner', effect: 'astral-voyager', description: 'A ringed giant, a star chart and a little rocket on its way.', rarity: 'Mythic' },
+  { id: 'arcane-sigil', name: 'Arcane Sigil', type: 'banner', effect: 'arcane-sigil', description: 'A half-summoned rune circle and floating carved stones.', rarity: 'Mythic' },
 ];

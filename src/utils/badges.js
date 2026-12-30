@@ -119,12 +119,12 @@ function nextBadges(facts = {}, ownedKeys = [], limit = 3) {
 const compact = (n) => (n >= 1000 ? `${Math.round((n / 1000) * 10) / 10}K`.replace('.0K', 'K') : String(n));
 
 // ------------------------------------------------------------------- medal art
-// Each badge is an enamel pin drawn as inline SVG. Three things can be read at a
-// glance: the silhouette and enamel colour say which family it belongs to, the
-// metal rim says the tier, and the number plate (or gems) says how far it goes.
+// Each badge is a sci-fi emblem drawn as inline SVG: a bevelled metal frame around a dark glass core lit in
+// the family colour. The silhouette and light say which family it belongs to; the metal and the blades at
+// the sides grow with the tier; the plate (or diamonds) underneath says how far it goes.
 let medalSerial = 0;
 
-// Polar points, used for the star, hexagon and rosette silhouettes.
+// Polar points, used for the angular silhouettes.
 const ring = (count, radiusAt, cy = 46) => Array.from({ length: count }, (_, i) => {
   const angle = (Math.PI * 2 * i) / count - Math.PI / 2;
   const radius = radiusAt(i);
@@ -133,25 +133,29 @@ const ring = (count, radiusAt, cy = 46) => Array.from({ length: count }, (_, i) 
 const closed = (points) => `M${points.join('L')}Z`;
 
 const SILHOUETTES = {
-  squircle: 'M48 5C77 5 89 17 89 46S77 87 48 87 7 75 7 46 19 5 48 5Z',
-  page: 'M31 6H65L86 27V65L65 86H31L10 65V27Z',
-  bubble: 'M48 6C73 6 90 22 90 44S73 82 48 82C43 82 38 81 33 80L14 89L18 70C10 63 6 54 6 44C6 22 23 6 48 6Z',
-  flame: 'M50 3C52 16 63 21 72 29C81 37 85 46 85 55C85 75 69 89 48 89S11 75 11 55C11 43 17 33 26 25C27 34 31 39 37 41C33 27 38 11 50 3Z',
-  burst: closed(ring(16, (i) => (i % 2 ? 37 : 44))),
+  chamfer: 'M30 8H66L86 28V64L66 84H30L10 64V28Z',
+  pillar: 'M48 3L80 17V70L64 89H32L16 70V17Z',
+  comm: 'M24 9H72L87 24V60L72 75H46L24 90L28 75H24L9 60V24Z',
+  blaze: 'M52 2L60 21L71 14L72 30L86 42V63L67 87H29L10 63V44L24 31L25 45L38 34L38 17Z',
+  nova: closed(ring(16, (i) => (i % 4 === 0 ? 45 : i % 2 ? 36 : 40))),
   hexagon: closed(ring(6, () => 44)),
-  shield: 'M48 4L86 17V46C86 68 70 82 48 91C26 82 10 68 10 46V17Z',
-  rosette: closed(ring(24, (i) => (i % 2 ? 39 : 44)))
+  shield: 'M48 3L63 10H84V46L70 72L48 91L26 72L12 46V10H33Z',
+  rosette: closed(ring(20, (i) => (i % 2 ? 37 : 45)))
 };
 
 const FAMILIES = {
-  start: { shape: 'squircle', enamel: ['#34d3a6', '#0b6e66'] },
-  posting: { shape: 'page', enamel: ['#7b86ff', '#2f2a94'] },
-  conversation: { shape: 'bubble', enamel: ['#3fc3f5', '#1456a8'] },
-  streak: { shape: 'flame', enamel: ['#ff8a3d', '#b3202f'] },
-  recognition: { shape: 'burst', enamel: ['#f8609f', '#8f1b6b'] },
-  community: { shape: 'hexagon', enamel: ['#62d36a', '#17663c'] },
-  trust: { shape: 'shield', enamel: ['#7389b8', '#1d2748'] }
+  start: { shape: 'chamfer', light: '#2ff5c0', deep: '#06483f' },
+  posting: { shape: 'pillar', light: '#8b8cff', deep: '#231c6b' },
+  conversation: { shape: 'comm', light: '#35d6ff', deep: '#08395f' },
+  streak: { shape: 'blaze', light: '#ff8a2a', deep: '#5c1020' },
+  recognition: { shape: 'nova', light: '#ff4fb0', deep: '#520d44' },
+  community: { shape: 'hexagon', light: '#8dfb4f', deep: '#10451f' },
+  trust: { shape: 'shield', light: '#7db4ff', deep: '#14284f' }
 };
+
+// Swept blades on the left side; the right side is the mirror image. Higher tiers carry more of them.
+const BLADES = ['M17 36L1 24L5 41L17 48Z', 'M15 51L1 47L7 60L19 61Z', 'M19 65L7 70L16 76L27 73Z'];
+const BLADE_COUNT = { bronze: 0, silver: 1, gold: 2, platinum: 3, special: 3 };
 
 // Returns an inline <svg> string. `locked` greys it out (badges not yet earned).
 function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}) {
@@ -161,27 +165,44 @@ function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}
   const [light, mid, dark] = tier.colors;
   const family = FAMILIES[badge.category] || FAMILIES.start;
   const d = SILHOUETTES[badge.shape === 'rosette' ? 'rosette' : family.shape];
-  const [enamelTop, enamelBottom] = family.enamel;
+  const glowColor = family.light;
   const id = `cwmedal${medalSerial = (medalSerial + 1) % 1e6}`;
+  const shrink = (k) => `translate(48 46) scale(${k}) translate(-48 -46)`;
+  const metal = badge.tier === 'special'
+    ? '<stop stop-color="#ffe27a"/><stop offset=".33" stop-color="#ff5fc4"/><stop offset=".66" stop-color="#8f6bff"/><stop offset="1" stop-color="#38e8ff"/>'
+    : `<stop stop-color="${light}"/><stop offset=".3" stop-color="${mid}"/><stop offset=".5" stop-color="${light}"/><stop offset=".72" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>`;
+
+  const blades = BLADES.slice(0, BLADE_COUNT[badge.tier] || 0)
+    .map((path) => `<path d="${path}" fill="url(#${id}m)" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/>`).join('');
+  const wings = blades ? `<g>${blades}</g><g transform="matrix(-1 0 0 1 96 0)">${blades}</g>` : '';
+
   const plate = badge.target > 1 && label ? compact(badge.target) : '';
-  const width = plate.length * 8 + 20;
+  const half = plate.length * 4 + 9;
   const bottom = plate
-    ? `<rect x="${48 - width / 2}" y="76" width="${width}" height="18" rx="9" fill="#fff" stroke="${dark}" stroke-width="2"/><text x="48" y="89" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-size="12" font-weight="800" fill="#161a33">${plate}</text>`
-    : label ? Array.from({ length: tier.pips }, (_, i) => `<circle cx="${48 + (i - (tier.pips - 1) / 2) * 9}" cy="86" r="3.6" fill="${light}" stroke="${dark}" stroke-width="1.6"/>`).join('') : '';
+    ? `<path d="M${48 - half - 6} 85L${48 - half} 76H${48 + half}L${48 + half + 6} 85L${48 + half} 94H${48 - half}Z" fill="#0a0f22" stroke="url(#${id}m)" stroke-width="2" stroke-linejoin="round"/>`
+      + `<text x="48" y="89.5" text-anchor="middle" font-family="DM Sans,system-ui,sans-serif" font-size="12.5" font-weight="800" letter-spacing=".5" fill="#fff">${plate}</text>`
+    : label ? Array.from({ length: tier.pips }, (_, i) => {
+      const x = 48 + (i - (tier.pips - 1) / 2) * 9;
+      return `<path d="M${x} 82l4 5-4 5-4-5Z" fill="${glowColor}" stroke="#0a0f22" stroke-width="1.4"/>`;
+    }).join('') : '';
+
   const accessible = `${badge.name} badge, ${tier.label.toLowerCase()}${locked ? ', not earned yet' : ''}`;
-  // The flame's visual weight sits low, so its icon does too.
-  const cy = family.shape === 'flame' ? 54 : family.shape === 'bubble' ? 43 : 45;
-  const scale = 1.75;
-  const rim = badge.tier === 'special'
-    ? '<stop stop-color="#ffd36e"/><stop offset=".35" stop-color="#ff6fc3"/><stop offset=".68" stop-color="#9b6bff"/><stop offset="1" stop-color="#3fd0ff"/>'
-    : `<stop stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>`;
+  const cy = family.shape === 'blaze' ? 54 : family.shape === 'comm' ? 42 : 45;
+  const scale = 1.6;
+  const art = `<g transform="translate(${48 - 12 * scale} ${cy - 12 * scale}) scale(${scale})" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
   return `<svg class="badge-medal badge-tier-${badge.tier}${locked ? ' is-locked' : ''}" width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="${accessible}">`
-    + `<defs><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1">${rim}</linearGradient><linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${enamelTop}"/><stop offset="1" stop-color="${enamelBottom}"/></linearGradient><clipPath id="${id}c"><path d="${d}" transform="translate(48 46) scale(.8) translate(-48 -46)"/></clipPath></defs>`
-    + `<path d="${d}" fill="url(#${id}r)" stroke="${dark}" stroke-width="1.5" stroke-linejoin="round"/>`
-    + `<path d="${d}" transform="translate(48 46) scale(.8) translate(-48 -46)" fill="url(#${id}e)" stroke="#fff" stroke-opacity=".85" stroke-width="2.2" stroke-linejoin="round"/>`
-    + `<g clip-path="url(#${id}c)"><path d="M-4 -4H100V26C72 44 30 46 -4 62Z" fill="#fff" opacity=".16"/></g>`
-    + `<g transform="translate(${48 - 12 * scale} ${cy - 12 * scale}) scale(${scale})" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconInner(badge.icon)}</g>`
-    + (badge.tier === 'special' ? '<path d="M80 6l2.6 7.4 7.4 2.6-7.4 2.6L80 26l-2.6-7.4L70 16l7.4-2.6Z" fill="#fff6b0" stroke="#7a4bd1" stroke-width="1.2"/>' : '')
+    + `<defs><linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1">${metal}</linearGradient>`
+    + `<radialGradient id="${id}g" cx=".5" cy=".62" r=".62"><stop stop-color="${glowColor}" stop-opacity=".95"/><stop offset=".42" stop-color="${family.deep}"/><stop offset="1" stop-color="#070a18"/></radialGradient></defs>`
+    + wings
+    + `<path d="${d}" transform="${shrink(0.94)}" fill="url(#${id}m)" stroke="${dark}" stroke-width="1.6" stroke-linejoin="round"/>`
+    + `<path d="${d}" transform="${shrink(0.82)}" fill="#090d1e"/>`
+    + `<path d="${d}" transform="${shrink(0.75)}" fill="url(#${id}g)" stroke="${glowColor}" stroke-width="2" stroke-linejoin="round"/>`
+    // HUD ring, then a slice of reflected light across the glass.
+    + `<circle cx="48" cy="${cy}" r="24" fill="none" stroke="${glowColor}" stroke-width="1.4" stroke-opacity=".7" stroke-dasharray="18 6 3 6"/>`
+    + `<path d="M25 33L40 18H58L22 56V36Z" fill="#fff" opacity=".12"/>`
+    // The icon is drawn twice: a wide faint stroke for the light, a thin bright one on top.
+    + `${art}<g stroke="${glowColor}" stroke-width="5" stroke-opacity=".45">${iconInner(badge.icon)}</g><g stroke="#fff" stroke-width="1.9">${iconInner(badge.icon)}</g></g>`
+    + (badge.tier === 'special' ? `<path d="M48 0l5 8-5 6-5-6Z" fill="#fff" stroke="#8f6bff" stroke-width="1.2"/><path d="M82 6l2.2 6.3 6.3 2.2-6.3 2.2L82 23l-2.2-6.3-6.3-2.2 6.3-2.2Z" fill="#fff6b0"/>` : '')
     + `${bottom}</svg>`;
 }
 
