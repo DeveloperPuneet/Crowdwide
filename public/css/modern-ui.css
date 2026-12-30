@@ -297,11 +297,15 @@ body[data-theme="light"], body[data-theme="pink"] {
 .search-page .search-section h2 { font-size: 20px; letter-spacing: -.6px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .search-page .search-section h2 form { margin-left: auto; }
 .search-page .search-discovery-grid { gap: 18px; margin: 0 0 26px; }
-.search-page .search-discovery-grid { container-type: inline-size; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
-.search-page .search-viral-when-room { display: none; }
+.search-page { container-type: inline-size; }
+.search-page .search-discovery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.search-page .search-discovery-grid.search-has-recent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.search-page .search-discovery-grid.search-has-recent .search-viral-when-room { display: none; }
 @container (min-width: 980px) {
-  .search-page .search-viral-when-room { display: block; }
+  .search-page .search-discovery-grid.search-has-recent { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search-page .search-discovery-grid.search-has-recent .search-viral-when-room { display: block; }
 }
+@container (max-width: 680px) { .search-page .search-discovery-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .search-page .search-discovery-grid > .search-section {
   margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--mu-radius); background: var(--panel); box-shadow: var(--mu-shadow); min-width: 0;
@@ -2123,3 +2127,6 @@ body[data-theme="light"] :is(.auto-link, .hashtag-link), body[data-theme="pink"]
 @media (prefers-reduced-motion:reduce) {
   .chat-page .chat-back,.chat-page .chat-header-action,.chat-page .chat-send,.chat-page .chat-tool { transition:none; }
 }
+
+
+.composer-inline-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}.composer-inline-tools>span{color:var(--tx-faint);font-size:11px}.composer-inline-tools .gif-badge{display:inline-grid;place-items:center;min-width:27px;height:19px;padding:0 4px;border-radius:5px;background:linear-gradient(120deg,#7656e8,#d44d9c);color:#fff;font-size:10px;font-weight:800}.post-inline-gif{display:block;width:auto;max-width:min(100%,440px);max-height:360px;object-fit:contain;border-radius:12px;margin:12px 0}
