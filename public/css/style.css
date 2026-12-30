@@ -672,6 +672,15 @@ html { scrollbar-gutter: stable; }
 .activity-row a { color: var(--ac-blue); }
 .activity-row small { display: block; color: var(--tx-faint); font-size: 10px; margin-top: 4px; }
 
+/* Instagram-style member presence and message delivery states */
+.profile-presence{display:flex;align-items:center;gap:7px;margin:5px 0 0;color:var(--tx-faint);font-size:11px;font-weight:600}
+.presence-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#9296a3;box-shadow:0 0 0 2px var(--sf-1)}
+.profile-presence.is-online{color:#35c978}
+.profile-presence.is-online .presence-dot{background:#28c76f;box-shadow:0 0 0 2px rgba(40,199,111,.16)}
+.profile-presence.is-offline .presence-dot{background:#858b98}
+.chat-delivery-state{display:inline-block;margin-left:6px;color:var(--tx-faint);font-size:10px;font-weight:600}
+.chat-msg.is-own .chat-delivery-state{color:var(--ac-blue)}
+
 /* Conversations (Groups / Messages list pages) ------------------------------*/
 .conversations-page { width: 100%; max-width: 1520px; margin: auto; padding: 40px var(--gutter) 70px; }
 .conversations-hero { padding-top: 6px; margin-bottom: 22px; }
