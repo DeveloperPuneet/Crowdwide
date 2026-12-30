@@ -90,7 +90,7 @@
 		<% } else if (isSelf && !locked) { %>
 		<div class="profile-badges"><a class="badge-chip badge-all" href="/badges"><%- icon('award', { size: 13 }) %> See the badges you can earn</a></div>
 		<% } %>
-		<% if (profileUser.bio) { const bioText = String(profileUser.bio); const bioParts = bioText.split(/(@[A-Za-z0-9._-]{3,24})/g); %><p class="profile-bio person-bio"><% bioParts.forEach((part) => { if (/^@[A-Za-z0-9._-]{3,24}$/.test(part)) { %><a class="bio-mention-link" href="/search?q=<%= encodeURIComponent(part.slice(1)) %>"><%= part %></a><% } else { %><%= part %><% } }); %></p><% } %>
+		<% if (profileUser.bio) { const bioText = String(profileUser.bio); const bioParts = bioText.split(/(@[A-Za-z0-9._-]{3,24})/g); %><p class="profile-bio person-bio"><% bioParts.forEach((part) => { if (/^@[A-Za-z0-9._-]{3,24}$/.test(part) && bioMentionProfiles[part.slice(1).toLowerCase()]) { %><a class="bio-mention-link" href="/u/<%= bioMentionProfiles[part.slice(1).toLowerCase()] %>"><%= part %></a><% } else { %><%= part %><% } }); %></p><% } %>
 		<% if (!locked && (profileUser.hashtags || []).length) { %><div class="hashtag-row profile-hashtags" style="margin-top: 15px;"><% profileUser.hashtags.forEach((tag) => { %><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %></a><% }) %></div><% } %>
 		<% if (!locked && (profileUser.links || []).length) { %>
 		<div class="profile-links">
