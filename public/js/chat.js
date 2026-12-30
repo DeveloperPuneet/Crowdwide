@@ -18,6 +18,7 @@
   const selectionCount = shell.querySelector('[data-chat-selection-count]');
   const deleteSelected = shell.querySelector('[data-chat-delete-selected]');
   const selectionToggle = shell.querySelector('[data-chat-select-toggle]');
+  const presence = shell.querySelector('[data-chat-presence]');
   const attachmentInput = form?.querySelector('[data-chat-attachment]');
   const attachmentSelected = form?.querySelector('[data-chat-attachment-selected]');
   const attachmentName = form?.querySelector('[data-chat-attachment-name]');
@@ -34,6 +35,32 @@
   let polling = false;
   let delay = 3000;
   let timer;
+
+  // Keep the other person's live presence visible in the direct-message header.
+  if (presence) {
+    const label = presence.querySelector('[data-chat-presence-label]');
+    const refreshPresence = async () => {
+      try {
+        const response = await window.fetch('/presence/' + encodeURIComponent(presence.dataset.userId), {
+          credentials: 'same-origin',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('Presence unavailable');
+        const data = await response.json();
+        presence.classList.toggle('is-online', Boolean(data.online));
+        presence.classList.toggle('is-offline', !data.online);
+        presence.classList.remove('is-checking');
+        if (label) label.textContent = data.online ? 'Online' : 'Offline';
+      } catch (_) {
+        presence.classList.remove('is-checking');
+        presence.classList.add('is-unavailable');
+        if (label) label.textContent = 'Status unavailable';
+      }
+    };
+    refreshPresence();
+    window.setInterval(refreshPresence, 20000);
+  }
 
   const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
   const headers = () => ({ 'X-CSRF-Token': csrf(), 'X-Requested-With': 'XMLHttpRequest' });
@@ -117,7 +144,8 @@
     shell.classList.toggle('is-selecting', enabled);
     if (selectionToggle) {
       selectionToggle.setAttribute('aria-pressed', String(enabled));
-      selectionToggle.textContent = enabled ? 'Selecting' : 'Select';
+      const label = selectionToggle.querySelector('span');
+      if (label) label.textContent = enabled ? 'Done' : 'Select';
     }
     if (selectionBar) selectionBar.hidden = !enabled;
     if (!enabled) list.querySelectorAll('[data-chat-select-message]:checked').forEach((checkbox) => { checkbox.checked = false; });
