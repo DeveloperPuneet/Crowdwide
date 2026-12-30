@@ -44,7 +44,7 @@
 	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span>💬</span><h2>Your conversations</h2><p>Select a chat to open it here.</p></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
 <style>
-.conversations-page.messages-modern.chat-inbox-layout{box-sizing:border-box;width:calc(100% - 48px);max-width:none;height:calc(100dvh - 54px);min-height:calc(100dvh - 54px);margin:0 0 0 48px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(290px,min(34vw,390px)) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:10px 14px;align-items:stretch;overflow:hidden}
+.conversations-page.messages-modern.chat-inbox-layout{box-sizing:border-box;width:calc(100% - 48px);max-width:none;height:calc(100dvh - 54px);min-height:calc(100dvh - 54px);margin:0 0 0 48px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(290px,min(34vw,390px)) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);gap:10px 14px;align-items:stretch;overflow:hidden}
 .chat-inbox-layout>.back-link{grid-column:1;grid-row:1;margin:0;padding:3px 2px;font-size:11px}
 .chat-inbox-layout>.request-inbox-link{grid-column:1;grid-row:2;justify-self:start;margin:0}
 .chat-inbox-layout>.create-group-panel{grid-column:1;grid-row:3;margin:0}
@@ -81,7 +81,18 @@
 		});
 	});
 	if (frame) frame.addEventListener('load', function () {
-		try { var path = frame.contentWindow.location.pathname; if (path.indexOf('/messages/') !== 0 && path.indexOf('/groups/') !== 0) { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); } } catch (_) {}
+		try {
+			var path = frame.contentWindow.location.pathname;
+			if (path.indexOf('/messages/') === 0 || path.indexOf('/groups/') === 0) {
+				var doc = frame.contentDocument;
+				if (doc && !doc.getElementById('crowdwide-embedded-chat')) {
+					var embeddedStyle = doc.createElement('style');
+					embeddedStyle.id = 'crowdwide-embedded-chat';
+					embeddedStyle.textContent = 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important;margin:0!important}.app-nav,.app-rail,.bottom-nav,.nav-drawer{display:none!important}.chat-main{height:100%!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.chat-shell{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}';
+					doc.head.appendChild(embeddedStyle);
+				}
+			} else { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); }
+		} catch (_) {}
 	});
 	var emptyNote = list.querySelector('[data-filter-empty]');
 	var filter = '<%= tab %>';
