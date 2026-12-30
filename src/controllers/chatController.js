@@ -272,7 +272,8 @@ exports.dmPoll = async (req, res) => {
       await Message.updateMany({ sender: person._id, recipient: userId, readAt: null }, { readAt: new Date() });
     }
     await attachPostPreviews(rows, userId);
-    res.json({ messages: await renderMessages(res, rows, { group: false, viewerId: userId, reportBaseUrl: `/messages/${person._id}` }), hasMore });
+    const receipts = await Message.find({ sender: userId, recipient: person._id, readAt: { $ne: null } }).sort({ _id: -1 }).limit(100).select('_id readAt').lean();
+    res.json({ messages: await renderMessages(res, rows, { group: false, viewerId: userId, reportBaseUrl: `/messages/${person._id}` }), receipts: receipts.map((item) => String(item._id)), hasMore });
   } catch (error) {
     logger.error('Polling direct messages failed', error);
     res.status(500).json({ messages: [], error: 'Could not load messages.' });
