@@ -59,6 +59,20 @@
 .profile-link-chip:hover { transform:translateY(-1px); border-color:var(--bd-2); background:var(--sf-3); }
 .profile-link-chip.is-linkedin > svg:first-child { color:#0a66c2; }
 .profile-link-chip.is-github > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-github > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-instagram > svg:first-child { color:#e1306c; }
+.profile-link-chip.is-youtube > svg:first-child { color:#ff0033; }
+.profile-link-chip.is-facebook > svg:first-child { color:#1877f2; }
+.profile-link-chip.is-tiktok > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-x > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-reddit > svg:first-child { color:#ff4500; }
+.profile-link-chip.is-discord > svg:first-child { color:#5865f2; }
+.profile-link-chip.is-telegram > svg:first-child { color:#229ed9; }
+.profile-link-chip.is-threads > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-twitch > svg:first-child { color:#9146ff; }
+.profile-link-chip.is-pinterest > svg:first-child { color:#e60023; }
+.profile-link-chip.is-medium > svg:first-child { color:var(--tx-hi); }
+.profile-link-chip.is-devto > svg:first-child { color:var(--tx-hi); }
 
 @media (max-width:560px) {
   .profile-achievements { padding:12px; border-radius:15px; }
