@@ -2,11 +2,6 @@
 <%- include('../partials/app-nav', { active: 'messages', currentUser }) %>
 <main class="conversations-page messages-modern chat-inbox-layout">
 	<a class="back-link" href="/dashboard">← Back to feed</a>
-	<header class="conversations-hero">
-		<p class="eyebrow"><%- icon('message-circle', { size: 13 }) %> Messages and groups</p>
-		<h1>Your chats</h1>
-		<p>Direct conversations, saved contacts, and group chats together in one place.</p>
-	</header>
 	<a class="request-inbox-link" href="/messages/requests">
 		<%- icon('user-plus', { size: 16 }) %>
 		<span>Message requests<% if (requestCount) { %> <span class="unread-badge"><%= requestCount %><span class="visually-hidden"> waiting</span></span><% } %></span>
@@ -49,36 +44,23 @@
 	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span>💬</span><h2>Your conversations</h2><p>Select a chat to open it here.</p></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
 <style>
-
-.chat-inbox-layout{grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:18px}
-.chat-inbox-layout>.chat-inbox-preview{border-radius:16px;border-color:var(--bd-1);background:var(--sf-0);box-shadow:0 18px 48px rgba(0,0,0,.13)}
-.chat-inbox-layout .chat-list-tools{display:grid;gap:10px}
-.chat-inbox-layout .chat-filter-tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--bd-1);border-radius:14px;background:var(--sf-1)}
-.chat-inbox-layout .chat-filter-tabs button{flex:1;min-height:36px;border:0;border-radius:10px;background:transparent;color:var(--tx-faint);font-weight:700;font-size:12px}
-.chat-inbox-layout .chat-filter-tabs button[aria-pressed="true"]{background:var(--sf-2);color:var(--theme-accent,var(--ac-blue));box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.chat-inbox-layout .chat-thread-list{border-radius:16px;border-color:var(--bd-1);background:var(--sf-1)}
-.chat-inbox-layout .chat-thread-list>.panel-heading{padding:15px 16px}
-.chat-inbox-layout .chat-thread-row{gap:12px;padding:13px 15px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:background .16s ease}
-.chat-inbox-layout .chat-thread-row:hover,.chat-inbox-layout .chat-thread-row.is-preview-active{background:var(--sf-2)}
-.chat-inbox-layout .chat-thread-row.is-preview-active{outline:1px solid var(--theme-accent,var(--ac-blue));outline-offset:-1px}
-.chat-inbox-layout .chat-thread-row>div{min-width:0;flex:1}
-.chat-inbox-layout .chat-thread-row strong{font-size:13px;color:var(--tx-hi)}
-.chat-inbox-layout .chat-thread-row p{margin:3px 0;color:var(--tx-faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-inbox-layout .chat-thread-row small{font-size:10px;color:var(--tx-faint)}
-.chat-inbox-layout .chat-inbox-placeholder{background:var(--sf-0)}
-.chat-inbox-layout .chat-inbox-placeholder span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--sf-2);font-size:30px}
-@media(max-width:850px){.chat-inbox-layout{display:block}.chat-inbox-layout>.chat-inbox-preview{display:none}.chat-inbox-layout .chat-thread-list{margin-top:12px}}
-
-.chat-inbox-layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:22px;align-items:start;min-height:calc(100vh - 110px)}
-.chat-inbox-layout>.back-link,.chat-inbox-layout>.conversations-hero,.chat-inbox-layout>.request-inbox-link,.chat-inbox-layout>.create-group-panel{grid-column:1}
-.chat-inbox-layout>.chat-list-tools,.chat-inbox-layout>.chat-thread-list{grid-column:1}
-.chat-inbox-layout>.chat-inbox-preview{grid-column:2;grid-row:1 / span 5;position:sticky;top:12px;height:calc(100vh - 130px);min-height:520px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--sf-1)}
-.chat-inbox-preview iframe{width:100%;height:100%;border:0;background:var(--bg)}
+.conversations-page.messages-modern.chat-inbox-layout{box-sizing:border-box;width:calc(100% - 48px);max-width:none;height:calc(100dvh - 54px);min-height:calc(100dvh - 54px);margin:0 0 0 48px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(290px,min(34vw,390px)) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:10px 14px;align-items:stretch;overflow:hidden}
+.chat-inbox-layout>.back-link{grid-column:1;grid-row:1;margin:0;padding:3px 2px;font-size:11px}
+.chat-inbox-layout>.request-inbox-link{grid-column:1;grid-row:2;justify-self:start;margin:0}
+.chat-inbox-layout>.create-group-panel{grid-column:1;grid-row:3;margin:0}
+.chat-inbox-layout>.chat-list-tools{grid-column:1;grid-row:4;align-self:start;display:grid;gap:8px}
+.chat-inbox-layout>.chat-thread-list{grid-column:1;grid-row:5;min-height:0;overflow-y:auto;margin:0;border-radius:14px}
+.chat-inbox-layout>.chat-inbox-preview{grid-column:2;grid-row:1/span 5;position:relative;top:auto;height:100%;min-height:0;border:1px solid var(--bd-1);border-radius:16px;overflow:hidden;background:var(--sf-0)}
+.chat-inbox-preview iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .chat-inbox-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--tx-muted)}
 .chat-inbox-placeholder span{font-size:42px}.chat-inbox-placeholder h2{color:var(--tx-hi);margin:12px 0 4px}.chat-inbox-preview.has-chat .chat-inbox-placeholder{display:none}
-.chat-thread-row{cursor:pointer}.chat-thread-row.is-preview-active{outline:2px solid var(--ac-blue);outline-offset:-2px;border-radius:12px}
-.chat-delivery-state{display:inline-block;margin-left:6px;color:var(--tx-faint);font-size:10px;font-weight:600}.chat-msg.is-own .chat-delivery-state{color:var(--ac-blue)}
-@media(max-width:850px){.chat-inbox-layout{display:block;min-height:0}.chat-inbox-layout>.chat-inbox-preview{display:none}}
+.chat-thread-row{cursor:pointer}.chat-thread-row.is-preview-active{background:var(--sf-2);outline:2px solid var(--theme-accent,var(--ac-blue));outline-offset:-2px;border-radius:10px}
+.chat-inbox-layout .chat-filter-tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--bd-1);border-radius:13px;background:var(--sf-1)}
+.chat-inbox-layout .chat-filter-tabs button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;color:var(--tx-faint);font-weight:700;font-size:12px}
+.chat-inbox-layout .chat-filter-tabs button[aria-pressed=true]{background:var(--sf-2);color:var(--theme-accent,var(--ac-blue))}
+.chat-inbox-layout .conversations-search{margin:0}.chat-inbox-layout .chat-thread-row{gap:11px;padding:12px 13px;border-top:1px solid var(--bd-1)}
+.chat-inbox-layout .chat-thread-row>div{min-width:0;flex:1}.chat-inbox-layout .chat-thread-row p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:850px){.conversations-page.messages-modern.chat-inbox-layout{width:100%;height:auto;min-height:calc(100dvh - 54px);margin:0;padding:12px;display:flex;flex-direction:column;overflow:visible}.chat-inbox-layout>.chat-inbox-preview{display:none}.chat-inbox-layout>.chat-thread-list{overflow:visible}}
 </style>
 <script>
 (function () {
@@ -89,8 +71,18 @@
 	var preview = document.querySelector('.chat-inbox-preview');
 	var frame = preview && preview.querySelector('iframe');
 	var desktopPreview = function () { return window.matchMedia('(min-width: 851px)').matches; };
-	rows.forEach(function (row) { row.addEventListener('click', function (event) { if (!desktopPreview() || !frame) return; event.preventDefault(); frame.src = row.href; preview.classList.add('has-chat'); rows.forEach(function (item) { item.classList.toggle('is-preview-active', item === row); }); }); });
-	if (frame) frame.addEventListener('load', function () { try { if (frame.contentWindow.location.pathname === '/messages') { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); } } catch (_) {} });
+	rows.forEach(function (row) {
+		row.addEventListener('click', function (event) {
+			if (!desktopPreview() || !frame) return;
+			event.preventDefault();
+			frame.src = row.href;
+			preview.classList.add('has-chat');
+			rows.forEach(function (item) { item.classList.toggle('is-preview-active', item === row); });
+		});
+	});
+	if (frame) frame.addEventListener('load', function () {
+		try { var path = frame.contentWindow.location.pathname; if (path.indexOf('/messages/') !== 0 && path.indexOf('/groups/') !== 0) { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); } } catch (_) {}
+	});
 	var emptyNote = list.querySelector('[data-filter-empty]');
 	var filter = '<%= tab %>';
 	function update() {
