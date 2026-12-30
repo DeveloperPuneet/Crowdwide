@@ -105,21 +105,21 @@
 				const linkLabel = String(link.label || '').toLowerCase();
 				const linkUrl = String(link.url || '').toLowerCase();
 				const platform = [
-					{ key: 'linkedin', icon: 'linkedin', cls: 'linkedin', match: /linkedin\\.com/ },
-					{ key: 'github', icon: 'github', cls: 'github', match: /github\\.com/ },
-					{ key: 'instagram', icon: 'instagram', cls: 'instagram', match: /instagram\\.com/ },
-					{ key: 'youtube', icon: 'youtube', cls: 'youtube', match: /youtube\\.com|youtu\\.be/ },
-					{ key: 'facebook', icon: 'facebook', cls: 'facebook', match: /facebook\\.com|fb\\.com/ },
-					{ key: 'tiktok', icon: 'tiktok', cls: 'tiktok', match: /tiktok\\.com/ },
-					{ key: 'x', icon: 'twitter', cls: 'x', match: /(^|[^a-z])x\\.com|twitter\\.com/ },
-					{ key: 'reddit', icon: 'reddit', cls: 'reddit', match: /reddit\\.com/ },
-					{ key: 'discord', icon: 'discord', cls: 'discord', match: /discord\\.gg|discord\\.com/ },
-					{ key: 'telegram', icon: 'telegram', cls: 'telegram', match: /t\\.me|telegram\\.me|telegram\\.org/ },
-					{ key: 'threads', icon: 'threads', cls: 'threads', match: /threads\\.net/ },
-					{ key: 'twitch', icon: 'twitch', cls: 'twitch', match: /twitch\\.tv/ },
-					{ key: 'pinterest', icon: 'pinterest', cls: 'pinterest', match: /pinterest\\.com/ },
-					{ key: 'medium', icon: 'medium', cls: 'medium', match: /medium\\.com/ },
-					{ key: 'devto', icon: 'devto', cls: 'devto', match: /dev\\.to/ }
+					{ key: 'linkedin', icon: 'linkedin', cls: 'linkedin', match: /linkedin\.com/ },
+					{ key: 'github', icon: 'github', cls: 'github', match: /github\.com/ },
+					{ key: 'instagram', icon: 'instagram', cls: 'instagram', match: /instagram\.com/ },
+					{ key: 'youtube', icon: 'youtube', cls: 'youtube', match: /youtube\.com|youtu\.be/ },
+					{ key: 'facebook', icon: 'facebook', cls: 'facebook', match: /facebook\.com|fb\.com/ },
+					{ key: 'tiktok', icon: 'tiktok', cls: 'tiktok', match: /tiktok\.com/ },
+					{ key: 'x', icon: 'twitter', cls: 'x', match: /(^|[^a-z])x\.com|twitter\.com/ },
+					{ key: 'reddit', icon: 'reddit', cls: 'reddit', match: /reddit\.com/ },
+					{ key: 'discord', icon: 'discord', cls: 'discord', match: /discord\.gg|discord\.com/ },
+					{ key: 'telegram', icon: 'telegram', cls: 'telegram', match: /t\.me|telegram\.me|telegram\.org/ },
+					{ key: 'threads', icon: 'threads', cls: 'threads', match: /threads\.net/ },
+					{ key: 'twitch', icon: 'twitch', cls: 'twitch', match: /twitch\.tv/ },
+					{ key: 'pinterest', icon: 'pinterest', cls: 'pinterest', match: /pinterest\.com/ },
+					{ key: 'medium', icon: 'medium', cls: 'medium', match: /medium\.com/ },
+					{ key: 'devto', icon: 'devto', cls: 'devto', match: /dev\.to/ }
 				].find((item) => linkLabel.includes(item.key === 'x' ? 'twitter' : item.key) || item.match.test(linkUrl));
 			%>
 			<a class="profile-link-chip<%= platform ? ' is-' + platform.cls : '' %>" href="<%= link.url %>" target="_blank" rel="noopener noreferrer nofollow">
