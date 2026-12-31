@@ -258,3 +258,37 @@
   .comment-replies-control,
   .comment-replies-more { margin-left: 34px; }
 }
+
+
+/* Compact, readable nested threads: indentation is deliberately capped so deep
+   conversations keep their full text width on desktop and narrow screens. */
+.comment-replies {
+  min-width: 0;
+  margin: 2px 0 2px 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--bd-1);
+}
+.thread-comment[data-depth="1"],
+.thread-comment[data-depth="2"],
+.thread-comment[data-depth="3"] {
+  margin-left: 0;
+  padding-left: 8px;
+}
+.comment-replies-control,
+.comment-replies-more { margin-left: 10px; }
+.thread-comment.is-notification-target {
+  scroll-margin-top: 104px;
+  border-radius: 12px;
+  outline: 2px solid var(--ac-blue);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--ac-blue) 9%, var(--sf-1));
+}
+@media (max-width: 640px) {
+  .comment-replies { margin-left: 6px; padding-left: 7px; }
+  .thread-comment[data-depth="1"],
+  .thread-comment[data-depth="2"],
+  .thread-comment[data-depth="3"] { padding-left: 6px; }
+  .comment-replies-control,
+  .comment-replies-more { margin-left: 6px; }
+  .thread-comment.is-notification-target { scroll-margin-top: 76px; }
+}
