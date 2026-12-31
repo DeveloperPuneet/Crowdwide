@@ -929,6 +929,35 @@ exports.postDetail = async (req, res) => {
     pinnedComment.children = [];
     visibleRoots.unshift(pinnedComment);
   }
+  // When arriving from a comment notification, include that comment and its ancestor
+  // chain even when the thread is outside the first page or several levels deep.
+  const focusCommentId = String(req.query.focusComment || '');
+  if (/^[a-f\\d]{24}$/i.test(focusCommentId)) {
+    const focusedPath = [];
+    let cursorId = focusCommentId;
+    const seen = new Set();
+    while (cursorId && focusedPath.length < 24 && !seen.has(cursorId)) {
+      seen.add(cursorId);
+      const row = await Comment.findOne({ _id: cursorId, post: post._id })
+        .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+        .populate({ path: 'quotedComment', select: 'body author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean();
+      if (!row || blockedIds.includes(String(row.author?._id || row.author))) break;
+      focusedPath.push(row);
+      cursorId = row.parent ? String(row.parent) : '';
+    }
+    if (focusedPath.length) {
+      const focusedTree = buildCommentTree(focusedPath.reverse());
+      const focusedRoot = focusedTree[0];
+      const existingRoot = visibleRoots.findIndex((row) => String(row._id) === String(focusedRoot._id));
+      const assignPathCounts = (nodes) => nodes.forEach((node) => {
+        node.childrenCount = Math.max(node.children?.length || 0, node.childrenCount || 0);
+        assignPathCounts(node.children || []);
+      });
+      assignPathCounts(focusedTree);
+      if (existingRoot >= 0) visibleRoots.splice(existingRoot, 1);
+      visibleRoots.unshift(focusedRoot);
+    }
+  }
   const comments = visibleRoots;
   const lastRoot = rootRows[rootRows.length - 1];
   const nextCommentCursor = lastRoot ? { date: new Date(lastRoot.createdAt).toISOString(), id: String(lastRoot._id) } : null;
