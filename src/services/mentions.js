@@ -171,7 +171,7 @@ async function notifyMentionedUsers(text, actorId, postId, communityId, message 
   const allowedUserIds = options.allowedUserIds ? new Set(options.allowedUserIds.map(String)) : null;
   const eligible = recipients.filter((user) => user && String(user._id) !== String(actorId) && (!allowedUserIds || allowedUserIds.has(String(user._id))) && notificationPreferenceAllows(user.notificationPreferences, 'comments', 'mention'));
   if (!eligible.length) return;
-  await Notification.insertMany(eligible.map((user) => ({ recipient: user._id, actor: actorId, type: 'mention', message, post: postId, community: communityId, ...(options.url ? { url: options.url } : {}) })));
+  await Notification.insertMany(eligible.map((user) => ({ recipient: user._id, actor: actorId, type: 'mention', message, post: postId, community: communityId, ...(options.url ? { url: options.url } : {}), ...(options.commentId ? { comment: options.commentId } : {}) })));
   await Promise.all(eligible.map((user) => sendPushToUser(user._id, {
     title: 'Crowdwide',
     body: message,
