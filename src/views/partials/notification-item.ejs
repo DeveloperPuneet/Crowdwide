@@ -48,7 +48,7 @@
 		<a href="/posts/<%= encodeURIComponent(String(postId)) %>"><strong><%= n.post?.type === 'article' ? 'Article' : n.post?.type === 'poll' ? 'Poll' : 'Post' %>:</strong> <%= postTitle || 'View post' %></a>
 	</section>
 	<% } %>
-	<% if (['comment', 'reply'].includes(n.type) && n.comment && postId) { %>
+	<% if (['comment', 'reply', 'mention'].includes(n.type) && n.comment && postId) { %>
 	<section class="notification-comment-preview" aria-label="Comment conversation">
 		<% if (n.type === 'reply' && n.comment.parent) { %>
 		<div class="notification-comment-original">
@@ -60,7 +60,7 @@
 		<div class="notification-comment-received">
 			<small>Reply you received</small>
 		<% } %>
-		<div class="notification-comment-context"><span><%- icon('message-circle', { size: 14 }) %></span><strong><%= n.comment.author?.name || who %></strong><span> <%= n.type === 'reply' ? 'replied:' : 'commented:' %></span></div>
+		<div class="notification-comment-context"><span><%- icon('message-circle', { size: 14 }) %></span><strong><%= n.comment.author?.name || who %></strong><span> <%= n.type === 'reply' ? 'replied:' : n.type === 'mention' ? 'mentioned you:' : 'commented:' %></span></div>
 		<% if (n.comment.body) { %><p class="notification-comment-text"><%- renderInlineText(n.comment.body) %></p><% } %>
 		<% if (n.comment.gif?.url) { %><img class="notification-comment-gif" src="<%= n.comment.gif.url %>" alt="<%= n.comment.gif.title || 'Comment GIF' %>" loading="lazy"><% } %>
 		<% if (n.type === 'reply' && n.comment.parent) { %></div><% } %>
