@@ -1,6 +1,8 @@
 <%
 	const n = notification;
-	const target = n.url || (n.post ? `/posts/${n.post}` : n.actor ? `/u/${n.actor._id}` : null);
+	const postId = n.post?._id || n.post;
+	const postTitle = n.post ? (n.post.linkPreview?.title || n.post.poll?.question || n.post.questTitle || String(n.post.body || (n.post.type === 'article' ? 'Article' : 'Post')).replace(/\s+/g, ' ').slice(0, 96)) : '';
+	const target = n.url || (postId ? `/posts/${postId}` : n.actor ? `/u/${n.actor._id}` : null);
 	const actors = n.actors && n.actors.length ? n.actors : (n.actor ? [n.actor] : []);
 	const others = n.type === 'like' ? Math.max(0, actors.length - 2) : 0;
 	let who = 'Crowdwide';
@@ -40,16 +42,33 @@
 			<small><time datetime="<%= new Date(n.createdAt).toISOString() %>"><%= n.ago || new Date(n.createdAt).toLocaleDateString() %></time></small>
 		</span>
 	</a>
-	<% if (['comment', 'reply'].includes(n.type) && n.comment && n.post) { %>
-	<section class="notification-comment-preview" aria-label="Comment preview">
-		<div class="notification-comment-context"><span><%- icon('message-circle', { size: 14 }) %></span><strong><%= n.comment.author?.name || who %></strong><span> wrote:</span></div>
+	<% if (postId) { %>
+	<section class="notification-post-context" aria-label="Related post">
+		<span><%- icon('file-text', { size: 13 }) %></span>
+		<a href="/posts/<%= encodeURIComponent(String(postId)) %>"><strong><%= n.post?.type === 'article' ? 'Article' : n.post?.type === 'poll' ? 'Poll' : 'Post' %>:</strong> <%= postTitle || 'View post' %></a>
+	</section>
+	<% } %>
+	<% if (['comment', 'reply', 'mention'].includes(n.type) && n.comment && postId) { %>
+	<section class="notification-comment-preview" aria-label="Comment conversation">
+		<% if (n.type === 'reply' && n.comment.parent) { %>
+		<div class="notification-comment-original">
+			<small>Your original comment</small>
+			<div class="notification-comment-context"><strong><%= n.comment.parent.author?.name || 'You' %></strong></div>
+			<% if (n.comment.parent.body) { %><p class="notification-comment-text"><%- renderInlineText(n.comment.parent.body) %></p><% } %>
+			<% if (n.comment.parent.gif?.url) { %><img class="notification-comment-gif" src="<%= n.comment.parent.gif.url %>" alt="<%= n.comment.parent.gif.title || 'Your comment GIF' %>" loading="lazy"><% } %>
+		</div>
+		<div class="notification-comment-received">
+			<small>Reply you received</small>
+		<% } %>
+		<div class="notification-comment-context"><span><%- icon('message-circle', { size: 14 }) %></span><strong><%= n.comment.author?.name || who %></strong><span> <%= n.type === 'reply' ? 'replied:' : n.type === 'mention' ? 'mentioned you:' : 'commented:' %></span></div>
 		<% if (n.comment.body) { %><p class="notification-comment-text"><%- renderInlineText(n.comment.body) %></p><% } %>
 		<% if (n.comment.gif?.url) { %><img class="notification-comment-gif" src="<%= n.comment.gif.url %>" alt="<%= n.comment.gif.title || 'Comment GIF' %>" loading="lazy"><% } %>
+		<% if (n.type === 'reply' && n.comment.parent) { %></div><% } %>
 		<details class="notification-inline-reply">
 			<summary><%- icon('reply', { size: 14 }) %> Reply here</summary>
-			<%- include('comment-form', { action: '/posts/' + n.post + '/comments', parent: n.comment._id, placeholder: 'Write a reply…', compact: true, csrfToken, gifsEnabled: true }) %>
+			<%- include('comment-form', { action: '/posts/' + postId + '/comments', parent: n.comment._id, placeholder: 'Write a reply…', compact: true, csrfToken, gifsEnabled: true }) %>
 		</details>
-		<a class="notification-open-thread" href="/posts/<%= encodeURIComponent(String(n.post?._id || n.post)) %>?focusComment=<%= encodeURIComponent(String(n.comment._id)) %>#comment-<%= encodeURIComponent(String(n.comment._id)) %>">Open full conversation <%- icon('arrow-up-right', { size: 13 }) %></a>
+		<a class="notification-open-thread" href="/posts/<%= encodeURIComponent(String(postId)) %>?focusComment=<%= encodeURIComponent(String(n.comment._id)) %>#comment-<%= encodeURIComponent(String(n.comment._id)) %>">Open full conversation <%- icon('arrow-up-right', { size: 13 }) %></a>
 	</section>
 	<% } %>
 	<button class="notification-toggle" type="button" data-notification-toggle aria-pressed="<%= unread ? 'false' : 'true' %>" aria-label="<%= unread ? 'Mark as read' : 'Mark as unread' %>" title="<%= unread ? 'Mark as read' : 'Mark as unread' %>"><span class="notification-dot" aria-hidden="true"></span></button>
