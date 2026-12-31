@@ -651,3 +651,14 @@ body .notifications-modern .notification-type-comment svg { fill: none; }
   .notification-inline-reply .comment-form-row .comment-field { min-width: 0; flex: 1 1 100%; }
   .notification-inline-reply .comment-form-row .comment-submit { margin-left: auto; }
 }
+
+.notification-inline-reply-result {
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-color, var(--border, rgba(145,155,190,.2)));
+  border-radius: 0;
+}
+.notification-inline-reply-result .comment-replies,
+.notification-inline-reply-result .comment-replies-control { margin-left: 0; }
+.notification-inline-reply-result .thread-comment-actions { flex-wrap: wrap; }
