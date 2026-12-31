@@ -867,17 +867,12 @@ exports.profile = async (req, res) => {
 	}
 
 	let activity = [];
-	let suggestions = [];
 	if (isSelf) {
-		const [myComments, followingIds] = await Promise.all([
-			Comment.find({ author: profileUser._id }).sort({ createdAt: -1 }).limit(6).populate('post', 'body author').lean(),
-			Promise.resolve((viewer?.following || []).map(String))
-		]);
+		const myComments = await Comment.find({ author: profileUser._id }).sort({ createdAt: -1 }).limit(6).populate('post', 'body author').lean();
 		activity = [
 			...populatedLikes.slice(0, 6).map((post) => ({ kind: 'like', post, at: post.updatedAt })),
 			...myComments.filter((comment) => comment.post).map((comment) => ({ kind: 'comment', comment, at: comment.createdAt }))
 		].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 6);
-		suggestions = await getPopularPeople(5, [...followingIds, profileUser._id]);
 	}
 
 	let statsDetail = null;
@@ -965,8 +960,7 @@ exports.profile = async (req, res) => {
 		isFollowingBack: !isSelf && (profileUser.following || []).some((id) => String(id) === String(viewerId)),
 		isBlocked: !isSelf && (viewer?.blockedUsers || []).some((id) => String(id) === String(profileUser._id)),
 		isMuted: !isSelf && (viewer?.mutedUsers || []).some((id) => String(id) === String(profileUser._id)),
-		activity,
-		suggestions
+		activity
 	});
 };
 

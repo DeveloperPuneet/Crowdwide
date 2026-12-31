@@ -3,7 +3,7 @@
 /* Your own bubbles: a deep fill so white text stays readable; light themes use their accent. */
 body[data-theme="light"],body[data-theme="pink"]{--chat-own:var(--theme-accent)}
 /* ================= inbox ================= */
-body.dashboard-page main.chat-inbox-layout{box-sizing:border-box;width:100%;max-width:none;height:calc(100dvh - 68px);min-height:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:0;overflow:hidden}
+body.dashboard-page main.chat-inbox-layout{box-sizing:border-box;width:100%;max-width:none;height:calc(100dvh - 68px);min-height:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);gap:0;overflow:hidden}
 .chat-inbox-layout>*{grid-column:1;min-width:0}
 .chat-inbox-layout>.chat-inbox-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 10px;border-right:1px solid var(--bd-1)}
 .chat-inbox-sidebar-head h1{margin:0;color:var(--tx-hi);font-size:26px;line-height:1.1;letter-spacing:-.6px}
@@ -56,8 +56,8 @@ body.dashboard-page main.chat-inbox-layout{box-sizing:border-box;width:100%;max-
 }
 
 /* ================= conversation ================= */
-body.chat-page .chat-main{padding:clamp(0px,1.4vw,18px) clamp(0px,2vw,28px) max(0px,env(safe-area-inset-bottom))}
-body.chat-page .chat-shell{width:min(980px,100%);border-radius:20px}
+body.chat-page .chat-main{width:100%;max-width:none;min-width:0;height:calc(100dvh - var(--header-h, 56px));min-height:0;box-sizing:border-box;padding:0 max(0px,env(safe-area-inset-right)) max(0px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
+body.chat-page .chat-shell{width:100%;max-width:none;height:100%;min-height:0;margin:0;border:0;border-radius:0;box-shadow:none}
 body.chat-page .chat-header{display:flex;align-items:center;gap:11px;min-height:62px;padding:8px 14px}
 body.chat-page .chat-header>.avatar,body.chat-page .chat-header>.group-avatar{width:40px;height:40px;flex:0 0 40px}
 body.chat-page .chat-title{display:flex;flex:1;flex-flow:row wrap;align-items:center;column-gap:10px;min-width:0}
@@ -297,3 +297,16 @@ body:is([data-theme="light"],[data-theme="pink"]) :is(.wallet-plan-badge,.wallet
 body .landing-ambassador-mark{color:#fff!important}
 body:is([data-theme="default"]) .landing-ambassadors a{color:var(--tx-hi)}
 body:is([data-theme="light"],[data-theme="pink"]) .landing-waves-rank{color:var(--theme-fg)!important}
+
+
+/* The inbox now navigates to a real conversation page; never reserve a second
+   column for the retired iframe preview. */
+body.dashboard-page main.chat-inbox-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.chat-inbox-layout > .chat-thread-list {
+  min-width: 0;
+  border-right: 0;
+}
+body.chat-page .chat-main { flex: 1 1 0; min-height: 0; }
+body.chat-page .chat-shell { min-width: 0; }

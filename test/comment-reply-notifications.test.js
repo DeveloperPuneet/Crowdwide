@@ -7,6 +7,13 @@ const Post = require('../src/models/Post');
 const User = require('../src/models/User');
 const interactionController = require('../src/controllers/interactionController');
 
+test('notification deep links accept valid 24-character MongoDB comment IDs', () => {
+  assert.equal(interactionController.isCommentObjectId('0123456789abcdef01234567'), true);
+  assert.equal(interactionController.isCommentObjectId('abcdefabcdefabcdefabcdef'), true);
+  assert.equal(interactionController.isCommentObjectId('reply-1'), false);
+  assert.equal(interactionController.isCommentObjectId('0123456789abcdef0123456'), false);
+});
+
 test('replying to a comment notifies the parent comment author', async (t) => {
   const post = {
     _id: 'post-1',
@@ -61,7 +68,7 @@ test('replying to a comment notifies the parent comment author', async (t) => {
     message: 'replied to your comment.',
     post: 'post-1',
     community: null,
-    url: '/posts/post-1?focusComment=reply-1#comment-0123456789abcdef01234567',
+    url: '/posts/post-1?focusComment=reply-1#comment-reply-1',
     comment: 'reply-1'
   });
   assert.ok(userUpdate.mock.calls.some((call) => call.arguments[1]?.$push?.interestInteractions));

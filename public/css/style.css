@@ -3956,3 +3956,46 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Keep avatar cosmetics visible in compact discovery rows, including New on Crowdwide. */
+.discover-row { overflow: visible; }
+.discover-row > .avatar-link,
+.discover-row > .avatar {
+  flex: 0 0 auto;
+  overflow: visible !important;
+}
+.discover-row .avatar.avatar-cosmetic {
+  overflow: visible !important;
+  isolation: isolate;
+}
+.discover-row .avatar.avatar-cosmetic .pet-decor {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+
+/* Discovery rows (including New on Crowdwide) must preserve the avatar's
+   decorative overflow and the centred initial fallback at compact sizes. */
+.discover-row .avatar-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+.discover-row .avatar .pet-decor {
+  position: absolute;
+  display: block;
+  margin: 0;
+  inset: -25%;
+  z-index: 4;
+  overflow: visible;
+}
+.discover-row .avatar .pet-decor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

@@ -244,7 +244,7 @@ exports.directory = async (req, res) => {
     trendingCommunityPosts,
     latestCommunityPosts,
     newPosts,
-    viralArticles: trendingCommunityPosts.filter((post) => post.type === 'article'),
+    viralArticles: trendingCommunityPosts.filter((post) => post.type === 'article').map((post) => ({ ...post, likesTotal: Array.isArray(post.likes) ? post.likes.length : Number(post.likesTotal || 0) })),
     latestArticles: newPosts.filter((post) => post.type === 'article'),
     latestPosts: newPosts.filter((post) => post.type !== 'article')
   });

@@ -2128,3 +2128,21 @@ body[data-theme="light"] :is(.auto-link, .hashtag-link), body[data-theme="pink"]
 
 
 .composer-inline-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}.composer-inline-tools>span{color:var(--tx-faint);font-size:11px}.composer-inline-tools .gif-badge{display:inline-grid;place-items:center;min-width:27px;height:19px;padding:0 4px;border-radius:5px;background:linear-gradient(120deg,#7656e8,#d44d9c);color:#fff;font-size:10px;font-weight:800}.post-inline-gif{display:block;width:auto;max-width:min(100%,440px);max-height:360px;object-fit:contain;border-radius:12px;margin:12px 0}
+
+
+/* Profile pages use the full content canvas; no follow-suggestions rail. */
+body .profile-layout.profile-full-width {
+  display: block;
+  width: min(100% - 2 * var(--gutter, 24px), 1500px);
+  max-width: 1500px;
+  margin-inline: auto;
+}
+body .profile-layout.profile-full-width > div {
+  width: 100%;
+  min-width: 0;
+}
+body .profile-layout.profile-full-width .profile-banner,
+body .profile-layout.profile-full-width .profile-hero,
+body .profile-layout.profile-full-width .profile-content {
+  width: 100%;
+}

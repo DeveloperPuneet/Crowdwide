@@ -54,7 +54,7 @@
   </section>
   <section class="directory-section">
     <div class="panel-heading"><h2>Viral articles</h2><span>Popular long-form reads</span></div>
-    <div class="directory-post-grid"><% viralArticles.forEach((post) => { %><a class="viral-card" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><p><%= preview(post.body, 150) %></p><span class="viral-likes"><%- icon('heart', { size: 13 }) %> <%= post.likesTotal || 0 %></span></a><% }) %></div>
+    <div class="directory-post-grid"><% viralArticles.forEach((post) => { %><a class="viral-card" href="/posts/<%= post._id %>"><strong><%= post.author?.name || 'Member' %></strong><p><%= preview(post.body, 150) %></p><span class="viral-likes"><%- icon('heart', { size: 13 }) %> <%= Number.isFinite(Number(post.likesTotal)) ? Number(post.likesTotal) : (post.likes || []).length %></span></a><% }) %></div>
   </section>
   <section class="directory-section">
     <div class="panel-heading"><h2>Latest articles</h2><span>New long-form reads</span></div>
