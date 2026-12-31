@@ -39,6 +39,8 @@ const { attachPollVoters } = require('../services/pollVoters');
 const { getHiddenAuthorIds } = require('../utils/profilePrivacy');
 const { getRestrictedCommunityIds } = require('../utils/communityPrivacy');
 const MAX_REPLY_POST_WORDS = 50;
+const isCommentObjectId = (value) => /^[a-f\\d]{24}$/i.test(String(value || ''));
+exports.isCommentObjectId = isCommentObjectId;
 
 const redirectBack = (req, res, payload = {}) => {
   if (req.get('X-Requested-With') === 'XMLHttpRequest') return res.json({ ok: true, ...payload });
@@ -932,7 +934,7 @@ exports.postDetail = async (req, res) => {
   // When arriving from a comment notification, include that comment and its ancestor
   // chain even when the thread is outside the first page or several levels deep.
   const focusCommentId = String(req.query.focusComment || '');
-  if (/^[a-f\d]{24}$/i.test(focusCommentId)) {
+  if (isCommentObjectId(focusCommentId)) {
     const focusedPath = [];
     let cursorId = focusCommentId;
     const seen = new Set();
