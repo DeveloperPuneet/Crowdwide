@@ -281,7 +281,7 @@ exports.comment = async (req, res) => {
     rewardWavesForAction({ userId: post.author, actorId: req.session.user.id, action: 'receivedComment', referenceType: 'post-comment', referenceId: post._id })
       .catch((error) => logger.error('Could not award Waves for received comment', error));
   }
-  await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name, `/posts/${post._id}?focusComment=${comment._id}#comment-${parent || comment._id}`, comment._id);
+  await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name, `/posts/${post._id}?focusComment=${comment._id}#comment-${comment._id}`, comment._id);
   if (body) await notifyMentionedUsers(body, req.session.user.id, post._id, post.community, 'mentioned you in a comment.');
   // Streak/badges for the commenter, and the one-time "first reply" email for the post's author.
   recordContribution(req.session.user.id, { kind: 'comment' });
@@ -932,7 +932,7 @@ exports.postDetail = async (req, res) => {
   // When arriving from a comment notification, include that comment and its ancestor
   // chain even when the thread is outside the first page or several levels deep.
   const focusCommentId = String(req.query.focusComment || '');
-  if (/^[a-f\\d]{24}$/i.test(focusCommentId)) {
+  if (/^[a-f\d]{24}$/i.test(focusCommentId)) {
     const focusedPath = [];
     let cursorId = focusCommentId;
     const seen = new Set();
