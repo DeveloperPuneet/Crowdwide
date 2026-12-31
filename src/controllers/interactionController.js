@@ -39,7 +39,7 @@ const { attachPollVoters } = require('../services/pollVoters');
 const { getHiddenAuthorIds } = require('../utils/profilePrivacy');
 const { getRestrictedCommunityIds } = require('../utils/communityPrivacy');
 const MAX_REPLY_POST_WORDS = 50;
-const isCommentObjectId = (value) => /^[a-f\\d]{24}$/i.test(String(value || ''));
+const isCommentObjectId = (value) => /^[a-f\d]{24}$/i.test(String(value || ''));
 exports.isCommentObjectId = isCommentObjectId;
 
 const redirectBack = (req, res, payload = {}) => {
