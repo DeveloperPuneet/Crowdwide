@@ -3999,3 +3999,47 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   height: 100%;
   overflow: visible;
 }
+
+
+/* Compact nested comment threads: preserve hierarchy without sacrificing
+   the horizontal space needed to read longer replies. */
+.post-detail-thread .thread-comment {
+  padding: 8px 0 8px 10px;
+}
+.post-detail-thread > .thread-comment {
+  margin-left: 0;
+}
+.post-detail-thread .thread-comment[data-depth="1"] {
+  margin-left: 10px;
+}
+.post-detail-thread .thread-comment[data-depth="2"] {
+  margin-left: 18px;
+}
+.post-detail-thread .thread-comment[data-depth="3"] {
+  margin-left: 26px;
+}
+.post-detail-thread .thread-comment-head {
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.post-detail-thread .thread-comment p {
+  line-height: 1.45;
+}
+.post-detail-thread .thread-comment time {
+  margin-top: 3px;
+}
+.post-detail-thread .thread-comment .thread-reply {
+  margin-top: 4px;
+}
+.post-detail-thread .comment-replies-control {
+  margin: 3px 0 0;
+}
+.post-detail-thread .comment-replies {
+  margin-top: 2px;
+}
+@media (max-width: 600px) {
+  .post-detail-thread .thread-comment[data-depth="1"] { margin-left: 7px; }
+  .post-detail-thread .thread-comment[data-depth="2"] { margin-left: 13px; }
+  .post-detail-thread .thread-comment[data-depth="3"] { margin-left: 19px; }
+  .post-detail-thread .thread-comment { padding-left: 7px; }
+}
