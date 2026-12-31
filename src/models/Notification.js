@@ -5,6 +5,8 @@ const notificationSchema = new mongoose.Schema({
   actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   type: { type: String, enum: ['like', 'comment', 'reply', 'mention', 'follow', 'join_request', 'join_approved', 'new_device', 'message', 'reminder', 'badge', 'follow_request', 'post_reply', 'setup', 'event_ended', 'cosmetic_gift'], required: true },
   post: { type: mongoose.Schema.Types.ObjectId, ref: 'Post' },
+  // The exact comment/reply this notification is about, so it can be previewed and replied to in the inbox.
+  comment: { type: mongoose.Schema.Types.ObjectId, ref: 'Comment', index: true },
   community: { type: mongoose.Schema.Types.ObjectId, ref: 'Community' },
   // Which badge a 'badge' notification is about (shows its medal), or which checklist item a 'setup' one is about.
   badgeKey: { type: String, maxlength: 60 },

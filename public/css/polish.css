@@ -579,3 +579,88 @@ body .notifications-modern .notification-type-comment svg { fill: none; }
 @media (prefers-reduced-motion: reduce) {
   .thread-comment:target { animation: none; }
 }
+
+
+/* Inline comment context inside the notification inbox. Uses theme tokens and stays
+   in the notification card's normal flow at every viewport width. */
+body .notifications-modern .notification-item { flex-wrap: wrap; }
+.notification-comment-preview {
+  flex: 1 0 calc(100% - 24px);
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 12px 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-color, var(--border, rgba(145,155,190,.24)));
+  border-radius: 12px;
+  background: var(--surface-raised, var(--card-bg, rgba(128,139,180,.07)));
+  color: var(--text-primary, inherit);
+}
+.notification-comment-context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary, #9298aa);
+  font-size: .78rem;
+}
+.notification-comment-context > span:first-child { display: inline-flex; opacity: .8; }
+.notification-comment-context strong { color: var(--text-primary, inherit); }
+.notification-comment-text {
+  margin: 7px 0 10px;
+  color: var(--text-primary, inherit);
+  font-size: .9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.notification-comment-gif {
+  display: block;
+  width: auto;
+  max-width: min(100%, 260px);
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 9px;
+  margin: 8px 0;
+}
+.notification-inline-reply { margin-top: 8px; }
+.notification-inline-reply > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--accent, var(--primary, #8795ff));
+  font-size: .82rem;
+  font-weight: 650;
+  list-style: none;
+}
+.notification-inline-reply > summary::-webkit-details-marker { display: none; }
+.notification-inline-reply[open] > summary { margin-bottom: 8px; }
+.notification-inline-reply .comment-form { margin: 0; }
+.notification-inline-reply .comment-form-row { align-items: end; }
+.notification-inline-reply textarea { min-height: 40px; max-height: 120px; }
+.notification-open-thread {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  color: var(--text-secondary, #9298aa);
+  font-size: .76rem;
+  text-decoration: none;
+}
+.notification-open-thread:hover { color: var(--text-primary, inherit); }
+@media (max-width: 600px) {
+  .notification-comment-preview { margin: 0 10px 10px 10px; padding: 10px; }
+  .notification-inline-reply .comment-form-row { flex-wrap: wrap; }
+  .notification-inline-reply .comment-form-row .comment-field { min-width: 0; flex: 1 1 100%; }
+  .notification-inline-reply .comment-form-row .comment-submit { margin-left: auto; }
+}
+
+.notification-inline-reply-result {
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-color, var(--border, rgba(145,155,190,.2)));
+  border-radius: 0;
+}
+.notification-inline-reply-result .comment-replies,
+.notification-inline-reply-result .comment-replies-control { margin-left: 0; }
+.notification-inline-reply-result .thread-comment-actions { flex-wrap: wrap; }

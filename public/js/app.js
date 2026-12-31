@@ -736,13 +736,22 @@ const showInteractionMessage = (form, text, error = false) => {
 
 // Drops a freshly posted comment (server-rendered HTML) into the thread.
 const insertComment = (form, data) => {
+  if (!data.html) return;
   const thread = document.querySelector('.post-detail-thread');
-  if (!thread || !data.html) return;
   const holder = document.createElement('div');
   holder.innerHTML = data.html;
   const comment = holder.firstElementChild;
   if (!comment) return;
   comment.classList.add('thread-comment-new');
+  // Notification inbox replies are posted without a full post thread in the DOM.
+  // Keep the new reply visible inside the same notification instead of silently discarding its HTML.
+  if (!thread) {
+    const preview = form.closest('.notification-comment-preview');
+    if (!preview) return;
+    comment.classList.add('notification-inline-reply-result');
+    preview.append(comment);
+    return;
+  }
   const parent = data.parent ? thread.querySelector(`[data-comment-id="${data.parent}"]`) : null;
   if (parent) {
     parent.append(comment);

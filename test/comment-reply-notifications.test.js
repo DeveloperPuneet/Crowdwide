@@ -61,7 +61,8 @@ test('replying to a comment notifies the parent comment author', async (t) => {
     message: 'replied to your comment.',
     post: 'post-1',
     community: null,
-    url: '/posts/post-1?focusComment=reply-1#comment-0123456789abcdef01234567'
+    url: '/posts/post-1?focusComment=reply-1#comment-0123456789abcdef01234567',
+    comment: 'reply-1'
   });
   assert.ok(userUpdate.mock.calls.some((call) => call.arguments[1]?.$push?.interestInteractions));
   assert.equal(res.url, '/dashboard#post-post-1');

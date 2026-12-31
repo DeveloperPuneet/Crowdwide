@@ -69,13 +69,13 @@ const canAccessPost = async (post, userId) => {
 };
 exports.canAccessPost = canAccessPost;
 
-async function notify(recipient, actor, type, message, post, community, actorName, url) {
+async function notify(recipient, actor, type, message, post, community, actorName, url, commentId) {
   if (!recipient || String(recipient) === String(actor)) return;
   const recipientUser = await User.findById(recipient).select('name email notificationPreferences mutedDiscussions').lean();
   if (post && (recipientUser?.mutedDiscussions || []).some((id) => String(id) === String(post))) return;
   const preferenceKey = type === 'like' ? 'likes' : (type === 'follow' || type === 'follow_request') ? 'follows' : type === 'message' ? 'messages' : ['comment', 'reply', 'mention', 'post_reply'].includes(type) ? 'comments' : 'security';
   if (!notificationPreferenceAllows(recipientUser?.notificationPreferences, preferenceKey, type)) return;
-  await Notification.create({ recipient, actor, type, message, post, community, ...(url ? { url } : {}) });
+  await Notification.create({ recipient, actor, type, message, post, community, ...(url ? { url } : {}), ...(commentId ? { comment: commentId } : {}) });
   if (recipientUser?.notificationPreferences?.emailUnreadSummary !== false) {
     const unread = await Notification.countDocuments({ recipient, readAt: null });
     if (unread >= 5) {
@@ -281,7 +281,7 @@ exports.comment = async (req, res) => {
     rewardWavesForAction({ userId: post.author, actorId: req.session.user.id, action: 'receivedComment', referenceType: 'post-comment', referenceId: post._id })
       .catch((error) => logger.error('Could not award Waves for received comment', error));
   }
-  await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name, `/posts/${post._id}?focusComment=${comment._id}#comment-${parent || comment._id}`);
+  await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name, `/posts/${post._id}?focusComment=${comment._id}#comment-${parent || comment._id}`, comment._id);
   if (body) await notifyMentionedUsers(body, req.session.user.id, post._id, post.community, 'mentioned you in a comment.');
   // Streak/badges for the commenter, and the one-time "first reply" email for the post's author.
   recordContribution(req.session.user.id, { kind: 'comment' });
@@ -1176,9 +1176,31 @@ async function loadNotificationPage(req, { before, unreadOnly }) {
   const recipient = req.session.user.id;
   const viewer = await User.findById(recipient).select('blockedUsers mutedUsers timezone').lean();
   const filter = { recipient, ...(unreadOnly ? { readAt: null } : {}), ...(before ? { createdAt: { $lt: before } } : {}) };
-  const raw = await Notification.find(filter).sort({ createdAt: -1 }).limit(NOTIFICATION_PAGE_SIZE + 1).populate('actor', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean();
+  const raw = await Notification.find(filter).sort({ createdAt: -1 }).limit(NOTIFICATION_PAGE_SIZE + 1)
+    .populate('actor', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+    .populate({ path: 'comment', select: 'body gif author post', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } })
+    .lean();
   const hasMore = raw.length > NOTIFICATION_PAGE_SIZE;
   const rows = raw.slice(0, NOTIFICATION_PAGE_SIZE);
+  // Older notification records predate the comment reference. Recover their target from the
+  // stored focusComment URL so existing inbox entries also get an inline preview.
+  const legacyTargets = rows.filter((item) => !item.comment && item.url).map((item) => {
+    try { return new URL(item.url, 'https://crowdwide.invalid').searchParams.get('focusComment'); } catch (_) { return null; }
+  }).filter((id) => mongoose.isValidObjectId(id));
+  const legacyComments = legacyTargets.length
+    ? await Comment.find({ _id: { $in: legacyTargets } }).select('body gif author post')
+      .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean()
+    : [];
+  const legacyById = new Map(legacyComments.map((item) => [String(item._id), item]));
+  rows.forEach((item) => {
+    if (!item.comment && item.url) {
+      try {
+        const id = new URL(item.url, 'https://crowdwide.invalid').searchParams.get('focusComment');
+        if (id) item.comment = legacyById.get(String(id)) || null;
+      } catch (_) { /* Ignore malformed legacy URLs. */ }
+    }
+    if (item.comment && String(item.comment.post) !== String(item.post)) item.comment = null;
+  });
   const hiddenIds = [...(viewer?.blockedUsers || []), ...(viewer?.mutedUsers || [])].map(String);
   const visible = rows.filter((notification) => !notification.actor || !hiddenIds.includes(String(notification.actor._id)));
   const now = new Date();
