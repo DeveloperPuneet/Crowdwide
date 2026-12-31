@@ -284,7 +284,7 @@ exports.comment = async (req, res) => {
       .catch((error) => logger.error('Could not award Waves for received comment', error));
   }
   await notify(replyRecipient || post.author, req.session.user.id, parent ? 'reply' : 'comment', parent ? 'replied to your comment.' : 'commented on your post.', post._id, post.community, req.session.user.name, `/posts/${post._id}?focusComment=${comment._id}#comment-${comment._id}`, comment._id);
-  if (body) await notifyMentionedUsers(body, req.session.user.id, post._id, post.community, 'mentioned you in a comment.');
+  if (body) await notifyMentionedUsers(body, req.session.user.id, post._id, post.community, 'mentioned you in a comment.', { commentId: comment._id, url: `/posts/${post._id}?focusComment=${comment._id}#comment-${comment._id}` });
   // Streak/badges for the commenter, and the one-time "first reply" email for the post's author.
   recordContribution(req.session.user.id, { kind: 'comment' });
   handleReplyReceived({ postId: post._id, postAuthorId: post.author, replierId: req.session.user.id, replierName: req.session.user.name, replyText: body });
