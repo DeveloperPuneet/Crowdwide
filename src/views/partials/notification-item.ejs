@@ -1,7 +1,7 @@
 <%
 	const n = notification;
 	const postId = n.post?._id || n.post;
-	const postTitle = n.post ? (n.post.linkPreview?.title || n.post.poll?.question || n.post.questTitle || preview(n.post.body || (n.post.type === 'article' ? 'Article' : 'Post'), 96)) : '';
+	const postTitle = n.post ? (n.post.linkPreview?.title || n.post.poll?.question || n.post.questTitle || String(n.post.body || (n.post.type === 'article' ? 'Article' : 'Post')).replace(/\\s+/g, ' ').slice(0, 96)) : '';
 	const target = n.url || (postId ? `/posts/${postId}` : n.actor ? `/u/${n.actor._id}` : null);
 	const actors = n.actors && n.actors.length ? n.actors : (n.actor ? [n.actor] : []);
 	const others = n.type === 'like' ? Math.max(0, actors.length - 2) : 0;
