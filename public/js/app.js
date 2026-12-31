@@ -1944,3 +1944,10 @@ document.querySelectorAll('[data-store-filters]').forEach((filters) => {
     }
   });
 })();
+
+// Banner decor only animates while it is on screen, so a long store page stays light.
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const watcher = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.classList.toggle('is-paused', !entry.isIntersecting)));
+  document.querySelectorAll('.banner-decor').forEach((decor) => watcher.observe(decor));
+})();

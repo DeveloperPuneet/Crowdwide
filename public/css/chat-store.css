@@ -197,7 +197,7 @@ body.dashboard-page main.store-v2 .store-owned-list{display:grid;grid-template-c
 
 /* ================= banner decor ================= */
 .banner-decor{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;border-radius:inherit}
-.banner-decor .bd-piece{position:absolute;top:0;width:43%;height:100%;filter:drop-shadow(0 2px 5px rgba(4,6,20,.55))}
+.banner-decor .bd-piece{position:absolute;top:0;width:43%;height:100%}
 .banner-decor .bd-left{left:0}
 .banner-decor .bd-right{right:0}
 .banner-decor .bd-crest{left:41%;width:18%;height:27%}
@@ -213,3 +213,87 @@ body.dashboard-page main.store-v2 .store-inventory-card{display:flex;flex-direct
 body.dashboard-page main.store-v2 .store-inventory-preview{width:100%;box-sizing:border-box;min-height:168px;border-right:0}
 body.dashboard-page main.store-v2 .store-inventory-preview .store-banner-stage{height:auto}
 body.dashboard-page main.store-v2 .store-inventory-preview:has(.store-banner-stage){display:flex;align-items:center;min-height:168px}
+
+/* banner motion: slow, small and staggered, so it reads as living artwork instead of a looping clip.
+   Only transform, opacity and dash offset move. A soft shade keeps the art readable on bright photos. */
+.banner-decor::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0 50%,rgba(6,8,24,.46),transparent 70%),radial-gradient(60% 120% at 100% 50%,rgba(6,8,24,.46),transparent 70%)}
+.banner-decor .bd-left{animation:bd-in-left .9s cubic-bezier(.2,.8,.2,1) both}
+.banner-decor .bd-right{animation:bd-in-right .9s cubic-bezier(.2,.8,.2,1) both}
+.banner-decor .fx{transform-box:fill-box;transform-origin:center;animation:var(--fx) var(--t,6s) var(--ease,ease-in-out) infinite}
+.banner-decor .d1{animation-delay:-.4s}.banner-decor .d2{animation-delay:-1.7s}.banner-decor .d3{animation-delay:-3.1s}
+.banner-decor .d4{animation-delay:-4.3s}.banner-decor .d5{animation-delay:-5.6s}.banner-decor .d6{animation-delay:-6.9s}
+.banner-decor .o-titan,.banner-decor .o-sigil,.banner-decor .o-wing{transform-box:view-box}
+.banner-decor .o-titan{transform-origin:226px 176px}
+.banner-decor .o-sigil{transform-origin:8px 100px}
+.banner-decor .o-wing{transform-origin:0 206px}
+.banner-decor .o-top{transform-origin:50% 0}
+.banner-decor .o-top-right{transform-origin:100% 0}
+.banner-decor .fx-twinkle{--fx:bd-twinkle;--t:3.8s}
+.banner-decor .fx-pulse{--fx:bd-pulse;--t:4.6s}
+.banner-decor .fx-blink{--fx:bd-blink;--t:5.2s}
+.banner-decor .fx-flow{--fx:bd-flow;--t:6.5s;--ease:linear}
+.banner-decor .fx-spin{--fx:bd-spin;--t:18s;--ease:linear}
+.banner-decor .fx-spin-slow{--fx:bd-spin;--t:60s;--ease:linear}
+.banner-decor .fx-spin-back{--fx:bd-spin-back;--t:34s;--ease:linear}
+.banner-decor .fx-float{--fx:bd-float;--t:6.5s}
+.banner-decor .fx-hover{--fx:bd-hover;--t:5.6s}
+.banner-decor .fx-sway{--fx:bd-sway;--t:7s}
+.banner-decor .fx-sway-slow{--fx:bd-sway-slow;--t:9s}
+.banner-decor .fx-swing{--fx:bd-swing;--t:5s}
+.banner-decor .fx-fall{--fx:bd-fall;--t:9s;--ease:linear}
+.banner-decor .fx-rise{--fx:bd-rise;--t:6s;--ease:ease-out}
+.banner-decor .fx-fan{--fx:bd-fan;--t:6s}
+.banner-decor .fx-fan-back{--fx:bd-fan-back;--t:6s}
+.banner-decor .fx-shine{--fx:bd-shine;--t:5.5s}
+.banner-decor .fx-flicker{--fx:bd-flicker;--t:7s;--ease:steps(1,end)}
+.banner-decor .fx-neon{--fx:bd-neon;--t:8s;--ease:steps(1,end)}
+.banner-decor .fx-drive{--fx:bd-drive;--t:11s;--ease:ease-in-out}
+.banner-decor.is-paused *{animation-play-state:paused!important}
+@keyframes bd-in-left{from{opacity:0;transform:translateX(-22px)}}
+@keyframes bd-in-right{from{opacity:0;transform:translateX(22px)}}
+@keyframes bd-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.55)}}
+@keyframes bd-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.65;transform:scale(1.1)}}
+@keyframes bd-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes bd-flow{0%{stroke-dashoffset:9;opacity:1}55%,100%{stroke-dashoffset:-100;opacity:1}}
+@keyframes bd-spin{to{transform:rotate(360deg)}}
+@keyframes bd-spin-back{to{transform:rotate(-360deg)}}
+@keyframes bd-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes bd-hover{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-6px)}}
+@keyframes bd-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes bd-sway-slow{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes bd-swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes bd-fall{0%{opacity:0;transform:translate(0,-14px) rotate(0)}15%,70%{opacity:1}100%{opacity:0;transform:translate(22px,46px) rotate(150deg)}}
+@keyframes bd-rise{0%{opacity:0;transform:translateY(16px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-30px)}}
+@keyframes bd-fan{0%,100%{transform:rotate(0)}50%{transform:rotate(-3.5deg)}}
+@keyframes bd-fan-back{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+@keyframes bd-shine{0%,100%{opacity:1}50%{opacity:.62}}
+@keyframes bd-flicker{0%,38%,46%,100%{opacity:1}40%,70%{opacity:.25}}
+@keyframes bd-neon{0%,100%{opacity:1}6%,10%{opacity:.35}8%{opacity:1}62%{opacity:.5}64%{opacity:1}}
+@keyframes bd-drive{0%,100%{transform:translateX(-34px)}50%{transform:translateX(30px)}}
+@media(prefers-reduced-motion:reduce){.banner-decor *{animation:none!important}.banner-decor .fx-flow{opacity:0}}
+
+/* ================= theme fit ================= */
+/* A banner with no photo takes a deep shade of the member's theme, so the lit artwork still reads. */
+body{--decor-bg:linear-gradient(125deg,#27316a,#141834 55%,#33215e)}
+body[data-theme="light"]{--decor-bg:linear-gradient(125deg,#4668b8,#24397a 55%,#4b3f8f)}
+body[data-theme="pink"]{--decor-bg:linear-gradient(125deg,#a9497a,#5b2552 55%,#7a3a72)}
+body[data-theme="violet"]{--decor-bg:linear-gradient(125deg,#54308c,#231245 55%,#5a2a78)}
+body[data-theme="dark"]{--decor-bg:linear-gradient(125deg,#202028,#08080c 55%,#1c1830)}
+body .profile-banner.has-decor,body .decor-stage,body.dashboard-page main.store-v2 .store-banner-stage{background:var(--decor-bg)}
+
+/* Store link: the pale glow disappears on light backgrounds. */
+body:is([data-theme="light"],[data-theme="pink"]) :is(.side-links,.nav-drawer-panel) a[href="/store"] .store-nav-icon{color:var(--theme-accent)!important;filter:none}
+/* Avatar frames: a soft lift on light backgrounds instead of a dark smudge. */
+body:is([data-theme="light"],[data-theme="pink"]) :is(.store-v2,.profile-cosmetic-controls,.profile-avatar-wrap,.profile-hero) .pet-decor svg{filter:drop-shadow(0 2px 3px rgba(60,50,100,.34))}
+/* Buttons and labels that fell below readable contrast. */
+body .profile-cosmetic-controls .profile-cosmetic-card-body button:not(:disabled){border-color:transparent;background:var(--fill-blue,#3f55d4);color:#fff}
+body .profile-cosmetic-controls .profile-cosmetic-card-body button:disabled{border:1px solid var(--bd-1);background:var(--sf-3);color:var(--tx-hi)}
+body.chat-page .report-options form>button{background:#b3232f;color:#fff}
+body.dashboard-page main.badges-page .badge-status.is-earned{color:color-mix(in srgb,var(--tier-b,var(--ac-teal)) 22%,var(--tx-hi))}
+body .report-options form>button{background:#b3232f;color:#fff}
+body .gif-badge{background:rgba(12,16,32,.86);color:#fff!important}
+body:is([data-theme="default"],[data-theme="light"],[data-theme="pink"]) b.post-kind-badge{color:var(--tx-hi)}
+body:is([data-theme="light"],[data-theme="pink"]) :is(.wallet-plan-badge,.wallet-adfree-status.is-active){color:#0b4f3a;background:#d5f5e6}
+body .landing-ambassador-mark{color:#fff!important}
+body:is([data-theme="default"]) .landing-ambassadors a{color:var(--tx-hi)}
+body:is([data-theme="light"],[data-theme="pink"]) .landing-waves-rank{color:var(--theme-fg)!important}

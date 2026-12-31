@@ -23,7 +23,7 @@
       <p class="store-filter-count" data-store-count aria-live="polite"></p>
       <% [
         { type: 'pfp', id: 'store-pfp-heading', kicker: 'PERSONALISE YOUR PRESENCE', title: 'PFP decorations', note: 'Animated accents made to frame your profile picture.' },
-        { type: 'banner', id: 'store-banner-heading', kicker: 'DRESS YOUR PROFILE', title: 'Banner decor', note: 'Still artwork on the edges of your banner. Your picture stays in view.' }
+        { type: 'banner', id: 'store-banner-heading', kicker: 'DRESS YOUR PROFILE', title: 'Banner decor', note: 'Living artwork on the edges of your banner. Your picture stays in view.' }
       ].forEach(section => { if (!catalog.some(item => item && item.type === section.type)) return; %>
       <section class="store-product-section" aria-labelledby="<%= section.id %>" data-store-section><div class="store-heading"><div><span class="store-kicker"><%= section.kicker %></span><h2 id="<%= section.id %>"><%= section.title %></h2></div><p><%= section.note %></p></div>
       <div class="store-products <%= section.type === 'banner' ? 'store-products-banner' : '' %>" <%- section.type === 'pfp' ? 'id="store-products"' : '' %> data-store-products>
