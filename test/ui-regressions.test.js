@@ -328,3 +328,31 @@ test('landing page keeps the FAQ/story sections separated, member portraits visi
   assert.match(css, /@media \(max-width: 560px\)[\s\S]*?\.site-footer \.footer-top[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/);
   assert.match(css, /\.site-footer \.footer-bottom[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/);
 });
+
+
+test('chat inbox opens conversations as full pages rather than nested iframe previews', () => {
+  const inbox = read('src', 'views', 'pages', 'messages.ejs');
+  const css = read('public', 'css', 'chat-store.css');
+  assert.doesNotMatch(inbox, /<iframe[^>]*chat-preview/);
+  assert.doesNotMatch(inbox, /frame\.src\s*=\s*row\.href/);
+  assert.match(css, /body\.chat-page \.chat-shell\{width:100%;max-width:none/);
+});
+
+test('profile pages use the full-width layout without the follow-suggestions sidebar', () => {
+  const profile = read('src', 'views', 'pages', 'profile.ejs');
+  const css = read('public', 'css', 'modern-ui.css');
+  assert.match(profile, /profile-layout profile-full-width/);
+  assert.doesNotMatch(profile, /People to follow/);
+  assert.match(css, /profile-layout\.profile-full-width\s*\{[^}]*display:\s*block/s);
+});
+
+test('notification navigation stays in the top bar, and viral article cards show real like totals', () => {
+  const sideLinks = read('src', 'views', 'partials', 'side-links.ejs');
+  const drawer = read('src', 'views', 'partials', 'app-nav.ejs');
+  const topNav = read('src', 'views', 'partials', 'app-nav.ejs');
+  const articles = read('src', 'views', 'pages', 'communities.ejs');
+  assert.doesNotMatch(sideLinks, /item\('\/notifications'/);
+  assert.doesNotMatch(drawer, /<a href="\/notifications"/);
+  assert.match(topNav, /class="notification-button" href="\/notifications"/);
+  assert.match(articles, /post\.likesTotal[\s\S]*post\.likes/);
+});
