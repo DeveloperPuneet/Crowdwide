@@ -47,9 +47,9 @@
 		<% if (n.comment.gif?.url) { %><img class="notification-comment-gif" src="<%= n.comment.gif.url %>" alt="<%= n.comment.gif.title || 'Comment GIF' %>" loading="lazy"><% } %>
 		<details class="notification-inline-reply">
 			<summary><%- icon('reply', { size: 14 }) %> Reply here</summary>
-			<%- include('comment-form', { action: '/posts/' + n.post + '/comments', parent: n.comment._id, placeholder: 'Write a reply…', compact: true, csrfToken, gifsEnabled: false }) %>
+			<%- include('comment-form', { action: '/posts/' + n.post + '/comments', parent: n.comment._id, placeholder: 'Write a reply…', compact: true, csrfToken, gifsEnabled: true }) %>
 		</details>
-		<a class="notification-open-thread" href="/posts/<%= n.post %>?focusComment=<%= n.comment._id %>#comment-<%= n.comment._id %>">Open full conversation <%- icon('arrow-up-right', { size: 13 }) %></a>
+		<a class="notification-open-thread" href="/posts/<%= encodeURIComponent(String(n.post?._id || n.post)) %>?focusComment=<%= encodeURIComponent(String(n.comment._id)) %>#comment-<%= encodeURIComponent(String(n.comment._id)) %>">Open full conversation <%- icon('arrow-up-right', { size: 13 }) %></a>
 	</section>
 	<% } %>
 	<button class="notification-toggle" type="button" data-notification-toggle aria-pressed="<%= unread ? 'false' : 'true' %>" aria-label="<%= unread ? 'Mark as read' : 'Mark as unread' %>" title="<%= unread ? 'Mark as read' : 'Mark as unread' %>"><span class="notification-dot" aria-hidden="true"></span></button>
