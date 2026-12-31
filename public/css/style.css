@@ -3956,3 +3956,22 @@ body[data-theme="light"] :is(.app-rail-scrim, .sidebar-scrim), body[data-theme="
   opacity: 1 !important;
   visibility: visible !important;
 }
+
+
+/* Keep avatar cosmetics visible in compact discovery rows, including New on Crowdwide. */
+.discover-row { overflow: visible; }
+.discover-row > .avatar-link,
+.discover-row > .avatar {
+  flex: 0 0 auto;
+  overflow: visible !important;
+}
+.discover-row .avatar.avatar-cosmetic {
+  overflow: visible !important;
+  isolation: isolate;
+}
+.discover-row .avatar.avatar-cosmetic .pet-decor {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
