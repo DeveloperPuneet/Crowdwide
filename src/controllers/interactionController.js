@@ -1214,7 +1214,7 @@ async function loadNotificationPage(req, { before, unreadOnly }) {
         if (id) item.comment = legacyById.get(String(id)) || null;
       } catch (_) { /* Ignore malformed legacy URLs. */ }
     }
-    if (item.comment && String(item.comment.post) !== String(item.post)) item.comment = null;
+    if (item.comment && String(item.comment.post) !== String(item.post?._id || item.post)) item.comment = null;
   });
   const hiddenIds = [...(viewer?.blockedUsers || []), ...(viewer?.mutedUsers || [])].map(String);
   const visible = rows.filter((notification) => !notification.actor || !hiddenIds.includes(String(notification.actor._id)));
