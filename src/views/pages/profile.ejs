@@ -5,7 +5,7 @@
 <% const displayedPosts = profileTab === 'likes' ? profileLikes : profileTab === 'saved' ? savedPosts : posts; %>
 <% const totals = locals.listTotals || {}; const listTotal = Math.max(displayedPosts.length, Number((profileTab === 'likes' ? totals.likes : profileTab === 'saved' ? savedPosts.length : totals.posts) || 0)); const hasMoreList = profileTab !== 'saved' && listTotal > displayedPosts.length; %>
 <% if (locals.flash) { %><div class="container" style="padding-top:18px;"><%- include('../partials/flash') %></div><% } %>
-<main class="<%= isSelf ? 'profile-layout' : 'community-detail' %>">
+<main class="profile-layout profile-full-width">
 	<div>
 	<a class="back-link" href="/dashboard">← Back to feed</a>
 	<% const bannerArt = locals.bannerDecor ? locals.bannerDecor(profileUser.equippedBannerCosmetic) : ''; %>
@@ -312,22 +312,6 @@
 	<% } %>
 	</div>
 
-	<% if (isSelf) { %>
-	<aside class="discover-column">
-		<section class="discover-panel">
-			<div class="panel-heading"><h2>People to follow</h2><span>Popular</span></div>
-			<% if (!suggestions.length) { %><p style="color:var(--tx-faint);font-size:12px;padding:10px 0;">Follow a few people to see suggestions here.</p><% } %>
-			<% suggestions.forEach((person) => { %>
-			<div class="discover-row">
-				<%- include('../partials/avatar', { person, size: 'tiny' }) %>
-				<div><strong><a class="name-link" href="/u/<%= person._id %>"><%= person.name %></a></strong><span><%= person.followers %> follower<%= person.followers === 1 ? '' : 's' %></span></div>
-				<form class="follow-form" data-user="<%= person._id %>" method="post" action="/users/<%= person._id %>/follow"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="round-action" aria-label="Follow <%= person.name %>">+</button></form>
-			</div>
-			<% }) %>
-		</section>
-		<a class="settings-link" href="/explore">Explore Crowdwide →</a>
-	</aside>
-	<% } %>
 </main>
 <%- include('../partials/app-footer') %>
 <script defer src="/js/profile-anniversary.js"></script>
