@@ -1126,7 +1126,7 @@ const NOTIFICATION_PAGE_SIZE = 40;
 // Likes and reactions on the same post collapse into one row ("Asha, Ben and 3 others"); every other kind of
 // notification collapses only when it is the same event from the same person.
 function notificationGroupKey(notification) {
-  const base = [notification.type, notification.post || '', notification.community || ''];
+  const base = [notification.type, notification.post?._id || notification.post || '', notification.community?._id || notification.community || ''];
   if (notification.type === 'like') return base.join(':');
   return [...base, notification.actor?._id || '', notification.url || ''].join(':');
 }
@@ -1180,7 +1180,19 @@ async function loadNotificationPage(req, { before, unreadOnly }) {
   const filter = { recipient, ...(unreadOnly ? { readAt: null } : {}), ...(before ? { createdAt: { $lt: before } } : {}) };
   const raw = await Notification.find(filter).sort({ createdAt: -1 }).limit(NOTIFICATION_PAGE_SIZE + 1)
     .populate('actor', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
-    .populate({ path: 'comment', select: 'body gif author post', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } })
+    .populate('post', 'body type linkPreview poll questTitle')
+    .populate({
+      path: 'comment',
+      select: 'body gif author post parent',
+      populate: [
+        { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' },
+        {
+          path: 'parent',
+          select: 'body gif author',
+          populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' }
+        }
+      ]
+    })
     .lean();
   const hasMore = raw.length > NOTIFICATION_PAGE_SIZE;
   const rows = raw.slice(0, NOTIFICATION_PAGE_SIZE);
@@ -1190,8 +1202,9 @@ async function loadNotificationPage(req, { before, unreadOnly }) {
     try { return new URL(item.url, 'https://crowdwide.invalid').searchParams.get('focusComment'); } catch (_) { return null; }
   }).filter((id) => mongoose.isValidObjectId(id));
   const legacyComments = legacyTargets.length
-    ? await Comment.find({ _id: { $in: legacyTargets } }).select('body gif author post')
-      .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt').lean()
+    ? await Comment.find({ _id: { $in: legacyTargets } }).select('body gif author post parent')
+      .populate('author', 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt')
+      .populate({ path: 'parent', select: 'body gif author', populate: { path: 'author', select: 'name profilePicture equippedAvatarCosmetic equippedAvatarCosmeticExpiresAt' } }).lean()
     : [];
   const legacyById = new Map(legacyComments.map((item) => [String(item._id), item]));
   rows.forEach((item) => {
