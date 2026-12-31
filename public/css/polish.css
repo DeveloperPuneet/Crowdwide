@@ -717,3 +717,90 @@ body .notifications-modern .notification-item.notification-unread > .notificatio
     min-width: 42px;
   }
 }
+
+
+/* Rich notification context: keep the actor row, related post title and
+   comment conversation in one tidy card, with the read-state control pinned
+   to the right edge instead of being pushed around by wrapped previews. */
+body .notifications-modern .notification-item {
+  position: relative;
+  display: block;
+  padding: 0 50px 10px 0;
+  overflow: hidden;
+}
+body .notifications-modern .notification-item .notification-link {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 10px 10px 18px;
+}
+body .notifications-modern .notification-item > .notification-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  min-width: 48px;
+  min-height: 0;
+  height: 100%;
+  border-left: 1px solid var(--bd-1);
+}
+.notification-post-context,
+.notification-comment-preview {
+  box-sizing: border-box;
+  width: calc(100% - 18px);
+  min-width: 0;
+  margin: 2px 9px 8px 18px;
+}
+.notification-post-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--sf-1);
+  color: var(--tx-lo);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.notification-post-context > span { display: inline-flex; flex: none; margin-top: 1px; }
+.notification-post-context a { min-width: 0; overflow-wrap: anywhere; }
+.notification-post-context strong { color: var(--tx-hi); }
+.notification-comment-preview {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--sf-1);
+  color: var(--tx-hi);
+}
+.notification-comment-original,
+.notification-comment-received {
+  min-width: 0;
+  padding: 7px 9px;
+  border-left: 2px solid var(--bd-2);
+  border-radius: 0 7px 7px 0;
+  background: var(--ov-1);
+}
+.notification-comment-received { margin-top: 7px; border-left-color: var(--ac-blue); }
+.notification-comment-original > small,
+.notification-comment-received > small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--tx-faint);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.notification-comment-original .notification-comment-text,
+.notification-comment-received .notification-comment-text { margin-bottom: 4px; }
+.notification-comment-preview .notification-inline-reply { margin-top: 8px; }
+@media (max-width: 600px) {
+  body .notifications-modern .notification-item { padding-right: 42px; }
+  body .notifications-modern .notification-item .notification-link { padding: 12px 7px 9px 12px; gap: 10px; }
+  body .notifications-modern .notification-item > .notification-toggle { width: 42px; min-width: 42px; }
+  .notification-post-context,
+  .notification-comment-preview { width: calc(100% - 12px); margin-left: 12px; margin-right: 0; }
+  .notification-comment-preview { padding: 9px; }
+}
