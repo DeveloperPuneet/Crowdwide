@@ -47,7 +47,6 @@
 		<% }) %>
 		<p class="filter-empty" data-filter-empty hidden>No chats match that search.</p>
 	</section>
-	<section class="chat-inbox-preview" aria-label="Selected conversation"><div class="chat-inbox-placeholder"><span class="inbox-empty-icon"><%- icon('send', { size: 30 }) %></span><h2>Your messages</h2><p>Pick a chat on the left to read and reply.</p><a href="/people" class="button button-ghost button-small">Find people</a></div><iframe title="Selected conversation" name="chat-preview" loading="lazy"></iframe></section>
 </main>
 <script>
 (function () {
@@ -55,32 +54,6 @@
 	var list = document.querySelector('[data-filter-list]');
 	if (!list) return;
 	var rows = Array.prototype.slice.call(list.querySelectorAll('[data-chat-kind]'));
-	var preview = document.querySelector('.chat-inbox-preview');
-	var frame = preview && preview.querySelector('iframe');
-	var desktopPreview = function () { return window.matchMedia('(min-width: 851px)').matches; };
-	rows.forEach(function (row) {
-		row.addEventListener('click', function (event) {
-			if (!desktopPreview() || !frame) return;
-			event.preventDefault();
-			frame.src = row.href;
-			preview.classList.add('has-chat');
-			rows.forEach(function (item) { item.classList.toggle('is-preview-active', item === row); });
-		});
-	});
-	if (frame) frame.addEventListener('load', function () {
-		try {
-			var path = frame.contentWindow.location.pathname;
-			if (path.indexOf('/messages/') === 0 || path.indexOf('/groups/') === 0) {
-				var doc = frame.contentDocument;
-				if (doc && !doc.getElementById('crowdwide-embedded-chat')) {
-					var embeddedStyle = doc.createElement('style');
-					embeddedStyle.id = 'crowdwide-embedded-chat';
-					embeddedStyle.textContent = 'html,body{height:100%!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}.app-nav,.app-rail,.bottom-nav,.nav-drawer{display:none!important}.chat-main{height:100%!important;min-height:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.chat-shell{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}';
-					doc.head.appendChild(embeddedStyle);
-				}
-			} else { preview.classList.remove('has-chat'); rows.forEach(function (item) { item.classList.remove('is-preview-active'); }); }
-		} catch (_) {}
-	});
 	var emptyNote = list.querySelector('[data-filter-empty]');
 	var filter = '<%= tab %>';
 	function update() {
