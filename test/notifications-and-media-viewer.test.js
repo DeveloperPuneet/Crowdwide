@@ -140,7 +140,7 @@ test('reply notifications show the original comment, received reply and post tit
   assert.match(html, /This was your original comment/);
   assert.match(html, /Reply you received/);
   assert.match(html, /This is the reply you received/);
-  assert.match(html, /parent="reply-two"/);
+  assert.match(html, /name="parent" value="reply-two"/);
   assert.match(html, /focusComment=reply-two#comment-reply-two/);
 });
 
