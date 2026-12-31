@@ -583,10 +583,12 @@ body .notifications-modern .notification-type-comment svg { fill: none; }
 
 /* Inline comment context inside the notification inbox. Uses theme tokens and stays
    in the notification card's normal flow at every viewport width. */
+body .notifications-modern .notification-item { flex-wrap: wrap; }
 .notification-comment-preview {
-  grid-column: 1 / -1;
+  flex: 1 0 calc(100% - 24px);
+  box-sizing: border-box;
   min-width: 0;
-  margin: 0 44px 12px 62px;
+  margin: 0 12px 12px;
   padding: 11px 13px;
   border: 1px solid var(--border-color, var(--border, rgba(145,155,190,.24)));
   border-radius: 12px;
