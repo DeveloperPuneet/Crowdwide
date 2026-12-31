@@ -949,11 +949,16 @@ exports.postDetail = async (req, res) => {
       const focusedTree = buildCommentTree(focusedPath.reverse());
       const focusedRoot = focusedTree[0];
       const existingRoot = visibleRoots.findIndex((row) => String(row._id) === String(focusedRoot._id));
-      const assignPathCounts = (nodes) => nodes.forEach((node) => {
-        node.childrenCount = Math.max(node.children?.length || 0, node.childrenCount || 0);
-        assignPathCounts(node.children || []);
-      });
-      assignPathCounts(focusedTree);
+      const assignPathCounts = async (nodes) => {
+        await Promise.all(nodes.map(async (node) => {
+          node.childrenCount = await Comment.countDocuments({
+            parent: node._id,
+            ...(blockedIds.length ? { author: { $nin: blockedIds } } : {})
+          });
+          await assignPathCounts(node.children || []);
+        }));
+      };
+      await assignPathCounts(focusedTree);
       if (existingRoot >= 0) visibleRoots.splice(existingRoot, 1);
       visibleRoots.unshift(focusedRoot);
     }
