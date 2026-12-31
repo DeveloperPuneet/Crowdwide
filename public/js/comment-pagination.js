@@ -99,48 +99,38 @@
     }
   });
 
-  // A notification can point to a reply that is loaded lazily. Expand its parent thread,
-  // fetch the reply, then scroll and focus the exact comment once it exists in the DOM.
-  async function openNotificationComment() {
-    const params = new URLSearchParams(window.location.search);
-    const targetId = params.get('focusComment');
-    if (!targetId || !/^[a-f0-9]{24}$/i.test(targetId)) return;
-    const target = list.querySelector(`[data-comment-id="${targetId}"]`);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
-      return;
-    }
-    const parent = list.querySelector(`[data-comment-id="${decodeURIComponent(window.location.hash.slice(1).replace(/^comment-/, ''))}"]`);
-    const toggle = parent?.querySelector('[data-comment-replies-toggle]');
-    const replies = parent?.querySelector('[data-comment-replies]');
-    if (!parent || !toggle || !replies) return;
-    replies.hidden = false;
-    toggle.hidden = true;
-    toggle.setAttribute('aria-expanded', 'true');
-    const hide = parent.querySelector('[data-comment-replies-hide]');
-    if (hide) hide.hidden = false;
-    if (toggle.dataset.loaded !== '1') {
-      const data = await loadBatch(toggle, replies, { depth: toggle.dataset.depth || '0', direction: 'after' });
-      if (!data) return;
-      toggle.dataset.loaded = '1';
-      const more = parent.querySelector('[data-comment-replies-more]');
-      if (more) {
-        more.dataset.cursorDate = data.nextCursor?.date || '';
-        more.dataset.cursorId = data.nextCursor?.id || '';
-        more.hidden = !data.hasMore;
+  // Notification targets are server-rendered with their ancestor path, so open each
+  // collapsed ancestor before focusing the exact comment (including deeply nested replies).
+  function revealCommentAncestors(target) {
+    let container = target.closest('[data-comment-replies]');
+    while (container) {
+      container.hidden = false;
+      const parent = container.closest('[data-comment-id]');
+      const toggle = parent?.querySelector(':scope > .comment-replies-control [data-comment-replies-toggle]');
+      const hide = parent?.querySelector(':scope > .comment-replies-control [data-comment-replies-hide]');
+      if (toggle) {
+        toggle.hidden = true;
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.dataset.loaded = '1';
       }
-    }
-    const exact = list.querySelector(`[data-comment-id="${targetId}"]`);
-    if (exact) {
-      exact.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      exact.setAttribute('tabindex', '-1');
-      exact.focus({ preventScroll: true });
+      if (hide) hide.hidden = false;
+      container = parent?.parentElement?.closest('[data-comment-replies]') || null;
     }
   }
+
+  function openNotificationComment() {
+    const targetId = new URLSearchParams(window.location.search).get('focusComment');
+    if (!targetId || !/^[a-f0-9]{24}$/i.test(targetId)) return;
+    const target = list.querySelector(`[data-comment-id="${targetId}"]`);
+    if (!target) return;
+    revealCommentAncestors(target);
+    target.scrollIntoView({ behavior: 'auto', block: 'center' });
+    target.classList.add('is-notification-target');
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }
   if (window.location.hash.startsWith('#comment-')) {
-    window.requestAnimationFrame(() => { openNotificationComment().catch(() => {}); });
+    window.requestAnimationFrame(openNotificationComment);
   }
 
   const moreComments = document.querySelector('[data-comments-load-more]');
