@@ -143,3 +143,29 @@ test('reply notifications show the original comment, received reply and post tit
   assert.match(html, /parent="reply-two"/);
   assert.match(html, /focusComment=reply-two#comment-reply-two/);
 });
+
+
+test('comment mention notifications retain the referenced comment preview', async () => {
+  const html = await ejs.renderFile(path.join(views, 'partials/notification-item.ejs'), {
+    notification: {
+      _id: 'mention-one',
+      type: 'mention',
+      message: 'mentioned you in a comment.',
+      actor: { _id: 'actor-three', name: 'Mention Author' },
+      post: { _id: 'post-three', type: 'post', body: 'A post with a comment mention' },
+      comment: { _id: 'comment-three', body: 'Hello @you, see this detail', author: { _id: 'actor-three', name: 'Mention Author' } },
+      url: '/posts/post-three?focusComment=comment-three#comment-comment-three',
+      createdAt: new Date(),
+      readAt: null
+    },
+    currentUser: { id: 'viewer' },
+    csrfToken: 'token',
+    badgeMedal: () => null,
+    icon,
+    preview,
+    renderInlineText: (value) => value
+  });
+  assert.match(html, /A post with a comment mention/);
+  assert.match(html, /Hello @you, see this detail/);
+  assert.match(html, /Write a reply/);
+});
