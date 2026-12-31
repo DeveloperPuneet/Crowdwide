@@ -559,3 +559,23 @@ body .notifications-modern .notification-type-icon svg { display: block; width: 
 body .notifications-modern .notification-type-follow { border-radius: 7px; }
 body .notifications-modern .notification-type-like svg { fill: #fff; }
 body .notifications-modern .notification-type-comment svg { fill: none; }
+
+
+/* Notification deep links: make the destination comment unmistakable in every theme. */
+.thread-comment:target {
+  scroll-margin-top: 112px;
+  outline: 2px solid var(--ac-blue, var(--accent, #6c8cff));
+  outline-offset: 5px;
+  border-radius: 12px;
+  animation: notification-comment-focus 1.8s ease-out;
+}
+@keyframes notification-comment-focus {
+  0%, 35% { background-color: color-mix(in srgb, var(--ac-blue, #6c8cff) 13%, transparent); }
+  100% { background-color: transparent; }
+}
+@media (max-width: 600px) {
+  .thread-comment:target { scroll-margin-top: 84px; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-comment:target { animation: none; }
+}

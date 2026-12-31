@@ -12,7 +12,7 @@
   const isPostAuthor = currentUser && postAuthorId && String(postAuthorId) === String(currentUser.id);
   const reactions = (node.reactions || []).map((r) => ({ emoji: r.emoji, count: (r.users || []).length, reacted: currentUser ? (r.users || []).some((id) => String(id) === String(currentUser.id)) : false }));
 %>
-<article class="thread-comment<%= node.heartedByAuthor ? ' is-hearted' : '' %><%= node.isPinned ? ' is-pinned' : '' %>" data-comment-id="<%= node._id %>" data-original-parent="<%= node.originalParentId ?? node.parent ?? '' %>" data-original-index="<%= node.originalIndex ?? '' %>" data-depth="<%= Math.min(depth, 3) %>" data-children-count="<%= node.childrenCount ?? (node.children || []).length %>">
+<article id="comment-<%= node._id %>" class="thread-comment<%= node.heartedByAuthor ? ' is-hearted' : '' %><%= node.isPinned ? ' is-pinned' : '' %>" data-comment-id="<%= node._id %>" data-original-parent="<%= node.originalParentId ?? node.parent ?? '' %>" data-original-index="<%= node.originalIndex ?? '' %>" data-depth="<%= Math.min(depth, 3) %>" data-children-count="<%= node.childrenCount ?? (node.children || []).length %>">
 	<div class="thread-comment-head">
 		<%- include('avatar', { person: node.author || {}, size: 'tiny', link: true }) %>
 		<strong><a class="name-link" href="/u/<%= node.author?._id %>"><%= node.author?.name || 'Member' %></a></strong>

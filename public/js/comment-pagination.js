@@ -99,6 +99,50 @@
     }
   });
 
+  // A notification can point to a reply that is loaded lazily. Expand its parent thread,
+  // fetch the reply, then scroll and focus the exact comment once it exists in the DOM.
+  async function openNotificationComment() {
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get('focusComment');
+    if (!targetId || !/^[a-f0-9]{24}$/i.test(targetId)) return;
+    const target = list.querySelector(`[data-comment-id="${targetId}"]`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      return;
+    }
+    const parent = list.querySelector(`[data-comment-id="${decodeURIComponent(window.location.hash.slice(1).replace(/^comment-/, ''))}"]`);
+    const toggle = parent?.querySelector('[data-comment-replies-toggle]');
+    const replies = parent?.querySelector('[data-comment-replies]');
+    if (!parent || !toggle || !replies) return;
+    replies.hidden = false;
+    toggle.hidden = true;
+    toggle.setAttribute('aria-expanded', 'true');
+    const hide = parent.querySelector('[data-comment-replies-hide]');
+    if (hide) hide.hidden = false;
+    if (toggle.dataset.loaded !== '1') {
+      const data = await loadBatch(toggle, replies, { depth: toggle.dataset.depth || '0', direction: 'after' });
+      if (!data) return;
+      toggle.dataset.loaded = '1';
+      const more = parent.querySelector('[data-comment-replies-more]');
+      if (more) {
+        more.dataset.cursorDate = data.nextCursor?.date || '';
+        more.dataset.cursorId = data.nextCursor?.id || '';
+        more.hidden = !data.hasMore;
+      }
+    }
+    const exact = list.querySelector(`[data-comment-id="${targetId}"]`);
+    if (exact) {
+      exact.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      exact.setAttribute('tabindex', '-1');
+      exact.focus({ preventScroll: true });
+    }
+  }
+  if (window.location.hash.startsWith('#comment-')) {
+    window.requestAnimationFrame(() => { openNotificationComment().catch(() => {}); });
+  }
+
   const moreComments = document.querySelector('[data-comments-load-more]');
   if (moreComments) {
     moreComments.addEventListener('click', async () => {
