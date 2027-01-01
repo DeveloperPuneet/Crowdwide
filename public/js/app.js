@@ -206,6 +206,19 @@ if (composer) {
   const progressFill = composer.querySelector('[data-word-progress]');
   const suggestions = composer.querySelector('[data-hashtag-suggestions]');
   const pollFields = composer.querySelector('.poll-composer');
+  const pollEndsAtField = composer.querySelector('[data-poll-ends-at]');
+  const scheduledAtField = composer.querySelector('input[name="scheduledAt"]');
+  const localDateTimeValue = (date) => {
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  };
+  const syncPollDeadlineMinimum = () => {
+    if (!pollEndsAtField) return;
+    const minimum = scheduledAtField?.value || localDateTimeValue(new Date(Date.now() + 60 * 1000));
+    pollEndsAtField.min = minimum;
+  };
+  syncPollDeadlineMinimum();
+  scheduledAtField?.addEventListener('change', syncPollDeadlineMinimum);
   const limits = JSON.parse(composer.dataset.wordLimits || '{"post":60,"article":300,"poll":60}');
   const words = () => textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0;
   const updateCount = () => {
