@@ -4,7 +4,6 @@ const Post = require('../models/Post');
 const { getInterestProfile } = require('./feedService');
 const { interestScore, ageHours, hotValue } = require('../utils/feedRanker');
 const { sendWeeklyNewsletter } = require('./mailer');
-const { getExternalFeedItems } = require('./hybridFeed');
 const logger = require('./logger');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -163,41 +162,33 @@ async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
   }
 
   const users = await User.find({ ...base, $and: [notRecentlySent, ...(zoneFilter ? [zoneFilter] : [])] })
-    .select('_id name email hashtags following joinedCommunities bookmarks searchHistory recentViews newsletterSentPosts newsletterSentExternalItems newsletterLastSentAt').lean();
+    .select('_id name email hashtags following joinedCommunities bookmarks searchHistory recentViews newsletterSentPosts newsletterLastSentAt').lean();
   if (!users.length) return { eligible: 0, sent: 0, skippedNoPosts: 0 };
 
   let sentCount = 0;
   let skippedNoPosts = 0;
-  const [posts, externalCandidates] = await Promise.all([
-    Post.find({
-      status: 'published',
-      createdAt: { $gte: new Date(now.getTime() - 30 * DAY_MS) },
-      moderationStatus: { $ne: 'reported' }
-    }).sort({ createdAt: -1 }).limit(500)
-      .populate('author', 'name')
-      .populate('community', 'name slug isPrivate hashtags')
-      .lean(),
-    getExternalFeedItems({ limit: 300 })
-  ]);
+  const posts = await Post.find({
+    status: 'published',
+    createdAt: { $gte: new Date(now.getTime() - 30 * DAY_MS) },
+    moderationStatus: { $ne: 'reported' }
+  }).sort({ createdAt: -1 }).limit(500)
+    .populate('author', 'name')
+    .populate('community', 'name slug isPrivate hashtags')
+    .lean();
 
   for (const user of users) {
-    if (!posts.length && !externalCandidates.length) { skippedNoPosts += 1; continue; }
+    if (!posts.length) { skippedNoPosts += 1; continue; }
 
     const interestProfile = await getInterestProfile(user);
     const { personalizedPosts, trendingPosts, communityPosts } = buildNewsletterSelection(
       posts, user, interestProfile.interests, now.getTime(), interestProfile.authorAffinity
     );
     const selected = [...personalizedPosts, ...trendingPosts, ...communityPosts];
-    const selectedExternalItems = buildExternalNewsletterSelection(
-      externalCandidates, user, interestProfile.interests, now
-    );
-    // Nothing new for this person (every candidate was already sent, is their
-    // own, private, stale or previously delivered): no email. They are retried
-    // on the next tick, so fresh content later the same Sunday can still reach them.
-    if (!selected.length && !selectedExternalItems.length) { skippedNoPosts += 1; continue; }
+    // Newsletter recommendations are Crowdwide posts only.
+    if (!selected.length) { skippedNoPosts += 1; continue; }
     const claim = await User.updateOne({ _id: user._id, ...base, ...notRecentlySent }, { $set: { newsletterLastSentAt: now } });
     if (!claim.modifiedCount) continue;
-    const delivered = await sendWeeklyNewsletter(user, { personalizedPosts, trendingPosts, communityPosts, externalItems: selectedExternalItems });
+    const delivered = await sendWeeklyNewsletter(user, { personalizedPosts, trendingPosts, communityPosts });
     if (!delivered) {
       await User.updateOne({ _id: user._id, newsletterLastSentAt: now }, { $unset: { newsletterLastSentAt: 1 } });
       continue;
@@ -205,8 +196,7 @@ async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
 
     await User.updateOne({ _id: user._id, newsletterLastSentAt: now }, {
       $push: {
-        newsletterSentPosts: { $each: selected.map((post) => post._id), $slice: -500 },
-        newsletterSentExternalItems: { $each: selectedExternalItems.map((item) => item._id), $slice: -500 }
+        newsletterSentPosts: { $each: selected.map((post) => post._id), $slice: -500 }
       }
     });
     sentCount += 1;
