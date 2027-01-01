@@ -37,7 +37,7 @@
 			};
 		%>
 		<% chatThreads.forEach((thread) => { %>
-		<a class="chat-thread-row <%= thread.unread ? 'is-unread' : '' %>" data-chat-kind="<%= thread.kind %>" data-filter-name="<%= thread.title.toLowerCase() %>" href="<%= thread.href %>">
+		<a class="chat-thread-row <%= thread.unread ? 'is-unread' : '' %>" data-chat-kind="<%= thread.kind %>" data-filter-name="<%= (thread.title + " " + (thread.preview || "")).toLowerCase() %>" href="<%= thread.href %>">
 			<% if (thread.kind === 'group') { %><%- include('../partials/group-avatar', { group: thread.group, size: 'small' }) %><% } else { %><%- include('../partials/avatar', { person: thread.person, size: 'small', link: false }) %><% } %>
 			<span class="thread-text">
 				<span class="thread-line"><strong><%= thread.title %></strong><time datetime="<%= thread.lastActivity ? new Date(thread.lastActivity).toISOString() : '' %>"><%= shortTime(thread.lastActivity) %></time></span>
