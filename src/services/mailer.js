@@ -471,39 +471,26 @@ function postEmailCard(post, appUrl, index) {
 }
 
 
-function externalEmailCard(item, index) {
-  const url = safeEmailUrl(item.canonicalUrl);
-  if (!url) return '';
-  const source = item.sourceName || 'External source';
-  const author = item.authorName ? ` · ${item.authorName}` : '';
-  const excerpt = preview(item.excerpt || 'Open the original source to read this story.', 220);
-  return `<tr><td style="padding:0 0 12px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="em-card" style="width:100%;border:1px solid #e2e5f0;border-radius:13px;background-color:#ffffff;"><tr><td style="padding:16px 18px;"><div class="em-muted" style="color:#626a88;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;"><strong class="em-strong" style="color:#414966;">${escapeHtml(source)}</strong><span>${escapeHtml(author)}</span></div><div style="margin:8px 0 7px;color:#252b45;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;line-height:1.5;">${escapeHtml(item.title || 'Read this story')}</div><p class="em-p" style="margin:0 0 13px;color:#30364b;font-family:Arial,sans-serif;font-size:13px;line-height:1.65;">${escapeHtml(excerpt)}</p><a class="em-pill" href="${escapeHtml(url)}" style="display:inline-block;padding:9px 13px;border-radius:8px;background-color:#f0f1ff;color:#4d56d8;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;text-decoration:none;">Read original story &nbsp;&rarr;</a><span style="float:right;color:#737b91;font-family:Arial,sans-serif;font-size:10px;line-height:32px;">WEB · ${index}</span></td></tr></table></td></tr>`;
-}
-
-async function sendWeeklyNewsletter(user, { personalizedPosts = [], trendingPosts = [], communityPosts = [], externalItems = [] }) {
+async function sendWeeklyNewsletter(user, { personalizedPosts = [], trendingPosts = [], communityPosts = [] }) {
   const appUrl = (safeEmailUrl(env('APP_URL') || 'https://www.crowdwide.run.place') || 'https://www.crowdwide.run.place').replace(/\/$/, '');
   const posts = [...personalizedPosts, ...trendingPosts, ...communityPosts];
-  const totalItems = posts.length + externalItems.length;
+  const totalItems = posts.length;
   if (!totalItems) return false;
   let cardNumber = 0;
   const section = (heading, description, rows) => rows.length
     ? `<tr><td style="padding:26px 0 0;"><div style="margin-bottom:5px;color:#5c63ed;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;">${rows.length} selected for you</div><h2 class="em-h" style="margin:0;color:#202641;font-family:Arial,sans-serif;font-size:19px;line-height:1.35;">${heading}</h2><p class="em-muted" style="margin:5px 0 13px;color:#737b91;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;">${description}</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.map((post) => postEmailCard(post, appUrl, ++cardNumber)).join('')}</table></td></tr>`
     : '';
-  const externalSection = externalItems.length
-    ? `<tr><td style="padding:26px 0 0;"><div style="margin-bottom:5px;color:#5c63ed;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;">${externalItems.length} from across the web</div><h2 class="em-h" style="margin:0 0 13px;color:#202641;font-family:Arial,sans-serif;font-size:19px;line-height:1.35;">Worth a look beyond Crowdwide</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${externalItems.map((item, index) => externalEmailCard(item, posts.length + index + 1)).join('')}</table></td></tr>`
-    : '';
-  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;"><tr><td class="em-soft" style="padding:18px 20px;background-color:#f2f3ff;border:1px solid #e0e2ff;border-radius:12px;"><div style="margin-bottom:7px;color:#5c63ed;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:1.4px;">YOUR PERSONALIZED EDITION</div><p class="em-h" style="margin:0;color:#252b45;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;line-height:1.5;">${totalItems} conversations, ideas, and stories to explore</p><p style="margin:5px 0 0;color:#68708a;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;">A blend of your interests, what's trending, communities, and useful reads from across the web.</p></td></tr>${section('Picked for you', 'Posts from people and topics that match your interests.', personalizedPosts)}${section('Trending this week', 'Conversations resonating across Crowdwide.', trendingPosts)}${section('From communities you may like', 'Community conversations connected to your interests.', communityPosts)}${externalSection}<tr><td style="padding:10px 0 0;"><a href="${escapeHtml(appUrl)}/posts" style="display:block;padding:13px 18px;border-radius:9px;background-color:#5c63ed;color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;text-align:center;text-decoration:none;">Explore more posts &nbsp;&rarr;</a></td></tr></table>`;
+  const html = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;"><tr><td class="em-soft" style="padding:18px 20px;background-color:#f2f3ff;border:1px solid #e0e2ff;border-radius:12px;"><div style="margin-bottom:7px;color:#5c63ed;font-family:Arial,sans-serif;font-size:10px;font-weight:bold;letter-spacing:1.4px;">YOUR PERSONALIZED EDITION</div><p class="em-h" style="margin:0;color:#252b45;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;line-height:1.5;">${totalItems} conversations, ideas, and stories to explore</p><p style="margin:5px 0 0;color:#68708a;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;">A personalized selection of posts and conversations from Crowdwide.</p></td></tr>${section('Picked for you', 'Posts from people and topics that match your interests.', personalizedPosts)}${section('Trending this week', 'Conversations resonating across Crowdwide.', trendingPosts)}${section('From communities you may like', 'Community conversations connected to your interests.', communityPosts)}<tr><td style="padding:10px 0 0;"><a href="${escapeHtml(appUrl)}/posts" style="display:block;padding:13px 18px;border-radius:9px;background-color:#5c63ed;color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;text-align:center;text-decoration:none;">Explore more posts &nbsp;&rarr;</a></td></tr></table>`;
   const nativeText = posts.map((post) => `${post.author?.name || 'Crowdwide member'}: ${preview(post.body, 260)}\n${appUrl}/posts/${post._id}`).join('\n\n');
-  const externalText = externalItems.map((item) => `${item.sourceName || 'External source'}: ${item.title}\n${preview(item.excerpt || '', 220)}\n${item.canonicalUrl}`).join('\n\n');
-  const textBody = [nativeText, externalText].filter(Boolean).join('\n\n');
+  const textBody = nativeText;
   return deliver({
     from: fromAddress(),
     to: user.email,
     subject: 'Your Crowdwide weekly: ideas and conversations for you',
-    text: `Your personalized Crowdwide edition: ${personalizedPosts.length} picks for you, ${trendingPosts.length} trending conversations, ${communityPosts.length} community posts, and ${externalItems.length} stories from across the web.\n\n${textBody}\n\nExplore more posts: ${appUrl}/posts\nManage this email in Settings: ${appUrl}/settings/notifications`,
+    text: `Your personalized Crowdwide edition: ${personalizedPosts.length} picks for you, ${trendingPosts.length} trending conversations, ${communityPosts.length} community posts, \n\n${textBody}\n\nExplore more posts: ${appUrl}/posts\nManage this email in Settings: ${appUrl}/settings/notifications`,
     html: brandedEmail({
       heading: `A week on Crowdwide${user.name ? `, ${user.name.split(' ')[0]}` : ''}`,
-      message: 'A considered mix of your interests, lively conversations, and useful reads from across the web.',
+      message: 'A personalized selection of conversations and posts from Crowdwide.',
       preheader: `${totalItems} conversations and stories selected for you`,
       eyebrow: 'YOUR WEEKLY DIGEST',
       contentHtml: html,
