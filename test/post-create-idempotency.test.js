@@ -139,3 +139,24 @@ test('a malformed request id is ignored rather than trusted', async (t) => {
   assert.equal(calls.create, 1);
   assert.equal(res.payload.ok, true);
 });
+
+test('a poll deadline is stored when a poll is published', async (t) => {
+  const calls = setup(t);
+  const pollEndsAt = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16);
+  const { req, res } = request({ type: 'poll', pollQuestion: 'Which should we build?', pollOptions: ['Option A', 'Option B'], pollEndsAt });
+  await createPost(req, res);
+  assert.equal(res.payload.ok, true);
+  assert.equal(calls.createdDocs[0].type, 'poll');
+  assert.equal(calls.createdDocs[0].poll.endsAt.getTime(), new Date(pollEndsAt).getTime());
+});
+
+test('a scheduled poll cannot close before its scheduled publication time', async (t) => {
+  const calls = setup(t);
+  const scheduledAt = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 16);
+  const pollEndsAt = new Date(Date.now() + 30 * 60 * 1000).toISOString().slice(0, 16);
+  const { req, res } = request({ type: 'poll', pollQuestion: 'Which should we build?', pollOptions: ['Option A', 'Option B'], scheduledAt, pollEndsAt });
+  await createPost(req, res);
+  assert.equal(res.statusCode, 422);
+  assert.match(res.payload.error, /after the scheduled publication time/);
+  assert.equal(calls.create, 0);
+});
