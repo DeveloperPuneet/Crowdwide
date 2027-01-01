@@ -83,7 +83,7 @@
 		<% if (profileUser.bio) { const bioText = String(profileUser.bio); const bioParts = bioText.split(/(@[A-Za-z0-9._-]{3,24})/g); %><p class="profile-bio person-bio"><% bioParts.forEach((part) => { if (/^@[A-Za-z0-9._-]{3,24}$/.test(part) && bioMentionProfiles[part.slice(1).toLowerCase()]) { %><a class="bio-mention-link" href="/u/<%= bioMentionProfiles[part.slice(1).toLowerCase()] %>"><%= part %></a><% } else { %><%= part %><% } }); %></p><% } %>
 		<% if (!locked && (profileUser.hashtags || []).length) { %><div class="hashtag-row profile-hashtags" style="margin-top: 15px;"><% profileUser.hashtags.forEach((tag) => { %><a class="hashtag-chip" href="/search?q=%23<%= tag %>">#<%= tag %></a><% }) %></div><% } %>
 		
-		<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
+		<% const earnedBadges = (locals.badgeList || []).filter((badge) => badge.earned).sort((a, b) => (a.key === 'early-member' ? -1 : b.key === 'early-member' ? 1 : ['legacy', 'special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(a.tier) - ['legacy', 'special', 'platinum', 'gold', 'silver', 'bronze'].indexOf(b.tier))); %>
 		<% if (!locked && (locals.streakInfo?.current > 0 || earnedBadges.length || isSelf)) { %>
 		<section class="profile-achievements" aria-label="Profile achievements">
 			<header class="profile-achievements-head">
