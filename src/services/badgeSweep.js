@@ -21,15 +21,16 @@ const profileComplete = (user) => Boolean(user.profilePicture) && String(user.bi
 
 // Everything measurable about a member that a badge can depend on.
 async function collectFacts(userId, now = new Date()) {
-  const user = await User.findById(userId).select('createdAt isVerified twoFactorEnabled profilePicture bio hashtags following joinedCommunities streak onboardingCompletedAt firstReplyAt').lean();
+  const user = await User.findById(userId).select('createdAt isVerified role twoFactorEnabled profilePicture bio hashtags following joinedCommunities streak onboardingCompletedAt firstReplyAt').lean();
   if (!user) return null;
-  const [byType, likes, hearts, followers, founded, earlierMembers] = await Promise.all([
+  const [byType, likes, hearts, followers, founded, earlierMembers, moderatorReviews] = await Promise.all([
     Post.aggregate([{ $match: { author: user._id, status: 'published' } }, { $group: { _id: '$type', total: { $sum: 1 } } }]),
     Post.aggregate([{ $match: { author: user._id, status: 'published' } }, { $group: { _id: null, total: { $sum: { $size: { $ifNull: ['$likes', []] } } } } }]),
     Comment.countDocuments({ author: user._id, heartedByAuthor: true }),
     User.countDocuments({ following: user._id }),
     Community.countDocuments({ owner: user._id }),
-    User.countDocuments({ createdAt: { $lt: user.createdAt } })
+    User.countDocuments({ createdAt: { $lt: user.createdAt } }),
+    ['moderator', 'admin'].includes(user.role) ? Post.countDocuments({ moderatorReviews: user._id }) : Promise.resolve(0)
   ]);
   const count = (type) => byType.find((row) => row._id === type)?.total || 0;
   const comments = await Comment.countDocuments({ author: user._id });
@@ -51,7 +52,8 @@ async function collectFacts(userId, now = new Date()) {
     founded,
     twoFactor: user.twoFactorEnabled ? 1 : 0,
     early: earlierMembers < earlyLimit() ? 1 : 0,
-    accountDays: Math.floor((now.getTime() - new Date(user.createdAt).getTime()) / DAY_MS)
+    accountDays: Math.floor((now.getTime() - new Date(user.createdAt).getTime()) / DAY_MS),
+    moderatorReviews
   };
 }
 
