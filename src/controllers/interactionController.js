@@ -654,6 +654,30 @@ exports.closePoll = async (req, res) => {
   return res.json({ ok: true, closed: true });
 };
 
+exports.updatePollDeadline = async (req, res) => {
+  const rawDeadline = String(req.body.endsAt || '').trim();
+  const endsAt = rawDeadline ? new Date(rawDeadline) : null;
+  const now = new Date();
+  if (!endsAt || Number.isNaN(endsAt.getTime()) || endsAt <= now) {
+    return redirectBack(req, res, { ok: false, error: 'Choose a new poll closing time in the future.' });
+  }
+  const post = await Post.findOneAndUpdate({
+    _id: req.params.id,
+    author: req.session.user.id,
+    type: 'poll',
+    status: 'published',
+    'poll.closedAt': null,
+    $or: [
+      { 'poll.endsAt': { $exists: false } },
+      { 'poll.endsAt': null },
+      { 'poll.endsAt': { $gt: now } }
+    ]
+  }, { $set: { 'poll.endsAt': endsAt } }, { new: true });
+  if (!post) return redirectBack(req, res, { ok: false, error: 'This poll is already closed or is not yours to edit.' });
+  req.session.flash = { type: 'success', message: 'Poll closing time updated.' };
+  return res.redirect(req.get('referer') || `/posts/${req.params.id}`);
+};
+
 exports.toggleReaction = async (req, res) => {
   const reactionTypes = ['celebrate', 'insightful', 'support', 'funny'];
   const reaction = req.body.reaction;
