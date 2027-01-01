@@ -32,7 +32,7 @@ exports.badgesPage = async (req, res) => {
     .filter((badge) => !badge.earned && badge.progress.value > 0 && badge.target > 1)
     .sort((a, b) => b.progress.pct - a.progress.pct)
     .slice(0, 3);
-  const recent = [...earnedAt.entries()].sort((a, b) => new Date(b[1]) - new Date(a[1])).slice(0, 4).map(([key]) => BADGES.find((badge) => badge.key === key)).filter(Boolean);
+  const recent = [...earnedAt.entries()].filter(([key]) => visibleBadges.some((badge) => badge.key === key)).sort((a, b) => new Date(b[1]) - new Date(a[1])).slice(0, 4).map(([key]) => BADGES.find((badge) => badge.key === key)).filter(Boolean);
   res.render('pages/badges', {
     title: 'Your badges',
     pagePath: '/badges',
