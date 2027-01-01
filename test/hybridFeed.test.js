@@ -44,3 +44,10 @@ test('built-in sources include RSS feeds and the free public Hacker News API', (
   assert.ok(sources.some((source) => source.key === 'devto-community' && source.type === 'rss'));
   assert.ok(sources.some((source) => source.key === 'hacker-news' && source.type === 'hackernews'));
 });
+
+
+test('encoded HTML in RSS descriptions is stored as readable plain text', () => {
+  const xml = '<rss><channel><item><title>Clean excerpt</title><link>https://example.com/clean</link><description>&amp;lt;p&amp;gt;A useful &amp;lt;a href=&amp;quot;https://example.com&amp;quot;&amp;gt;article&amp;lt;/a&amp;gt; &amp;amp; update.&amp;lt;/p&amp;gt;</description></item></channel></rss>';
+  const items = parseFeed(xml, { key: 'example', name: 'Example', url: 'https://example.com/feed' });
+  assert.equal(items[0].excerpt, 'A useful article & update.');
+});
