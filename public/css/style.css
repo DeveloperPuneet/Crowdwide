@@ -819,6 +819,16 @@ html { scrollbar-gutter: stable; }
 .post-poll button:hover { border-color: #7182ff; background: #253267; }
 .post-poll button span, .post-poll > p span { color: #9eaaff; font-size: 11px; }
 .post-poll > p { display: flex; justify-content: space-between; margin: 0; padding: 9px 11px; border: 1px solid var(--bd-2); border-radius: 8px; color: #dfe3ff; font-size: 12px; }
+.post-poll .poll-deadline { display: block; margin: 0; padding: 0; border: 0; color: var(--tx-lo); font-size: 11px; line-height: 1.5; }
+.post-poll .poll-deadline-closed { color: var(--ac-orange, var(--tx-lo)); }
+.post-poll button:disabled { cursor: default; opacity: .92; }
+.post-poll.is-closed { border-color: var(--bd-2); }
+.poll-timing { display: grid; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--bd-1); }
+.poll-timing .cp-field { display: grid; gap: 6px; min-width: 0; color: var(--tx-mid); font-size: 11px; font-weight: 650; }
+.poll-timing input { width: 100%; min-width: 0; box-sizing: border-box; }
+.poll-optional { margin-left: 5px; color: var(--tx-faint); font-size: 10px; font-weight: 500; }
+.poll-timing-help { margin: 0; color: var(--tx-faint); font-size: 11px; line-height: 1.5; }
+@media (max-width: 520px) { .poll-timing { gap: 7px; } .poll-timing input { font-size: 14px; } }
 .post-poll-voters { min-width: 0; border-top: 1px solid var(--bd-1); padding-top: 8px; }
 .post-poll-voters summary { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 7px; color: var(--ac-blue); cursor: pointer; font-size: 12px; font-weight: 650; list-style: none; }
 .post-poll-voters summary::-webkit-details-marker { display: none; }
