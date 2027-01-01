@@ -603,6 +603,16 @@ exports.createPost = async (req, res) => {
 		}
 		status = 'scheduled';
 	}
+	let pollEndsAt;
+	if (type === 'poll' && req.body.pollEndsAt && req.body.saveAsDraft !== 'on') {
+		pollEndsAt = new Date(req.body.pollEndsAt);
+		const pollStartAt = scheduledAt || new Date();
+		if (Number.isNaN(pollEndsAt.getTime()) || pollEndsAt <= pollStartAt) {
+			return fail(scheduledAt
+				? 'Choose a poll closing time after the scheduled publication time.'
+				: 'Choose a future time to close this poll.');
+		}
+	}
 	const media = [];
 	for (const [fileIndex, file] of (req.files || []).entries()) {
 		const stored = await uploadBuffer(file.buffer, file.originalname, file.mimetype, { kind: file.mediaKind, owner: req.session.user.id });
@@ -623,7 +633,7 @@ exports.createPost = async (req, res) => {
 	const isDraft = req.body.saveAsDraft === 'on';
 	let createdPost;
 	try {
-		createdPost = await Post.create({ clientRequestId: clientRequestId || undefined, author: req.session.user.id, coAuthors: coAuthorList, body, contentWarning: req.body.contentWarning?.trim().slice(0, 120) || '', type, community: communityId || undefined, quest: quest?._id, questTitle: quest?.title || '', event: eventForPost?._id, media, hashtags: extractHashtags(body), poll: type === 'poll' ? { question: pollQuestion, options: pollOptions.map((label) => ({ label, votes: [] })) } : undefined, status: isDraft ? 'draft' : status, scheduledAt: isDraft ? undefined : scheduledAt });
+		createdPost = await Post.create({ clientRequestId: clientRequestId || undefined, author: req.session.user.id, coAuthors: coAuthorList, body, contentWarning: req.body.contentWarning?.trim().slice(0, 120) || '', type, community: communityId || undefined, quest: quest?._id, questTitle: quest?.title || '', event: eventForPost?._id, media, hashtags: extractHashtags(body), poll: type === 'poll' ? { question: pollQuestion, endsAt: isDraft ? undefined : pollEndsAt, options: pollOptions.map((label) => ({ label, votes: [] })) } : undefined, status: isDraft ? 'draft' : status, scheduledAt: isDraft ? undefined : scheduledAt });
 	} catch (error) {
 		// Two copies of the same attempt reached the database at once (another server, a very fast double tap):
 		// the unique (author, clientRequestId) index let only one through, so hand back that one.
