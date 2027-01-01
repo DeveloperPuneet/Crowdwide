@@ -1,21 +1,52 @@
-# Crowdwide
+# 🌊 Crowdwide
 
-Crowdwide is a social discovery platform built around communities and
-curiosity instead of follower counts. Post, publish articles, run polls,
-join open or private communities, chat one-to-one or in groups, and get a
-"For you" feed that deliberately makes room for new voices and new
-communities.
+> **A social discovery platform built around communities and curiosity instead of follower counts.**
 
-It is an Express MVC app with EJS views and MongoDB, using session-based
-authentication, optional TOTP two-factor, and email through the Gmail API.
+Discover ideas. Find your people. Join communities that make you think. Share what you're learning, building, and exploring — without needing a huge audience to be seen.
 
-**Live:** https://www.crowdwide.run.place
+<p align="center">
+  <a href="https://www.crowdwide.run.place"><strong>🌐 Explore Crowdwide</strong></a>
+  · <a href="https://www.crowdwide.run.place/explore">Discover communities</a>
+  · <a href="https://www.crowdwide.run.place/guide">Getting started guide</a>
+  · <a href="https://github.com/DeveloperPuneet/Crowdwide/issues">Report an issue</a>
+</p>
 
-[![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/DeveloperPuneet/badge.svg)](https://hub.xerj.org/contributors/DeveloperPuneet)
+<p align="center">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white">
+  <img alt="Express" src="https://img.shields.io/badge/Express-MVC-111111?logo=express">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-powered-47A248?logo=mongodb&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/License-See%20LICENSE-informational">
+</p>
 
-## Features
+<p align="center">
+  <em>Less chasing numbers. More finding your next favourite corner of the internet.</em>
+</p>
 
-### Posting and content
+---
+
+## 🧭 Find your way around
+
+| I want to… | Start here |
+|---|---|
+| See what Crowdwide is about | [Live platform](https://www.crowdwide.run.place) |
+| Find communities and fresh voices | [Explore](https://www.crowdwide.run.place/explore) |
+| Learn how to get started | [Community guide](https://www.crowdwide.run.place/guide) |
+| Understand the API | [API reference](./API.md) |
+| Run it locally | [Quick start](#-run-crowdwide-locally) |
+| Deploy or configure services | [Deployment guide](./DEPLOYMENT.md) |
+| Suggest an improvement | [Open an issue](https://github.com/DeveloperPuneet/Crowdwide/issues) |
+
+## ✨ The idea
+
+Most social platforms make follower counts and popularity feel like the whole game. Crowdwide is designed around a different question:
+
+**What if the next interesting post you see came from a community you haven't discovered yet?**
+
+Crowdwide brings people together through shared interests, thoughtful discovery, and communities. Your feed should help you find relevant conversations while still leaving room for surprises and creators who are just getting started.
+
+## ✨ What you can do
+
+### ✍️ Create and share
 - Posts, articles and polls, with drafts and scheduled publishing.
 - Word limits set by admins (defaults: 60 words for a post, 300 for an
   article).
@@ -30,7 +61,7 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
 - Link previews for the first link in a post (title, description, image).
 - Edit and delete controls on your own posts and comments.
 
-### Feed and discovery
+### 🧭 Discover beyond your network
 - A "For you" feed that blends people you follow, communities you have
   joined, and a deliberate share (35-40%) of posts from outside your
   network, so new accounts and communities get real reach.
@@ -46,7 +77,7 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   see [deployment setup](./DEPLOYMENT.md#meilisearch).
 - Trending hashtags, RSS feeds for the site, profiles and communities.
 
-### Communities
+### 🫂 Communities
 - Open or private communities with banners, avatars, hashtags, guidelines,
   member lists and owner/moderator roles.
 - Join requests for private communities, banned-word lists, optional
@@ -55,13 +86,13 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   RSS feed are visible only to members across the community page, feeds,
   search, profiles, the public API and every RSS feed.
 
-### Profiles
+### 👤 Profiles
 - Banner, avatar, bio, links, hashtags and privacy controls.
 - Followers and following, saved posts, likes, comments and activity.
 - Activity stats on every profile, plus a private Stats tab with posts per
   month, post mix, average likes and top posts.
 
-### Messaging and notifications
+### 💬 Messaging and notifications
 - Direct messages and group chat (up to 50 members) with GIFs, sharing of
   posts and articles into chats, message replies, sender-only multi-select
   deletion, and @mentions in group chats; group admin tools (add/remove
@@ -78,7 +109,7 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   activity recaps are generated on demand rather than stored.
 - Security emails for new sign-ins, password changes and 2FA changes.
 
-### Accounts and security
+### 🔐 Accounts and security
 - Sign in or sign up with Google or GitHub (optional, see `DEPLOYMENT.md`),
   linked to an existing account by verified email.
 - Email verification, password reset, five-attempt login lockouts, 75-day
@@ -91,7 +122,7 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   validation and optional ClamAV virus scanning.
 - Data export and account deletion from Settings.
 
-### Moderation and safety
+### 🛡️ Moderation and safety
 - Reports with optional evidence screenshots, moderator review with
   recommendations, and admin approval.
 - Warnings, temporary posting restrictions and suspensions, each with
@@ -105,7 +136,7 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   appeals, audit log, site settings including word limits, suspension
   defaults and review thresholds) and a moderator console at `/moderator`.
 
-### Public pages and API
+### 🔌 Public pages and API
 - `/about` (with live community charts), `/about/developer`, `/privacy`,
   `/terms`, `/community-guidelines`, `/accessibility`, `/contact`, `/help`,
   `/guide` and `/docs`.
@@ -115,12 +146,12 @@ authentication, optional TOTP two-factor, and email through the Gmail API.
   Twitter metadata; `robots.txt` and `sitemap.xml` are generated by the
   app.
 
-### Operations
+### ⚙️ Operations
 - Structured JSON logging, error alert emails, database-aware `/health`,
   backup and restore verification scripts, CI, staging mode, and a
   free-tier keep-alive ping. See [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
-## Quick start
+## 🚀 Run Crowdwide locally
 
 ### Requirements
 
@@ -157,7 +188,7 @@ header. Don't set the Express trust-proxy value to `true` unless you
 fully control the deployment topology - see `DEPLOYMENT.md` for the rest
 of what a real deployment needs (CI, backups, virus scanning, alerting).
 
-## Environment variables
+## 🧩 Environment variables
 
 Every variable Crowdwide reads is listed in `.env.example` with a
 one-line comment. Grouped by what breaks if you skip them:
@@ -214,7 +245,7 @@ free. Mail, push, GIFs, alerting, virus scanning, and extended storage are all
 independently optional; the app runs and every core feature works
 without any of them configured.
 
-## Email via Google Cloud / Gmail API
+## ✉️ Email via Google Cloud / Gmail API
 
 Crowdwide sends mail through the **Gmail API via OAuth2 against a Google
 Cloud project** - not a raw Gmail address/app-password combination, and
@@ -268,7 +299,7 @@ security alerts just print to the server log (`[Crowdwide mail preview]
 to leave on in production, since real users won't see their verification
 code anywhere.
 
-## Structure
+## 🗂️ Project structure
 
 - `server.js` - process entry point (env loading, DB connect, listen)
 - `src/app.js` - the Express app itself, separated out so tests can
@@ -290,29 +321,42 @@ code anywhere.
   MongoDB (`npm run test:e2e`) - see **Testing** below
 - `scripts` - operational scripts (backup, restore verification)
 
-## Public pages and SEO
+## 🔎 Public pages and SEO
 
 The site includes `/about`, `/about/developer`, `/privacy`, `/terms`, `/community-guidelines`, `/accessibility`, and `/contact`. Every page gets a title, description, canonical URL, Open Graph and Twitter metadata, favicon, and responsive layout. The homepage also emits WebSite JSON-LD, while `/robots.txt` and `/sitemap.xml` are generated by the application.
 
 Homepage member, post, and community totals are queried from MongoDB on each request. Top communities are ordered by member count. If MongoDB is empty or unavailable, the homepage shows an honest starter state rather than invented activity.
 
-## Dashboard feed
+## 🧠 How Crowdwide discovery works
 
-The authenticated dashboard has two feed modes. The normal feed builds a 20-post window with an intended 40% new voices and newer community posts, 55% posts from the largest communities, and 5% viral content ranked by likes. The personalized feed only returns posts and articles attached to communities the signed-in user has joined. The dashboard also supports publishing posts or articles, assigning them to a community, creating communities, joining communities, and following verified users.
+Crowdwide's **For you** feed is designed to balance relevance with discovery. It is not a leaderboard where the biggest accounts automatically win.
+
+- **A real mix:** the ranking pipeline aims for roughly 37.5% of each 16-item page to come from outside your follows and joined communities (the configurable range is 35–40%). This creates room for new creators and communities.
+- **Interest-aware ranking:** likes, reactions, comments, saves, opened posts, hashtags, posts you create, and searches contribute to a changing interest profile. Older signals gradually lose influence.
+- **Curiosity, not a filter bubble:** a reserved discovery slot can introduce related topics, adjacent interests, and relevant creators you have not encountered yet.
+- **A fair first look:** substantial new posts can receive a temporary exposure opportunity. That boost fades as the post gets seen or earns real interactions.
+- **Quality before reach:** low-quality or moderation-review content does not receive the same growth boost. Views alone do not make a post viral.
+- **More than one voice:** author and community diversity limits reduce the chance that one creator or one large community fills the feed.
+- **Freshness matters:** engagement decays over time, so yesterday's popular post does not permanently occupy the top of your feed.
+- **You stay in control:** New, Viral, and My community views provide different ways to browse rather than forcing every post through one personalized ranking.
+
+The aim is a feed that feels **useful, lively, varied, and explainable** — one that rewards meaningful participation without relying on artificial urgency, streak pressure, or endless engagement tricks.
+
+The authenticated dashboard supports publishing posts or articles, assigning them to a community, creating communities, joining communities, and following verified users.
 
 Community creators are stored as owners and can edit community details, view recent posts, and remove members from the owner dashboard. Profiles support a 280-character bio, a 1.5MB image avatar, and public/followers-only privacy. Posts are limited to 4,000 characters; articles are limited to 50,000 characters. Post media is limited to images under 1.5MB, videos under 4MB, and audio under 2MB.
 
-## Community discovery and moderation
+## 🌱 Community discovery and moderation
 
 `/explore` is a discovery hub, not just a community list: alongside the searchable, category- and hashtag-filterable community grid, it surfaces viral posts, popular people, and newly joined members. Communities have their own hashtags, an optional banner (under 2MB) and profile picture (under 1.5MB), and public guidelines shown on their `/communities/:slug` page along with a public member list (owner/moderator/member roles visible to everyone).
 
 Communities can be open or private. Open communities accept members immediately; private communities create a join request that the owner or a moderator must approve - this is the only difference in the join flow. Owners can edit details, hashtags, and guidelines; maintain a banned-word list; toggle "review posts before they appear" (new posts to that community land in a pending queue moderators/owners approve or reject from the manage page); add moderators by username or email (adding them as a member automatically if needed); and remove members. Posts addressed to a community require membership and are checked against that community's banned words.
 
-## Social interactions and security
+## 🤝 Social interactions and security
 
 Likes, bookmarks, nested/threaded comments (with reply-to-reply), share counters, hashtags, and notifications are stored in MongoDB. Posts and communities support `#hashtags`, searchable from `/search?q=%23tag` or by typing `#tag` in the search box. Users can follow/unfollow and block/unblock each other; blocking removes any follow relationship and filters the blocked account's posts, comments, and notifications out of your feed and search results. A profile's Followers and Following counts open a dedicated page (`/u/:id/followers`, `/u/:id/following`) with suggestions. Helmet security headers, CSRF tokens, authentication rate limits, interaction rate limits, five-attempt login lockouts, 75-day device records, and new-device email alerts are enabled. Users can configure TOTP two-factor authentication at `/settings/security/2fa`, which issues eight one-time recovery codes (downloadable as a .txt file) for signing in if the authenticator app is unavailable; codes can be regenerated at any time with a password confirmation.
 
-## Extended media storage (multi-cluster MongoDB)
+## 🗄️ Extended media storage (multi-cluster MongoDB)
 
 Uploaded post media, generated image thumbnails, and profile pictures
 are stored in MongoDB GridFS and served through `/media/:cluster/:id`.
@@ -338,7 +382,7 @@ scanned through a ClamAV daemon before it's accepted - see
 `DEPLOYMENT.md` for setup. Scanner outages block uploads by default;
 `CLAMAV_FAIL_OPEN=true` opts into allowing uploads without a completed scan.
 
-## Testing
+## 🧪 Testing
 
 - `npm test` - the DB-free unit suite (permission logic, upload
   validation, mailer/alerting resilience, link previews, spam detection,
@@ -352,15 +396,15 @@ scanned through a ClamAV daemon before it's accepted - see
 - CI runs both automatically on every push/PR - see
   `.github/workflows/ci.yml` and `DEPLOYMENT.md`.
 
-## Profiles, following, and search
+## 👥 Profiles, following, and search
 
 Every author name and avatar across the app links to a public profile at `/u/:id`, showing a banner image, bio, up to four custom links, join date, post count, followers/following counts, and that user's posts. Viewing your own profile shows an additional "Recent activity" feed (your latest likes and comments) and a "People to follow" panel, Twitter-style. Users can follow, unfollow, or block each other; following/blocking are reflected immediately (AJAX). The home feed mixes posts from people you follow, a second-degree "extended network" (people your follows follow, and people who follow your followers), new voices and communities, and larger communities - so growing accounts and new communities are not permanently buried under popularity, and the feed lazy-loads further posts as you scroll. `/search?q=` searches people, communities, hashtags, and post text in one place and is wired to the header search box and the mobile menu on every page.
 
-## Auth flow
+## 🔑 Auth flow
 
 New accounts receive a six-digit verification code and cannot access `/dashboard` until verified. An unverified login generates a fresh code and redirects to verification. Password reset tokens are stored with an expiry on the user document.
 
-## Email delivery
+## ✉️ Email delivery
 
 Crowdwide supports Gmail OAuth2 and generic SMTP. Configure either provider in `.env`; never commit OAuth tokens, passwords, or service-account credentials. The Gmail OAuth2 setup below is the recommended option for Gmail.
 
@@ -375,7 +419,7 @@ Crowdwide supports Gmail OAuth2 and generic SMTP. Configure either provider in `
 
 The mailer uses Gmail OAuth2 through Nodemailer, so no Gmail password or less-secure-app access is required. `MAIL_FROM` should use the verified sender address configured as `GMAIL_USER`. For generic SMTP, set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, and `MAIL_FROM`; do not set `MAIL_PROVIDER=gmail`. In production, store credentials in your deployment platform's secret manager or Google Secret Manager.
 
-## Routes
+## 🗺️ Routes
 
 - `/` landing page
 - `/auth/register`, `/auth/login`, `/auth/verify`,
@@ -404,19 +448,19 @@ The mailer uses Gmail OAuth2 through Nodemailer, so no Gmail password or less-se
 - `/about`, `/about/developer`, `/privacy`, `/terms`,
   `/community-guidelines`, `/accessibility`, `/contact`
 
-## Operations
+## ⚙️ Operations
 
 CI, staging, backups/restore verification, upload virus scanning, and
 error alerting are covered in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
-## Public API
+## 🔌 Public API
 
 `/api/v1/posts` and the RSS feeds are documented in [`API.md`](./API.md).
 
-## Roadmap
+## 🛣️ Roadmap
 
 `todo.txt` lists what has been built and what is planned next.
 
-## Contact
+## 📮 Contact
 
 For product feedback, bug reports, accessibility concerns, or security questions, email [developerpuneet2010@gmail.com](mailto:developerpuneet2010@gmail.com). Do not include passwords, recovery codes, OAuth tokens, or other secrets in support messages.
