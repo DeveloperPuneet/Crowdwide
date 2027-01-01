@@ -11,6 +11,7 @@ const { startPostSearchIndexing } = require('./src/services/postSearch');
 const { startMaintenanceWorker, stopMaintenanceWorker } = require('./src/services/maintenance');
 const { startReengagementWorker, stopReengagementWorker } = require('./src/services/reengagement');
 const { startLifecycleWorker, stopLifecycleWorker } = require('./src/services/lifecycle');
+const { startHybridFeedWorker, stopHybridFeedWorker } = require('./src/services/hybridFeedWorker');
 
 const port = process.env.PORT || 3000;
 const app = createApp({ port });
@@ -20,7 +21,7 @@ startKeepAlive();
 process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason instanceof Error ? reason : { reason: String(reason) }));
 
 const shutdown = () => {
-  stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker(); require('./src/services/events').stopEventWorker();
+  stopKeepAlive(); stopNewsletterWorker(); stopMaintenanceWorker(); stopReengagementWorker(); stopLifecycleWorker(); stopHybridFeedWorker(); require('./src/services/events').stopEventWorker();
   setTimeout(() => process.exit(0), 9000).unref();
   server.close(() => process.exit(0));
 };
@@ -47,6 +48,7 @@ async function initializeDatabaseServices() {
       startMaintenanceWorker();
       startReengagementWorker();
       startLifecycleWorker();
+      startHybridFeedWorker();
       require('./src/services/events').startEventWorker();
       servicesStarted = true;
     }

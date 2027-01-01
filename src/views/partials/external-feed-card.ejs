@@ -1,0 +1,6 @@
+<article class="post-card external-feed-card" aria-label="External article from <%= item.sourceName %>">
+  <div class="post-meta"><div class="external-feed-mark" aria-hidden="true">↗</div><div><strong><%= item.sourceName %></strong><span><b class="post-kind-badge">From the web</b> · <%= item.authorName || 'External author' %></span></div></div>
+  <% if (item.imageUrl) { %><a class="external-feed-image" href="<%= item.canonicalUrl %>" target="_blank" rel="noopener noreferrer nofollow"><img src="<%= item.imageUrl %>" alt="" loading="lazy" referrerpolicy="no-referrer"></a><% } %>
+  <div class="post-copy"><h3><a href="<%= item.canonicalUrl %>" target="_blank" rel="noopener noreferrer nofollow"><%= item.title %></a></h3><% if (item.excerpt) { %><p><%= item.excerpt %></p><% } %></div>
+  <div class="external-feed-footer"><span>Published on <%= item.sourceName %></span><a href="<%= item.canonicalUrl %>" target="_blank" rel="noopener noreferrer nofollow">Read original ↗</a></div>
+</article>
