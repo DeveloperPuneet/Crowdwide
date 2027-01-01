@@ -39,6 +39,7 @@ async function initializeDatabaseServices() {
     await require('./src/services/legacyCleanup').removeWideWaveData();
     // Permanently clear previously collected third-party feed metadata.
     await require('./src/models/ExternalFeedItem').deleteMany({});
+    await require('./src/models/User').updateMany({}, { $unset: { newsletterSentExternalItems: 1 } });
     await require('./src/services/articleTypeMigration').convertShortPublishedArticles();
     await require('./src/services/passwordAudit').flagPasswordlessAccounts().catch((error) => logger.warn('Password audit failed', error));
     require('./src/middleware/botGuard').init();
