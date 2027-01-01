@@ -344,7 +344,7 @@ The aim is a feed that feels **useful, lively, varied, and explainable** — one
 
 The authenticated dashboard supports publishing posts or articles, assigning them to a community, creating communities, joining communities, and following verified users.
 
-Community creators are stored as owners and can edit community details, view recent posts, and remove members from the owner dashboard. Profiles support a 280-character bio, a 1.5MB image avatar, and public/followers-only privacy. Posts are limited to 4,000 characters; articles are limited to 50,000 characters. Post media is limited to images under 1.5MB, videos under 4MB, and audio under 2MB.
+Community creators are stored as owners and can edit community details, view recent posts, and remove members from the owner dashboard. Profiles support a 280-character bio, a 1.5MB image avatar, and public/followers-only privacy. Post and article length limits are configurable by admins in Site settings. Defaults are 60 words for posts and 300 words for articles; the supported ranges are 10–2,000 words for posts and 50–20,000 words for articles. Post media is limited to images under 1.5MB, videos under 4MB, and audio under 2MB.
 
 ## 🌱 Community discovery and moderation
 
