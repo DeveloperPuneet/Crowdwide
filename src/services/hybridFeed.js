@@ -18,13 +18,13 @@ function decodeXml(value = '') {
   const decodeEntities = (text) => String(text)
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ')
-    .replace(/&#(\\d+);/g, (_, code) => (Number(code) > 0 && Number(code) <= 0x10ffff ? String.fromCodePoint(Number(code)) : ''))
-    .replace(/&#x([\\da-f]+);/gi, (_, code) => (parseInt(code, 16) > 0 && parseInt(code, 16) <= 0x10ffff ? String.fromCodePoint(parseInt(code, 16)) : ''));
+    .replace(/&#(\d+);/g, (_, code) => (Number(code) > 0 && Number(code) <= 0x10ffff ? String.fromCodePoint(Number(code)) : ''))
+    .replace(/&#x([\da-f]+);/gi, (_, code) => (parseInt(code, 16) > 0 && parseInt(code, 16) <= 0x10ffff ? String.fromCodePoint(parseInt(code, 16)) : ''));
   // Decode entities before stripping tags: some feeds encode HTML markup
   // inside descriptions, which otherwise leaks into the UI.
-  let text = String(value).replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1');
+  let text = String(value).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
   for (let i = 0; i < 2; i += 1) text = decodeEntities(text);
-  return decodeEntities(text.replace(/<[^>]*>/g, ' ')).replace(/\\s+/g, ' ').trim();
+  return decodeEntities(text.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function tagValue(block, names) {
