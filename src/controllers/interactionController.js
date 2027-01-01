@@ -594,12 +594,41 @@ exports.share = async (req, res) => {
 exports.votePoll = async (req, res) => {
   const post = await Post.findById(req.params.id);
   const optionIndex = Number(req.body.optionIndex);
-  if (!(await canAccessPost(post, req.session.user.id)) || !post.poll?.options?.[optionIndex]) return redirectBack(req, res, { ok: false, error: 'That poll is unavailable.' });
-  const alreadyVoted = post.poll.options.some((option) => option.votes.some((id) => String(id) === String(req.session.user.id)));
-  if (!alreadyVoted) post.poll.options[optionIndex].votes.addToSet(req.session.user.id);
-  await post.save();
-  if (!alreadyVoted) await recordInterestInteraction(req.session.user.id, post._id, 'pollVote');
-  return redirectBack(req, res, { voted: !alreadyVoted });
+  const userId = req.session.user.id;
+  if (!Number.isInteger(optionIndex) || optionIndex < 0 || !(await canAccessPost(post, userId)) || !post.poll?.options?.[optionIndex]) {
+    return redirectBack(req, res, { ok: false, error: 'That poll is unavailable.' });
+  }
+  const now = new Date();
+  if (post.poll.endsAt && new Date(post.poll.endsAt) <= now) {
+    return redirectBack(req, res, { ok: false, error: 'This poll has closed. The final results are shown below.' });
+  }
+  const alreadyVoted = post.poll.options.some((option) => (option.votes || []).some((id) => String(id?._id || id) === String(userId)));
+  if (alreadyVoted) return redirectBack(req, res, { voted: false, alreadyVoted: true });
+
+  // Keep the deadline and one-vote rule atomic: a request that reaches MongoDB
+  // after the closing time cannot slip through using an earlier in-memory read.
+  const updated = await Post.findOneAndUpdate({
+    _id: post._id,
+    status: 'published',
+    [`poll.options.${optionIndex}.label`]: { $exists: true },
+    'poll.options.votes': { $ne: userId },
+    $or: [
+      { 'poll.endsAt': { $exists: false } },
+      { 'poll.endsAt': null },
+      { 'poll.endsAt': { $gt: now } }
+    ]
+  }, { $addToSet: { [`poll.options.${optionIndex}.votes`]: userId } }, { new: true });
+  if (!updated) {
+    const latest = await Post.findById(req.params.id).select('poll status').lean();
+    if (latest?.poll?.endsAt && new Date(latest.poll.endsAt) <= new Date()) {
+      return redirectBack(req, res, { ok: false, error: 'This poll has closed. The final results are shown below.' });
+    }
+    const latestAlreadyVoted = latest?.poll?.options?.some((option) => (option.votes || []).some((id) => String(id?._id || id) === String(userId)));
+    if (latestAlreadyVoted) return redirectBack(req, res, { voted: false, alreadyVoted: true });
+    return redirectBack(req, res, { ok: false, error: 'Your vote could not be saved. Please refresh and try again.' });
+  }
+  await recordInterestInteraction(userId, post._id, 'pollVote');
+  return redirectBack(req, res, { voted: true });
 };
 
 exports.toggleReaction = async (req, res) => {
