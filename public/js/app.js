@@ -141,6 +141,51 @@ document.querySelectorAll('[data-warning-toggle]').forEach((toggle) => {
   });
 });
 
+// Polls close in place when their deadline passes, so an open feed does not
+// keep showing an active voting control until the next page refresh.
+const updatePollDeadline = (poll) => {
+  if (!poll || poll.classList.contains('is-closed')) return;
+  const deadline = Date.parse(poll.dataset.pollEndsAt || '');
+  if (!Number.isFinite(deadline) || Date.now() < deadline) return;
+  poll.classList.add('is-closed');
+  const status = poll.querySelector('.poll-deadline');
+  if (status) {
+    status.classList.add('poll-deadline-closed');
+    status.textContent = 'Poll closed';
+  }
+  poll.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
+  const total = poll.querySelector('[data-poll-total]');
+  if (total && !total.textContent.includes('final results')) total.textContent = total.textContent.replace(/\\s*·\\s*tap a choice to see the results/, '') + ' · final results';
+  poll.querySelector('.poll-close-form')?.remove();
+  poll.querySelector('.public-interaction-prompt')?.remove();
+};
+const initPollDeadlines = (root = document) => {
+  const polls = [];
+  if (root.matches?.('.post-poll[data-poll-ends-at]')) polls.push(root);
+  root.querySelectorAll?.('.post-poll[data-poll-ends-at]').forEach((poll) => polls.push(poll));
+  polls.forEach((poll) => {
+    if (poll.dataset.pollTimerInit === '1') return;
+    poll.dataset.pollTimerInit = '1';
+    const check = () => {
+      updatePollDeadline(poll);
+      if (!poll.classList.contains('is-closed')) {
+        const deadline = Date.parse(poll.dataset.pollEndsAt || '');
+        if (Number.isFinite(deadline)) window.setTimeout(check, Math.min(Math.max(250, deadline - Date.now()), 2147480000));
+      }
+    };
+    check();
+  });
+};
+initPollDeadlines();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) initPollDeadlines();
+});
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver((mutations) => mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+    if (node.nodeType === 1) initPollDeadlines(node);
+  }))).observe(document.body, { childList: true, subtree: true });
+}
+
 const composer = document.querySelector('#composer');
 if (composer) {
   const openComposer = document.querySelector('[data-composer-open]');
