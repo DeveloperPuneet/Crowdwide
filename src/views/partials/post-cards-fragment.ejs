@@ -1,7 +1,3 @@
 <% (entries || posts.map((post) => ({ kind: 'native', item: post }))).forEach((entry) => { %>
-  <% if (entry.kind === 'external') { %>
-    <%- include('external-feed-card', { item: entry.item }) %>
-  <% } else { %>
-    <%- include('post-card', { post: entry.item, csrfToken, hideSource: Boolean(locals.hideSource) }) %>
-  <% } %>
+  <%- include('post-card', { post: entry.item, csrfToken, hideSource: Boolean(locals.hideSource) }) %>
 <% }) %>
