@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, buildNewsletterSelection, buildExternalNewsletterSelection } = require('../src/services/newsletterWorker');
+const { NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, buildNewsletterSelection } = require('../src/services/newsletterWorker');
 const User = require('../src/models/User');
 
 test('newsletter delivery targets Sunday 10:30 on each member\'s own clock and email options default on', () => {
@@ -54,28 +54,3 @@ test('newsletter selection returns 10 personalized, five trending, and five comm
   assert.ok(result.communityPosts.every((post) => post.community));
 });
 
-test('newsletter adds up to five fresh external stories, ranks interests and never repeats them', () => {
-  const now = Date.now();
-  const items = Array.from({ length: 7 }, (_, index) => ({
-    _id: `external-${index}`,
-    canonicalUrl: `https://example.com/story-${index}`,
-    title: index === 0 ? 'JavaScript community update' : `General technology story ${index}`,
-    excerpt: 'A short summary for readers.',
-    sourceName: 'Example Source',
-    publishedAt: new Date(now - index * 60 * 60 * 1000),
-    active: true
-  }));
-  items.push({
-    _id: 'stale',
-    canonicalUrl: 'https://example.com/stale',
-    title: 'JavaScript old story',
-    publishedAt: new Date(now - 40 * 24 * 60 * 60 * 1000),
-    active: true
-  });
-  const user = { newsletterSentExternalItems: ['external-1'] };
-  const selected = buildExternalNewsletterSelection(items, user, new Map([['javascript', 1]]), now);
-  assert.equal(selected.length, 5);
-  assert.ok(selected.some((item) => item._id === 'external-0'));
-  assert.ok(!selected.some((item) => ['external-1', 'stale'].includes(item._id)));
-  assert.equal(new Set(selected.map((item) => item.canonicalUrl)).size, selected.length);
-});

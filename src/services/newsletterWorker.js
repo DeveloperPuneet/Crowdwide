@@ -4,7 +4,6 @@ const Post = require('../models/Post');
 const { getInterestProfile } = require('./feedService');
 const { interestScore, ageHours, hotValue } = require('../utils/feedRanker');
 const { sendWeeklyNewsletter } = require('./mailer');
-const { getExternalFeedItems } = require('./hybridFeed');
 const logger = require('./logger');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -115,29 +114,6 @@ function buildNewsletterSelection(posts, user, interests, now = Date.now(), auth
 }
 
 
-function buildExternalNewsletterSelection(items, user, interests, now = Date.now()) {
-  const nowMs = now instanceof Date ? now.getTime() : Number(now);
-  const sent = new Set((user.newsletterSentExternalItems || []).map(String));
-  const seenUrls = new Set();
-  const cutoff = nowMs - EXTERNAL_NEWSLETTER_WINDOW_DAYS * DAY_MS;
-  const ranked = (items || []).filter((item) => {
-    const id = String(item._id || '');
-    const url = String(item.canonicalUrl || '');
-    const publishedAt = new Date(item.publishedAt).getTime();
-    if (!id || sent.has(id) || !url || !/^https?:\/\//i.test(url)
-      || !Number.isFinite(publishedAt) || publishedAt < cutoff || publishedAt > nowMs + DAY_MS
-      || item.active === false || seenUrls.has(url)) return false;
-    seenUrls.add(url);
-    return true;
-  }).map((item) => {
-    const terms = Array.from(new Set(String(item.title || '').concat(' ', item.excerpt || '')
-      .toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []));
-    return { item, score: interestScore(terms, interests), publishedAt: new Date(item.publishedAt).getTime() };
-  });
-  return ranked.sort((a, b) => b.score - a.score || b.publishedAt - a.publishedAt)
-    .slice(0, MAX_EXTERNAL_NEWSLETTER_ITEMS).map(({ item }) => item);
-}
-
 async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
   const defaultZone = defaultTimezone();
   if (!force && !mayBeSundayWindowSomewhere(now)) return { eligible: 0, sent: 0, skippedNoPosts: 0 };
@@ -163,41 +139,33 @@ async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
   }
 
   const users = await User.find({ ...base, $and: [notRecentlySent, ...(zoneFilter ? [zoneFilter] : [])] })
-    .select('_id name email hashtags following joinedCommunities bookmarks searchHistory recentViews newsletterSentPosts newsletterSentExternalItems newsletterLastSentAt').lean();
+    .select('_id name email hashtags following joinedCommunities bookmarks searchHistory recentViews newsletterSentPosts newsletterLastSentAt').lean();
   if (!users.length) return { eligible: 0, sent: 0, skippedNoPosts: 0 };
 
   let sentCount = 0;
   let skippedNoPosts = 0;
-  const [posts, externalCandidates] = await Promise.all([
-    Post.find({
-      status: 'published',
-      createdAt: { $gte: new Date(now.getTime() - 30 * DAY_MS) },
-      moderationStatus: { $ne: 'reported' }
-    }).sort({ createdAt: -1 }).limit(500)
-      .populate('author', 'name')
-      .populate('community', 'name slug isPrivate hashtags')
-      .lean(),
-    getExternalFeedItems({ limit: 300 })
-  ]);
+  const posts = await Post.find({
+    status: 'published',
+    createdAt: { $gte: new Date(now.getTime() - 30 * DAY_MS) },
+    moderationStatus: { $ne: 'reported' }
+  }).sort({ createdAt: -1 }).limit(500)
+    .populate('author', 'name')
+    .populate('community', 'name slug isPrivate hashtags')
+    .lean();
 
   for (const user of users) {
-    if (!posts.length && !externalCandidates.length) { skippedNoPosts += 1; continue; }
+    if (!posts.length) { skippedNoPosts += 1; continue; }
 
     const interestProfile = await getInterestProfile(user);
     const { personalizedPosts, trendingPosts, communityPosts } = buildNewsletterSelection(
       posts, user, interestProfile.interests, now.getTime(), interestProfile.authorAffinity
     );
     const selected = [...personalizedPosts, ...trendingPosts, ...communityPosts];
-    const selectedExternalItems = buildExternalNewsletterSelection(
-      externalCandidates, user, interestProfile.interests, now
-    );
-    // Nothing new for this person (every candidate was already sent, is their
-    // own, private, stale or previously delivered): no email. They are retried
-    // on the next tick, so fresh content later the same Sunday can still reach them.
-    if (!selected.length && !selectedExternalItems.length) { skippedNoPosts += 1; continue; }
+    // Newsletter recommendations are Crowdwide posts only.
+    if (!selected.length) { skippedNoPosts += 1; continue; }
     const claim = await User.updateOne({ _id: user._id, ...base, ...notRecentlySent }, { $set: { newsletterLastSentAt: now } });
     if (!claim.modifiedCount) continue;
-    const delivered = await sendWeeklyNewsletter(user, { personalizedPosts, trendingPosts, communityPosts, externalItems: selectedExternalItems });
+    const delivered = await sendWeeklyNewsletter(user, { personalizedPosts, trendingPosts, communityPosts });
     if (!delivered) {
       await User.updateOne({ _id: user._id, newsletterLastSentAt: now }, { $unset: { newsletterLastSentAt: 1 } });
       continue;
@@ -205,8 +173,7 @@ async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
 
     await User.updateOne({ _id: user._id, newsletterLastSentAt: now }, {
       $push: {
-        newsletterSentPosts: { $each: selected.map((post) => post._id), $slice: -500 },
-        newsletterSentExternalItems: { $each: selectedExternalItems.map((item) => item._id), $slice: -500 }
+        newsletterSentPosts: { $each: selected.map((post) => post._id), $slice: -500 }
       }
     });
     sentCount += 1;
@@ -253,4 +220,4 @@ function stopNewsletterWorker() {
   newsletterTask = null;
 }
 
-module.exports = { localClock, NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, NEWSLETTER_CATCH_UP_MINUTES, MIN_GAP_MS, isValidTimezone, isNewsletterWindow, mayBeSundayWindowSomewhere, buildNewsletterSelection, buildExternalNewsletterSelection, MAX_EXTERNAL_NEWSLETTER_ITEMS, sendWeeklyNewsletters, startNewsletterWorker, stopNewsletterWorker };
+module.exports = { localClock, NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, NEWSLETTER_CATCH_UP_MINUTES, MIN_GAP_MS, isValidTimezone, isNewsletterWindow, mayBeSundayWindowSomewhere, buildNewsletterSelection, sendWeeklyNewsletters, startNewsletterWorker, stopNewsletterWorker };

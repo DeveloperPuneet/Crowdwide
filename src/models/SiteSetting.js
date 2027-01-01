@@ -50,10 +50,6 @@ const siteSettingSchema = new mongoose.Schema({
   maintenanceMessage: { type: String, trim: true, maxlength: 300, default: '' },
   announcement: { type: String, trim: true, maxlength: 300, default: '' },
   postApprovalDefault: { type: Boolean, default: false },
-  // Adaptive hybrid feed: the external share moves gradually with real community activity.
-  hybridExternalShare: { type: Number, default: 0, min: 0, max: 1 },
-  hybridActivityScore: { type: Number, default: 0, min: 0, max: 1 },
-  hybridCompositionUpdatedAt: { type: Date, default: null },
   // Content limits - configurable so the admin panel controls them instead
   // of them being buried as constants in controller code.
   postWordLimit: { type: Number, default: 60, min: 10, max: 2000 },
