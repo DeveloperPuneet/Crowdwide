@@ -1332,24 +1332,10 @@ exports.moreFeedPosts = async (req, res) => {
 		// Same expanded ranked list as page 1, so pages
 		// never repeat or skip posts and private-community posts stay hidden.
 		const feed = await getFeedPage({ userId: req.session.user.id, view, page });
-		let entries = feed.posts.map((item) => ({ kind: 'native', item }));
-		let externalHasMore = false;
-		if (view === 'for-you') {
-			try {
-				const composition = await getHybridComposition();
-				const externalPerPage = Math.floor(16 * composition.externalShare);
-				if (externalPerPage > 0) {
-					const fetched = await getExternalFeedItems({ limit: externalPerPage + 1, skip: (page - 1) * externalPerPage });
-					externalHasMore = fetched.length > externalPerPage;
-					entries = composeHybridSlots(feed.posts, fetched.slice(0, externalPerPage), composition.externalShare);
-				}
-			} catch (hybridError) {
-				logger.warn('Could not load external items for the next feed page.', hybridError);
-			}
-		}
+		const entries = feed.posts.map((item) => ({ kind: 'native', item }));
 		res.render('partials/post-cards-fragment', { entries, posts: feed.posts, csrfToken: res.locals.csrfToken }, (err, html) => {
 			if (err) return res.status(500).json({ error: 'Could not load more posts.' });
-			return res.json({ html: entries.length ? html : '', done: (!feed.hasMore && !externalHasMore) || !entries.length, page: feed.page });
+			return res.json({ html: entries.length ? html : '', done: !feed.hasMore || !entries.length, page: feed.page });
 		});
 	} catch (error) {
 		logger.error('Unable to load more feed posts', error);
