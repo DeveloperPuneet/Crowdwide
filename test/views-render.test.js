@@ -112,6 +112,23 @@ test('closed polls keep final results visible and disable voting', async () => {
   assert.match(html, /67%/);
   assert.match(html, /disabled/);
   assert.doesNotMatch(html, /tap a choice to see the results/);
+  const guestHtml = await render('partials/poll.ejs', {
+    currentUser: null,
+    post: {
+      _id: 'poll-closed-guest',
+      poll: {
+        question: 'Which option should win?',
+        endsAt: new Date(Date.now() - 60 * 1000),
+        options: [
+          { label: 'First option', votes: ['u2', 'u3'] },
+          { label: 'Second option', votes: ['u4'] }
+        ]
+      }
+    }
+  });
+  assert.match(guestHtml, /67%/);
+  const pollStyles = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'style.css'), 'utf8');
+  assert.match(pollStyles, /\.post-poll\.is-closed \.poll-share \{ display: inline;/);
 });
 
 test('search results clamp long text and use responsive result classes', async () => {
