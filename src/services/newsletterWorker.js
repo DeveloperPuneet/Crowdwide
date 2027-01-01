@@ -131,7 +131,7 @@ function buildExternalNewsletterSelection(items, user, interests, now = Date.now
     return true;
   }).map((item) => {
     const terms = Array.from(new Set(String(item.title || '').concat(' ', item.excerpt || '')
-      .toLowerCase().match(/[\\p{L}\\p{N}]{3,}/gu) || []));
+      .toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []));
     return { item, score: interestScore(terms, interests), publishedAt: new Date(item.publishedAt).getTime() };
   });
   return ranked.sort((a, b) => b.score - a.score || b.publishedAt - a.publishedAt)
@@ -181,7 +181,7 @@ async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
   ]);
 
   for (const user of users) {
-    if (!posts.length) { skippedNoPosts += 1; continue; }
+    if (!posts.length && !externalCandidates.length) { skippedNoPosts += 1; continue; }
 
     const interestProfile = await getInterestProfile(user);
     const { personalizedPosts, trendingPosts, communityPosts } = buildNewsletterSelection(
