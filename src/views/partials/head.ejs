@@ -126,6 +126,7 @@
   <script defer src="/vendor/leaflet/leaflet.js"></script>
   <script defer src="/js/community-map.js?v=6"></script>
   <% } %>
+  <link rel="stylesheet" href="/css/ux-refinements.css">
 </head>
 <body class="<%= locals.bodyClass || '' %>" data-theme="<%= locals.currentUser?.theme || 'default' %>" data-ad-free="<%= Boolean(locals.currentUser?.adFreeUntil && new Date(locals.currentUser.adFreeUntil) > new Date()) %>">
 <% if (locals.isStaging) { %><div class="staging-banner" role="status">Staging environment · not the live site · emails are restricted</div><% } %>
