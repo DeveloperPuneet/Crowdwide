@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Post = require('../src/models/Post');
-const { votePoll, closePoll } = require('../src/controllers/interactionController');
+const { votePoll, closePoll, updatePollDeadline } = require('../src/controllers/interactionController');
 
-function request({ optionIndex = '0' } = {}) {
+function request({ optionIndex = '0', endsAt } = {}) {
   return {
     params: { id: '507f1f77bcf86cd799439011' },
-    body: { optionIndex },
+    body: { optionIndex, endsAt },
     session: { user: { id: '507f1f77bcf86cd799439012' }, flash: null },
     get: (header) => header === 'X-Requested-With' ? 'XMLHttpRequest' : null
   };
@@ -67,4 +67,29 @@ test('a poll author can close an active poll and persist the closure time', asyn
   assert.equal(res.payload.closed, true);
   assert.equal(String(captured.filter.author), req.session.user.id);
   assert.ok(captured.update.$set['poll.closedAt'] instanceof Date);
+});
+
+test('a poll author can change an active poll deadline', async (t) => {
+  let captured;
+  t.mock.method(Post, 'findOneAndUpdate', (filter, update) => {
+    captured = { filter, update };
+    return Promise.resolve({ _id: '507f1f77bcf86cd799439011' });
+  });
+  const newDeadline = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const req = request({ endsAt: newDeadline });
+  const res = response();
+  await updatePollDeadline(req, res);
+  assert.equal(String(captured.filter.author), req.session.user.id);
+  assert.equal(captured.update.$set['poll.endsAt'].toISOString(), new Date(newDeadline).toISOString());
+  assert.equal(res.redirectedTo, '/dashboard');
+  assert.equal(req.session.flash.type, 'success');
+});
+
+test('poll deadline edits reject past dates before writing', async (t) => {
+  const update = t.mock.method(Post, 'findOneAndUpdate');
+  const req = request({ endsAt: new Date(Date.now() - 60 * 1000).toISOString() });
+  const res = response();
+  await updatePollDeadline(req, res);
+  assert.equal(update.mock.callCount(), 0);
+  assert.match(req.session.flash.message, /future/i);
 });
