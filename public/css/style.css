@@ -762,7 +762,7 @@ html { scrollbar-gutter: stable; }
 .media-picker { font-size: 11px; color: var(--tx-lo); display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
 .media-picker input { display: none; }
 .schedule-picker { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-lo); font-size: 11px; white-space: nowrap; }
-.schedule-picker input { width: auto; padding: 7px 8px; color-scheme: dark; font-size: 11px; }
+.schedule-picker input { width: auto; padding: 7px 8px; font-size: 11px; }
 .upload-help { display: block; color: var(--tx-faint); font-size: 10px; margin-top: 8px; line-height: 1.5; }
 
 .post-card { padding: 20px; margin-bottom: 14px; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
