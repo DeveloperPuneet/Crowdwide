@@ -45,7 +45,6 @@ const { partnershipPages, PARTNERSHIP_PRIVACY_SECTION, PARTNERSHIP_TERMS_OF_USE_
 const { attachReplyPostCounts } = require('../services/replyPostCounts');
 const { attachPollVoters } = require('../services/pollVoters');
 const { queueAnalyticsEvent } = require('../services/analytics');
-const { getHybridComposition, getExternalFeedItems } = require('../services/hybridFeed');
 
 const addViewerLikeState = (posts, viewerId) => posts.map((post) => ({
 	...post,
@@ -252,24 +251,6 @@ function resolveFeedView(query = {}) {
 	return query.feed === 'personalized' ? 'my-community' : 'for-you';
 }
 
-function composeHybridSlots(nativePosts, externalFeedItems, externalShare) {
-	const native = nativePosts.slice();
-	const external = externalFeedItems.slice();
-	const externalCount = Math.min(external.length, Math.floor(16 * (externalShare || 0)));
-	const nativeTarget = Math.max(0, 16 - externalCount);
-	const slots = [];
-	let externalIndex = 0;
-	let nativeIndex = 0;
-	for (let slot = 0; slot < 16 && (externalIndex < externalCount || nativeIndex < native.length); slot += 1) {
-		const shouldUseExternal = externalIndex < externalCount
-			&& (nativeIndex >= nativeTarget || (slot + 1) * externalCount / 16 > externalIndex);
-		if (shouldUseExternal) slots.push({ kind: 'external', item: external[externalIndex++] });
-		else if (nativeIndex < native.length) slots.push({ kind: 'native', item: native[nativeIndex++] });
-		else if (externalIndex < externalCount) slots.push({ kind: 'external', item: external[externalIndex++] });
-	}
-	return slots;
-}
-
 exports.dashboard = async (req, res) => {
 	try {
 		const user = await User.findById(req.session.user.id).lean();
@@ -328,22 +309,7 @@ exports.dashboard = async (req, res) => {
 				: []
 		]);
 		const eventSpotlight = await require('../services/events').getSpotlightEvent();
-		// External items occupy the same For you feed slots; native posts remain in
-		// the ranking pool and fill every slot when the external pool is short.
-		let hybridComposition = { externalShare: 0, internalShare: 1 };
-		let externalFeedItems = [];
-		if (activeTab === 'for-you') {
-			try {
-				[hybridComposition, externalFeedItems] = await Promise.all([
-					getHybridComposition(),
-					getExternalFeedItems({ limit: 24 })
-				]);
-			} catch (hybridError) {
-				logger.warn('Hybrid feed content is temporarily unavailable; showing the Crowdwide feed.', hybridError);
-			}
-		}
-		const hybridSlots = activeTab === 'for-you' ? composeHybridSlots(feed.posts, externalFeedItems, hybridComposition.externalShare) : feed.posts.map((item) => ({ kind: 'native', item }));
-		const hybridHasMore = activeTab === 'for-you' && Math.floor(16 * hybridComposition.externalShare) > 0 && externalFeedItems.length > Math.floor(16 * hybridComposition.externalShare);
+		const visibleItems = feed.posts.map((item) => ({ kind: 'native', item }));
 		// The event button: open the post writer with the admin's hashtags or starter text.
 		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = isAdFree(user) ? 0 : crypto.randomInt(18, 25);
@@ -356,8 +322,7 @@ exports.dashboard = async (req, res) => {
 			pagePath: '/dashboard',
 			noIndex: true,
 			showDeviceSecurityPrompt: deviceSessionCount > 2,
-			feed: { ...feed, hasMore: feed.hasMore || hybridHasMore, activeTab, visiblePosts: feed.posts, visibleItems: hybridSlots },
-			hybridComposition,
+			feed: { ...feed, activeTab, visiblePosts: feed.posts, visibleItems },
 			thirdPartyFeedAdAfter,
 			openSurveys,
 			awayInfo,
