@@ -827,7 +827,6 @@ html { scrollbar-gutter: stable; }
 .post-poll .poll-close-button:hover { border-color: var(--ac-orange, var(--bd-2)); background: var(--sf-2); color: var(--tx-hi); }
 .post-poll button:disabled { cursor: default; opacity: .92; }
 .post-poll.is-closed .poll-share { display: inline; font-weight: 800; }
-.post-poll.is-closed .poll-share { display: inline; font-weight: 800; }
 .post-poll.is-closed { border-color: var(--bd-2); }
 .poll-timing { display: grid; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--bd-1); }
 .poll-timing .cp-field { display: grid; gap: 6px; min-width: 0; color: var(--tx-mid); font-size: 11px; font-weight: 650; }
