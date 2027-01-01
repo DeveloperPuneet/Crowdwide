@@ -28,6 +28,7 @@ const { removeUserFromCommunities } = require('../services/communityMembership')
 const { uploadBuffer, mediaUrl, deleteFile } = require('../services/storageCluster');
 const logger = require('../services/logger');
 const { enabledProviders } = require('../services/oauth');
+const { evaluateBadges } = require('../services/badgeSweep');
 
 const flash = (req, type, message) => { req.session.flash = { type, message }; };
 const audit = (req, action, targetType, target, details = {}) => AuditLog.create({ actor: req.roleUser._id, action, targetType, target, details, ipAddress: req.ip, userAgent: req.get('user-agent') });
@@ -857,6 +858,7 @@ exports.submitAction = async (req, res) => {
   if (req.body.action === 'mark-reviewed') {
     if (!req.body.target) return modDone(req, res, false, 'Nothing to review.');
     const post = await Post.findOneAndUpdate({ _id: req.body.target, author: { $ne: req.roleUser._id } }, { $addToSet: { moderatorReviews: req.roleUser._id } }, { new: true }).select('_id').lean();
+    if (post) await evaluateBadges(req.roleUser._id).catch((error) => logger.warn('Moderator review badge check failed', error));
     return modDone(req, res, Boolean(post), post ? 'Marked reviewed.' : 'Moderators cannot review their own posts.');
   }
 
@@ -870,6 +872,7 @@ exports.submitAction = async (req, res) => {
     if (!post) {
       return modDone(req, res, false, 'Moderators cannot review or influence their own posts.');
     }
+    await evaluateBadges(req.roleUser._id).catch((error) => logger.warn('Moderator review badge check failed', error));
   }
   if (LOW_RISK_ACTIONS.has(req.body.action)) {
     const done = await applyLowRiskAction(req, { action: req.body.action, post: { _id: req.body.target }, reason: req.body.reason.trim(), payload: req.body.payload || {} });
