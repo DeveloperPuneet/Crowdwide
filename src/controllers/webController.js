@@ -255,7 +255,7 @@ function resolveFeedView(query = {}) {
 function composeHybridSlots(nativePosts, externalFeedItems, externalShare) {
 	const native = nativePosts.slice();
 	const external = externalFeedItems.slice();
-	const externalCount = Math.min(external.length, Math.max(Math.floor(16 * (externalShare || 0)), 16 - native.length));
+	const externalCount = Math.min(external.length, Math.floor(16 * (externalShare || 0)));
 	const nativeTarget = Math.max(0, 16 - externalCount);
 	const slots = [];
 	let externalIndex = 0;
