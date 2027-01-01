@@ -599,7 +599,7 @@ exports.votePoll = async (req, res) => {
     return redirectBack(req, res, { ok: false, error: 'That poll is unavailable.' });
   }
   const now = new Date();
-  if (post.poll.endsAt && new Date(post.poll.endsAt) <= now) {
+  if (post.poll.closedAt || (post.poll.endsAt && new Date(post.poll.endsAt) <= now)) {
     return redirectBack(req, res, { ok: false, error: 'This poll has closed. The final results are shown below.' });
   }
   const alreadyVoted = post.poll.options.some((option) => (option.votes || []).some((id) => String(id?._id || id) === String(userId)));
@@ -612,6 +612,7 @@ exports.votePoll = async (req, res) => {
     status: 'published',
     [`poll.options.${optionIndex}.label`]: { $exists: true },
     'poll.options.votes': { $ne: userId },
+    'poll.closedAt': null,
     $or: [
       { 'poll.endsAt': { $exists: false } },
       { 'poll.endsAt': null },
@@ -620,7 +621,7 @@ exports.votePoll = async (req, res) => {
   }, { $addToSet: { [`poll.options.${optionIndex}.votes`]: userId } }, { new: true });
   if (!updated) {
     const latest = await Post.findById(req.params.id).select('poll status').lean();
-    if (latest?.poll?.endsAt && new Date(latest.poll.endsAt) <= new Date()) {
+    if (latest?.poll?.closedAt || (latest?.poll?.endsAt && new Date(latest.poll.endsAt) <= new Date())) {
       return redirectBack(req, res, { ok: false, error: 'This poll has closed. The final results are shown below.' });
     }
     const latestAlreadyVoted = latest?.poll?.options?.some((option) => (option.votes || []).some((id) => String(id?._id || id) === String(userId)));
