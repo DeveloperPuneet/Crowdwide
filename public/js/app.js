@@ -155,9 +155,37 @@ const updatePollDeadline = (poll) => {
   }
   poll.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
   const total = poll.querySelector('[data-poll-total]');
-  if (total && !total.textContent.includes('final results')) total.textContent = total.textContent.replace(/\s*·\s*tap a choice to see the results/, '') + ' · final results';
+  if (total && !total.textContent.includes('final results')) total.textContent = total.textContent.replace(/\\s*·\\s*tap a choice to see the results/, '') + ' · final results';
+
+  // A deadline can expire while the feed is already open, so add the final
+  // outcome client-side as well as rendering it on the next server request.
+  if (!poll.querySelector('.poll-outcome')) {
+    const options = [...poll.querySelectorAll('.poll-label')].map((label) => {
+      const row = label.closest('button, p');
+      return { label: label.textContent.trim(), votes: Number(row?.querySelector('span')?.textContent || 0) };
+    });
+    const voteCount = options.reduce((sum, option) => sum + option.votes, 0);
+    const topCount = Math.max(0, ...options.map((option) => option.votes));
+    const leaders = options.filter((option) => topCount > 0 && option.votes === topCount);
+    const message = voteCount === 0
+      ? 'No votes were cast.'
+      : leaders.length > 1
+        ? 'The poll ended in a tie: ' + leaders.map((option) => option.label).join(' · ') + '.'
+        : 'Community choice: ' + leaders[0].label + ' · ' + Math.round((topCount / voteCount) * 100) + '% of votes.';
+    const outcome = document.createElement('p');
+    outcome.className = 'poll-outcome';
+    outcome.setAttribute('role', 'status');
+    const mark = document.createElement('span');
+    mark.className = 'poll-outcome-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '✓';
+    const summary = document.createElement('span');
+    summary.textContent = message;
+    outcome.append(mark, summary);
+    (total || poll).insertAdjacentElement('afterend', outcome);
+  }
   poll.querySelector('.poll-close-form')?.remove();
-  poll.querySelector('.public-interaction-prompt')?.remove();
+
 };
 const initPollDeadlines = (root = document) => {
   const polls = [];
