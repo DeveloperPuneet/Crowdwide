@@ -12,7 +12,8 @@ const TIERS = {
   silver: { label: 'Silver', pips: 2, colors: ['#f4fbff', '#8bb8e8', '#5366a8'] },
   gold: { label: 'Gold', pips: 3, colors: ['#fff3a6', '#ffbd24', '#e46a13'] },
   platinum: { label: 'Platinum', pips: 4, colors: ['#c5fff4', '#27c9d2', '#3855c7'] },
-  special: { label: 'Special', pips: 5, colors: ['#ffc0ed', '#c14dff', '#465bff'] }
+  special: { label: 'Special', pips: 5, colors: ['#ffc0ed', '#c14dff', '#465bff'] },
+  legacy: { label: 'Legacy', pips: 6, colors: ['#fff4b8', '#d9a441', '#67421a'] }
 };
 
 const CATEGORIES = [
@@ -22,7 +23,8 @@ const CATEGORIES = [
   { id: 'streak', label: 'Streaks', blurb: 'Show up on consecutive days.' },
   { id: 'recognition', label: 'Recognition', blurb: 'Earned when other people respond to you.' },
   { id: 'community', label: 'Community', blurb: 'Connect with people and groups.' },
-  { id: 'trust', label: 'Trust & milestones', blurb: 'Look after your account and stick around.' }
+  { id: 'trust', label: 'Trust & milestones', blurb: 'Look after your account and stick around.' },
+  { id: 'moderation', label: 'Moderator Milestones', blurb: 'Recognising the care and consistency behind reviewing Crowdwide posts.', moderatorOnly: true }
 ];
 
 const b = (key, name, description, icon, tier, category, metric, target, shape = 'hex') => ({ key, name, description, icon, tier, category, metric, target, shape });
@@ -75,6 +77,19 @@ const BADGES = [
   b('community-1', 'Joiner', 'Joined your first community.', 'globe', 'bronze', 'community', 'communities', 1),
   b('community-5', 'Explorer', 'Joined 5 communities.', 'compass', 'silver', 'community', 'communities', 5),
   b('founder', 'Founder', 'Started your own community.', 'flag', 'gold', 'community', 'founded', 1),
+
+  // Moderator milestones — earned only from distinct posts recorded in moderatorReviews.
+  { ...b('reviewed-10', 'First Review', 'Completed 10 post reviews.', 'eye', 'bronze', 'moderation', 'moderatorReviews', 10), moderatorOnly: true },
+  { ...b('reviewed-50', 'Reviewer', 'Completed 50 post reviews.', 'clipboard-check', 'silver', 'moderation', 'moderatorReviews', 50), moderatorOnly: true },
+  { ...b('reviewed-100', 'Dedicated Reviewer', 'Completed 100 post reviews.', 'badge-check', 'silver', 'moderation', 'moderatorReviews', 100), moderatorOnly: true },
+  { ...b('reviewed-200', 'Senior Reviewer', 'Completed 200 post reviews.', 'shield-check', 'gold', 'moderation', 'moderatorReviews', 200), moderatorOnly: true },
+  { ...b('reviewed-300', 'Expert Reviewer', 'Completed 300 post reviews.', 'award', 'gold', 'moderation', 'moderatorReviews', 300), moderatorOnly: true },
+  { ...b('reviewed-400', 'Elite Reviewer', 'Completed 400 post reviews.', 'medal', 'gold', 'moderation', 'moderatorReviews', 400), moderatorOnly: true },
+  { ...b('reviewed-500', 'Master Reviewer', 'Completed 500 post reviews.', 'trophy', 'platinum', 'moderation', 'moderatorReviews', 500), moderatorOnly: true },
+  { ...b('reviewed-1000', 'Veteran Reviewer', 'Completed 1,000 post reviews.', 'crown', 'platinum', 'moderation', 'moderatorReviews', 1000), moderatorOnly: true },
+  { ...b('reviewed-5000', 'Legendary Reviewer', 'Completed 5,000 post reviews.', 'gem', 'special', 'moderation', 'moderatorReviews', 5000), moderatorOnly: true },
+  { ...b('reviewed-10000', 'Grandmaster Reviewer', 'Completed 10,000 post reviews.', 'crown', 'special', 'moderation', 'moderatorReviews', 10000), moderatorOnly: true },
+  { ...b('reviewed-10001', 'Legacy Reviewer', 'Joined the exclusive 10,000+ post review legacy.', 'sparkles', 'legacy', 'moderation', 'moderatorReviews', 10001), moderatorOnly: true },
 
   // Trust & milestones
   b('two-factor', 'Locked in', 'Turned on two-factor authentication.', 'shield-check', 'silver', 'trust', 'twoFactor', 1, 'shield'),
@@ -150,12 +165,13 @@ const FAMILIES = {
   streak: { shape: 'blaze', light: '#ff8a2a', deep: '#5c1020' },
   recognition: { shape: 'nova', light: '#ff4fb0', deep: '#520d44' },
   community: { shape: 'hexagon', light: '#8dfb4f', deep: '#10451f' },
-  trust: { shape: 'shield', light: '#7db4ff', deep: '#14284f' }
+  trust: { shape: 'shield', light: '#7db4ff', deep: '#14284f' },
+  moderation: { shape: 'rosette', light: '#ffc76a', deep: '#55300d' }
 };
 
 // Swept blades on the left side; the right side is the mirror image. Higher tiers carry more of them.
 const BLADES = ['M17 36L1 24L5 41L17 48Z', 'M15 51L1 47L7 60L19 61Z', 'M19 65L7 70L16 76L27 73Z'];
-const BLADE_COUNT = { bronze: 0, silver: 1, gold: 2, platinum: 3, special: 3 };
+const BLADE_COUNT = { bronze: 0, silver: 1, gold: 2, platinum: 3, special: 3, legacy: 3 };
 
 // Returns an inline <svg> string. `locked` greys it out (badges not yet earned).
 function badgeMedal(badgeOrKey, { size = 64, locked = false, label = true } = {}) {
