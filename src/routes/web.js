@@ -149,6 +149,7 @@ router.post('/saved/collections/:collectionId/posts/:postId', requireAuth, requi
 router.post('/posts/:id/share', requireAuth, requireVerified, interactionLimiter, interactionController.share);
 router.post('/posts/:id/poll/vote', requireAuth, requireVerified, interactionLimiter, interactionController.votePoll);
 router.post('/posts/:id/poll/close', requireAuth, requireVerified, interactionLimiter, interactionController.closePoll);
+router.post('/posts/:id/poll/deadline', requireAuth, requireVerified, interactionLimiter, interactionController.updatePollDeadline);
 router.post('/posts/:id/reaction', requireAuth, requireVerified, interactionLimiter, interactionController.toggleReaction);
 router.post('/posts/:id/reply', requireAuth, requireVerified, postUpload, csrfSynchronisedProtection, handleUploadError, validatePostUpload, scanUploadsForViruses, interactionLimiter, interactionController.replyPost);
 router.get('/translate/languages', requireAuth, requireVerified, translateController.languages);
