@@ -822,6 +822,12 @@ html { scrollbar-gutter: stable; }
 .post-poll .poll-deadline { display: block; margin: 0; padding: 0; border: 0; color: var(--tx-lo); font-size: 11px; line-height: 1.5; }
 .post-poll .poll-deadline-closed { color: var(--ac-orange, var(--tx-lo)); }
 .post-poll .poll-close-form { justify-self: start; margin: 0; }
+.post-poll .poll-author-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.post-poll .poll-deadline-edit-form { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; min-width: 0; }
+.post-poll .poll-deadline-edit-form label { flex-basis: 100%; color: var(--tx-lo); font-size: 11px; }
+.post-poll .poll-deadline-edit-form input { width: auto; min-width: 0; max-width: 100%; min-height: 32px; padding: 5px 8px; border: 1px solid var(--bd-1); border-radius: 7px; background: var(--sf-2); color: var(--tx-hi); font: inherit; font-size: 11px; }
+@media (max-width: 520px) { .post-poll .poll-author-controls, .post-poll .poll-deadline-edit-form { width: 100%; } .post-poll .poll-deadline-edit-form input { flex: 1 1 100%; width: 100%; font-size: 14px; } }
+
 .post-poll.is-closed .poll-close-form { display: none; }
 .post-poll .poll-close-button { width: auto; min-height: 32px; padding: 5px 10px; border-color: var(--bd-1); background: transparent; color: var(--tx-lo); font-size: 11px; }
 .post-poll .poll-close-button:hover { border-color: var(--ac-orange, var(--bd-2)); background: var(--sf-2); color: var(--tx-hi); }
