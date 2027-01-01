@@ -90,6 +90,9 @@ const BADGES = [
   { ...b('reviewed-5000', 'Legendary Reviewer', 'Completed 5,000 post reviews.', 'star', 'special', 'moderation', 'moderatorReviews', 5000), moderatorOnly: true },
   { ...b('reviewed-10000', 'Grandmaster Reviewer', 'Completed 10,000 post reviews.', 'crown', 'special', 'moderation', 'moderatorReviews', 10000), moderatorOnly: true },
   { ...b('reviewed-10001', 'Legacy Reviewer', 'Joined the exclusive 10,000+ post review legacy.', 'sparkles', 'legacy', 'moderation', 'moderatorReviews', 10001), moderatorOnly: true },
+  { ...b('reviewed-25000', 'Legacy Reviewer II', 'Completed 25,000 post reviews — a rare Crowdwide legacy milestone.', 'crown', 'legacy', 'moderation', 'moderatorReviews', 25000), moderatorOnly: true },
+  { ...b('reviewed-50000', 'Legacy Reviewer III', 'Completed 50,000 post reviews — an extraordinary Crowdwide legacy milestone.', 'star', 'legacy', 'moderation', 'moderatorReviews', 50000), moderatorOnly: true },
+  { ...b('reviewed-100000', 'Legacy Reviewer IV', 'Completed 100,000 post reviews — an unmatched Crowdwide legacy milestone.', 'sparkles', 'legacy', 'moderation', 'moderatorReviews', 100000), moderatorOnly: true },
 
   // Trust & milestones
   b('two-factor', 'Locked in', 'Turned on two-factor authentication.', 'shield-check', 'silver', 'trust', 'twoFactor', 1, 'shield'),
