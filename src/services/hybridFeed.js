@@ -172,10 +172,10 @@ async function getHybridComposition({ now = Date.now(), force = false } = {}) {
   return cachedComposition;
 }
 
-async function getExternalFeedItems({ limit = 24, before = null } = {}) {
+async function getExternalFeedItems({ limit = 24, before = null, skip = 0 } = {}) {
   const safeLimit = Math.max(1, Math.min(MAX_EXTERNAL_ITEMS, Number(limit) || 24));
   const query = { active: true, ...(before ? { publishedAt: { $lt: new Date(before) } } : {}) };
-  return ExternalFeedItem.find(query).sort({ publishedAt: -1, _id: -1 }).limit(safeLimit).lean();
+  return ExternalFeedItem.find(query).sort({ publishedAt: -1, _id: -1 }).skip(Math.max(0, Number(skip) || 0)).limit(safeLimit).lean();
 }
 
 module.exports = {
