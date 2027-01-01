@@ -631,6 +631,28 @@ exports.votePoll = async (req, res) => {
   return redirectBack(req, res, { voted: true });
 };
 
+exports.closePoll = async (req, res) => {
+  const now = new Date();
+  const post = await Post.findOneAndUpdate({
+    _id: req.params.id,
+    author: req.session.user.id,
+    type: 'poll',
+    status: 'published',
+    'poll.closedAt': null,
+    $or: [
+      { 'poll.endsAt': { $exists: false } },
+      { 'poll.endsAt': null },
+      { 'poll.endsAt': { $gt: now } }
+    ]
+  }, { $set: { 'poll.closedAt': now } }, { new: true });
+  if (!post) return redirectBack(req, res, { ok: false, error: 'This poll is already closed or is not yours to close.' });
+  if (req.get('X-Requested-With') !== 'XMLHttpRequest') {
+    req.session.flash = { type: 'success', message: 'Poll closed. Final results are now visible.' };
+    return res.redirect(req.get('referer') || `/posts/${req.params.id}`);
+  }
+  return res.json({ ok: true, closed: true });
+};
+
 exports.toggleReaction = async (req, res) => {
   const reactionTypes = ['celebrate', 'insightful', 'support', 'funny'];
   const reaction = req.body.reaction;
