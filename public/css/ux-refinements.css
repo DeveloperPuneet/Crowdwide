@@ -1,0 +1,47 @@
+/* Focused layout refinements: inherit Crowdwide theme tokens rather than hard-coding a palette. */
+.messages-modern .chat-list-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;width:100%}
+.messages-modern .conversations-search{width:100%;min-width:0;max-width:none}
+.messages-modern .conversations-search input{width:100%;min-width:0;box-sizing:border-box}
+.messages-modern .chat-filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.messages-modern .chat-thread-row[hidden]{display:none!important}
+.notifications-modern,.survey-page{width:min(1180px,calc(100% - 40px));max-width:1180px;margin-left:auto;margin-right:auto}
+.notifications-modern .notification-list{width:100%;max-width:none}
+.notifications-modern .notification-list>[data-notification],.notifications-modern .notification-list .notification-item{width:100%;max-width:none;box-sizing:border-box}
+.notifications-modern .notifications-heading,.notifications-modern .notification-filters{width:100%}
+.survey-page{padding:clamp(22px,3vw,42px) 0 64px}
+.survey-list{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.survey-list-item{min-width:0;min-height:112px;box-sizing:border-box}
+.survey-list-item>div{min-width:0;flex:1}
+.survey-list-item h2{overflow-wrap:anywhere}
+.store-v2{max-width:1440px}
+.store-v2 .store-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:16px;border:1px solid var(--border,var(--line,rgba(128,128,128,.25)));border-radius:16px;background:var(--surface,var(--sf-1,transparent))}
+.store-v2 .store-filters label{display:grid;gap:7px;min-width:0;color:var(--muted,var(--tx-mid));font-size:12px;font-weight:650}
+.store-v2 .store-filters input,.store-v2 .store-filters select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border,var(--line,rgba(128,128,128,.3)));border-radius:10px;padding:11px 12px;background:var(--surface-2,var(--sf-2,var(--surface,transparent)));color:var(--text,var(--tx-hi));font:inherit}
+.store-v2 .store-filter-reset{min-height:40px;padding:9px 14px;border:1px solid var(--border,var(--line,rgba(128,128,128,.3)));border-radius:10px;background:transparent;color:var(--text,var(--tx-hi));font:inherit;font-weight:700;cursor:pointer}
+.store-v2 .store-product{min-width:0}
+.store-v2 .store-product-preview{min-height:210px}
+.store-v2 .store-product-info{display:flex;flex-direction:column;align-items:stretch}
+.store-v2 .store-product-info>p{min-height:0;flex:1}
+.store-v2 .store-buy-form{grid-template-columns:minmax(0,1fr) auto}
+.store-v2 .store-buy-form select,.store-v2 .store-gift input,.store-v2 .store-gift select{background:var(--surface-2,var(--sf-2,var(--surface,transparent)));color:var(--text,var(--tx-hi));border-color:var(--border,var(--line,rgba(128,128,128,.3)))}
+@media(max-width:900px){
+ .store-v2 .store-layout{grid-template-columns:minmax(0,1fr)}
+ .store-v2 .store-cart{position:static;order:2}
+ .store-v2 .store-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .survey-list{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .messages-modern .chat-list-tools{grid-template-columns:minmax(0,1fr);gap:10px}
+ .messages-modern .chat-filter-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .messages-modern .chat-filter-tabs button{min-width:0}
+ .notifications-modern,.survey-page{width:calc(100% - 24px)}
+ .notifications-modern .notifications-heading{align-items:flex-start;gap:12px}
+ .notifications-modern .notification-list{min-width:0}
+ .store-v2{width:calc(100% - 24px);margin-top:16px}
+ .store-v2 .store-filters{grid-template-columns:minmax(0,1fr)}
+ .store-v2 .store-products{grid-template-columns:minmax(0,1fr)}
+ .store-v2 .store-product-preview{min-height:180px}
+ .store-v2 .store-buy-form{grid-template-columns:minmax(0,1fr)}
+ .store-v2 .store-primary{width:100%}
+ .store-v2 .store-v2-hero{align-items:stretch;flex-direction:column}
+}
