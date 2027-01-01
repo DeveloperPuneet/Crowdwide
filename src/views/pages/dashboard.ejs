@@ -165,7 +165,7 @@
 		</section>
 		<% } %>
 		<div id="feed-posts" data-ad-after="<%= locals.thirdPartyFeedAdAfter || '' %>"><% (feed.visiblePosts || []).forEach((post) => { %><%- include('../partials/post-card', { post, csrfToken }) %><% }) %></div>
-		<% if ((feed.visibleItems || feed.visiblePosts).length && feed.hasMore) { %>
+		<% if (feed.visiblePosts.length && feed.hasMore) { %>
 		<div id="feed-sentinel" data-feed-view="<%= feed.activeTab %>" data-page="1"></div>
 		<% } %>
 		<p id="feed-end-note" class="upload-help feed-end-note" style="display:<%= (feed.visibleItems || feed.visiblePosts).length && !feed.hasMore ? 'block' : 'none' %>;">You're all caught up.</p>
