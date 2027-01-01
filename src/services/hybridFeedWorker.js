@@ -28,7 +28,7 @@ function startHybridFeedWorker() {
     runHybridFeedCycle().catch((error) => logger.error('Hybrid feed cycle failed', error));
   }, { timezone });
   runHybridFeedCycle().catch((error) => logger.warn('Initial hybrid feed cycle failed', error));
-  logger.info(`Hybrid feed worker started (every 30 minutes; ${timezone}).`);
+  logger.info(`Hybrid feed worker started (every 15 minutes; ${timezone}).`);
   return task;
 }
 
