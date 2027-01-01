@@ -156,7 +156,7 @@
 	};
 	const [emptyTitle, emptyText] = emptyCopy[feed.activeTab] || ['Your feed starts with curiosity.', 'Follow someone, join a community, or share the first thought that gets the conversation moving.'];
 	%>
-		<% if (!feed.visiblePosts.length) { %>
+		<% if (!(feed.visibleItems || feed.visiblePosts).length) { %>
 		<section class="empty-feed">
 			<div class="empty-orbit"><img src="/images/Crowdwide_logo_192.png" alt=""></div>
 			<h2><%= emptyTitle %></h2>
@@ -164,7 +164,7 @@
 			<a class="button button-dark button-small" href="/explore">Explore communities <span><%- icon('arrow-up-right', { size: 14 }) %></span></a>
 		</section>
 		<% } %>
-		<div id="feed-posts" data-ad-after="<%= locals.thirdPartyFeedAdAfter || '' %>"><% feed.visiblePosts.forEach((post) => { %><%- include('../partials/post-card', { post, csrfToken }) %><% }) %></div>
+		<div id="feed-posts" data-ad-after="<%= locals.thirdPartyFeedAdAfter || '' %>"><% (feed.visibleItems || feed.visiblePosts.map((item) => ({ kind: 'native', item }))).forEach((entry) => { %><% if (entry.kind === 'external') { %><%- include('../partials/external-feed-card', { item: entry.item }) %><% } else { %><%- include('../partials/post-card', { post: entry.item, csrfToken }) %><% } %><% }) %></div>
 		<% if (feed.visiblePosts.length && feed.hasMore) { %>
 		<div id="feed-sentinel" data-feed-view="<%= feed.activeTab %>" data-page="1"></div>
 		<% } %>
