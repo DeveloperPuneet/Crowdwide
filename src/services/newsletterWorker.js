@@ -114,29 +114,6 @@ function buildNewsletterSelection(posts, user, interests, now = Date.now(), auth
 }
 
 
-function buildExternalNewsletterSelection(items, user, interests, now = Date.now()) {
-  const nowMs = now instanceof Date ? now.getTime() : Number(now);
-  const sent = new Set((user.newsletterSentExternalItems || []).map(String));
-  const seenUrls = new Set();
-  const cutoff = nowMs - EXTERNAL_NEWSLETTER_WINDOW_DAYS * DAY_MS;
-  const ranked = (items || []).filter((item) => {
-    const id = String(item._id || '');
-    const url = String(item.canonicalUrl || '');
-    const publishedAt = new Date(item.publishedAt).getTime();
-    if (!id || sent.has(id) || !url || !/^https?:\/\//i.test(url)
-      || !Number.isFinite(publishedAt) || publishedAt < cutoff || publishedAt > nowMs + DAY_MS
-      || item.active === false || seenUrls.has(url)) return false;
-    seenUrls.add(url);
-    return true;
-  }).map((item) => {
-    const terms = Array.from(new Set(String(item.title || '').concat(' ', item.excerpt || '')
-      .toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []));
-    return { item, score: interestScore(terms, interests), publishedAt: new Date(item.publishedAt).getTime() };
-  });
-  return ranked.sort((a, b) => b.score - a.score || b.publishedAt - a.publishedAt)
-    .slice(0, MAX_EXTERNAL_NEWSLETTER_ITEMS).map(({ item }) => item);
-}
-
 async function sendWeeklyNewsletters({ now = new Date(), force = false } = {}) {
   const defaultZone = defaultTimezone();
   if (!force && !mayBeSundayWindowSomewhere(now)) return { eligible: 0, sent: 0, skippedNoPosts: 0 };
@@ -243,4 +220,4 @@ function stopNewsletterWorker() {
   newsletterTask = null;
 }
 
-module.exports = { localClock, NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, NEWSLETTER_CATCH_UP_MINUTES, MIN_GAP_MS, isValidTimezone, isNewsletterWindow, mayBeSundayWindowSomewhere, buildNewsletterSelection, buildExternalNewsletterSelection, MAX_EXTERNAL_NEWSLETTER_ITEMS, sendWeeklyNewsletters, startNewsletterWorker, stopNewsletterWorker };
+module.exports = { localClock, NEWSLETTER_CRON, NEWSLETTER_LOCAL_MINUTE, NEWSLETTER_CATCH_UP_MINUTES, MIN_GAP_MS, isValidTimezone, isNewsletterWindow, mayBeSundayWindowSomewhere, buildNewsletterSelection, sendWeeklyNewsletters, startNewsletterWorker, stopNewsletterWorker };
