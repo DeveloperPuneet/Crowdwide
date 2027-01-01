@@ -487,7 +487,7 @@ async function sendWeeklyNewsletter(user, { personalizedPosts = [], trendingPost
     from: fromAddress(),
     to: user.email,
     subject: 'Your Crowdwide weekly: ideas and conversations for you',
-    text: `Your personalized Crowdwide edition: ${personalizedPosts.length} picks for you, ${trendingPosts.length} trending conversations, ${communityPosts.length} community posts, \n\n${textBody}\n\nExplore more posts: ${appUrl}/posts\nManage this email in Settings: ${appUrl}/settings/notifications`,
+    text: `Your personalized Crowdwide edition: ${personalizedPosts.length} picks for you, ${trendingPosts.length} trending conversations, ${communityPosts.length} community posts.\n\n${textBody}\n\nExplore more posts: ${appUrl}/posts\nManage this email in Settings: ${appUrl}/settings/notifications`,
     html: brandedEmail({
       heading: `A week on Crowdwide${user.name ? `, ${user.name.split(' ')[0]}` : ''}`,
       message: 'A personalized selection of conversations and posts from Crowdwide.',
