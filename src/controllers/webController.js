@@ -252,6 +252,24 @@ function resolveFeedView(query = {}) {
 	return query.feed === 'personalized' ? 'my-community' : 'for-you';
 }
 
+function composeHybridSlots(nativePosts, externalFeedItems, externalShare) {
+	const native = nativePosts.slice();
+	const external = externalFeedItems.slice();
+	const externalCount = Math.min(external.length, Math.max(Math.floor(16 * (externalShare || 0)), 16 - native.length));
+	const nativeTarget = Math.max(0, 16 - externalCount);
+	const slots = [];
+	let externalIndex = 0;
+	let nativeIndex = 0;
+	for (let slot = 0; slot < 16 && (externalIndex < externalCount || nativeIndex < native.length); slot += 1) {
+		const shouldUseExternal = externalIndex < externalCount
+			&& (nativeIndex >= nativeTarget || (slot + 1) * externalCount / 16 > externalIndex);
+		if (shouldUseExternal) slots.push({ kind: 'external', item: external[externalIndex++] });
+		else if (nativeIndex < native.length) slots.push({ kind: 'native', item: native[nativeIndex++] });
+		else if (externalIndex < externalCount) slots.push({ kind: 'external', item: external[externalIndex++] });
+	}
+	return slots;
+}
+
 exports.dashboard = async (req, res) => {
 	try {
 		const user = await User.findById(req.session.user.id).lean();
@@ -324,19 +342,7 @@ exports.dashboard = async (req, res) => {
 				logger.warn('Hybrid feed content is temporarily unavailable; showing the Crowdwide feed.', hybridError);
 			}
 		}
-		const hybridSlots = [];
-		const nativePosts = feed.posts.slice();
-		const externalCount = Math.min(externalFeedItems.length, Math.max(Math.floor(16 * (hybridComposition.externalShare || 0)), 16 - nativePosts.length));
-		const nativeTarget = Math.max(0, 16 - externalCount);
-		let externalIndex = 0;
-		let nativeIndex = 0;
-		for (let slot = 0; slot < 16 && (externalIndex < externalCount || nativeIndex < nativePosts.length); slot += 1) {
-			const shouldUseExternal = externalIndex < externalCount
-				&& (nativeIndex >= nativeTarget || (slot + 1) * externalCount / 16 > externalIndex);
-			if (shouldUseExternal) hybridSlots.push({ kind: 'external', item: externalFeedItems[externalIndex++] });
-			else if (nativeIndex < nativePosts.length) hybridSlots.push({ kind: 'native', item: nativePosts[nativeIndex++] });
-			else if (externalIndex < externalCount) hybridSlots.push({ kind: 'external', item: externalFeedItems[externalIndex++] });
-		}
+		const hybridSlots = activeTab === 'for-you' ? composeHybridSlots(feed.posts, externalFeedItems, hybridComposition.externalShare) : feed.posts.map((item) => ({ kind: 'native', item }));
 		// The event button: open the post writer with the admin's hashtags or starter text.
 		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = isAdFree(user) ? 0 : crypto.randomInt(18, 25);
@@ -1360,9 +1366,24 @@ exports.moreFeedPosts = async (req, res) => {
 		// Same expanded ranked list as page 1, so pages
 		// never repeat or skip posts and private-community posts stay hidden.
 		const feed = await getFeedPage({ userId: req.session.user.id, view, page });
-		res.render('partials/post-cards-fragment', { posts: feed.posts, csrfToken: res.locals.csrfToken }, (err, html) => {
+		let entries = feed.posts.map((item) => ({ kind: 'native', item }));
+		let externalHasMore = false;
+		if (view === 'for-you') {
+			try {
+				const composition = await getHybridComposition();
+				const externalPerPage = Math.floor(16 * composition.externalShare);
+				if (externalPerPage > 0) {
+					const fetched = await getExternalFeedItems({ limit: externalPerPage + 1, skip: (page - 1) * externalPerPage });
+					externalHasMore = fetched.length > externalPerPage;
+					entries = composeHybridSlots(feed.posts, fetched.slice(0, externalPerPage), composition.externalShare);
+				}
+			} catch (hybridError) {
+				logger.warn('Could not load external items for the next feed page.', hybridError);
+			}
+		}
+		res.render('partials/post-cards-fragment', { entries, posts: feed.posts, csrfToken: res.locals.csrfToken }, (err, html) => {
 			if (err) return res.status(500).json({ error: 'Could not load more posts.' });
-			return res.json({ html: feed.posts.length ? html : '', done: !feed.hasMore || !feed.posts.length, page: feed.page });
+			return res.json({ html: entries.length ? html : '', done: (!feed.hasMore && !externalHasMore) || !entries.length, page: feed.page });
 		});
 	} catch (error) {
 		logger.error('Unable to load more feed posts', error);
