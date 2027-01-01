@@ -1,21 +1,23 @@
 const cron = require('node-cron');
-const { collectExternalFeeds, getHybridComposition } = require('./hybridFeed');
+const { collectExternalFeeds, getHybridComposition, pruneStaleExternalItems } = require('./hybridFeed');
 const logger = require('./logger');
 
 let task = null;
 
 async function runHybridFeedCycle() {
-  const [sources, composition] = await Promise.all([
+  const [sources, composition, pruned] = await Promise.all([
     collectExternalFeeds(),
-    getHybridComposition({ force: true })
+    getHybridComposition({ force: true }),
+    pruneStaleExternalItems()
   ]);
   logger.info('Hybrid feed cycle completed.', {
     sources,
     internalShare: composition.internalShare,
     externalShare: composition.externalShare,
-    activity: composition.activity
+    activity: composition.activity,
+    staleItemsRemoved: pruned
   });
-  return { sources, composition };
+  return { sources, composition, pruned };
 }
 
 function startHybridFeedWorker() {
