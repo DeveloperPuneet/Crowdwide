@@ -343,6 +343,7 @@ exports.dashboard = async (req, res) => {
 			}
 		}
 		const hybridSlots = activeTab === 'for-you' ? composeHybridSlots(feed.posts, externalFeedItems, hybridComposition.externalShare) : feed.posts.map((item) => ({ kind: 'native', item }));
+		const hybridHasMore = activeTab === 'for-you' && Math.floor(16 * hybridComposition.externalShare) > 0 && externalFeedItems.length > Math.floor(16 * hybridComposition.externalShare);
 		// The event button: open the post writer with the admin's hashtags or starter text.
 		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = isAdFree(user) ? 0 : crypto.randomInt(18, 25);
@@ -355,7 +356,7 @@ exports.dashboard = async (req, res) => {
 			pagePath: '/dashboard',
 			noIndex: true,
 			showDeviceSecurityPrompt: deviceSessionCount > 2,
-			feed: { ...feed, activeTab, visiblePosts: feed.posts, visibleItems: activeTab === 'for-you' ? hybridSlots : feed.posts.map((item) => ({ kind: 'native', item })) },
+			feed: { ...feed, hasMore: feed.hasMore || hybridHasMore, activeTab, visiblePosts: feed.posts, visibleItems: hybridSlots },
 			hybridComposition,
 			thirdPartyFeedAdAfter,
 			openSurveys,
