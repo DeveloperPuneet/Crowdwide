@@ -51,6 +51,8 @@ const postSchema = new mongoose.Schema({
   }],
   poll: {
     question: { type: String, trim: true, maxlength: 200 },
+    // Optional deadline. Voting is enforced against this timestamp on the server.
+    endsAt: { type: Date, default: null },
     options: [{
       label: { type: String, trim: true, maxlength: 80 },
       votes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }]
