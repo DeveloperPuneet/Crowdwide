@@ -326,7 +326,7 @@ exports.dashboard = async (req, res) => {
 		}
 		const hybridSlots = [];
 		const nativePosts = feed.posts.slice();
-		const externalCount = Math.min(externalFeedItems.length, Math.floor(16 * (hybridComposition.externalShare || 0)));
+		const externalCount = Math.min(externalFeedItems.length, Math.max(Math.floor(16 * (hybridComposition.externalShare || 0)), 16 - nativePosts.length));
 		const nativeTarget = Math.max(0, 16 - externalCount);
 		let externalIndex = 0;
 		let nativeIndex = 0;
