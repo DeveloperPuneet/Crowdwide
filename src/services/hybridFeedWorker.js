@@ -21,8 +21,8 @@ async function runHybridFeedCycle() {
 function startHybridFeedWorker() {
   if (task) return task;
   const timezone = process.env.TZ || 'UTC';
-  // Collection every 30 minutes; composition is smoothed in 3-point steps.
-  task = cron.schedule('*/30 * * * *', () => {
+  // Collection every 15 minutes; composition is smoothed in 3-point steps.
+  task = cron.schedule('*/15 * * * *', () => {
     runHybridFeedCycle().catch((error) => logger.error('Hybrid feed cycle failed', error));
   }, { timezone });
   runHybridFeedCycle().catch((error) => logger.warn('Initial hybrid feed cycle failed', error));
