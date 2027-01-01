@@ -337,7 +337,6 @@ exports.dashboard = async (req, res) => {
 			else if (nativeIndex < nativePosts.length) hybridSlots.push({ kind: 'native', item: nativePosts[nativeIndex++] });
 			else if (externalIndex < externalCount) hybridSlots.push({ kind: 'external', item: externalFeedItems[externalIndex++] });
 		}
-		while (nativeIndex < nativePosts.length) hybridSlots.push({ kind: 'native', item: nativePosts[nativeIndex++] });
 		// The event button: open the post writer with the admin's hashtags or starter text.
 		const joinedEvent = eventSpotlight?.phase === 'live' && req.query.event === String(eventSpotlight._id) ? eventSpotlight : null;
 		const thirdPartyFeedAdAfter = isAdFree(user) ? 0 : crypto.randomInt(18, 25);
