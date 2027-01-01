@@ -454,10 +454,13 @@ function rankFeed(candidates, ctx, view = 'for-you', { limit = 96 } = {}) {
     // simply means nothing is taking off yet.
     scored = scored.filter((item) => interactionPoints(item.post.counts) >= MIN_VIRAL_POINTS);
   }
-  // Keep familiar voices in the feed, but prevent one author or community from dominating a page.\n  const networkLane = diversify(scored.filter((item) => item.lane === 'network'), { maxPerAuthor: 2, maxPerCommunity: 4 });
+  // Keep familiar voices in the feed, but prevent one author or community from dominating a page.
+  const networkLane = diversify(scored.filter((item) => item.lane === 'network'), { maxPerAuthor: 2, maxPerCommunity: 4 });
   // Discovery is capped per community so one busy community cannot crowd out
   // the small, growing ones this lane exists to surface.
-  // Discovery gets a tighter community cap so smaller communities have a better chance\n  // to appear alongside large, active ones. A two-post author cap also broadens the mix.\n  let discoveryLane = diversify(scored.filter((item) => item.lane === 'discovery'), { maxPerAuthor: 2, maxPerCommunity: 2 });
+  // Discovery gets a tighter community cap so smaller communities have a better chance
+  // to appear alongside large, active ones. A two-post author cap also broadens the mix.
+  let discoveryLane = diversify(scored.filter((item) => item.lane === 'discovery'), { maxPerAuthor: 2, maxPerCommunity: 2 });
   // Only the personalised tab explores: New and Viral are visible sort orders, and My community is about
   // communities the viewer chose. Without a known topic or new relevant creator, there is no exploration pick.
   if (view === 'for-you') {
