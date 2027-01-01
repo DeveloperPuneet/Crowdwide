@@ -80,14 +80,14 @@ const BADGES = [
 
   // Moderator milestones — earned only from distinct posts recorded in moderatorReviews.
   { ...b('reviewed-10', 'First Review', 'Completed 10 post reviews.', 'eye', 'bronze', 'moderation', 'moderatorReviews', 10), moderatorOnly: true },
-  { ...b('reviewed-50', 'Reviewer', 'Completed 50 post reviews.', 'clipboard-check', 'silver', 'moderation', 'moderatorReviews', 50), moderatorOnly: true },
+  { ...b('reviewed-50', 'Reviewer', 'Completed 50 post reviews.', 'clipboard', 'silver', 'moderation', 'moderatorReviews', 50), moderatorOnly: true },
   { ...b('reviewed-100', 'Dedicated Reviewer', 'Completed 100 post reviews.', 'badge-check', 'silver', 'moderation', 'moderatorReviews', 100), moderatorOnly: true },
   { ...b('reviewed-200', 'Senior Reviewer', 'Completed 200 post reviews.', 'shield-check', 'gold', 'moderation', 'moderatorReviews', 200), moderatorOnly: true },
   { ...b('reviewed-300', 'Expert Reviewer', 'Completed 300 post reviews.', 'award', 'gold', 'moderation', 'moderatorReviews', 300), moderatorOnly: true },
-  { ...b('reviewed-400', 'Elite Reviewer', 'Completed 400 post reviews.', 'medal', 'gold', 'moderation', 'moderatorReviews', 400), moderatorOnly: true },
+  { ...b('reviewed-400', 'Elite Reviewer', 'Completed 400 post reviews.', 'award', 'gold', 'moderation', 'moderatorReviews', 400), moderatorOnly: true },
   { ...b('reviewed-500', 'Master Reviewer', 'Completed 500 post reviews.', 'trophy', 'platinum', 'moderation', 'moderatorReviews', 500), moderatorOnly: true },
   { ...b('reviewed-1000', 'Veteran Reviewer', 'Completed 1,000 post reviews.', 'crown', 'platinum', 'moderation', 'moderatorReviews', 1000), moderatorOnly: true },
-  { ...b('reviewed-5000', 'Legendary Reviewer', 'Completed 5,000 post reviews.', 'gem', 'special', 'moderation', 'moderatorReviews', 5000), moderatorOnly: true },
+  { ...b('reviewed-5000', 'Legendary Reviewer', 'Completed 5,000 post reviews.', 'star', 'special', 'moderation', 'moderatorReviews', 5000), moderatorOnly: true },
   { ...b('reviewed-10000', 'Grandmaster Reviewer', 'Completed 10,000 post reviews.', 'crown', 'special', 'moderation', 'moderatorReviews', 10000), moderatorOnly: true },
   { ...b('reviewed-10001', 'Legacy Reviewer', 'Joined the exclusive 10,000+ post review legacy.', 'sparkles', 'legacy', 'moderation', 'moderatorReviews', 10001), moderatorOnly: true },
 
