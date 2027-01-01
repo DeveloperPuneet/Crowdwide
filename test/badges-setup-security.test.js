@@ -38,6 +38,19 @@ test('badgesFor only checks the numbers it is given', () => {
   assert.deepEqual(badgesFor({}), []);
 });
 
+
+test('moderator review milestones unlock at the exact unique-review thresholds and are staff-only', () => {
+  const category = CATEGORIES.find((item) => item.id === 'moderation');
+  assert.equal(category?.moderatorOnly, true);
+  const milestones = BADGES.filter((badge) => badge.moderatorOnly).sort((a, b) => a.target - b.target);
+  assert.deepEqual(milestones.map((badge) => badge.target), [10, 50, 100, 200, 300, 400, 500, 1000, 5000, 10000, 10001]);
+  assert.deepEqual(badgesFor({ moderatorReviews: 49 }).filter((key) => key.startsWith('reviewed-')), ['reviewed-10']);
+  assert.deepEqual(badgesFor({ moderatorReviews: 10000 }).filter((key) => key.startsWith('reviewed-')), milestones.slice(0, 10).map((badge) => badge.key));
+  assert.ok(badgesFor({ moderatorReviews: 10001 }).includes('reviewed-legacy'));
+  assert.equal(badgeInfo('reviewed-legacy').tier, 'legacy');
+  assert.deepEqual(badgesFor({}).filter((key) => key.startsWith('reviewed-')), []);
+});
+
 test('badge progress is capped and reports percentage', () => {
   const posts50 = badgeInfo('posts-50');
   assert.deepEqual(badgeProgress(posts50, { posts: 20 }), { value: 20, target: 50, pct: 40, done: false });
