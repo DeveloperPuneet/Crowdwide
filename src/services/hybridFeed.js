@@ -10,6 +10,7 @@ const COMPOSITION_INTERVAL_MS = 15 * 60 * 1000;
 const ACTIVITY_WINDOW_DAYS = 7;
 const MIN_EXTERNAL_ITEMS = 12;
 const MAX_EXTERNAL_ITEMS = 300;
+const STALE_ITEM_DAYS = 90;
 let lastCompositionAt = 0;
 let cachedComposition = null;
 
@@ -54,7 +55,7 @@ function parseFeed(xml, source) {
       canonicalUrl,
       guid: tagValue(block, ['guid', 'id']).slice(0, 1000),
       title: title.slice(0, 300),
-      excerpt: description.slice(0, 1200),
+      excerpt: description.slice(0, 500),
       authorName: authorName.slice(0, 160),
       imageUrl: image?.[1] && /^https?:\/\//i.test(image[1]) ? image[1].slice(0, 2000) : '',
       publishedAt: Number.isNaN(publishedAt.getTime()) ? new Date() : publishedAt
@@ -65,22 +66,25 @@ function parseFeed(xml, source) {
 function configuredSources() {
   const raw = process.env.EXTERNAL_FEED_SOURCES;
   if (!raw) {
-    return [{
-      key: 'devto-community',
-      name: 'DEV Community',
-      url: 'https://dev.to/feed'
-    }];
+    return [
+      { key: 'devto-community', name: 'DEV Community', type: 'rss', url: 'https://dev.to/feed' },
+      { key: 'github-blog', name: 'GitHub Blog', type: 'rss', url: 'https://github.blog/feed/' },
+      { key: 'google-news-tech-in', name: 'Google News · Technology (India)', type: 'rss', url: 'https://news.google.com/rss/search?q=technology&hl=en-IN&gl=IN&ceid=IN:en' },
+      { key: 'techcrunch', name: 'TechCrunch', type: 'rss', url: 'https://techcrunch.com/feed/' },
+      { key: 'hacker-news', name: 'Hacker News', type: 'hackernews', url: '' }
+    ];
   }
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((source) => source && typeof source.key === 'string'
-      && typeof source.name === 'string' && typeof source.url === 'string'
-      && /^https:\/\//i.test(source.url))
+      && typeof source.name === 'string'
+      && (source.type === 'hackernews' || (typeof source.url === 'string' && /^https:\/\//i.test(source.url))))
       .slice(0, 30).map((source) => ({
         key: source.key.trim().slice(0, 120),
         name: source.name.trim().slice(0, 120),
-        url: source.url.trim().slice(0, 1000)
+        type: source.type === 'hackernews' ? 'hackernews' : 'rss',
+        url: typeof source.url === 'string' ? source.url.trim().slice(0, 1000) : ''
       }));
   } catch (error) {
     logger.warn('EXTERNAL_FEED_SOURCES is not valid JSON; external feeds are disabled.', error);
@@ -88,7 +92,61 @@ function configuredSources() {
   }
 }
 
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`External API returned HTTP ${response.status}`);
+  return response.json();
+}
+
+async function collectHackerNews(source) {
+  const ids = await fetchJson('https://hacker-news.firebaseio.com/v0/topstories.json');
+  const stories = await Promise.all((Array.isArray(ids) ? ids.slice(0, 30) : []).map(async (id) => {
+    try {
+      const story = await fetchJson(`https://hacker-news.firebaseio.com/v0/item/${Number(id)}.json`);
+      if (!story || story.deleted || story.dead || story.type !== 'story' || !story.title) return null;
+      const canonicalUrl = /^https?:\/\//i.test(story.url || '')
+        ? story.url
+        : `https://news.ycombinator.com/item?id=${Number(story.id)}`;
+      return {
+        sourceKey: source.key,
+        sourceName: source.name,
+        sourceUrl: 'https://news.ycombinator.com/',
+        canonicalUrl,
+        guid: String(story.id),
+        title: String(story.title).slice(0, 300),
+        excerpt: '',
+        authorName: String(story.by || '').slice(0, 160),
+        imageUrl: '',
+        publishedAt: new Date(Number(story.time || 0) * 1000)
+      };
+    } catch (error) {
+      return null;
+    }
+  }));
+  return stories.filter(Boolean);
+}
+
+async function saveExternalItems(items) {
+  const unique = Array.from(new Map(items.filter((item) => item?.canonicalUrl).map((item) => [item.canonicalUrl, item])).values());
+  if (!unique.length) return 0;
+  await ExternalFeedItem.bulkWrite(unique.map((item) => ({
+    updateOne: {
+      filter: { canonicalUrl: item.canonicalUrl },
+      update: { $set: item, $setOnInsert: { active: true } },
+      upsert: true
+    }
+  })), { ordered: false });
+  return unique.length;
+}
+
 async function collectSource(source) {
+  if (source.type === 'hackernews') {
+    const items = await collectHackerNews(source);
+    return saveExternalItems(items);
+  }
   const response = await fetch(source.url, {
     headers: { accept: 'application/atom+xml, application/rss+xml, application/xml, text/xml' },
     signal: AbortSignal.timeout(12000)
@@ -96,17 +154,13 @@ async function collectSource(source) {
   if (!response.ok) throw new Error(`Feed source ${source.key} returned HTTP ${response.status}`);
   const xml = await response.text();
   if (xml.length > 2_000_000) throw new Error(`Feed source ${source.key} exceeded the 2 MB limit`);
-  const items = parseFeed(xml, source).slice(0, 60);
-  if (items.length) {
-    await ExternalFeedItem.bulkWrite(items.map((item) => ({
-      updateOne: {
-        filter: { sourceKey: item.sourceKey, canonicalUrl: item.canonicalUrl },
-        update: { $set: item, $setOnInsert: { active: true } },
-        upsert: true
-      }
-    })), { ordered: false });
-  }
-  return items.length;
+  return saveExternalItems(parseFeed(xml, source).slice(0, 60));
+}
+
+async function pruneStaleExternalItems(now = new Date()) {
+  const cutoff = new Date(now.getTime() - STALE_ITEM_DAYS * DAY_MS);
+  const result = await ExternalFeedItem.deleteMany({ publishedAt: { $lt: cutoff } });
+  return result.deletedCount || 0;
 }
 
 async function collectExternalFeeds() {
@@ -180,12 +234,14 @@ async function getExternalFeedItems({ limit = 24, before = null, skip = 0 } = {}
 
 module.exports = {
   ACTIVITY_WINDOW_DAYS,
+  STALE_ITEM_DAYS,
   COMPOSITION_STEP,
   MIN_EXTERNAL_ITEMS,
   MAX_EXTERNAL_ITEMS,
   parseFeed,
   configuredSources,
   collectExternalFeeds,
+  pruneStaleExternalItems,
   measureCrowdwideActivity,
   targetExternalShare,
   getHybridComposition,
