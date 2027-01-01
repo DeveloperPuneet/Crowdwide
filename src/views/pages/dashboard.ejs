@@ -165,10 +165,10 @@
 		</section>
 		<% } %>
 		<div id="feed-posts" data-ad-after="<%= locals.thirdPartyFeedAdAfter || '' %>"><% (feed.visibleItems || feed.visiblePosts.map((item) => ({ kind: 'native', item }))).forEach((entry) => { %><% if (entry.kind === 'external') { %><%- include('../partials/external-feed-card', { item: entry.item }) %><% } else { %><%- include('../partials/post-card', { post: entry.item, csrfToken }) %><% } %><% }) %></div>
-		<% if (feed.visiblePosts.length && feed.hasMore) { %>
+		<% if ((feed.visibleItems || feed.visiblePosts).length && feed.hasMore) { %>
 		<div id="feed-sentinel" data-feed-view="<%= feed.activeTab %>" data-page="1"></div>
 		<% } %>
-		<p id="feed-end-note" class="upload-help feed-end-note" style="display:<%= feed.visiblePosts.length && !feed.hasMore ? 'block' : 'none' %>;">You're all caught up.</p>
+		<p id="feed-end-note" class="upload-help feed-end-note" style="display:<%= (feed.visibleItems || feed.visiblePosts).length && !feed.hasMore ? 'block' : 'none' %>;">You're all caught up.</p>
 	</section>
 	<aside class="discover-column" id="explore">
 		<section class="discover-panel trending-discussions" id="trending-discussions">
