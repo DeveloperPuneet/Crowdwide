@@ -155,7 +155,7 @@ const updatePollDeadline = (poll) => {
   }
   poll.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = true; });
   const total = poll.querySelector('[data-poll-total]');
-  if (total && !total.textContent.includes('final results')) total.textContent = total.textContent.replace(/\\s*·\\s*tap a choice to see the results/, '') + ' · final results';
+  if (total && !total.textContent.includes('final results')) total.textContent = total.textContent.replace(/\s*·\s*tap a choice to see the results/, '') + ' · final results';
   poll.querySelector('.poll-close-form')?.remove();
   poll.querySelector('.public-interaction-prompt')?.remove();
 };
@@ -178,7 +178,7 @@ const initPollDeadlines = (root = document) => {
 };
 initPollDeadlines();
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) initPollDeadlines();
+  if (!document.hidden) document.querySelectorAll('.post-poll[data-poll-ends-at]').forEach(updatePollDeadline);
 });
 if (typeof MutationObserver !== 'undefined') {
   new MutationObserver((mutations) => mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
