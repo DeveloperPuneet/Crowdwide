@@ -91,6 +91,29 @@ test('chat attachment responses render previewable media inline and keep downloa
 });
 
 
+test('closed polls keep final results visible and disable voting', async () => {
+  const html = await render('partials/poll.ejs', {
+    post: {
+      _id: 'poll-closed',
+      poll: {
+        question: 'Which option should win?',
+        endsAt: new Date(Date.now() - 60 * 1000),
+        options: [
+          { label: 'First option', votes: ['u1', 'u2'] },
+          { label: 'Second option', votes: ['u3'] }
+        ]
+      }
+    }
+  });
+  assert.match(html, /class="post-poll[^\"]*is-closed/);
+  assert.match(html, /Poll closed/);
+  assert.match(html, /final results/);
+  assert.match(html, /First option/);
+  assert.match(html, /67%/);
+  assert.match(html, /disabled/);
+  assert.doesNotMatch(html, /tap a choice to see the results/);
+});
+
 test('search results clamp long text and use responsive result classes', async () => {
   const html = await render('pages/search.ejs', {
     title: 'Search', pagePath: '/search', noIndex: true, query: 'react hooks',
