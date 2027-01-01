@@ -93,3 +93,29 @@ test('poll deadline edits reject past dates before writing', async (t) => {
   assert.equal(update.mock.callCount(), 0);
   assert.match(req.session.flash.message, /future/i);
 });
+
+test('a poll closed between the initial read and atomic vote write still rejects the vote', async (t) => {
+  const active = {
+    _id: '507f1f77bcf86cd799439011',
+    author: '507f1f77bcf86cd799439099',
+    status: 'published',
+    poll: { options: [{ label: 'A', votes: [] }, { label: 'B', votes: [] }] }
+  };
+  const closed = {
+    status: 'published',
+    poll: { closedAt: new Date(), options: [{ label: 'A', votes: [] }, { label: 'B', votes: [] }] }
+  };
+  let reads = 0;
+  t.mock.method(Post, 'findById', () => Promise.resolve(reads++ === 0 ? active : closed));
+  let capturedFilter;
+  const update = t.mock.method(Post, 'findOneAndUpdate', (filter) => {
+    capturedFilter = filter;
+    return Promise.resolve(null);
+  });
+  const req = request();
+  const res = response();
+  await votePoll(req, res);
+  assert.equal(update.mock.callCount(), 1);
+  assert.equal(capturedFilter['poll.closedAt'], null);
+  assert.match(res.payload.error, /poll has closed/i);
+});
