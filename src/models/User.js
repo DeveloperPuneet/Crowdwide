@@ -95,6 +95,7 @@ const userSchema = new mongoose.Schema({
   timezone: { type: String, trim: true, maxlength: 64, default: '' },
   theme: { type: String, enum: ['default', 'light', 'dark', 'violet', 'pink'], default: 'default' },
   newsletterSentPosts: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Post' }],
+  newsletterSentExternalItems: [{ type: mongoose.Schema.Types.ObjectId, ref: 'ExternalFeedItem' }],
   newsletterLastSentAt: Date,
   unreadSummarySentAt: Date,
   // Push is opt-in and off by default -- a user only gets an entry here
