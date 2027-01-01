@@ -4163,3 +4163,31 @@ body .post-page .post-detail-thread .comment-replies-hide { padding: 2px 0; }
   .post-poll .poll-deadline-save { width: 100%; min-height: 42px; }
   .post-poll .poll-author-tools { padding: 13px; gap: 11px; }
 }
+
+/* Final poll outcome: a compact, readable result line in every theme. */
+.post-poll .poll-outcome {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 3px 0 1px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border, var(--bd-1));
+  border-radius: 9px;
+  background: var(--theme-soft, var(--sf-2));
+  color: var(--theme-fg, var(--tx-hi));
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.post-poll .poll-outcome-mark {
+  display: grid;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--theme-accent, var(--ac-blue)) 16%, transparent);
+  color: var(--theme-accent, var(--ac-blue));
+  font-size: 12px;
+  font-weight: 800;
+}
