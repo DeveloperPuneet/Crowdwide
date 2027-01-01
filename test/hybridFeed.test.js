@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseFeed, targetExternalShare, COMPOSITION_STEP } = require('../src/services/hybridFeed');
+const { parseFeed, targetExternalShare, COMPOSITION_STEP, STALE_ITEM_DAYS, configuredSources } = require('../src/services/hybridFeed');
 
 test('adaptive hybrid share falls as native activity rises', () => {
   assert.equal(targetExternalShare(0), 1);
@@ -25,4 +25,22 @@ test('RSS and Atom entries are parsed with attribution and original links', () =
 test('invalid and non-http feed links are ignored', () => {
   const xml = '<rss><channel><item><title>Bad link</title><link>javascript:alert(1)</link></item></channel></rss>';
   assert.deepEqual(parseFeed(xml, { key: 'bad', name: 'Bad', url: 'https://example.com/feed' }), []);
+});
+
+
+test('external metadata excerpts are capped at 500 characters and stale retention is 90 days', () => {
+  const longExcerpt = 'x'.repeat(800);
+  const xml = `<rss><channel><item><title>Long excerpt</title><link>https://example.com/long</link><description>${longExcerpt}</description></item></channel></rss>`;
+  const items = parseFeed(xml, { key: 'example', name: 'Example', url: 'https://example.com/feed' });
+  assert.equal(items[0].excerpt.length, 500);
+  assert.equal(STALE_ITEM_DAYS, 90);
+});
+
+test('built-in sources include RSS feeds and the free public Hacker News API', () => {
+  const previous = process.env.EXTERNAL_FEED_SOURCES;
+  delete process.env.EXTERNAL_FEED_SOURCES;
+  const sources = configuredSources();
+  if (previous !== undefined) process.env.EXTERNAL_FEED_SOURCES = previous;
+  assert.ok(sources.some((source) => source.key === 'devto-community' && source.type === 'rss'));
+  assert.ok(sources.some((source) => source.key === 'hacker-news' && source.type === 'hackernews'));
 });

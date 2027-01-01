@@ -7,7 +7,7 @@ const externalFeedItemSchema = new mongoose.Schema({
   canonicalUrl: { type: String, required: true, trim: true, maxlength: 2000 },
   guid: { type: String, trim: true, maxlength: 1000 },
   title: { type: String, required: true, trim: true, maxlength: 300 },
-  excerpt: { type: String, trim: true, maxlength: 1200, default: '' },
+  excerpt: { type: String, trim: true, maxlength: 500, default: '' },
   authorName: { type: String, trim: true, maxlength: 160, default: '' },
   imageUrl: { type: String, trim: true, maxlength: 2000, default: '' },
   publishedAt: { type: Date, default: Date.now, index: true },
@@ -15,7 +15,7 @@ const externalFeedItemSchema = new mongoose.Schema({
   active: { type: Boolean, default: true, index: true }
 }, { timestamps: true });
 
-externalFeedItemSchema.index({ sourceKey: 1, canonicalUrl: 1 }, { unique: true });
+externalFeedItemSchema.index({ canonicalUrl: 1 }, { unique: true });
 externalFeedItemSchema.index({ active: 1, publishedAt: -1 });
 
 module.exports = mongoose.model('ExternalFeedItem', externalFeedItemSchema);
