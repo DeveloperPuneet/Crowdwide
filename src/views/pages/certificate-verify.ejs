@@ -1,0 +1,18 @@
+<%- include('../partials/head', { title, pagePath, noIndex }) %>
+<%- include('../partials/site-nav', { active: '' }) %>
+<main class="explore-page">
+  <header class="page-header"><p class="eyebrow">CrowdWide credentials</p><h1>Verify a certificate</h1><p>Enter the certificate number or verification code to check its record.</p></header>
+  <section class="settings-block">
+    <form method="post" action="/certificates/verify" class="admin-edit-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Certificate number or verification code<input name="code" maxlength="80" required placeholder="CW-BA-2027-…"></label>
+      <button class="button button-primary" type="submit">Verify certificate</button>
+    </form>
+    <% if (searched) { %>
+      <% if (!certificate) { %><p role="status">No certificate was found for that number or code.</p>
+      <% } else if (certificate.status !== 'valid') { %><p role="status">This certificate record exists but is no longer valid.</p>
+      <% } else { %><div class="brand-ambassador-admin-card" role="status"><h2>Certificate verified</h2><p><strong>Recipient:</strong> <%= certificate.recipientName %></p><p><strong>Role:</strong> <%= certificate.roleTitle %></p><p><strong>Issue number:</strong> <%= certificate.certificateNumber %></p><p><strong>Issued:</strong> <%= new Date(certificate.issuedAt).toLocaleDateString('en-IN') %></p><p><strong>Issued by:</strong> <%= certificate.issuerName %>, <%= certificate.issuerTitle %></p><p><a href="/certificates/<%= certificate.verificationCode %>/png">Download PNG</a> · <a href="/certificates/<%= certificate.verificationCode %>/pdf">Download PDF</a></p></div><% } %>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/site-footer') %>
