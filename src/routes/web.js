@@ -36,8 +36,8 @@ const optionalVerifiedMember = (req, res, next) => {
 };
 router.get('/', controller.home);
 router.get('/certificates/verify', ambassadorCertificateController.verifyPage);
-router.post('/certificates/verify', csrfSynchronisedProtection, ambassadorCertificateController.verify);
-router.get('/certificates/verify/:code', ambassadorCertificateController.verify);
+router.post('/certificates/verify', interactionLimiter, csrfSynchronisedProtection, ambassadorCertificateController.verify);
+router.get('/certificates/verify/:code', interactionLimiter, ambassadorCertificateController.verify);
 router.get('/question', growthController.questionPage);
 router.get('/top', growthController.weeklyTopPage);
 router.get('/unsubscribe/:kind(reminders|welcome|events)/:id/:token', growthController.unsubscribePage);
@@ -216,7 +216,7 @@ router.get('/admin/ambassadors', ...adminOnly, ambassadorCertificateController.a
 router.post('/admin/ambassadors', ...adminOnly, csrfSynchronisedProtection, interactionLimiter, ambassadorCertificateController.appoint);
 router.post('/admin/ambassadors/:id/complete', ...adminOnly, csrfSynchronisedProtection, ambassadorCertificateController.finish);
 router.post('/admin/ambassadors/:id/issue', ...adminOnly, csrfSynchronisedProtection, ambassadorCertificateController.issue);
-router.get('/certificates/:code/:format(png|pdf)', ambassadorCertificateController.download);
+router.get('/certificates/:code/:format(png|pdf)', interactionLimiter, ambassadorCertificateController.download);
 const eventForm = [eventUpload, csrfSynchronisedProtection, handleUploadError, validateEventUpload, scanUploadsForViruses];
 router.post('/admin/store/pricing', adminOnly, csrfSynchronisedProtection, interactionLimiter, adminController.updateCosmeticPricing);
 router.post('/admin/events', adminOnly, eventForm, eventController.save);
