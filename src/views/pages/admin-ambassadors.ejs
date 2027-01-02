@@ -1,0 +1,32 @@
+<%- include('../partials/head', { title, bodyClass: 'dashboard-page', pagePath, noIndex }) %>
+<%- include('../partials/app-nav', { active: 'admin', currentUser }) %>
+<main class="explore-page admin-console admin-wide">
+  <%- include('../partials/flash') %>
+  <header class="admin-page-header"><div><p class="eyebrow">Restricted operations</p><h1>Brand ambassador records</h1><p>Manage appointments and issue verifiable participation certificates.</p></div><a class="button button-secondary" href="/admin#brand-ambassadors">Profile manager</a></header>
+  <section class="settings-block admin-wide">
+    <h2>Appoint an ambassador</h2>
+    <form method="post" action="/admin/ambassadors" class="admin-edit-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Account<select name="userId" required><option value="">Choose a CrowdWide account</option><% users.forEach((user) => { %><option value="<%= user._id %>"><%= user.name %> · <%= user.email %></option><% }) %></select></label>
+      <label>Role title<input name="roleTitle" maxlength="100" value="CrowdWide Brand Ambassador"></label>
+      <button class="button button-primary" type="submit">Appoint ambassador</button>
+    </form>
+  </section>
+  <section class="settings-block admin-wide"><h2>Appointment history</h2>
+    <% if (!terms.length) { %><p>No appointments have been recorded yet.</p><% } %>
+    <% terms.forEach((term) => { const days = Math.max(0, Math.floor(((term.endedAt || new Date()) - new Date(term.startedAt)) / 86400000)); %>
+      <article class="brand-ambassador-admin-card">
+        <h3><%= term.userName %></h3><p><%= term.roleTitle %> · <strong><%= term.status %></strong></p>
+        <p>Started: <%= new Date(term.startedAt).toLocaleDateString('en-IN') %> · <%= days %> day(s) in role <%= term.endedAt ? '(completed)' : '(current)' %></p>
+        <% if (term.status === 'active') { %><form method="post" action="/admin/ambassadors/<%= term._id %>/complete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary button-small">Mark completed</button></form><% } %>
+        <% if (term.status === 'completed' && !term.certificate) { %><form method="post" action="/admin/ambassadors/<%= term._id %>/issue"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-primary button-small">Issue certificate</button></form><% } %>
+        <% if (term.certificate) { const cert = certificates.find((c) => String(c._id) === String(term.certificate)); if (cert) { %><p>Issued: <%= cert.certificateNumber %> · <a href="/certificates/verify/<%= cert.verificationCode %>">Verify</a></p><% } } %>
+      </article>
+    <% }) %>
+  </section>
+  <section class="settings-block admin-wide"><h2>Issued certificates</h2>
+    <% if (!certificates.length) { %><p>No certificates issued yet.</p><% } %>
+    <% certificates.forEach((cert) => { %><article class="brand-ambassador-admin-card"><strong><%= cert.certificateNumber %></strong> · <%= cert.recipientName %> · <%= cert.status %><p><a href="/certificates/<%= cert.verificationCode %>/png">PNG</a> · <a href="/certificates/<%= cert.verificationCode %>/pdf">PDF</a> · <a href="/certificates/verify/<%= cert.verificationCode %>">Public verification</a></p></article><% }) %>
+  </section>
+</main>
+<%- include('../partials/app-footer') %>
