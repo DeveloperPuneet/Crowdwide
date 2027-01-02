@@ -35,6 +35,7 @@
         <a href="/terms">Terms of Service</a>
         <a href="/waves/terms">Waves Terms</a>
         <a href="/partnerships">Partnerships</a>
+        <a href="/certificates/verify">Verify a certificate</a>
         <a href="/partnerships/terms">Partnership Terms</a>
         <a href="/accessibility">Accessibility</a>
         <a href="/about/developer">Developer</a>
@@ -49,7 +50,7 @@
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
         <a href="/contact">Contact</a>
-        <% if (currentUser?.role === 'admin') { %><a href="/admin">Admin panel</a><% } %>
+        <% if (currentUser?.role === 'admin') { %><a href="/admin">Admin panel</a><a href="/admin/ambassadors">Issue certificates</a><% } %>
         <% if (['admin', 'moderator'].includes(currentUser?.role)) { %><a href="/moderator">Moderator panel</a><% } %>
       </div>
     </div>
