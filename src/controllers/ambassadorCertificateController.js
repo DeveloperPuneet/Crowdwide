@@ -79,11 +79,11 @@ exports.issue = async (req,res) => {
   res.redirect('/admin/ambassadors');
 };
 
-exports.verifyPage = async (req,res) => res.render('pages/certificate-verify', { title:'Verify a CrowdWide certificate', pagePath:'/certificates/verify', noIndex:false, certificate:null, searched:false });
+exports.verifyPage = async (req,res) => res.render('pages/certificate-verify', { title:'Verify a CrowdWide certificate', pagePath:'/certificates/verify', noIndex:false, certificate:null, searched:false, csrfToken:req.csrfToken() });
 exports.verify = async (req,res) => {
   const code=String(req.body.code || req.params.code || '').trim().toUpperCase();
   const certificate=code ? await Certificate.findOne({ $or:[{verificationCode:code},{certificateNumber:code}] }).lean() : null;
-  res.render('pages/certificate-verify',{title:'Certificate verification',pagePath:'/certificates/verify',noIndex:false,certificate,searched:true});
+  res.render('pages/certificate-verify',{title:'Certificate verification',pagePath:'/certificates/verify',noIndex:false,certificate,searched:true,csrfToken:req.csrfToken()});
 };
 exports.download = async (req,res) => {
   const cert=await Certificate.findOne({verificationCode:String(req.params.code).toUpperCase()}).lean();
