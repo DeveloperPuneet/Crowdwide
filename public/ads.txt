@@ -1,0 +1,2 @@
+# CrowdWide ads.txt
+# Add only the authorised seller records supplied by your advertising partner.
